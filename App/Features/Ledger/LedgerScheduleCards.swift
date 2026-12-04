@@ -168,8 +168,8 @@ struct LedgerInstallmentCard: View {
 
 // MARK: - Recurring
 
-/// 7. 반복 내역: 이번 달 고정 지출 중 나간 돈 / 나갈 돈, 규칙별 날짜·금액·상태(기록됨 / 예정 / 건너뜀).
-/// "관리"를 누르면 가계부 안에서 반복 내역 관리 화면을 연다.
+/// 7. 고정 지출·수입: 이번 달 고정 지출 중 나간 돈 / 나갈 돈, 규칙별 날짜·금액·상태(기록됨 / 예정 / 건너뜀).
+/// "관리"를 누르면 가계부 안에서 고정 지출·수입 관리 화면을 연다.
 struct LedgerRecurringCard: View {
     private let month: MonthKey
     private let items: [RecurringMonthItem]
@@ -184,8 +184,8 @@ struct LedgerRecurringCard: View {
 
     /// - Parameters:
     ///   - month: 보여 줄 달
-    ///   - items: 그 달의 반복 내역 상태
-    ///   - onManage: 머리글의 "관리" (반복 내역 관리 화면 열기)
+    ///   - items: 그 달의 고정 지출·수입 상태
+    ///   - onManage: 머리글의 "관리" (고정 지출·수입 관리 화면 열기)
     init(month: MonthKey, items: [RecurringMonthItem], onManage: @escaping () -> Void) {
         self.month = month
         self.items = items
@@ -204,13 +204,13 @@ struct LedgerRecurringCard: View {
 
     private var setupCard: some View {
         Card(spacing: 4) {
-            CardHeader(title: "반복 내역")
+            CardHeader(title: RecurringRule.groupName)
             EmptyStateView(
                 symbol: "repeat",
                 title: "매달 나가는 돈을 등록해 보세요",
                 message: "구독료나 통신비를 등록해 두면 날짜에 맞춰 자동으로 기록해 드려요",
                 isCompact: true,
-                actionTitle: "반복 내역 추가"
+                actionTitle: TransactionKind.expense.fixedName + " 추가"
             ) {
                 router.present(.recurring(.create(kind: .expense)))
             }
@@ -223,7 +223,7 @@ struct LedgerRecurringCard: View {
         let summary = LedgerRecurringSummary(items: items)
         let visible = showsAll ? items : Array(items.prefix(visibleLimit))
         return Card(spacing: 0) {
-            CardHeader(title: "반복 내역", subtitle: summary.subtitle, actionTitle: "관리", action: onManage)
+            CardHeader(title: RecurringRule.groupName, subtitle: summary.subtitle, actionTitle: "관리", action: onManage)
             if summary.expenseTotal > 0 {
                 progressSection(summary)
                     .padding(.top, 14)
@@ -358,7 +358,7 @@ struct LedgerRecurringCard: View {
         Button {
             router.present(.recurring(.edit(id: item.ruleID)))
         } label: {
-            Label("반복 설정 보기", systemImage: "repeat")
+            Label(item.kind.fixedName + " 보기", systemImage: "repeat")
         }
         switch item.status {
         case .recorded, .due, .upcoming:

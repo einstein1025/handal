@@ -230,7 +230,7 @@ final class AppStore {
             }
     }
 
-    /// 그 달에 반영되는 반복 규칙 금액 합계 (관리 화면 "매달 고정 지출")
+    /// 그 달에 반영되는 고정 지출·수입 금액 합계 (설정 화면 "매달 고정 지출")
     func monthlyRecurringTotal(kind: TransactionKind, in month: MonthKey? = nil) -> Won {
         RecurringEngine.monthlyAmount(of: data.recurringRules, kind: kind, in: month ?? currentMonth)
     }
@@ -462,7 +462,7 @@ final class AppStore {
         }
     }
 
-    /// "매달 반복"으로 저장: 규칙을 만들고 내역을 그 규칙의 첫 달 기록으로 연결해 한 번에 저장한다.
+    /// "고정 지출로 등록"(수입이면 "고정 수입으로 등록")을 켜고 저장: 규칙을 만들고 내역을 그 규칙의 첫 달 기록으로 연결해 한 번에 저장한다.
     func save(_ transaction: TransactionRecord, creatingRule rule: RecurringRule) {
         var newRule = sanitized(rule)
         var record = sanitized(transaction)
@@ -887,7 +887,7 @@ final class AppStore {
             }
         }
         commit(copy, materialize: false)
-        showToast("반복 내역을 삭제했어요", systemImage: "trash", undo: { [weak self] in
+        showToast(removedRule.kind.fixedName + "을 삭제했어요", systemImage: "trash", undo: { [weak self] in
             self?.restoreRule(removedRule, linkedTransactions: linked)
         })
     }

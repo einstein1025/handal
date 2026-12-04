@@ -141,7 +141,7 @@ struct ShellOnboardingWelcomePage: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(SoftPressButtonStyle())
-            .accessibilityHint("예시 내역과 일정을 넣고 바로 시작해요. 관리 탭에서 지울 수 있어요.")
+            .accessibilityHint("예시 내역과 일정을 넣고 바로 시작해요. 설정 탭에서 지울 수 있어요.")
         }
         .padding(.horizontal, 24)
         .padding(.top, 12)

@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// - 새로 기록: 위쪽 지출/수입 선택, 금액 키패드가 바로 열린다.
 /// - 수정: 복사해서 새로 기록, (할부) 남은 할부 한 번에 갚기, 삭제.
-/// - 반복 내역에서 자동으로 기록된 건은 안내와 "반복 설정 보기"를 보여 준다.
+/// - 고정 지출·수입으로 자동 기록된 건은 안내와 "고정 지출 보기"(수입이면 "고정 수입 보기")를 보여 준다.
 struct TransactionEditorView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -258,10 +258,10 @@ struct TransactionEditorView: View {
         if let rule = linkedRule {
             // 회색 바탕 위라 neutral(회색) 상자는 라이트 모드에서 보이지 않는다 → accent
             NoticeCallout(
-                "반복 내역에서 자동으로 기록됐어요. 여기서 고치면 이번 기록만 바뀌어요",
+                rule.kind.fixedNameWithRo + " 자동 기록됐어요. 여기서 고치면 이번 기록만 바뀌어요",
                 systemImage: "repeat",
                 tone: .accent,
-                actionTitle: "반복 설정 보기"
+                actionTitle: rule.kind.fixedName + " 보기"
             ) {
                 hideKeypad()
                 nestedSheet = .recurring(.edit(id: rule.id))
@@ -369,7 +369,7 @@ struct TransactionEditorView: View {
                 }
                 if canRepeat {
                     InsetHairline()
-                    EditorToggleRow(title: "매달 반복", caption: repeatCaption, isOn: repeatBinding)
+                    EditorToggleRow(title: draft.kind.fixedNameWithRo + " 등록", caption: repeatCaption, isOn: repeatBinding)
                 }
                 InsetHairline()
                 memoField
@@ -461,7 +461,12 @@ struct TransactionEditorView: View {
             let base = "매달 " + String(day) + "일에 자동으로 기록돼요"
             return day >= 29 ? base + ". 짧은 달엔 말일에 기록해요" : base
         }
-        return "구독료·월세처럼 매달 나가는 돈이면 켜 두세요"
+        switch draft.kind {
+        case .expense:
+            return "구독료·월세처럼 매달 나가는 돈이면 켜 두세요"
+        case .income:
+            return "월급·용돈처럼 매달 들어오는 돈이면 켜 두세요"
+        }
     }
 
     private var repeatBinding: Binding<Bool> {
@@ -566,8 +571,9 @@ struct TransactionEditorView: View {
     }
 
     private var deleteMessage: String {
-        if linkedRule != nil {
-            return "반복 내역의 이번 회차만 삭제해요. 다른 달 기록과 반복 설정은 그대로예요"
+        if let rule = linkedRule {
+            let name = rule.kind.fixedName
+            return name + "의 이번 회차만 삭제해요. 다른 달 기록과 " + name + " 설정은 그대로예요"
         }
         if originalRecord?.isInstallment == true {
             return "할부 전체 회차가 함께 삭제돼요. 삭제한 뒤 바로 되돌릴 수 있어요"

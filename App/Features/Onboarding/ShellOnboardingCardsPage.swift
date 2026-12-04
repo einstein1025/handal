@@ -163,7 +163,7 @@ struct ShellOnboardingCardsPage: View {
 
     private var shelfHint: some View {
         Text(drafts.isEmpty
-             ? "등록하지 않아도 괜찮아요. 관리 탭에서 언제든 추가할 수 있어요."
+             ? "등록하지 않아도 괜찮아요. 설정 탭에서 언제든 추가할 수 있어요."
              : "카드를 누르면 신용카드·체크카드를 바꿀 수 있어요")
             .font(.footnote)
             .foregroundStyle(Theme.textTertiary)

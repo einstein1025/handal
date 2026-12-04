@@ -16,9 +16,9 @@ struct PlannedNotification: Hashable, Sendable {
 
 /// 어떤 알림을 언제 보낼지 계산한다 (UserNotifications 없이 테스트할 수 있다).
 /// - 일정 알림: 앞으로 90일 안의 회차 (`EventAlert.fireDate`) (`settings.sendsEventAlerts` 일 때만)
-/// - 반복 내역 알림: `remindDayBefore` 규칙의 예정일 전날 오후 8시 ("내일 넷플릭스 17,000원이 나가요")
+/// - 고정 지출·수입 알림: `remindDayBefore` 규칙의 예정일 전날 오후 8시 ("내일 넷플릭스 17,000원이 나가요")
 ///   (`settings.sendsRecurringReminders` 일 때만)
-/// - 관리 > 알림의 "알림 받기"를 끄면 아무것도 예약하지 않는다.
+/// - 설정 탭 > 알림의 "알림 받기"를 끄면 아무것도 예약하지 않는다.
 /// - 빠른 순으로 최대 60개
 enum NotificationPlanner {
     static let identifierPrefix = "handal."
@@ -83,7 +83,7 @@ enum NotificationPlanner {
                     let amount: Won
                     if let record = recorded["\(rule.id.uuidString)|\(month.description)"] {
                         // 이미 기록된 회차는 날짜가 오늘 뒤인 내역만 그 날짜 전날 알린다
-                        // (예: 25일 월급을 미리 적고 '매달 반복'을 켠 달)
+                        // (예: 25일 월급을 미리 적고 '고정 수입으로 등록'을 켠 달)
                         let recordDay = DayKey(date: record.date, calendar: calendar)
                         guard recordDay > todayKey else { continue }
                         dueDay = recordDay

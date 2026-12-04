@@ -12,7 +12,7 @@ enum AppTab: String, Hashable, CaseIterable, Identifiable {
         switch self {
         case .calendar: return "캘린더"
         case .ledger: return "가계부"
-        case .manage: return "관리"
+        case .manage: return "설정"
         }
     }
 

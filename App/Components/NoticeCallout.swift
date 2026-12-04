@@ -13,8 +13,8 @@ import SwiftUI
 ///
 /// 글자는 항상 기본 글자색이라 어떤 tone 이든 잘 읽힌다.
 ///
-///     NoticeCallout("반복 내역에서 자동으로 기록됐어요", systemImage: "repeat",
-///                   actionTitle: "반복 설정 보기") { openRule() }
+///     NoticeCallout("고정 지출로 자동 기록됐어요", systemImage: "repeat",
+///                   actionTitle: "고정 지출 보기") { openRule() }
 ///     NoticeCallout("끝전은 1회차에 더해요", tone: .neutral)
 ///     NoticeCallout("이번 달 예산을 32,000원 넘었어요", systemImage: "exclamationmark.triangle.fill", tone: .danger)
 struct NoticeCallout: View {

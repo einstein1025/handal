@@ -557,12 +557,12 @@ struct EventEditorView: View {
 
     private var alertCaption: String? {
         guard draft.alert != .none else { return nil }
-        // 관리 탭에서 알림을 꺼 두었으면 알림은 저장되지만 오지 않는다
+        // 설정 탭에서 알림을 꺼 두었으면 알림은 저장되지만 오지 않는다
         if !store.settings.notificationsEnabled {
-            return "관리 > 알림에서 알림 받기를 꺼 두어서 알림이 오지 않아요"
+            return "설정 탭 > 알림에서 알림 받기를 꺼 두어서 알림이 오지 않아요"
         }
         if !store.settings.eventAlertsEnabled {
-            return "관리 > 알림에서 일정 알림을 꺼 두어서 알림이 오지 않아요"
+            return "설정 탭 > 알림에서 일정 알림을 꺼 두어서 알림이 오지 않아요"
         }
         let start = draft.isAllDay ? store.calendar.startOfDay(for: draft.start) : draft.start
         guard let fire = draft.alert.fireDate(forOccurrenceStart: start, isAllDay: draft.isAllDay, calendar: store.calendar),

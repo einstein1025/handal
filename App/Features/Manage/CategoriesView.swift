@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 카테고리 관리 (관리 → 카테고리).
+/// 카테고리 관리 (설정 → 카테고리).
 /// 지출/수입을 고르고, 카테고리마다 이번 달에 쓴(들어온) 금액을 보여 준다.
 /// 순서 편집, 추가·수정은 CategoryEditorView 시트, 밀어서 보관·삭제, 보관함 구역.
 /// 기록에 쓴 카테고리는 지울 수 없으므로 이유를 알려 주고 보관하기를 권한다.
@@ -373,9 +373,9 @@ private enum ManageCategoryNotice: Identifiable {
     var message: String {
         switch self {
         case .inUse:
-            return "이 카테고리로 기록한 내역이나 반복 내역이 있어요. 보관함으로 옮기면 새로 기록할 때만 숨기고, 지난 내역은 그대로 남겨요."
+            return "이 카테고리로 기록한 내역이나 고정 지출·수입이 있어요. 보관함으로 옮기면 새로 기록할 때만 숨기고, 지난 내역은 그대로 남겨요."
         case .archivedInUse:
-            return "이 카테고리로 기록한 내역이나 반복 내역이 있어서 보관함에 남겨 둘게요."
+            return "이 카테고리로 기록한 내역이나 고정 지출·수입이 있어서 보관함에 남겨 둘게요."
         case .lastOne(let kind):
             return kind.displayName + " 카테고리가 이것 하나뿐이라 보관하거나 지울 수 없어요. 새 카테고리를 먼저 추가해 주세요."
         }

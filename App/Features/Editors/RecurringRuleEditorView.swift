@@ -84,7 +84,7 @@ struct RecurringRuleEditorView: View {
     @ViewBuilder
     private var principalTitle: some View {
         if isEditMode || isRecordMissing {
-            Text(isRecordMissing ? "반복 내역" : "반복 내역 수정")
+            Text(isRecordMissing ? RecurringRule.groupName : draft.kind.fixedName + " 수정")
                 .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
@@ -116,8 +116,8 @@ struct RecurringRuleEditorView: View {
         if isRecordMissing {
             EmptyStateView(
                 symbol: "repeat",
-                title: "반복 내역을 찾을 수 없어요",
-                message: "이미 삭제된 반복 내역이에요",
+                title: RecurringRule.groupName + "을 찾을 수 없어요",
+                message: "이미 삭제된 항목이에요",
                 actionTitle: "닫기"
             ) {
                 dismiss()
@@ -517,7 +517,7 @@ struct RecurringRuleEditorView: View {
                 EditorToggleRow(
                     title: "하루 전 알림",
                     caption: reminderCaption,
-                    // 이 규칙의 알림을 켰는데 관리 탭에서 꺼 두었을 때만 주의 색
+                    // 이 규칙의 알림을 켰는데 설정 탭에서 꺼 두었을 때만 주의 색
                     captionColor: draft.remindDayBefore && !store.settings.sendsRecurringReminders ? Theme.warningText : Theme.textSecondary,
                     isOn: toggleBinding(\.remindDayBefore)
                 )
@@ -553,10 +553,10 @@ struct RecurringRuleEditorView: View {
 
     private var reminderCaption: String {
         if draft.remindDayBefore && !store.settings.notificationsEnabled {
-            return "관리 > 알림에서 알림 받기를 꺼 두어서 알림이 오지 않아요"
+            return "설정 탭 > 알림에서 알림 받기를 꺼 두어서 알림이 오지 않아요"
         }
         if draft.remindDayBefore && !store.settings.recurringRemindersEnabled {
-            return "관리 > 알림에서 반복 결제 전날 알림을 꺼 두어서 알림이 오지 않아요"
+            return "설정 탭 > 알림에서 " + RecurringRule.groupName + " 알림을 꺼 두어서 알림이 오지 않아요"
         }
         // 알림은 NotificationPlanner 가 예정일 전날 reminderHour(오후 8시)에 보낸다
         let verb = draft.kind == .expense ? "나가기" : "들어오기"
@@ -582,19 +582,19 @@ struct RecurringRuleEditorView: View {
 
     private var deleteCard: some View {
         Card(padding: 8, spacing: 0) {
-            EditorActionRow(title: "반복 내역 삭제", systemImage: "trash", tint: Theme.danger) {
+            EditorActionRow(title: draft.kind.fixedName + " 삭제", systemImage: "trash", tint: Theme.danger) {
                 hideKeypad()
                 focusedField = nil
                 Haptics.warning()
                 isConfirmingDelete = true
             }
         }
-        .confirmationDialog("반복 내역을 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+        .confirmationDialog(draft.kind.fixedName + "을 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             if linkedCount > 0 {
                 Button("기록된 내역도 삭제", role: .destructive) {
                     delete(removeRecorded: true)
                 }
-                Button("반복만 삭제", role: .destructive) {
+                Button(draft.kind.fixedName + "만 삭제", role: .destructive) {
                     delete(removeRecorded: false)
                 }
             } else {
@@ -613,7 +613,9 @@ struct RecurringRuleEditorView: View {
         guard count > 0 else {
             return "삭제한 뒤 바로 되돌릴 수 있어요"
         }
-        return "이 반복으로 기록된 내역이 " + String(count) + "건 있어요. '반복만 삭제'를 고르면 그 내역은 일반 내역으로 남아요"
+        let name = draft.kind.fixedName
+        return "이 " + draft.kind.fixedNameWithRo + " 기록된 내역이 " + String(count) + "건 있어요. '" + name
+            + "만 삭제'를 고르면 그 내역은 일반 내역으로 남아요"
     }
 
     // MARK: - Bottom bar
@@ -631,7 +633,7 @@ struct RecurringRuleEditorView: View {
             )
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else if draft.amount > 0 {
-            EditorSaveBar(title: isEditMode ? "저장" : "반복 내역 추가", isEnabled: true, action: save)
+            EditorSaveBar(title: isEditMode ? "저장" : draft.kind.fixedName + " 추가", isEnabled: true, action: save)
                 .transition(.opacity)
         } else {
             // 비활성 버튼 대신 다음 할 일을 알려 주는 보조 버튼
@@ -755,7 +757,7 @@ struct RecurringRuleEditorView: View {
         isClosing = true
         store.save(rule)
         Haptics.success()
-        store.showToast(isEditMode ? "저장했어요" : "반복 내역을 추가했어요", systemImage: "checkmark.circle.fill")
+        store.showToast(isEditMode ? "저장했어요" : rule.kind.fixedName + "을 추가했어요", systemImage: "checkmark.circle.fill")
         dismiss()
     }
 

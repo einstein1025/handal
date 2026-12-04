@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// 관리 화면의 "데이터" 구역: 백업 내보내기 / 불러오기, 예시 데이터 넣기, 모든 데이터 지우기.
+/// 설정 화면의 "데이터" 구역: 백업 내보내기 / 불러오기, 예시 데이터 넣기, 모든 데이터 지우기.
 /// 데이터를 바꾸는 동작은 잃을 데이터가 있을 때만 한 번 더 묻고, 바꾼 뒤에는 store 가 "되돌리기" 토스트를 띄운다.
 ///
 /// - 내보내기: 백업 파일을 만들어 공유 시트로 (파일 앱 저장, AirDrop 등). 마지막으로 내보낸 날을 줄에 보여 준다.
@@ -45,7 +45,7 @@ struct ManageDataSection: View {
         let transactionCount = store.data.transactions.count
         let eventCount = store.data.events.count
         return "지금 내역 " + WonFormat.number(transactionCount) + "건, 일정 " + WonFormat.number(eventCount)
-            + "개가 저장돼 있어요. 백업 파일에는 카드·반복 내역·설정까지 모두 들어 있어서 새 기기로 옮길 때 쓸 수 있어요."
+            + "개가 저장돼 있어요. 백업 파일에는 카드, 고정 지출·수입, 설정까지 모두 들어 있어서 새 기기로 옮길 때 쓸 수 있어요."
     }
 
     /// 바꾸면 사라질 데이터가 있는지 (없으면 확인 없이 바로 진행한다)
@@ -165,7 +165,7 @@ struct ManageDataSection: View {
             }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("내역, 일정, 카드, 반복 내역, 예산이 모두 지워지고 설정도 처음으로 돌아가요. 지우기 전에 백업해 두면 안심이에요.")
+            Text("내역, 일정, 카드, 고정 지출·수입, 예산이 모두 지워지고 설정도 처음으로 돌아가요. 지우기 전에 백업해 두면 안심이에요.")
         }
         .alert("정말 모두 지울까요?", isPresented: $showsEraseFinal) {
             Button("모두 지우기", role: .destructive) {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// 어떤 달에 반복 내역 하나가 어떤 상태인지 (가계부 "반복 내역" 카드, 관리 화면용)
+/// 어떤 달에 고정 지출·수입 하나가 어떤 상태인지 (가계부 "고정 지출·수입" 카드, 설정 화면용)
 struct RecurringMonthItem: Identifiable, Hashable, Sendable {
     enum Status: String, Hashable, Sendable {
         /// 내역으로 기록됨
@@ -238,7 +238,7 @@ enum RecurringEngine {
         return items
     }
 
-    /// 그 달에 반영되는 규칙들의 금액 합계 (관리 화면의 "매달 고정 지출 합계" 등)
+    /// 그 달에 반영되는 규칙들의 금액 합계 (설정 화면의 "매달 고정 지출 합계" 등)
     static func monthlyAmount(of rules: [RecurringRule], kind: TransactionKind, in month: MonthKey) -> Won {
         rules
             .filter { $0.kind == kind && isScheduled($0, in: month) }

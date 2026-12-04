@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 결제수단 관리 (관리 → 결제수단).
+/// 결제수단 관리 (설정 → 결제수단).
 /// 신용카드 / 체크카드 / 현금 / 보관함 구역. 카드마다 이번 달 쓴 돈과 실적 진행을 보여 준다.
 /// 순서 편집(종류 안에서), 추가·수정은 PaymentMethodEditorView 시트, 밀어서 보관·삭제.
 /// 기록에 쓴 카드는 지울 수 없으므로 이유를 알려 주고 보관함으로 옮기기를 권한다.
@@ -292,9 +292,9 @@ struct PaymentMethodsView: View {
 
     private func inUseMessage(for method: PaymentMethod) -> String {
         if method.isArchived {
-            return "이 카드로 기록한 내역이나 반복 내역이 있어서 보관함에 남겨 둘게요."
+            return "이 카드로 기록한 내역이나 고정 지출·수입이 있어서 보관함에 남겨 둘게요."
         }
-        return "이 카드로 기록한 내역이나 반복 내역이 있어요. 보관함으로 옮기면 새로 기록할 때만 숨기고, 지난 내역은 그대로 남겨요."
+        return "이 카드로 기록한 내역이나 고정 지출·수입이 있어요. 보관함으로 옮기면 새로 기록할 때만 숨기고, 지난 내역은 그대로 남겨요."
     }
 
     // MARK: - Dialog bindings

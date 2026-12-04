@@ -49,7 +49,7 @@ final class RecheckFixTests: XCTestCase {
         let now = TestDates.date(2026, 12, 5, 12)
         var rule = TestFactory.rule(kind: .income, title: "월급", amount: 3_000_000, day: 25, start: december)
         rule.remindDayBefore = true
-        // 25일 월급을 이번 달은 오늘부터 10일 뒤(15일)로 미리 적고 '매달 반복'을 켰다
+        // 25일 월급을 이번 달은 오늘부터 10일 뒤(15일)로 미리 적고 '고정 수입으로 등록'을 켰다
         let record = linked(
             TestFactory.income(3_200_000, on: TestDates.date(2026, 12, 15), title: "월급"),
             to: rule,

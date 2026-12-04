@@ -161,7 +161,8 @@ extension TransactionRecord: Codable {
 
 // MARK: - RecurringRule
 
-/// 매달 반복되는 지출/수입 (고정지출: 구독료·통신비, 고정수입: 월급·용돈).
+/// 매달 반복되는 지출/수입 (고정 지출: 구독료·통신비, 고정 수입: 월급·용돈).
+/// 화면에서는 둘을 함께 "고정 지출·수입"(`groupName`), 하나만 말할 때는 `kind.fixedName` 으로 부른다.
 struct RecurringRule: Identifiable, Hashable, Sendable {
     var id: UUID = UUID()
     var kind: TransactionKind
@@ -183,6 +184,9 @@ struct RecurringRule: Identifiable, Hashable, Sendable {
     var remindDayBefore: Bool = true
     var note: String = ""
     var createdAt: Date = Date()
+
+    /// 화면에서 지출·수입을 함께 부르는 이름 (하나만 말할 때는 `kind.fixedName`)
+    static let groupName = "고정 지출·수입"
 }
 
 extension RecurringRule: Codable {

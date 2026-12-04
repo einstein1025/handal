@@ -99,7 +99,7 @@ struct LedgerHeroCard: View {
         }
         let text = ledger.month == store.currentMonth.next
             ? "다음 달에 이미 잡힌 지출이에요"
-            : "반복 내역과 할부로 미리 잡힌 지출이에요"
+            : "고정 지출과 할부로 미리 잡힌 지출이에요"
         return LedgerComparisonLine(text: text, symbol: "calendar.badge.clock")
     }
 

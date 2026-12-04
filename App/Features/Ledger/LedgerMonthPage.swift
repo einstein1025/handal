@@ -15,7 +15,7 @@ struct LedgerMonthPage: View {
     ///   - month: 보여 줄 달
     ///   - historyFilter: 내역 필터 (달을 바꿔도 유지)
     ///   - onEditBudget: 예산 카드의 "예산 정하기"/"수정"
-    ///   - onNavigate: 카드 안 링크로 상세 화면을 밀어 넣을 때 (반복 내역 "관리" 등)
+    ///   - onNavigate: 카드 안 링크로 상세 화면을 밀어 넣을 때 (고정 지출·수입 "관리" 등)
     init(
         month: MonthKey,
         historyFilter: Binding<LedgerHistoryFilter>,
@@ -82,8 +82,8 @@ struct LedgerMonthPage: View {
             actionTitle = monthName + "에 기록하기"
         case .future:
             title = monthName + "에 잡힌 지출이 아직 없어요"
-            message = "구독료나 통신비를 반복 내역으로 등록하면 여기에 미리 보여 드려요"
-            actionTitle = "반복 내역 추가하기"
+            message = "구독료나 통신비를 고정 지출로 등록하면 여기에 미리 보여 드려요"
+            actionTitle = "고정 지출 추가하기"
         }
         return Card {
             EmptyStateView(

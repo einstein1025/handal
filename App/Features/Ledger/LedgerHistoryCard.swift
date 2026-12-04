@@ -223,7 +223,7 @@ struct LedgerEntryList: View {
                 Button {
                     router.present(.recurring(.edit(id: ruleID)))
                 } label: {
-                    Label("반복 설정 보기", systemImage: "repeat")
+                    Label(entry.kind.fixedName + " 보기", systemImage: "repeat")
                 }
             }
             dayButton(for: entry)
@@ -234,11 +234,11 @@ struct LedgerEntryList: View {
                 Label("삭제", systemImage: "trash")
             }
         } else if let ruleID = entry.recurringRuleID {
-            // 아직 기록되지 않은 반복 항목: 규칙 편집, 이 달만 건너뛰기
+            // 아직 기록되지 않은 고정 지출·수입: 규칙 편집, 이 달만 건너뛰기
             Button {
                 router.present(.recurring(.edit(id: ruleID)))
             } label: {
-                Label("반복 설정 보기", systemImage: "repeat")
+                Label(entry.kind.fixedName + " 보기", systemImage: "repeat")
             }
             dayButton(for: entry)
             Button {

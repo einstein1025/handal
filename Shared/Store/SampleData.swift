@@ -1,6 +1,6 @@
 import Foundation
 
-/// 예시 데이터. 온보딩의 "예시 데이터로 둘러볼게요", 관리 > 예시 데이터 넣기, SwiftUI 미리보기, 위젯 placeholder 에서 쓴다.
+/// 예시 데이터. 온보딩의 "예시 데이터로 둘러볼게요", 설정 > 예시 데이터 넣기, SwiftUI 미리보기, 위젯 placeholder 에서 쓴다.
 /// 모든 날짜는 now 기준이며, 직접 기록한 내역은 오늘 이후 날짜가 없다.
 enum SampleData {
     static func make(now: Date = Date(), calendar: Calendar = .app) -> AppData {

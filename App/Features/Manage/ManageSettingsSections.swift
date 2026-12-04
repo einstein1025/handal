@@ -4,9 +4,9 @@ import UserNotifications
 
 // MARK: - 알림
 
-/// 관리 화면의 "알림" 구역.
+/// 설정 화면의 "알림" 구역.
 /// - 알림 받기: 전체 스위치. 끄면 아래 알림이 모두 멈추고, 다시 켜면 각 설정대로 돌아온다.
-/// - 일정 알림 (+ 새 일정 기본 알림), 반복 결제 전날 알림, 예산 알림(앱 안 토스트)을 따로 켜고 끈다.
+/// - 일정 알림 (+ 새 일정 기본 알림), 고정 지출·수입 알림(전날), 예산 알림(앱 안 토스트)을 따로 켜고 끈다.
 /// 기기 알림이 필요한 옵션을 켜면 권한을 묻고, 꺼져 있으면 설정 앱으로 가는 안내를 보여 준다.
 struct ManageNotificationSection: View {
     @Environment(AppStore.self) private var store
@@ -31,7 +31,7 @@ struct ManageNotificationSection: View {
                     eventDefaultAlertPicker
                 }
                 Toggle(isOn: recurringReminderBinding) {
-                    ManageRowLabel("반복 결제 전날 알림", symbol: "clock.fill", palette: .purple)
+                    ManageRowLabel(RecurringRule.groupName + " 알림", symbol: "clock.fill", palette: .purple)
                 }
                 Toggle(isOn: budgetAlertBinding) {
                     ManageRowLabel("예산 알림", symbol: "chart.pie.fill", palette: .blue)
@@ -60,7 +60,7 @@ struct ManageNotificationSection: View {
             sentences.append("일정 알림을 꺼 두면 일정에 정해 둔 알림은 남겨 두고 보내지만 않아요.")
         }
         if settings.recurringRemindersEnabled {
-            sentences.append("반복 결제 알림은 전날 저녁 8시에 보내 드려요.")
+            sentences.append(RecurringRule.groupName + " 알림은 나가거나 들어오기 전날 저녁 8시에 보내 드려요.")
         }
         if settings.budgetAlertsEnabled {
             sentences.append("예산 알림은 이번 달 지출이 예산의 80%와 100%에 닿으면 앱에서 알려 드려요.")
@@ -213,7 +213,7 @@ struct ManageNotificationSection: View {
 
 // MARK: - 보안
 
-/// 관리 화면의 "보안" 구역: Face ID(또는 Touch ID·암호) 잠금, 위젯에서 금액 숨기기.
+/// 설정 화면의 "보안" 구역: Face ID(또는 Touch ID·암호) 잠금, 위젯에서 금액 숨기기.
 /// 잠금을 켤 때는 먼저 인증하고, 실패하면 스위치가 원래대로 돌아간다.
 struct ManageSecuritySection: View {
     @Environment(AppStore.self) private var store

@@ -52,7 +52,7 @@ struct Card<Content: View>: View {
 /// - VoiceOver 에서 제목은 머리글로 읽힌다.
 ///
 ///     CardHeader(title: "예산", trailingText: "65%")
-///     CardHeader(title: "반복 내역", subtitle: "이번 달 6건", actionTitle: "관리") { openRules() }
+///     CardHeader(title: "고정 지출·수입", subtitle: "이번 달 6건", actionTitle: "관리") { openRules() }
 struct CardHeader: View {
     private let title: String
     private let subtitle: String?

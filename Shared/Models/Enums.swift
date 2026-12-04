@@ -39,6 +39,19 @@ enum TransactionKind: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// 매달 같은 날 자동으로 기록되는 항목(RecurringRule)의 이름: "고정 지출" / "고정 수입"
+    var fixedName: String {
+        "고정 " + displayName
+    }
+
+    /// "고정 지출로" / "고정 수입으로" ('지출'은 받침이 ㄹ이라 '로', '수입'은 '으로')
+    var fixedNameWithRo: String {
+        switch self {
+        case .expense: return fixedName + "로"
+        case .income: return fixedName + "으로"
+        }
+    }
+
     /// 목록에서 금액 앞에 붙는 부호
     var sign: String {
         switch self {

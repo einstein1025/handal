@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - TagLabel
 
-/// 작은 캡슐 태그 ("할부 1/3", "반복", "예정", "보관됨", "신용").
+/// 작은 캡슐 태그 ("할부 1/3", "고정", "예정", "보관됨", "신용").
 /// 절대 잘리거나 줄바꿈되지 않는다 (`fixedSize`). 옆의 제목이 먼저 줄어든다.
 ///
 /// 글자가 12pt 로 작으므로 색 글자는 `palette:` 버전을 먼저 쓴다 (옅은 배경 위 4.5:1 이상 보장).
@@ -11,7 +11,7 @@ import SwiftUI
 ///     TagLabel("보관됨")                        // 회색
 ///     TagLabel("오늘", palette: .blue)          // 옅은 파랑 + 진한 파란 글자
 ///     TagLabel("신용", palette: method.color)   // 그 색의 옅은 배경
-///     TagLabel("반복", systemImage: "repeat")   // 작은 아이콘이 붙은 태그
+///     TagLabel("고정", systemImage: "repeat")   // 작은 아이콘이 붙은 태그
 struct TagLabel: View {
     private let text: String
     private let foreground: Color

@@ -184,7 +184,7 @@ jobs:
           root = sys.argv[1]
           titles = [
               ("calendar", "캘린더"), ("day", "날짜 상세"), ("ledger", "가계부"), ("search", "검색"),
-              ("expense", "지출 기록"), ("event", "일정 추가"), ("manage", "관리"), ("budget", "예산 설정"),
+              ("expense", "지출 기록"), ("event", "일정 추가"), ("manage", "설정"), ("budget", "예산 설정"),
               ("payments", "결제수단"), ("recurring", "고정 지출·수입"), ("categories", "카테고리"),
               ("onboarding", "첫 실행 안내"),
           ]
@@ -196,7 +196,7 @@ jobs:
               f"- 커밋 `{sha}` · {kst:%Y-%m-%d %H:%M} (한국 시간)",
               f"- {os.environ.get('DEVICE', 'iPhone')} 시뮬레이터 (iOS {os.environ.get('IOS', '')}), 예시 데이터",
               "- 위젯은 홈 화면에 직접 추가해야 해서 여기에는 없어요.",
-              "- 시뮬레이터라서 관리 > 정보의 **위젯 연결**은 '연결 안 됨'으로 보여요. 아이폰에 설치하면 '연결됨'이 정상이에요.",
+              "- 시뮬레이터라서 설정 탭 > 정보의 **위젯 연결**은 '연결 안 됨'으로 보여요. 아이폰에 설치하면 '연결됨'이 정상이에요.",
               "",
           ]
           def pages(folder, scene):

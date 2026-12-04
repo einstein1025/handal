@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 반복 내역 관리 (관리 → 반복 내역).
-/// 맨 위에 이번 달 아직 남은 반복 내역(나갈 돈 / 들어올 돈)과 다음 반복 한 줄,
+/// 고정 지출·수입 관리 (설정 → 고정 지출·수입).
+/// 맨 위에 이번 달 아직 남은 고정 지출·수입(나갈 돈 / 들어올 돈)과 다음 예정 한 줄,
 /// 그 아래 고정 지출 / 고정 수입 구역 (머리글에 이번 달 합계), 규칙마다 날짜·결제수단·금액·다음 예정일.
 /// 일시 정지한 규칙과 끝난 규칙은 흐리게 + 태그. 밀어서 일시정지/재개·삭제, 길게 눌러 이번 달 건너뛰기.
 struct RecurringRulesView: View {
@@ -9,6 +9,8 @@ struct RecurringRulesView: View {
     @Environment(AppRouter.self) private var router
 
     @State private var deleteCandidate: RecurringRule? = nil
+    /// 삭제 확인 창 제목에 쓰는 종류 (창이 닫히는 동안 제목이 바뀌지 않게 따로 둔다)
+    @State private var deleteKind: TransactionKind = .expense
 
     var body: some View {
         List {
@@ -27,7 +29,7 @@ struct RecurringRulesView: View {
         .scrollContentBackground(.hidden)
         .background(Theme.background)
         .tint(Theme.accent)
-        .navigationTitle("반복 내역")
+        .navigationTitle(RecurringRule.groupName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -38,7 +40,7 @@ struct RecurringRulesView: View {
             deleteCandidate = nil
         }
         .confirmationDialog(
-            "반복 내역을 삭제할까요?",
+            deleteKind.fixedName + "을 삭제할까요?",
             isPresented: deleteDialogBinding,
             titleVisibility: .visible,
             presenting: deleteCandidate
@@ -67,7 +69,7 @@ struct RecurringRulesView: View {
             Image(systemName: "plus")
         }
         .menuOrder(.fixed)
-        .accessibilityLabel("반복 내역 추가")
+        .accessibilityLabel(RecurringRule.groupName + " 추가")
     }
 
     // MARK: - Sections
@@ -76,7 +78,7 @@ struct RecurringRulesView: View {
         Section {
             EmptyStateView(
                 symbol: "repeat",
-                title: "아직 반복 내역이 없어요",
+                title: "아직 " + RecurringRule.groupName + "이 없어요",
                 message: "넷플릭스, 통신비, 월급처럼 매달 나가고 들어오는 돈을 등록하면 날짜에 맞춰 자동으로 기록해 드려요",
                 isCompact: true
             )
@@ -96,7 +98,7 @@ struct RecurringRulesView: View {
         store.data.recurringRules.contains { $0.isActive }
     }
 
-    /// 이번 달에 아직 남은 반복 내역 합계 + 다음 반복 한 줄
+    /// 이번 달에 아직 남은 고정 지출·수입 합계 + 다음 예정 한 줄
     private var overviewSection: some View {
         let month = store.currentMonth
         let upcoming = store.recurringEntries(in: month).filter { $0.status == .upcoming }
@@ -281,9 +283,9 @@ struct RecurringRulesView: View {
         }
         Haptics.selection()
         if activate {
-            appStore.showToast(name + " 반복을 다시 시작했어요", systemImage: "play.circle.fill")
+            appStore.showToast(name + " 자동 기록을 다시 시작했어요", systemImage: "play.circle.fill")
         } else {
-            appStore.showToast(name + " 반복을 잠시 멈췄어요", systemImage: "pause.circle.fill")
+            appStore.showToast(name + " 자동 기록을 잠시 멈췄어요", systemImage: "pause.circle.fill")
         }
     }
 
@@ -301,6 +303,7 @@ struct RecurringRulesView: View {
 
     private func requestDelete(_ rule: RecurringRule) {
         Haptics.warning()
+        deleteKind = rule.kind
         deleteCandidate = rule
     }
 
@@ -314,7 +317,7 @@ struct RecurringRulesView: View {
             Button("기록된 내역도 삭제", role: .destructive) {
                 deleteRule(rule, removeRecorded: true)
             }
-            Button("반복만 삭제") {
+            Button(rule.kind.fixedName + "만 삭제") {
                 deleteRule(rule, removeRecorded: false)
             }
         } else {
@@ -328,7 +331,8 @@ struct RecurringRulesView: View {
     private func deleteMessage(for rule: RecurringRule) -> String {
         let count = recordedCount(for: rule)
         if count > 0 {
-            return "지금까지 기록된 내역이 " + String(count) + "건 있어요. 반복만 삭제하면 기록된 내역은 가계부에 그대로 남아요."
+            return "지금까지 기록된 내역이 " + String(count) + "건 있어요. " + rule.kind.fixedName
+                + "만 삭제하면 기록된 내역은 가계부에 그대로 남아요."
         }
         return "아직 기록된 내역은 없어요. 삭제해도 잠깐 동안은 되돌릴 수 있어요."
     }
@@ -354,7 +358,7 @@ struct RecurringRulesView: View {
 
 // MARK: - Overview
 
-/// 맨 위 요약: "12월에 남은 반복 내역" + 나갈 돈 / 들어올 돈 타일 + 다음 반복 한 줄
+/// 맨 위 요약: "12월에 남은 고정 지출·수입" + 나갈 돈 / 들어올 돈 타일 + 다음 예정 한 줄
 private struct ManageRecurringOverview: View {
     struct Figure {
         /// 이번 달 아직 반영되지 않은(예정) 금액
@@ -372,7 +376,7 @@ private struct ManageRecurringOverview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(monthName + "에 남은 반복 내역")
+            Text(monthName + "에 남은 " + RecurringRule.groupName)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)

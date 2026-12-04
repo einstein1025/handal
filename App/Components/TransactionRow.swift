@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// 가계부 한 줄: 카테고리 아이콘, 제목, 설명("카페 · 국민카드 · 할부 1/3 · 반복"), 오른쪽 금액.
+/// 가계부 한 줄: 카테고리 아이콘, 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
 ///
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
 /// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(강조색). 예정이면 옅은 색 + "예정" 태그.
 /// - 제목은 두 줄까지 보인다. 더 길면 끝이 "…"로 줄어들고, 금액("-12,345,678원")은 늘 끝까지 보인다.
-/// - 설명은 "카페 · 국민카드" 부분이 먼저 줄어들고, "할부 1/3 · 반복"은 항상 보인다.
+/// - 설명은 "카페 · 국민카드" 부분이 먼저 줄어들고, "할부 1/3 · 고정"은 항상 보인다.
 /// - VoiceOver: "카페, 스타벅스, 4,500원 지출, 국민카드, 할부 1/3회차" 처럼 한 번에 읽는다.
 /// - 누르기·밀기 동작은 감싸는 쪽(Button + `RowPressButtonStyle`, List swipeActions)에서 붙인다.
 ///
@@ -89,7 +89,7 @@ struct TransactionRow: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    /// "카페 · 국민카드"(줄어듦) + " · 할부 1/3 · 반복"(항상 보임)
+    /// "카페 · 국민카드"(줄어듦) + " · 할부 1/3 · 고정"(항상 보임)
     private var subtitleLine: some View {
         HStack(spacing: 0) {
             if !detailText.isEmpty {
@@ -155,19 +155,19 @@ struct TransactionRow: View {
         return nil
     }
 
-    /// 설명 뒷부분 (항상 보이는 부분): 할부 회차 · 반복
+    /// 설명 뒷부분 (항상 보이는 부분): 할부 회차 · 고정 (고정 지출·수입으로 자동 기록된 건)
     private var badgeText: String {
         var pieces: [String] = []
         if let installmentText {
             pieces.append(installmentText)
         }
         if entry.origin == .recurring {
-            pieces.append("반복")
+            pieces.append("고정")
         }
         return pieces.joined(separator: " · ")
     }
 
-    /// "카페, 스타벅스, 4,500원 지출, 국민카드, 할부 1/3회차, 반복, 예정"
+    /// "카페, 스타벅스, 4,500원 지출, 국민카드, 할부 1/3회차, 고정 지출, 예정"
     private var accessibilityText: String {
         var parts: [String] = []
         if let name = categoryName, name != title {
@@ -185,7 +185,7 @@ struct TransactionRow: View {
             parts.append(entry.installmentRound != nil ? installmentText + "회차" : installmentText)
         }
         if entry.origin == .recurring {
-            parts.append("반복")
+            parts.append(entry.kind.fixedName)
         }
         if entry.isPending {
             parts.append("예정")

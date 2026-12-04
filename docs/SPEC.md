@@ -71,13 +71,13 @@ for the files you own. Then read the actual code of everything you depend on bef
   category breakdown (donut), payment-method breakdown (with card 실적 progress), active
   installments, recurring items (applied / upcoming), insights (no-spend days, biggest day,
   average), 6-month trend, full transaction list grouped by day. Month switcher ‹ › + swipe.
-- **Manage tab (관리)** — budget, payment methods (credit/debit/cash, custom names & colors,
+- **Manage tab (설정; code name `manage`)** — budget, payment methods (credit/debit/cash, custom names & colors,
   reorder, archive), recurring items (fixed expense & income), categories, display options,
   notifications, Face ID lock, widget privacy, backup/restore, sample data, erase.
 - **Add / edit** — + menu (지출 / 수입 / 일정): in the Calendar header (so it never covers date
   cells) and as a floating button on the Ledger tab; also the day sheet and the
   widget deep link. Transaction editor with Toss-like amount keypad, category grid,
-  payment chips, installment (credit card only, 무이자 default, fee optional), "매달 반복",
+  payment chips, installment (credit card only, 무이자 default, fee optional), "고정 지출로 등록" toggle,
   recent-entry suggestions. Event editor with all-day, color, repeat, alert, location, memo.
 - **Recurring items** — monthly rule (day 1–31, clamped to month end). Due items are
   automatically recorded as transactions; not-yet-due ones show as "예정". Missed months
@@ -350,7 +350,7 @@ Files:
     card-shaped colored rectangle with kind glyph; cash = banknote).
   - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
     — icon, title (fallback category name, then "지출"/"수입"), subtitle
-    ("카페 · 국민카드 · 할부 1/3" / "반복" / "예정" badge), right-aligned signed amount; pending =
+    ("카페 · 국민카드 · 할부 1/3" / "고정" / "예정" badge), right-aligned signed amount; pending =
     secondary colors; income amount in accent.
   - `EventRow(occurrence: EventOccurrence, day: DayKey?)` — color bar, title, time range
     ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.
@@ -365,7 +365,7 @@ Files:
   - `ColorSwatchPicker(selection: Binding<PaletteColor>)`, `SymbolPicker(selection: Binding<String>, tint:)`
     with a curated list of ~48 SF Symbols that exist on iOS 17 (verify names carefully).
   - `SettingsIcon(symbol:color:)` — Settings-app style rounded-square icon for list rows.
-  - `PendingBadge`, `TagLabel` (small capsule tag like "할부 1/3", "반복", "예정", "보관됨").
+  - `PendingBadge`, `TagLabel` (small capsule tag like "할부 1/3", "고정", "예정", "보관됨").
 
 ### 7.1 What F2 actually built (read the files for exact signatures)
 
@@ -468,7 +468,7 @@ Rules that make the pieces fit:
   `router.handle(url:)`; `scenePhase` active → `store.refreshNow()`; day change
   (`.NSCalendarDayChanged`) → `refreshNow()`. Sets notification delegate.
 - `RootView`: `TabView(selection:)` with `.tabItem` (iOS 17 API) — 캘린더 (`calendar`),
-  가계부 (`wonsign.circle` / `chart.pie`), 관리 (`gearshape`). Global `.sheet(item: $router.sheet)`
+  가계부 (`wonsign.circle` / `chart.pie`), 설정 (`gearshape`). Global `.sheet(item: $router.sheet)`
   presenting the editors / day sheet / search per `AppSheet`. Toast overlay (bottom, above tab
   bar). Privacy cover when `scenePhase != .active` and lock enabled (blurred logo screen).
   `LockScreenView` overlay when `store.isLocked`. Onboarding `fullScreenCover` when
@@ -551,7 +551,7 @@ Cards in order:
    `PaymentMethodDetailView(methodID:month:)`.
 6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress, "남은 금액
    239,332원 · 2027년 2월에 끝나요"; context menu "남은 할부 한 번에 갚기".
-7. **반복 내역**: applied vs upcoming this month, list of rules with day, amount, status
+7. **고정 지출·수입**: applied vs upcoming this month, list of rules with day, amount, status
    (기록됨 / 예정 / 건너뜀); "관리" link.
 8. **인사이트**: 2×2 metric tiles (무지출 데이, 가장 많이 쓴 날, 하루 평균, 가장 많이 쓴 카테고리).
 9. **최근 6개월**: bar chart expense vs income per month.
@@ -572,11 +572,12 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
   Installment section only for credit cards: chips 일시불 / 2 / 3 / 4 / 5 / 6 / 10 / 12 / 직접(stepper
   2–36), 무이자 toggle (default on), fee field when off; live schedule preview (first 3 rounds +
   "…" + last, with months, and "끝전은 1회차에 더해요"). Date (compact `DatePicker`, date only).
-  "매달 반복" toggle (create only) → on save also creates a `RecurringRule` (day = date's day,
+  "고정 지출로 등록" toggle ("고정 수입으로 등록" for income; create only; caption "매달 N일에 자동으로 기록돼요")
+  → on save also creates a `RecurringRule` (day = date's day,
   startMonth = date's month) and links the transaction (`recurringRuleID`, `recurringMonth`).
   Memo. Save button pinned at bottom (full width, accent, disabled look until amount > 0).
   Edit mode: delete (confirmation), "복사해서 새로 기록", for installment "남은 할부 한 번에 갚기",
-  for materialized recurring a note "반복 내역에서 자동으로 기록됐어요" + "반복 설정 보기".
+  for materialized recurring a note "고정 지출로 자동 기록됐어요" + "고정 지출 보기" (고정 수입으로 / 고정 수입 보기 for income).
   Saving: haptic success, dismiss, toast "저장했어요".
 - `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), color swatches,
   하루 종일 toggle, start/end `DatePicker`s (end auto-adjusts to keep duration; end ≥ start),
@@ -585,7 +586,7 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
 - `RecurringRuleEditorView(mode: RecurringEditorMode)` — kind (create only), title, amount,
   category, payment (expense), day of month picker (1–31, footnote "31일은 짧은 달엔 말일로"),
   시작 월 (이번 달 / 다음 달 / pick), 종료 월 optional, 하루 전 알림, 사용 중 toggle; footer "이미 기록된
-  내역은 바뀌지 않아요". Delete: dialog "기록된 내역도 삭제 / 반복만 삭제".
+  내역은 바뀌지 않아요". Delete: dialog "기록된 내역도 삭제 / 고정 지출만 삭제" (고정 수입 for income).
 - `PaymentMethodEditorView(methodID: UUID?)` — name (max 12 chars, counter), kind segmented
   신용/체크 (cash not creatable), color swatches, 끝 4자리 (optional), 실적 목표 (optional amount),
   memo; live card preview at top (rounded rect in color with name + kind + •••• 1234). Archive /
@@ -595,18 +596,20 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
 - `AmountKeypad` (private or `AmountKeypad` public type in editors folder).
 
 ### 8.5 Manage — `App/Features/Manage/*` (owner W4)
-`ManageScreen`: `NavigationStack`, `List` `.insetGrouped`, large title "관리". Rows use
+`ManageScreen`: `NavigationStack`, `List` `.insetGrouped`, large title "설정". Rows use
 `SettingsIcon`. Sections:
 - 예산: "매달 예산" (default, value trailing) → `BudgetSettingsView` (default amount, this month override
   toggle + amount, next 6 months overview).
 - 결제수단: list summary → `PaymentMethodsView` (sections 신용카드 / 체크카드 / 현금 / 보관함; reorder
   via EditButton, add button, swipe archive/delete).
-- 반복 내역: → `RecurringRulesView` (sections 고정 지출 / 고정 수입 with monthly totals, paused rules dimmed).
+- 고정 지출·수입: → `RecurringRulesView` (sections 고정 지출 / 고정 수입 with monthly totals, paused rules dimmed).
+  Naming (user decision 2026-12-05): the feature is "고정 지출·수입" (`RecurringRule.groupName`); one item is
+  "고정 지출" / "고정 수입" (`TransactionKind.fixedName`). Never "반복 내역" — "반복" is for calendar events.
 - 카테고리: → `CategoriesView` (segmented 지출/수입, reorder, add).
 - 화면: 한 주 시작 (일요일/월요일), 달력에 금액 표시, 공휴일 표시.
 - 알림: 알림 받기 (master `notificationsEnabled`; off hides the rows below and stops every
   notification without changing them) → 일정 알림 (`eventAlertsEnabled`; when on, the 새 일정 기본
-  알림 picker), 반복 결제 전날 알림, 예산 알림. Use `settings.sendsEventAlerts`,
+  알림 picker), 고정 지출·수입 알림 (day before, 8 pm), 예산 알림. Use `settings.sendsEventAlerts`,
   `sendsRecurringReminders`, `showsBudgetAlerts` (master AND the switch) everywhere a decision is
   made: `NotificationPlanner`, `AppStore.takeBudgetAlert`, and the editors' "알림이 오지 않아요"
   captions. Old files without these keys decode as on.

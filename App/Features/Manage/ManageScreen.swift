@@ -1,8 +1,8 @@
 import SwiftUI
 import UserNotifications
 
-/// 관리 탭 (설정 앱처럼 묶인 목록).
-/// 맨 위에 이번 달 예산 요약, 그 아래 가계부(예산·결제수단·반복 내역·카테고리)로 들어가는 줄과
+/// 설정 탭 (코드 이름은 manage. 설정 앱처럼 묶인 목록).
+/// 맨 위에 이번 달 예산 요약, 그 아래 가계부(예산·결제수단·고정 지출·수입·카테고리)로 들어가는 줄과
 /// 화면·알림·보안·데이터 설정, 앱 정보.
 struct ManageScreen: View {
     @Environment(AppStore.self) private var store
@@ -31,7 +31,7 @@ struct ManageScreen: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .tint(Theme.accent)
-            .navigationTitle("관리")
+            .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: ManageRoute.self) { route in
                 destination(for: route)
@@ -120,7 +120,7 @@ struct ManageScreen: View {
                 ManageRowLabel("결제수단", symbol: "creditcard.fill", palette: .orange, value: paymentValue)
             }
             NavigationLink(value: ManageRoute.recurring) {
-                ManageRowLabel("반복 내역", symbol: "repeat", palette: .purple, value: recurringValue)
+                ManageRowLabel(RecurringRule.groupName, symbol: "repeat", palette: .purple, value: recurringValue)
             }
             NavigationLink(value: ManageRoute.categories) {
                 ManageRowLabel("카테고리", symbol: "square.grid.2x2.fill", palette: .pink, value: categoryValue)
