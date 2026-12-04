@@ -1,0 +1,63 @@
+# GitHub에 올리면 macOS 빌드 서버에서 앱·위젯을 빌드하고 단위 테스트를 돌립니다.
+# (Xcode 16 으로 확인해요. 설치 파일은 ipa.yml 이 Xcode 26 으로 따로 만들어요.)
+name: iOS build & test
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      # 테스트 단계가 앱과 위젯도 함께 빌드해요
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          # 선택된 Xcode 가 돌릴 수 있는 iOS 버전 중 가장 높은 iPhone 시뮬레이터를 골라요
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          sdk = tuple(int(x) for x in sys.argv[1].split('.')[:2])
+          best = None
+          for runtime, items in json.load(sys.stdin)['devices'].items():
+              m = re.search(r'\.iOS-(\d+)-(\d+)', runtime)
+              if not m:
+                  continue
+              ver = (int(m.group(1)), int(m.group(2)))
+              if ver > sdk:
+                  continue
+              for d in items:
+                  if d['name'].startswith('iPhone') and (best is None or ver > best[0]):
+                      best = (ver, d['udid'])
+                      break
+          print(best[1] if best else '')
+          " "$SDK")
+          if [ -z "$UDID" ]; then
+            echo "::error::iOS SDK $SDK 로 돌릴 수 있는 iPhone 시뮬레이터가 없어요"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "iOS SDK $SDK / Simulator: $UDID"
+          xcodebuild \
+            -project Handal.xcodeproj \
+            -scheme Handal \
+            -destination "id=$UDID" \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            test

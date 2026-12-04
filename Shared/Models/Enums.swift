@@ -1,0 +1,159 @@
+import Foundation
+
+/// 일정·카드·카테고리에 쓰는 색 이름. 실제 SwiftUI 색은 Shared/Design/PaletteColor+Style.swift 에 있다.
+enum PaletteColor: String, Codable, CaseIterable, Identifiable, Sendable {
+    case blue, indigo, purple, pink, red, orange, yellow, green, mint, teal, cyan, brown, gray
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .blue: return "파랑"
+        case .indigo: return "남색"
+        case .purple: return "보라"
+        case .pink: return "분홍"
+        case .red: return "빨강"
+        case .orange: return "주황"
+        case .yellow: return "노랑"
+        case .green: return "초록"
+        case .mint: return "민트"
+        case .teal: return "청록"
+        case .cyan: return "하늘"
+        case .brown: return "갈색"
+        case .gray: return "회색"
+        }
+    }
+}
+
+/// 지출 / 수입
+enum TransactionKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case expense
+    case income
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .expense: return "지출"
+        case .income: return "수입"
+        }
+    }
+
+    /// 목록에서 금액 앞에 붙는 부호
+    var sign: String {
+        switch self {
+        case .expense: return "-"
+        case .income: return "+"
+        }
+    }
+}
+
+/// 결제수단 종류
+enum PaymentKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case cash
+    case credit
+    case debit
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .cash: return "현금"
+        case .credit: return "신용카드"
+        case .debit: return "체크카드"
+        }
+    }
+
+    /// 태그 등 좁은 곳에 쓰는 짧은 이름
+    var shortName: String {
+        switch self {
+        case .cash: return "현금"
+        case .credit: return "신용"
+        case .debit: return "체크"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .cash: return "banknote.fill"
+        case .credit: return "creditcard.fill"
+        case .debit: return "creditcard"
+        }
+    }
+
+    var isCard: Bool { self != .cash }
+}
+
+/// 일정 반복 규칙
+enum EventRepeat: String, Codable, CaseIterable, Identifiable, Sendable {
+    case none
+    case daily
+    case weekly
+    case biweekly
+    case monthly
+    case yearly
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .none: return "반복 안 함"
+        case .daily: return "매일"
+        case .weekly: return "매주"
+        case .biweekly: return "2주마다"
+        case .monthly: return "매월"
+        case .yearly: return "매년"
+        }
+    }
+}
+
+/// 일정 알림 시점
+enum EventAlert: String, Codable, CaseIterable, Identifiable, Sendable {
+    case none
+    case atTime
+    case minutes10
+    case minutes30
+    case hour1
+    case day1
+
+    var id: String { rawValue }
+
+    /// 하루 종일 일정은 "당일 오전 9시 / 전날 오전 9시"만 고를 수 있다.
+    static func options(isAllDay: Bool) -> [EventAlert] {
+        isAllDay ? [.none, .atTime, .day1] : allCases
+    }
+
+    func displayName(isAllDay: Bool) -> String {
+        switch self {
+        case .none: return "없음"
+        case .atTime: return isAllDay ? "당일 오전 9시" : "일정 시작 시간"
+        case .minutes10: return "10분 전"
+        case .minutes30: return "30분 전"
+        case .hour1: return "1시간 전"
+        case .day1: return isAllDay ? "전날 오전 9시" : "하루 전"
+        }
+    }
+
+    /// 실제 알림 시각. 알림이 없거나 계산할 수 없으면 nil.
+    func fireDate(forOccurrenceStart start: Date, isAllDay: Bool, calendar: Calendar = .app) -> Date? {
+        if isAllDay {
+            switch self {
+            case .none:
+                return nil
+            case .atTime, .minutes10, .minutes30, .hour1:
+                return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: start)
+            case .day1:
+                guard let previousDay = calendar.date(byAdding: .day, value: -1, to: start) else { return nil }
+                return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: previousDay)
+            }
+        }
+        switch self {
+        case .none: return nil
+        case .atTime: return start
+        case .minutes10: return start.addingTimeInterval(-10 * 60)
+        case .minutes30: return start.addingTimeInterval(-30 * 60)
+        case .hour1: return start.addingTimeInterval(-60 * 60)
+        case .day1: return start.addingTimeInterval(-24 * 60 * 60)
+        }
+    }
+}

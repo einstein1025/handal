@@ -1,0 +1,127 @@
+import SwiftUI
+
+/// 일정 한 줄: 왼쪽 색 막대, 제목(반복이면 작은 반복 아이콘), 시간·장소, 여러 날 일정이면 "2/3일째".
+///
+/// 시간 표시:
+/// - 하루 종일: "하루 종일" / 여러 날: "12.10 – 12.12"
+/// - 시간 일정: "오후 2:00 – 3:00", "오전 11:00 – 오후 1:00"
+/// - 여러 날에 걸친 시간 일정을 특정 날(day)에서 볼 때: 첫날 "오후 2:00부터", 마지막 날 "오전 10:00까지",
+///   가운데 날 "하루 종일"
+///
+///     EventRow(occurrence: occurrence, day: selectedDay)
+struct EventRow: View {
+    private let occurrence: EventOccurrence
+    private let day: DayKey?
+
+    /// - Parameter day: 이 일정을 보고 있는 날. 주면 여러 날 일정의 "몇 번째 날"을 보여 준다.
+    init(occurrence: EventOccurrence, day: DayKey? = nil) {
+        self.occurrence = occurrence
+        self.day = day
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 4) {
+                    Text(displayTitle)
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    if occurrence.isRepeating {
+                        Image(systemName: "repeat")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Theme.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                Text(detailText)
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .padding(.leading, 14)
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(occurrence.color.color)
+                    .frame(width: 4)
+            }
+
+            Spacer(minLength: 8)
+
+            if let progress = dayProgressText {
+                TagLabel(progress, palette: occurrence.color)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    // MARK: Text
+
+    private var displayTitle: String {
+        let trimmed = occurrence.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "제목 없는 일정" : trimmed
+    }
+
+    private var location: String {
+        occurrence.location.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// 시간 + 장소 ("오후 2:00 – 3:00 · 강남역"). 길면 장소부터 "…"로 줄어든다.
+    private var detailText: String {
+        location.isEmpty ? timeText : timeText + " · " + location
+    }
+
+    private var timeText: String {
+        let first = occurrence.firstDay
+        let last = occurrence.lastDay
+        if occurrence.isAllDay {
+            return first == last ? "하루 종일" : DateText.dayRange(from: first, to: last)
+        }
+        if first == last {
+            return DateText.timeRange(start: occurrence.start, end: occurrence.end)
+        }
+        // 여러 날에 걸친 시간 일정
+        if let day {
+            if day == first {
+                return DateText.time(occurrence.start) + "부터"
+            }
+            if day == last {
+                return DateText.time(occurrence.end) + "까지"
+            }
+            if first < day && day < last {
+                return "하루 종일"
+            }
+        }
+        return DateText.dayRange(from: first, to: last)
+    }
+
+    /// 여러 날 일정에서 보고 있는 날이 몇 번째 날인지: "2/3일째"
+    private var dayProgressText: String? {
+        guard let day, occurrence.spansMultipleDays, occurrence.covers(day) else { return nil }
+        let total = occurrence.firstDay.days(to: occurrence.lastDay) + 1
+        let index = occurrence.firstDay.days(to: day) + 1
+        guard total > 1, index >= 1, index <= total else { return nil }
+        return "\(index)/\(total)일째"
+    }
+
+    private var accessibilityText: String {
+        var parts: [String] = [displayTitle, timeText]
+        if !location.isEmpty {
+            parts.append(location)
+        }
+        if let progress = dayProgressText {
+            parts.append(progress)
+        }
+        if occurrence.isRepeating {
+            parts.append("반복 일정")
+        }
+        return parts.joined(separator: ", ")
+    }
+}

@@ -1,0 +1,3 @@
+# GitHub에는 줄바꿈을 LF로 저장해요 (Mac 빌드 서버에서 그대로 쓰도록)
+* text=auto eol=lf
+*.png binary

@@ -1,0 +1,74 @@
+import SwiftUI
+
+/// 알약 모양 세그먼트 컨트롤 (2–3개 항목: 지출/수입, 신용/체크, 일요일/월요일).
+/// 선택된 알약이 부드럽게 미끄러지고, 바뀔 때 가벼운 햅틱이 온다.
+/// 항목 이름은 한 줄이며, 좁으면 조금 줄어든다.
+///
+///     SegmentedPicker(selection: $kind, options: TransactionKind.allCases) { $0.displayName }
+///     SegmentedPicker(selection: $paymentKind, options: [.credit, .debit]) { $0.shortName }
+struct SegmentedPicker<Value: Hashable>: View {
+    @Binding private var selection: Value
+    private let options: [Value]
+    private let title: (Value) -> String
+    private let trackColor: Color
+
+    @Namespace private var pillNamespace
+
+    /// - Parameters:
+    ///   - selection: 선택된 값
+    ///   - options: 보여 줄 값들 (순서대로)
+    ///   - trackColor: 바탕 색 (기본: 카드 위에서 보이는 회색)
+    ///   - title: 값 → 보이는 이름
+    init(
+        selection: Binding<Value>,
+        options: [Value],
+        trackColor: Color = Theme.elevated,
+        title: @escaping (Value) -> String
+    ) {
+        self._selection = selection
+        self.options = options
+        self.trackColor = trackColor
+        self.title = title
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options, id: \.self) { option in
+                segment(for: option)
+            }
+        }
+        .padding(4)
+        .background(trackColor, in: Capsule())
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private func segment(for option: Value) -> some View {
+        let isSelected = option == selection
+        return Button {
+            withAnimation(.snappy(duration: 0.3)) {
+                selection = option
+            }
+        } label: {
+            Text(title(option))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 7)
+                // 기본 36pt, 글자가 커지면 알약도 같이 커진다 (글자가 알약 밖으로 넘치지 않게)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background {
+                    if isSelected {
+                        Capsule()
+                            .fill(Theme.segmentPill)
+                            .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 1)
+                            .matchedGeometryEffect(id: "pill", in: pillNamespace)
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}

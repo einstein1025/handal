@@ -1,0 +1,178 @@
+# SideStore 로 설치할 아이폰 설치 파일(Handal.ipa)을 만듭니다.
+#
+# - main 브랜치에 올리거나 Actions 탭에서 "Run workflow" 를 누르면 실행돼요.
+# - 다 만들어지면 Releases 의 "latest-build" 에 Handal.ipa 가 올라가요.
+#   https://github.com/<내 아이디>/<저장소 이름>/releases/latest/download/Handal.ipa
+# - 서명은 SideStore 가 내 Apple ID 로 해요. 여기서는 App Group(앱과 위젯이 데이터를 함께 쓰는 공간)
+#   정보만 앱과 위젯에 넣어 둬요. 이게 없으면 SideStore 가 App Group 을 만들지 않아 위젯이 비어 보여요.
+# 자세한 설치 방법: docs/INSTALL_SIDESTORE.md
+name: 아이폰 설치 파일 만들기 (SideStore)
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'HandalTests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 모든 실행이 같은 latest-build 릴리스에 올리므로 한 번에 하나씩만 돌아요
+concurrency:
+  group: ipa-release
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Paths and Xcode version
+        run: |
+          echo "ARCHIVE=$RUNNER_TEMP/Handal.xcarchive" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
+          xcodebuild -version
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Archive (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Handal.xcodeproj \
+            -scheme Handal \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+
+      - name: Check app and widget
+        run: |
+          set -euo pipefail
+          APP="$ARCHIVE/Products/Applications/Handal.app"
+          APPEX="$APP/PlugIns/HandalWidgets.appex"
+          test -d "$APP" || { echo "::error::Handal.app 이 아카이브에 없어요"; exit 1; }
+          test -d "$APPEX" || { echo "::error::위젯(HandalWidgets.appex)이 앱 안에 없어요"; exit 1; }
+
+          plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist"; }
+          APP_ID=$(plist "$APP" CFBundleIdentifier)
+          WIDGET_ID=$(plist "$APPEX" CFBundleIdentifier)
+          APP_GROUP=$(plist "$APP" AppGroupIdentifier)
+          WIDGET_GROUP=$(plist "$APPEX" AppGroupIdentifier)
+          echo "앱 번들 ID:    $APP_ID"
+          echo "위젯 번들 ID:  $WIDGET_ID"
+          echo "App Group:     $APP_GROUP"
+          echo "앱 이름:       $(plist "$APP" CFBundleDisplayName)"
+
+          case "$APP_ID$WIDGET_ID$APP_GROUP" in
+            *'$('*) echo "::error::치환되지 않은 값이 남아 있어요 (Config/Base.xcconfig 확인)"; exit 1 ;;
+          esac
+          # SideStore 는 위젯 번들 ID 가 '<앱 번들 ID>.' 로 시작해야 설치해요
+          case "$WIDGET_ID" in
+            "$APP_ID".*) ;;
+            *) echo "::error::위젯 번들 ID 가 앱 번들 ID 로 시작하지 않아요"; exit 1 ;;
+          esac
+          [ "$APP_GROUP" = "$WIDGET_GROUP" ] || { echo "::error::앱과 위젯의 App Group 이 달라요"; exit 1; }
+          case "$APP_GROUP" in
+            group.*) ;;
+            *) echo "::error::App Group 은 group. 으로 시작해야 해요"; exit 1 ;;
+          esac
+          # SideStore 는 그룹 이름으로 Apple 에 설명을 등록해요. 하이픈 같은 특수문자는 거절될 수 있어요.
+          [[ "$APP_GROUP" =~ ^group\.[A-Za-z0-9.]+$ ]]             || { echo "::error::BUNDLE_ID_PREFIX 에는 영문·숫자·점(.)만 쓰세요 (Config/Base.xcconfig)"; exit 1; }
+
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "APPEX=$APPEX" >> "$GITHUB_ENV"
+          echo "APP_GROUP=$APP_GROUP" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$(plist "$APP" CFBundleShortVersionString) ($(plist "$APP" CFBundleVersion))" >> "$GITHUB_ENV"
+
+      - name: Add App Group entitlements (ldid)
+        run: |
+          set -euo pipefail
+          ENT="$RUNNER_TEMP/handal.entitlements"
+          cat > "$ENT" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>com.apple.security.application-groups</key>
+              <array>
+                  <string>$APP_GROUP</string>
+              </array>
+          </dict>
+          </plist>
+          EOF
+          plutil -lint "$ENT"
+
+          # 위젯 먼저, 그다음 앱
+          for BUNDLE in "$APPEX" "$APP"; do
+            EXEC=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$BUNDLE/Info.plist")
+            ldid -S"$ENT" "$BUNDLE/$EXEC"
+            echo "== $EXEC"
+            ldid -e "$BUNDLE/$EXEC"
+            ldid -e "$BUNDLE/$EXEC" | grep -qF "<string>$APP_GROUP</string>" \
+              || { echo "::error::$EXEC 에 App Group 이 들어가지 않았어요"; exit 1; }
+          done
+
+      - name: Make Handal.ipa
+        run: |
+          set -euo pipefail
+          rm -rf "$OUT"
+          mkdir -p "$OUT/Payload"
+          cp -R "$APP" "$OUT/Payload/"
+          cd "$OUT"
+          zip -qry Handal.ipa Payload -x '*.DS_Store'
+          ls -lh Handal.ipa
+          unzip -l Handal.ipa | grep -E 'Handal\.app/(Handal|Info\.plist|PlugIns/HandalWidgets\.appex/HandalWidgets)$'
+
+      - name: Upload artifact (backup copy)
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          path: ${{ env.OUT }}/Handal.ipa
+          archive: false
+          retention-days: 30
+
+      - name: Publish to Releases (latest-build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=latest-build
+          NOTES="한달 ${APP_VERSION} · $(date -u '+%Y-%m-%d %H:%M') UTC · ${GITHUB_SHA::7}
+
+          아이폰 Safari 에서 Handal.ipa 를 내려받은 뒤 SideStore 의 + 버튼으로 설치하세요.
+          자세한 방법: docs/INSTALL_SIDESTORE.md"
+          # 지난 빌드를 지우고 같은 이름으로 다시 올려요 (주소가 늘 같게)
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null 2>&1 || true
+          gh release create "$TAG" "$OUT/Handal.ipa" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "한달 최신 빌드 (#${{ github.run_number }})" \
+            --notes "$NOTES" \
+            --latest
+
+      - name: Summary
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Handal.ipa"
+          {
+            echo "## 한달 ${APP_VERSION}"
+            echo
+            echo "- 아이폰에서 내려받기: $URL"
+            echo "- App Group: \`$APP_GROUP\` (SideStore 가 뒤에 팀 ID 를 붙여요)"
+            echo "- 설치 방법: docs/INSTALL_SIDESTORE.md"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,534 @@
+import SwiftUI
+
+// 편집 화면들이 함께 쓰는 작은 부품 (W3 전용, 이름은 모두 Editor 로 시작).
+
+// MARK: - EditorDefaults
+
+enum EditorDefaults {
+    /// 금액 입력 상한 (9억 9,999만 9,999원)
+    static let maxAmount: Won = 999_999_999
+    /// 상한을 넘었을 때 금액 아래에 잠깐 보여 주는 문장
+    static let limitMessage = "최대 999,999,999원까지 입력할 수 있어요"
+
+    /// 지출 키패드 위 빠른 입력 칩 (+1천 +5천 +1만 +5만)
+    static let expenseQuickAmounts: [Won] = [1_000, 5_000, 10_000, 50_000]
+    /// 수입은 단위가 커서 큰 칩 (+1만 +5만 +10만 +50만)
+    static let incomeQuickAmounts: [Won] = [10_000, 50_000, 100_000, 500_000]
+
+    /// 시각 문구: 20 → "오후 8시", 9 → "오전 9시", 0 → "오전 12시"
+    static func hourText(_ hour: Int) -> String {
+        let clamped = min(max(hour, 0), 23)
+        let period = clamped < 12 ? "오전" : "오후"
+        var display = clamped % 12
+        if display == 0 {
+            display = 12
+        }
+        return period + " " + String(display) + "시"
+    }
+
+    /// 빠른 입력 칩 글자: 1,000 → "+1천", 50,000 → "+5만", 1,000,000 → "+100만"
+    static func quickChipLabel(_ value: Won) -> String {
+        if value >= 10_000 && value % 10_000 == 0 {
+            return "+" + WonFormat.number(value / 10_000) + "만"
+        }
+        if value >= 1_000 && value % 1_000 == 0 {
+            return "+" + WonFormat.number(value / 1_000) + "천"
+        }
+        return "+" + WonFormat.number(value)
+    }
+
+    /// 앞뒤 공백 제거
+    static func trimmed(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// 가로 스크롤 칩처럼 폭을 정할 수 없는 곳에서 쓰는 글자 줄이기 ("스타벅스 리저브 강남…")
+    static func shortened(_ text: String, limit: Int) -> String {
+        let clean = trimmed(text)
+        guard limit > 1, clean.count > limit else { return clean }
+        return String(clean.prefix(limit - 1)) + "…"
+    }
+
+    /// 가장 최근에 직접 기록한 지출의 결제수단 (보관하지 않은 것만). 매일 기록할 때 한 번 덜 누르게.
+    @MainActor
+    static func recentPaymentMethodID(in store: AppStore) -> UUID? {
+        let activeIDs = Set(store.activePaymentMethods.map { $0.id })
+        let recent = store.data.transactions
+            .filter { $0.kind == .expense && $0.recurringRuleID == nil && $0.paymentMethodID != nil }
+            .max { $0.createdAt < $1.createdAt }
+        guard let id = recent?.paymentMethodID, activeIDs.contains(id) else { return nil }
+        return id
+    }
+}
+
+// MARK: - EditorShakeEffect
+
+/// 금액 한도를 넘었을 때 좌우로 살짝 흔든다. `animatableData` 를 1 올릴 때마다 한 번 흔들린다.
+///
+///     .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount)))
+///     withAnimation(.linear(duration: 0.4)) { shakeCount += 1 }
+struct EditorShakeEffect: GeometryEffect {
+    var animatableData: CGFloat
+    var travel: CGFloat
+    var shakes: Double
+
+    init(animatableData: CGFloat, travel: CGFloat = 7, shakes: Double = 3) {
+        self.animatableData = animatableData
+        self.travel = travel
+        self.shakes = shakes
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let progress = Double(animatableData)
+        let wave = sin(progress * Double.pi * 2 * shakes)
+        let offset = travel * CGFloat(wave)
+        return ProjectionTransform(CGAffineTransform(translationX: offset, y: 0))
+    }
+}
+
+// MARK: - EditorAmountHeader
+
+/// 편집 화면 맨 위의 큰 금액 (토스 송금 화면 느낌).
+/// 누르면 금액 키패드가 열리고, 입력 중에는 금액 옆에서 커서가 깜빡인다.
+struct EditorAmountHeader: View {
+    private let label: String
+    private let amount: Won
+    private let kind: TransactionKind
+    private let isActive: Bool
+    private let shakeCount: Int
+    private let warning: String?
+    private let detail: String?
+    private let action: () -> Void
+
+    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 36
+
+    init(
+        label: String,
+        amount: Won,
+        kind: TransactionKind,
+        isActive: Bool,
+        shakeCount: Int = 0,
+        warning: String? = nil,
+        detail: String? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.label = label
+        self.amount = amount
+        self.kind = kind
+        self.isActive = isActive
+        self.shakeCount = shakeCount
+        self.warning = warning
+        self.detail = detail
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(label)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                amountLine
+                    .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount)))
+                helperLine
+                if let detail, !detail.isEmpty {
+                    Text(detail)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(amountText)
+        .accessibilityHint(accessibilityHintText)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var amountLine: some View {
+        HStack(alignment: .center, spacing: 3) {
+            Text(amountText)
+                .font(.system(size: amountSize, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(amountColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .contentTransition(.numericText(value: Double(amount)))
+                .animation(.snappy(duration: 0.25), value: amount)
+                .layoutPriority(1)
+            if isActive {
+                EditorBlinkingCaret(height: amountSize * 0.9)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    @ViewBuilder
+    private var helperLine: some View {
+        if let warning {
+            Text(warning)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.dangerText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        } else {
+            // 높이가 바뀌어 화면이 들썩이지 않게 빈 줄도 자리를 차지한다
+            Text(unitsText)
+                .font(.footnote)
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+    }
+
+    private var amountText: String {
+        let number = WonFormat.number(max(0, amount)) + "원"
+        if kind == .income && amount > 0 {
+            return "+" + number
+        }
+        return number
+    }
+
+    private var unitsText: String {
+        amount >= 10_000 ? WonFormat.koreanUnits(amount) : " "
+    }
+
+    private var amountColor: Color {
+        if amount <= 0 { return Theme.textTertiary }
+        return kind == .income ? Theme.income : Theme.textPrimary
+    }
+
+    private var accessibilityHintText: String {
+        isActive ? "아래 키패드로 금액을 입력해요" : "두 번 탭하면 금액을 입력해요"
+    }
+}
+
+/// 금액 옆에서 깜빡이는 커서
+struct EditorBlinkingCaret: View {
+    private let height: CGFloat
+
+    init(height: CGFloat) {
+        self.height = height
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: Date(), by: 0.5)) { context in
+            let phase = Int(context.date.timeIntervalSinceReferenceDate * 2) % 2
+            Capsule()
+                .fill(Theme.accent)
+                .frame(width: 3, height: height)
+                .opacity(phase == 0 ? 1 : 0.12)
+                .animation(.easeInOut(duration: 0.18), value: phase)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - EditorKeypadPanel
+
+/// 화면 아래에서 올라오는 금액 입력판: 빠른 입력 칩 + AmountKeypad + 확인 버튼.
+struct EditorKeypadPanel: View {
+    @Binding private var amount: Won
+    private let maxAmount: Won
+    private let quickAmounts: [Won]
+    private let confirmTitle: String
+    private let isConfirmEnabled: Bool
+    private let showsBackground: Bool
+    private let onExceed: () -> Void
+    private let onConfirm: () -> Void
+
+    @State private var warningCount = 0
+    @State private var chipTapCount = 0
+
+    init(
+        amount: Binding<Won>,
+        maxAmount: Won = EditorDefaults.maxAmount,
+        quickAmounts: [Won] = EditorDefaults.expenseQuickAmounts,
+        confirmTitle: String = "확인",
+        isConfirmEnabled: Bool = true,
+        showsBackground: Bool = true,
+        onExceed: @escaping () -> Void = {},
+        onConfirm: @escaping () -> Void
+    ) {
+        self._amount = amount
+        self.maxAmount = maxAmount
+        self.quickAmounts = quickAmounts
+        self.confirmTitle = confirmTitle
+        self.isConfirmEnabled = isConfirmEnabled
+        self.showsBackground = showsBackground
+        self.onExceed = onExceed
+        self.onConfirm = onConfirm
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if !quickAmounts.isEmpty {
+                quickRow
+            }
+            AmountKeypad(amount: $amount, maxAmount: maxAmount, onExceed: onExceed)
+            Button(action: onConfirm) {
+                Text(confirmTitle)
+            }
+            .buttonStyle(FilledActionButtonStyle())
+            .disabled(!isConfirmEnabled)
+            .padding(.top, 4)
+        }
+        .padding(.horizontal, Theme.screenPadding)
+        .padding(.top, showsBackground ? 12 : 0)
+        .padding(.bottom, 8)
+        .background {
+            if showsBackground {
+                panelShape
+                    .fill(Theme.card)
+                    .shadow(color: Theme.floatingShadow, radius: 14, x: 0, y: -2)
+                    .ignoresSafeArea(edges: .bottom)
+            }
+        }
+        .sensoryFeedback(.warning, trigger: warningCount)
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: chipTapCount)
+    }
+
+    private var panelShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: Theme.cardRadius, topTrailingRadius: Theme.cardRadius, style: .continuous)
+    }
+
+    private var quickRow: some View {
+        HStack(spacing: 8) {
+            ForEach(quickAmounts, id: \.self) { value in
+                quickChip(value)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private func quickChip(_ value: Won) -> some View {
+        Button {
+            add(value)
+        } label: {
+            Text(EditorDefaults.quickChipLabel(value))
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(Theme.elevated, in: Capsule())
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(SoftPressButtonStyle())
+        .accessibilityLabel(WonFormat.full(value) + " 더하기")
+    }
+
+    private func add(_ value: Won) {
+        let current = max(0, amount)
+        let (sum, overflow) = current.addingReportingOverflow(value)
+        if overflow || sum > maxAmount {
+            warningCount += 1
+            onExceed()
+            return
+        }
+        amount = sum
+        chipTapCount += 1
+    }
+}
+
+// MARK: - EditorSaveBar
+
+/// 화면 아래에 붙어 있는 큰 저장 버튼.
+/// `isProminent: false` 면 옅은 파랑 보조 버튼 (금액이 없을 때 "금액 입력하기"처럼 다음 할 일을 알려 줄 때).
+struct EditorSaveBar: View {
+    private let title: String
+    private let isEnabled: Bool
+    private let isProminent: Bool
+    private let action: () -> Void
+
+    init(title: String, isEnabled: Bool, isProminent: Bool = true, action: @escaping () -> Void) {
+        self.title = title
+        self.isEnabled = isEnabled
+        self.isProminent = isProminent
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+        }
+        .buttonStyle(FilledActionButtonStyle(isProminent: isProminent))
+        .disabled(!isEnabled)
+        .padding(.horizontal, Theme.screenPadding)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+        .background {
+            Theme.background
+                .ignoresSafeArea(edges: .bottom)
+        }
+    }
+}
+
+// MARK: - EditorToggleRow
+
+/// 카드 안의 켜고 끄는 줄: 제목 + 작은 설명(여러 줄 가능) + 스위치
+struct EditorToggleRow: View {
+    private let title: String
+    private let caption: String?
+    private let captionColor: Color
+    @Binding private var isOn: Bool
+
+    init(title: String, caption: String? = nil, captionColor: Color = Theme.textSecondary, isOn: Binding<Bool>) {
+        self.title = title
+        self.caption = caption
+        self.captionColor = captionColor
+        self._isOn = isOn
+    }
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.body)
+                    .foregroundStyle(Theme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let caption, !caption.isEmpty {
+                    Text(caption)
+                        .font(.footnote)
+                        .foregroundStyle(captionColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .tint(Theme.accent)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+    }
+}
+
+// MARK: - EditorActionRow
+
+/// 편집 화면 아래쪽 동작 줄 ("복사해서 새로 기록", "삭제" 등)
+struct EditorActionRow: View {
+    private let title: String
+    private let systemImage: String
+    private let tint: Color
+    private let action: () -> Void
+
+    init(title: String, systemImage: String, tint: Color = Theme.accent, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.tint = tint
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: systemImage)
+                    .font(.body.weight(.semibold))
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.body.weight(.medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(tint)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPressButtonStyle(horizontalBleed: 0))
+    }
+}
+
+// MARK: - EditorFieldLabel
+
+/// 카드 안 입력칸 위의 작은 제목 ("내용", "카드 이름") + 오른쪽 보조 글자(글자 수 등)
+struct EditorFieldLabel: View {
+    private let title: String
+    private let trailing: String?
+
+    init(_ title: String, trailing: String? = nil) {
+        self.title = title
+        self.trailing = trailing
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            if let trailing {
+                Text(trailing)
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+    }
+}
+
+// MARK: - Discard guard
+
+extension View {
+    /// 편집 화면의 "취소" 버튼 + 작성 중일 때 아래로 밀어 닫기 막기 + "변경사항 버리기" 확인.
+    /// NavigationStack 안쪽 내용에 붙인다.
+    func editorDiscardGuard(isDirty: Bool, onCancel: @escaping () -> Void) -> some View {
+        modifier(EditorDiscardGuardModifier(isDirty: isDirty, onCancel: onCancel))
+    }
+}
+
+private struct EditorDiscardGuardModifier: ViewModifier {
+    let isDirty: Bool
+    let onCancel: () -> Void
+
+    @Environment(AppRouter.self) private var router
+    @State private var isConfirming = false
+    /// 라우터에 작성 중 상태를 알릴 때 쓰는 이 편집 화면의 이름표
+    @State private var editorID = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            // 작성 중이면 위젯·알림을 눌러도 이 화면을 덮지 않는다 (HandalApp.onOpenURL)
+            .onAppear {
+                router.setEditor(editorID, isDirty: isDirty)
+            }
+            .onChange(of: isDirty) { _, dirty in
+                router.setEditor(editorID, isDirty: dirty)
+            }
+            .onDisappear {
+                router.setEditor(editorID, isDirty: false)
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") {
+                        if isDirty {
+                            Haptics.warning()
+                            isConfirming = true
+                        } else {
+                            onCancel()
+                        }
+                    }
+                }
+            }
+            .interactiveDismissDisabled(isDirty)
+            .confirmationDialog("작성 중인 내용이 있어요", isPresented: $isConfirming, titleVisibility: .visible) {
+                Button("변경사항 버리기", role: .destructive) {
+                    onCancel()
+                }
+                Button("계속 편집", role: .cancel) {}
+            } message: {
+                Text("지금 닫으면 바꾼 내용이 저장되지 않아요")
+            }
+    }
+}

@@ -1,0 +1,159 @@
+import SwiftUI
+import UIKit
+
+/// 토스트를 + 버튼(58pt, 아래 여백 16–20pt) 위로 띄우는 여백. 탭 화면 안쪽(탭 바 위)에서 잰다.
+private let shellToastPaddingAboveAddButton: CGFloat = Theme.floatingButtonSize + 30
+/// + 버튼이 없는 탭(관리)의 토스트 여백
+private let shellToastPaddingPlain: CGFloat = 12
+/// 앱이 활성화된 뒤 Face ID 창을 띄우기까지 기다리는 시간 (실행 직후 바로 부르면 실패할 수 있다)
+private let shellAutoUnlockDelay: UInt64 = 400_000_000
+
+/// 앱의 뼈대: 탭(캘린더·가계부·관리), 전역 시트, 토스트, 잠금 화면·가림막, 첫 실행 안내.
+struct RootView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(AppRouter.self) private var router
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var isOnboardingPresented = false
+    /// 백그라운드에서 돌아왔을 때 한 번만 자동으로 Face ID 를 띄운다 (취소하면 다시 띄우지 않는다).
+    @State private var canAutoUnlock = true
+
+    init() {}
+
+    var body: some View {
+        @Bindable var router = router
+        tabView(selection: $router.tab)
+            .sheet(item: $router.sheet) { sheet in
+                AppSheetView(sheet: sheet)
+                    .environment(store)
+                    .environment(router)
+            }
+            .overlay {
+                onboardingBackdrop
+            }
+            .shellSecurityCurtain()
+            .fullScreenCover(isPresented: $isOnboardingPresented) {
+                OnboardingView()
+                    .shellSecurityCurtain()
+                    .environment(store)
+                    .environment(router)
+            }
+            .onAppear(perform: presentOnboardingIfNeeded)
+            .onChange(of: store.settings.hasCompletedOnboarding) { _, completed in
+                isOnboardingPresented = !completed
+            }
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                handleScenePhase(phase)
+                ShellSecurityWindow.shared.sceneDidChange(
+                    isActive: phase == .active,
+                    isLocked: store.isLocked,
+                    isLockEnabled: store.settings.appLockEnabled,
+                    store: store
+                )
+            }
+            .onChange(of: store.isLocked) { _, locked in
+                if locked {
+                    dismissKeyboard()
+                }
+                updateSecurityWindowForLock()
+            }
+            .onChange(of: store.settings.appLockEnabled) { _, _ in
+                updateSecurityWindowForLock()
+            }
+    }
+
+    // MARK: - Tabs
+
+    private func tabView(selection: Binding<AppTab>) -> some View {
+        TabView(selection: selection) {
+            // 캘린더는 + 버튼이 머리글에 있어서 떠 있는 버튼 위로 띄울 필요가 없다.
+            CalendarScreen()
+                .toastOverlay(bottomPadding: shellToastPaddingPlain)
+                .tabItem { tabLabel(.calendar) }
+                .tag(AppTab.calendar)
+
+            LedgerScreen()
+                .toastOverlay(bottomPadding: shellToastPaddingAboveAddButton)
+                .tabItem { tabLabel(.ledger) }
+                .tag(AppTab.ledger)
+
+            ManageScreen()
+                .toastOverlay(bottomPadding: shellToastPaddingPlain)
+                .tabItem { tabLabel(.manage) }
+                .tag(AppTab.manage)
+        }
+    }
+
+    private func tabLabel(_ tab: AppTab) -> some View {
+        Label(tab.title, systemImage: tab.systemImage)
+    }
+
+    // MARK: - Onboarding
+
+    /// 첫 실행 안내가 뜨기 전 한 프레임 동안 빈 달력이 비치지 않게 덮는다.
+    @ViewBuilder
+    private var onboardingBackdrop: some View {
+        if !store.settings.hasCompletedOnboarding {
+            // 온보딩 화면과 같은 바탕색
+            Theme.card
+                .ignoresSafeArea()
+        }
+    }
+
+    private func presentOnboardingIfNeeded() {
+        guard !store.settings.hasCompletedOnboarding, !isOnboardingPresented else { return }
+        // 실행하자마자 아래에서 올라오는 애니메이션 없이 바로 보여 준다.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isOnboardingPresented = true
+        }
+    }
+
+    // MARK: - App lock
+
+    private func handleScenePhase(_ phase: ScenePhase) {
+        switch phase {
+        case .background:
+            canAutoUnlock = true
+        case .active:
+            unlockAutomaticallyIfNeeded()
+        case .inactive:
+            break
+        @unknown default:
+            break
+        }
+    }
+
+    /// 잠긴 채로 앱이 활성화되면 한 번만 자동으로 인증 창을 띄운다.
+    /// 인증 창 자체가 앱을 inactive → active 로 만들기 때문에, 취소했을 때 다시 띄우지 않도록
+    /// 백그라운드에 다녀오기 전까지는 버튼으로만 다시 시도한다.
+    private func unlockAutomaticallyIfNeeded() {
+        guard store.isLocked, canAutoUnlock else { return }
+        canAutoUnlock = false
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: shellAutoUnlockDelay)
+            guard store.isLocked else { return }
+            guard UIApplication.shared.applicationState == .active else {
+                // 아직 화면이 준비되지 않았다면 다음 활성화 때 다시 시도한다.
+                canAutoUnlock = true
+                return
+            }
+            await store.unlock()
+        }
+    }
+
+    /// 잠금 화면·가림막 창을 잠금 상태에 맞춘다. 이 창은 다른 화면이 띄운 시트·확인 창·메뉴 위까지 덮는다.
+    private func updateSecurityWindowForLock() {
+        ShellSecurityWindow.shared.lockDidChange(
+            isLocked: store.isLocked,
+            isLockEnabled: store.settings.appLockEnabled,
+            store: store
+        )
+    }
+
+    /// 잠길 때 키보드를 내린다 (잠금 화면 위에 키보드가 남지 않게).
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}

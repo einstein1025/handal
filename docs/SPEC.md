@@ -1,0 +1,687 @@
+# 한달 (Handal) — Implementation Spec
+
+Personal iOS app: calendar + household ledger (가계부) + budget + payment methods + recurring
+items + installments + income + Home/Lock Screen widgets. SwiftUI, iOS 17+, Korean UI.
+
+This document is the contract every implementer follows. Read sections 0, 2 and the section(s)
+for the files you own. Then read the actual code of everything you depend on before writing.
+
+---------------------------------------------------------------------------------------------------
+
+## 0. Ground rules (MUST read)
+
+1. **There is no Swift compiler while writing this code.** Code is written on Windows and will be
+   built later on a Mac. Every file must compile on the first try with Xcode 16 or newer
+   (including Xcode 26), deployment target **iOS 17.0**, **Swift 5 language mode**
+   (`SWIFT_VERSION = 5.0`). Prefer boring, well-known APIs. If you are not sure an API exists on
+   iOS 17 with exactly that signature, do not use it — choose a simpler alternative.
+2. Before using any type/function written by someone else, open the file and check the exact
+   name, labels, optionality and types. Never guess a signature.
+3. No third-party packages. Allowed frameworks: Foundation, SwiftUI, Charts, WidgetKit,
+   UserNotifications, LocalAuthentication, UniformTypeIdentifiers, Observation, Combine (app only),
+   UIKit (only for UIColor, haptics, UIApplication in App/).
+4. Targets & folders (Xcode 16 *synchronized folders*: every `.swift` file inside a folder is
+   compiled automatically into the targets listed — no project file edits needed):
+
+   | Folder | Compiled into | Notes |
+   |---|---|---|
+   | `Shared/Models`, `Shared/Logic`, `Shared/Store` | app **and** widget | Foundation only (no SwiftUI/UIKit imports) |
+   | `Shared/Design` | app **and** widget | SwiftUI + UIKit OK. **No `UIApplication.shared`** (not available in extensions) |
+   | `App/` | app (`Handal` module) | |
+   | `Widgets/` | widget extension (`HandalWidgets` module) | cannot see anything in `App/` |
+   | `HandalTests/` | unit tests | `@testable import Handal` |
+
+   Never put Info.plist / entitlements / asset catalogs into these folders except
+   `App/Assets.xcassets` (already exists). Config files live in `Config/`.
+5. All files of one target share one namespace. **Type names must be unique project-wide.**
+   Only create the public types your section lists. Helper types must be `private` (or
+   `fileprivate`) and live in your own file.
+6. Use `@Observable` (Observation, iOS 17) for state classes, annotate them `@MainActor`.
+   Inject with `.environment(store)` / `.environment(router)`; read with
+   `@Environment(AppStore.self) private var store`. For two-way bindings into an observable use
+   `@Bindable var router = router` inside `body`.
+7. Forbidden unless wrapped in `if #available(iOS 18.0, *)`: `Tab { }` builder API,
+   `Color.mix`, `MeshGradient`, `@Entry`, `onScrollGeometryChange`, `ScrollPosition` type,
+   `.presentationSizing`, `ControlWidget`, `.widgetAccentedRenderingMode`. iOS 26 Liquid Glass
+   (`glassEffect`) may only be used through the helper in `Shared/Design/Glass.swift`.
+   Allowed iOS 17 APIs (good to use): `ContentUnavailableView`, `.sensoryFeedback`,
+   `.contentTransition(.numericText(value:))`, `.scrollTargetBehavior(.paging)`,
+   `.containerRelativeFrame`, `.scrollPosition(id:)`, `SectorMark`, `.onChange(of:) { old, new in }`,
+   `.containerBackground(for: .widget)`, `.presentationDetents`, `.presentationDragIndicator`,
+   `ViewThatFits`, `.symbolEffect` (iOS 17), `.scrollClipDisabled`, `.safeAreaPadding`.
+8. Date math only with `Calendar.app` and the `MonthKey` / `DayKey` types
+   (`Shared/Models/CalendarKeys.swift`). Money is `Won` (= `Int`, KRW, no decimals).
+9. No force unwraps on data. No `fatalError` in normal paths. Use `guard` + graceful UI.
+10. `#Preview` blocks: only in top-level screen files, only
+    `SomeScreen().environment(AppStore.preview).environment(AppRouter())`. Keep them trivial or omit.
+11. All user-facing text is Korean, friendly 해요체 in the tone of Toss:
+    "저장했어요", "아직 기록이 없어요", "이번 달 예산을 정해 볼까요?". No "Error:" prefixes,
+    no English UI copy (except brand names the user typed).
+12. Comments: short Korean or English comments on non-obvious logic only.
+
+---------------------------------------------------------------------------------------------------
+
+## 1. Feature summary
+
+- **Calendar tab** — full-height month grid; event titles visible inside day cells (chips,
+  multi-day bars), Korean public holidays, daily expense/income amounts; swipe to change
+  month; tap a day → day sheet (events + transactions + quick add).
+- **Ledger tab (가계부)** — one long page for the displayed month: total spending hero,
+  income, budget progress with pace, cumulative spending chart vs last month & budget,
+  category breakdown (donut), payment-method breakdown (with card 실적 progress), active
+  installments, recurring items (applied / upcoming), insights (no-spend days, biggest day,
+  average), 6-month trend, full transaction list grouped by day. Month switcher ‹ › + swipe.
+- **Manage tab (관리)** — budget, payment methods (credit/debit/cash, custom names & colors,
+  reorder, archive), recurring items (fixed expense & income), categories, display options,
+  notifications, Face ID lock, widget privacy, backup/restore, sample data, erase.
+- **Add / edit** — + menu (지출 / 수입 / 일정): in the Calendar header (so it never covers date
+  cells) and as a floating button on the Ledger tab; also the day sheet and the
+  widget deep link. Transaction editor with Toss-like amount keypad, category grid,
+  payment chips, installment (credit card only, 무이자 default, fee optional), "매달 반복",
+  recent-entry suggestions. Event editor with all-day, color, repeat, alert, location, memo.
+- **Recurring items** — monthly rule (day 1–31, clamped to month end). Due items are
+  automatically recorded as transactions; not-yet-due ones show as "예정". Missed months
+  backfilled; deleting one generated instance skips that month only.
+- **Installments** — split total into N monthly portions (remainder added to round 1);
+  round 1 in the purchase month, round k on the same day-of-month k-1 months later.
+  Budgets/ledger/calendar/widgets count only that month's portion. Early payoff supported.
+- **Pending rule** — every ledger entry dated after today is "예정" (pending): excluded from
+  "spent" totals, shown separately ("예정 지출"), drawn lighter.
+- **Widgets** — Budget (small), Today (small), Month summary (medium), Month calendar (large),
+  Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
+  timelines after every change.
+- **Extras** — search, local notifications (event alerts, recurring reminder the day before),
+  in-app budget alerts (80% / 100%), Face ID app lock + privacy cover in app switcher, hide
+  amounts in widgets, onboarding with optional sample data, undo toast after delete,
+  backup export/import (JSON).
+
+---------------------------------------------------------------------------------------------------
+
+## 2. Data model (already written — `Shared/Models/*.swift`)
+
+Read these files; do not change their shapes unless absolutely required (if you must, say so in
+your final report). Key points:
+
+- `Won = Int`.
+- `MonthKey(year:month:)`, `DayKey(year:month:day:)` — value keys, `Comparable`, `Codable` as
+  `"2026-12"` / `"2026-12-04"` strings. Helpers: `MonthKey.current()`, `.adding(months:)`,
+  `.previous/.next`, `.firstDay()`, `.numberOfDays()`, `.date(day:)` (clamped), `.day(_:)`,
+  `.days()`, `.contains(_:)`, `MonthKey.range(from:through:)`, `DayKey.today()`, `.date()`,
+  `.adding(days:)`, `.weekday()` (1 = Sunday … 7 = Saturday), `.monthKey`.
+- `PaletteColor` (13 named colors). SwiftUI colors for it live in `Shared/Design`.
+- `TransactionKind` (.expense/.income), `PaymentKind` (.cash/.credit/.debit),
+  `PaymentMethod` (`PaymentMethod.cashID` is the built-in cash), `LedgerCategory`,
+  `Installment`, `TransactionRecord` (the stored expense/income record — named so to avoid clashing with SwiftUI.Transaction), `RecurringRule`, `CalendarEvent` (+ `EventRepeat`,
+  `EventAlert`), `AppSettings`, `AppData`.
+- View-model value types used across layers: `LedgerEntry` (one row of the ledger — manual
+  transaction, installment portion, or recurring item), `EventOccurrence` (one concrete
+  occurrence of a possibly-repeating event), `Holiday`.
+- `DefaultData.makeInitial()` seeds cash + default categories; `DefaultData.ensureEssentials(_:)`.
+- `App/State/Routes.swift` (already written): `AppTab`, `QuickAddKind`, `TransactionEditorMode`,
+  `EventEditorMode`, `RecurringEditorMode`, `EventEditScope`, `AppSheet`.
+
+All-day event semantics: `start` = start of first day, `end` = start of **last** day (inclusive).
+Timed event: `end` is exclusive; an event ending exactly at 00:00 does not cover that day.
+`CalendarEvent.firstDay/lastDay` implement this.
+
+---------------------------------------------------------------------------------------------------
+
+## 3. Logic layer — `Shared/Logic` (owner: F1)
+
+Pure, deterministic, Foundation-only. Every function takes `today: Date` / `calendar: Calendar`
+parameters (defaulting to `Date()` / `.app`) so tests and widgets can control time.
+Must be fully unit-tested (section 12).
+
+Required capabilities (names are suggestions; document the final API with doc comments):
+
+- **InstallmentCalculator**
+  - `split(_ total: Won, into n: Int) -> [Won]` — equal split, remainder added to the first
+    element (e.g. 359,000 / 3 → 119,668, 119,666, 119,666). n < 2 → `[total]`.
+  - `schedule(for tx: TransactionRecord, calendar:) -> [InstallmentPortion]` — round, totalRounds,
+    month, date (purchase day-of-month clamped), principal, fee (fee split the same way),
+    `amount`, `isPayoff`. Respects `installment.paidOffMonth` (that month's round absorbs all
+    remaining rounds; nothing after). Non-installment → empty.
+  - remaining amount / rounds after a given month, end month.
+- **RecurringEngine**
+  - `dueDate(for rule:in month:)` (day clamped to month length).
+  - `isScheduled(_ rule:in month:)` — active, startMonth ≤ month ≤ endMonth (if set), not skipped.
+  - `missingTransactions(rules:existing:today:)` → `[TransactionRecord]` that must be persisted:
+    for each scheduled month from `startMonth` through the current month whose due date ≤ today
+    and with no existing transaction having (`recurringRuleID`, `recurringMonth`) equal.
+    Generated transactions copy kind/amount/title/category/payment/note, `date` = due date at
+    09:00, `recurringRuleID`, `recurringMonth`.
+  - Virtual entries for a month: due-but-not-yet-materialized (counted as actual, not pending)
+    and future-due ones (pending).
+- **LedgerCalculator** → `MonthLedger` for a month (`entries` sorted newest first; totals:
+  expense / income actual and pending; daily totals per `DayKey`; by category; by payment
+  method; cumulative expense series by day; expense total through day N). Entry building:
+  manual transactions dated in the month (non-installment), installment portions falling in the
+  month (title = purchase title, `installmentRound/Total` set, `transactionID` = purchase), recurring
+  (materialized ones via their transaction with origin `.recurring`, plus virtual ones). An
+  entry is pending when its day > today. Stable `id`s: `"t-<uuid>"`, `"i-<uuid>-<round>"`,
+  `"r-<ruleUUID>-<yyyy-MM>"`.
+- **BudgetCalculator** → `BudgetStatus`: budget for month (`settings` override else default; 0 = none),
+  spent (actual), pending expense, remaining, progress (0…, may exceed 1), phase
+  (past/current/future), days in month / elapsed / left (incl. today), daily allowance
+  `(budget - spent - pendingThisMonth) / daysLeft` (current month only, ≥ 0), expected pace
+  (`daysElapsed / daysInMonth`), projected month total, and a `PaceState`
+  (`.noBudget, .comfortable, .onTrack, .fast, .over`).
+- **InsightsCalculator** → `MonthInsights`: no-spend day count (elapsed days only), biggest
+  spending day, average per elapsed day, top category, difference vs last month through the same
+  day (negative = spent less), `MonthTotals` trend (expense/income for last N months).
+- **Card performance (실적)**: for a payment method & month: sum of non-installment expenses
+  + the **full** amount of installment purchases dated in that month (card companies count the
+  full purchase), and progress vs `monthlyTarget`.
+- **EventExpander**: occurrences of events in `[from, to)` honoring `repeatRule`
+  (daily, weekly, biweekly, monthly — skip months without that day like iOS, yearly — Feb 29
+  only in leap years), `repeatEnd` (inclusive day), `excludedDays`. `occurrencesByDay(in month:)`
+  → `[DayKey: [EventOccurrence]]` where multi-day occurrences appear in every covered day;
+  per-day sort: multi-day first (earlier start first, longer first), then all-day, then timed
+  by start time, then title. Also `upcoming(after:limit:withinDays:)`.
+- **KoreanHolidays** — ALREADY IMPLEMENTED by the lead in `Shared/Logic/KoreanHolidays.swift`
+  (KST astronomical new-moon / solar-term computation, verified for 2025–2028). API:
+  `KoreanHolidays.holidays(in year: Int) -> [Holiday]`, `.holidaysByDay(in month: MonthKey) -> [DayKey: [Holiday]]`,
+  `.holidays(on day: DayKey) -> [Holiday]`, `.isHoliday(_:)`. Do not modify; write tests only. Expected:
+  2025 설날 1/28–1/30, 3/3 대체, 5/5 어린이날+부처님오신날 → 5/6 대체, 추석 10/5–10/7 → 10/8 대체;
+  2026 설날 2/16–2/18, 3/2 대체, 부처님오신날 5/24 → 5/25 대체, 8/17 대체, 추석 9/24–9/26, 10/5 대체;
+  2027 설날 2/6–2/8 → 2/9 대체, 부처님오신날 5/13, 추석 9/14–9/16, 8/16·10/4·10/11·12/27 대체.
+- **SearchEngine**: query over transactions (title, note, category name, payment name, amount
+  digits) and events (title, location, note) → grouped results, newest first, max 200.
+
+---------------------------------------------------------------------------------------------------
+
+## 4. Persistence — `Shared/Store` (owner: F1; `DefaultData.swift` already written)
+
+- `DataFileStore`: JSON file `handal-data.json` inside the App Group container. The group is
+  found by **`AppGroupResolver`** (Shared/Store): candidates are the Info.plist key
+  **`AppGroupIdentifier`** (same key in app and widget), then groups that start with it + `.`
+  taken from the bundle's own `embedded.mobileprovision` (Entitlements →
+  `com.apple.security.application-groups`) and from Info.plist `ALTAppGroups` (shortest first),
+  then — only if none matched — a single provisioned group. The first one whose
+  `containerURL(forSecurityApplicationGroupIdentifier:)` is non-nil wins. Reason: SideStore
+  re-signs with a free Apple ID and renames the group to `<group>.<TEAMID>`. If no group opens
+  (unsigned simulator build) fall back to Application Support/Handal (create dir). The app (not
+  the widget) moves a fallback-folder `handal-data.json` into the group container the first time a
+  group opens, never overwriting an existing group file (old file renamed
+  `handal-data.migrated-<timestamp>.json`). `AppStore.sharesDataWithWidgets` exposes whether the
+  group is in use; Manage › 정보 shows it as **위젯 연결**.
+  CI (`.github/workflows/ipa.yml`) must fake-sign both binaries with the expanded group in their
+  entitlements (ldid), otherwise SideStore registers no group. Base `CFBundleDisplayName` stays
+  ASCII (`Handal`) because SideStore names App IDs from it; the Korean name comes from
+  `ko.lproj/InfoPlist.strings` in App/ and Widgets/.
+  `load() -> AppData` (missing file → `DefaultData.makeInitial()`; corrupt file → keep a copy
+  `handal-data.corrupt-<timestamp>.json` and return defaults), `save(_:) throws` (atomic write,
+  `JSONEncoder` with `.iso8601` dates, `.sortedKeys`), backup export to a temporary file named
+  `한달-백업-yyyy-MM-dd.json`, import (decode, `ensureEssentials`, return `AppData`).
+  Must be usable from the widget (read-only) and from tests (init with custom directory URL).
+- `SampleData.make(now: Date) -> AppData`: realistic sample month relative to `now` — cards 국민카드
+  (신용, orange, 실적 300,000), 신한카드 (체크, blue), 아빠카드 (신용, purple); recurring 넷플릭스 17,000
+  (5일), ChatGPT Plus 29,000 (12일), 유튜브 뮤직 11,990 (15일), 통신비 55,000 (25일), 용돈 +500,000 (1일),
+  알바비 +420,000 (10일); ~45 transactions spread across the previous 2 months and the current
+  month up to today (식비/카페/교통/쇼핑…, realistic Korean titles like 스타벅스, 김밥천국, 쿠팡,
+  올리브영, GS25, 지하철); installments 에어팟 359,000 3개월 (this month) and 노트북 1,290,000 6개월
+  (started 3 months ago); events (팀 회의, 엄마 생신, 제주 여행 3 days, 동기 모임, 치과, 스터디 weekly,
+  송년회 …) around the current month; default budget 1,000,000. Must not include future-dated
+  manual transactions beyond today.
+
+---------------------------------------------------------------------------------------------------
+
+## 5. App state — `App/State` (owner: F1; `Routes.swift` already written)
+
+### `AppStore` (`@MainActor @Observable final class`)
+Single source of truth. Holds `private(set) var data: AppData`, `private(set) var now: Date`,
+`var toast: Toast?`, `var isLocked: Bool`. Must provide at least:
+
+- Init `init(fileStore: DataFileStore = .shared)` → load, `ensureEssentials`, materialize
+  recurring, persist if changed. `static let preview: AppStore` (in-memory, `SampleData`,
+  never writes to disk).
+- Lookups: `activePaymentMethods` (cash first, then sortOrder), `allPaymentMethods`,
+  `paymentMethod(_ id: UUID?)`, `categories(for kind:includeArchived:)`, `category(_ id: UUID?)`,
+  `transaction(_:)`, `event(_:)`, `rule(_:)`, `today: DayKey`, `currentMonth: MonthKey`, `settings`.
+- Derived (cached per data version; cache is `@ObservationIgnored`): `ledger(for:)`,
+  `budgetStatus(for:)`, `insights(for:)`, `monthlyTrend(endingAt:count:)`,
+  `occurrencesByDay(in:)`, `occurrences(on:)`, `entries(on:)`, `holidays(on:)`,
+  `holidaysByDay(in:)` (empty when `settings.showHolidays == false`),
+  `installmentSummaries(in:)` (active installments with paid/remaining info),
+  `recurringEntries(in:)`, `cardPerformance(for:in:)`, `suggestions(kind:matching:limit:)`
+  (recent distinct title+amount+category+payment templates, most frequent/recent first),
+  `search(_:)`, `upcomingOccurrences(limit:)`.
+- Mutations (each: update `data`, bump version, save to disk, reload widgets, reschedule
+  notifications debounced): `save(_ transaction:)` (insert or replace by id; sets `updatedAt`),
+  `deleteTransaction(_ id:)` (materialized recurring → also add `recurringMonth` to the rule's
+  `skippedMonths`; shows undo toast that fully restores), `payOffInstallment(_ id:in:)`,
+  `save(_ event:)`, `deleteEvent(_:scope:occurrenceDay:)` (`EventEditScope` from Routes.swift:
+  `.thisOccurrence` → add to `excludedDays`, `.thisAndFollowing` → set `repeatEnd` to the day
+  before, `.all`), `detachOccurrence(eventID:day:edited:)` (exclude day + save edited copy as a new
+  non-repeating event), `save(_ method:)`, `setArchived(_:paymentMethod:)`,
+  `deletePaymentMethod(_:) -> Bool` (only when unused), `isPaymentMethodInUse(_:)`,
+  `movePaymentMethods(fromOffsets:toOffset:)` (cards only), `save(_ category:)`,
+  `deleteCategory(_:)` (archive if in use), `moveCategories(kind:fromOffsets:toOffset:)`,
+  `save(_ rule:)` (then materialize), `deleteRule(_:removeRecordedTransactions:)`,
+  `setRuleActive(_:_:)` (re-activating sets `startMonth` = current month so paused months are not
+  backfilled), `skipRecurring(_:month:)`, `setDefaultBudget(_:)`, `setBudget(_:for:)` (nil clears
+  override), `updateSettings(_ change: (inout AppSettings) -> Void)`, `refreshNow()` (date rollover,
+  materialize, reload widgets), `exportBackupFile() throws -> URL`, `importBackup(from:) throws`,
+  `loadSampleData()`, `eraseAllData()`.
+- Toast: `showToast(_ message: String, systemImage: String? = nil, undo: (() -> Void)? = nil)`;
+  auto-dismiss after ~3.5 s (cancel previous timer).
+- Budget alert: after saving an expense in the current month, if `settings.budgetAlertsEnabled`
+  and the month's spending first crosses 80 % or 100 % → toast ("이번 달 예산의 80%를 썼어요" /
+  "이번 달 예산을 넘었어요") and remember the level in `settings.budgetAlertMarks`.
+
+### `Toast` (`App/State/Toast.swift`)
+`struct Toast: Identifiable, Equatable { let id: UUID; let message: String; let systemImage: String?; let undo: (() -> Void)? }`
+(`==` compares id).
+
+### `AppRouter` (`@MainActor @Observable final class`)
+`var tab: AppTab`, `var month: MonthKey` (displayed month, **shared** by Calendar and Ledger),
+`var selectedDay: DayKey`, `var sheet: AppSheet?`. Functions: `present(_ sheet: AppSheet)`,
+`quickAdd(_ kind: QuickAddKind, now: Date)` (date = selectedDay on Calendar tab; on Ledger tab:
+today if month is current else the 1st of the displayed month; creates the proper
+`AppSheet`), `showDay(_ day: DayKey)`, `goToToday(now:)`, `goTo(month:)`, `handle(url:)`.
+
+Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
+`handal://add/event`, `handal://day/2026-12-04`, `handal://calendar`, `handal://ledger`,
+`handal://ledger/2026-12`, `handal://search`.
+
+---------------------------------------------------------------------------------------------------
+
+## 6. Services — `App/Services` (owner: F1)
+
+- `NotificationService` (`@MainActor`): authorization request; `reschedule(using data: AppData, now:)`
+  — removes our pending requests and schedules at most 60, soonest first: event alerts for the
+  next 90 days (`EventAlert.fireDate`), recurring reminders (rules with `remindDayBefore`, when
+  `settings.recurringRemindersEnabled`) at 20:00 the day before the due date
+  ("내일 넷플릭스 17,000원이 나가요"). Identifier prefix `handal.`. Foreground presentation via a
+  `UNUserNotificationCenterDelegate` returning `[.banner, .sound, .list]`.
+- `AppLock` / biometrics helper: `LAContext` `.deviceOwnerAuthentication` (Face ID/Touch ID with
+  passcode fallback), `localizedReason` "한달 잠금을 해제해요". `biometryName` ("Face ID"/"Touch ID"/"암호").
+- `WidgetRefresher`: `WidgetCenter.shared.reloadAllTimelines()` (debounced ~0.3 s).
+- `Haptics`: tiny wrappers (success, warning, selection, light impact) via UIKit generators — or
+  prefer SwiftUI `.sensoryFeedback` in views.
+
+---------------------------------------------------------------------------------------------------
+
+## 7. Design system — `Shared/Design` + `App/Components` (owner: F2)
+
+Direction: **iOS-native first, Toss-clean**. Grouped gray canvas, white rounded cards, one
+accent blue, big confident numbers, generous spacing, no heavy shadows, no gradients except
+very subtle chart area fills. Must look great in light **and** dark mode and at the default
+Dynamic Type size on a 375 pt-wide iPhone SE/mini as well as Pro Max.
+
+Tokens (`Theme`):
+- accent `#3182F6` (dark `#4B91F7`); income = accent; expense = primary text; danger `#F04452`
+  (dark `#FF6B76`); warning = systemOrange; success `#03B26C` (dark `#2FD18A`).
+- background: light `#F2F4F6`, dark `#000000`; card: light `#FFFFFF`, dark `#1C1C1E`;
+  elevated/secondary fill: light `#F2F4F6`, dark `#2C2C2E`; separator light `#E5E8EB`, dark `#38383A`.
+- text primary light `#191F28` / dark `#F2F3F5`; secondary `#6B7684` / `#A0A6B1`; tertiary
+  `#8B95A1` / `#6E7480`.
+- sunday red (danger), saturday blue (accent).
+- Radius: card 22, inner 14, chip capsule. Spacing scale 4/8/12/16/20/24/32. Card padding 20.
+- Typography: system SF Pro. Hero amount 32 bold (`.monospacedDigit()`), card title 17 semibold,
+  body 15–16, caption 12–13. Use `.rounded` design only for small numeric badges if at all.
+- Motion: `.snappy` / `.smooth` animations; `contentTransition(.numericText(value:))` for amounts;
+  sensory feedback on save (success), delete (warning), month change (selection).
+
+Files:
+- `Shared/Design/Theme.swift` — `Theme` colors/radii/spacing (+ `Color(hex:)`, light/dark dynamic
+  color helper via `UIColor { traits in … }`).
+- `Shared/Design/PaletteColor+Style.swift` — `PaletteColor.color`, `.softFill` (≈ 16–18 % tint,
+  readable in dark mode), `.onSoft` (legible text color on softFill: darker in light mode,
+  lighter in dark mode; yellow/mint must stay readable).
+- `Shared/Design/Format.swift` — `WonFormat`: `full(_:) "12,000원"`, `number(_:) "12,000"`,
+  `signed(_:kind:) "-12,000원" / "+500,000원"`, `compact(_:)` for tight spaces:
+  `< 10,000 → "8,000"`; `< 1,000,000 → "1.2만"` (one decimal, trailing ".0" removed);
+  `< 100,000,000 → "125만"` (no decimal, grouping, e.g. "1,250만"); `≥ 1억 → "1.2억"`;
+  negative values keep the sign. `DateText`: `monthTitle(_ m: MonthKey) "2026년 12월"`,
+  `monthShort "12월"`, `dayTitle(_ d: DayKey) "12월 4일 금요일"`, `dayShort "4일 (금)"`,
+  `weekdaySymbol(1...7) "일"…"토"`, `time(_ date:) "오후 2:00"`, `relativeDay(_:today:)`
+  ("오늘", "내일", "어제", else "12.8 (화)").
+- `Shared/Design/Glass.swift` — `View.floatingSurface(in shape:)` style helper: on iOS 26 with the
+  Xcode 26 toolchain uses Liquid Glass, otherwise `.regularMaterial` + hairline stroke. Guard with
+  `#if compiler(>=6.2)` and `if #available(iOS 26.0, *)`. Use only the canonical forms
+  `.glassEffect(.regular.interactive(), in: shape)` / `.glassEffect(.regular.tint(color).interactive(), in: shape)`.
+- `App/Components/*` — reusable views, all pure (inputs are plain values/closures; they must NOT
+  depend on `AppStore`/`AppRouter`):
+  - `Card` container (+ `CardHeader` title/subtitle/trailing action "전체보기 ›").
+  - `AmountText` (amount, kind, size/weight, pending style, numeric transition, single line,
+    `minimumScaleFactor`).
+  - `CategoryIcon` (symbol in tinted circle/rounded square, sizes), `PaymentMethodIcon` (mini
+    card-shaped colored rectangle with kind glyph; cash = banknote).
+  - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
+    — icon, title (fallback category name, then "지출"/"수입"), subtitle
+    ("카페 · 국민카드 · 할부 1/3" / "반복" / "예정" badge), right-aligned signed amount; pending =
+    secondary colors; income amount in accent.
+  - `EventRow(occurrence: EventOccurrence, day: DayKey?)` — color bar, title, time range
+    ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.
+  - `ProgressBar(progress:tint:marker:)` (marker = expected pace tick), `RingGauge`.
+  - `ChipButton` / selectable chip, `SegmentedPicker` (pill style, 2–3 items).
+  - `FloatingAddButton(onSelect: (QuickAddKind) -> Void)` — 58 pt circle, accent, plus symbol,
+    `Menu` with 지출 / 수입 / 일정 (`menuOrder(.fixed)`), floating surface/shadow, haptic.
+  - `ToastView(message:systemImage:onUndo:)` — capsule, floating surface, "되돌리기" button.
+  - `MonthSwitcher(month: Binding<MonthKey>, onTitleTap:)` — ‹ 2026년 12월 › with chevrons.
+  - `MonthPickerSheet(month: Binding<MonthKey>)` — year/month wheel pickers + "이번 달" + "완료".
+  - `EmptyStateView(symbol:title:message:)`.
+  - `ColorSwatchPicker(selection: Binding<PaletteColor>)`, `SymbolPicker(selection: Binding<String>, tint:)`
+    with a curated list of ~48 SF Symbols that exist on iOS 17 (verify names carefully).
+  - `SettingsIcon(symbol:color:)` — Settings-app style rounded-square icon for list rows.
+  - `PendingBadge`, `TagLabel` (small capsule tag like "할부 1/3", "반복", "예정", "보관됨").
+
+### 7.1 What F2 actually built (read the files for exact signatures)
+
+- **`RingGauge` and `ProgressBar` (+ `RoundStepsBar`) now live in `Shared/Design/`**, so the widget
+  extension can use them too.
+- Extra tokens: `Theme.successText` / `Theme.warningText` / `Theme.dangerText` (use these for *small
+  text*; `success` / `warning` / `danger` are for shapes, icons and big bold numbers), `Theme.rowTextInset` (52, separator inset after a 40 pt icon),
+  `PaletteColor.glyph` (icon color on `softFill`), `PaletteColor.solidFill` / `onSolid` (card faces).
+- Extra components (adopt them — they are the polish):
+  `RowPressButtonStyle` (tap highlight for rows inside cards), `SoftPressButtonStyle`,
+  `FilledActionButtonStyle` (54 pt full-width CTA), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
+  `GlyphCircleButton` (round icon button; `.raised` for header buttons on the gray canvas),
+  `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
+  5 tones), `KeyFigureTile` (insight tile; lay out with `Grid`), `PaymentCardFace` (card preview),
+  `LegendSwatch` (chart legend), `DaySummaryHeader` (day title + 오늘 tag + summary line),
+  `EmptyStateView(isCompact: true)` for empty sections in sheets/cards, `MonthSwitcher(bounds:)`.
+- `TransactionRow(..., showsDate:, showsCategoryName:)`, `CardHeader(title:subtitle:trailingText:actionTitle:action:)`.
+
+---------------------------------------------------------------------------------------------------
+
+## 8. Screens (owners: WF2 agents)
+
+General: every screen sits on `Theme.background`; cards use `Card`. Navigation titles use
+inline or custom large headers as specified. Sheets: `.presentationDragIndicator(.visible)`,
+rounded corners default. All lists support swipe actions where items are editable.
+
+### 8.0 Integration contract (the six WF2 owners build in parallel — these names are binding)
+
+Every view below is `struct … : View`, `internal`, and reads `AppStore` / `AppRouter` from the
+environment itself (`@Environment(AppStore.self) private var store`). Inits take **exactly** these
+parameters (extra parameters only with default values):
+
+| Owner | Type | Init | Notes |
+|---|---|---|---|
+| W0 | `HandalApp` | — | `@main` |
+| W0 | `RootView` | `RootView()` | tabs, global sheet, toast, lock, privacy cover, onboarding |
+| W0 | `AppSheetView` | `AppSheetView(sheet: AppSheet)` | **the one switch** from `AppSheet` to a view: `.transaction(m)` → `TransactionEditorView(mode: m)`, `.event(m)` → `EventEditorView(mode: m)`, `.recurring(m)` → `RecurringRuleEditorView(mode: m)`, `.day(d)` → `DayDetailSheet(day: d)`, `.search` → `SearchView()`. Used by RootView **and** by any screen that presents a nested sheet. |
+| W0 | `View.toastOverlay()` | `extension View { func toastOverlay(bottomPadding: CGFloat = 12) -> some View }` (+ private modifier) in `App/Features/Shell/` | shows `store.toast` with `ToastView` (undo → `store.performUndo(of:)`, auto-dismiss handled by the store). RootView uses it above the tab bar / floating button; **every sheet that can delete or save in place** (DayDetailSheet, SearchView, and any sheet with nested editors) applies `.toastOverlay()` too, because RootView's toast is hidden under a sheet. |
+| W0 | `OnboardingView` | `OnboardingView()` | |
+| W0 | `SearchView` | `SearchView()` | owns its `NavigationStack` |
+| W0 | `LockScreenView` | `LockScreenView()` | |
+| W1 | `CalendarScreen` | `CalendarScreen()` | tab root, owns its header (no NavigationStack title) |
+| W1 | `DayDetailSheet` | `DayDetailSheet(day: DayKey)` | sets its own detents |
+| W2 | `LedgerScreen` | `LedgerScreen()` | tab root, owns its `NavigationStack` |
+| W2 | `CategoryDetailView` | `CategoryDetailView(categoryID: UUID?, kind: TransactionKind, month: MonthKey)` | pushed; nil = 미분류 |
+| W2 | `PaymentMethodDetailView` | `PaymentMethodDetailView(methodID: UUID, month: MonthKey)` | pushed |
+| W3 | `TransactionEditorView` | `TransactionEditorView(mode: TransactionEditorMode)` | |
+| W3 | `EventEditorView` | `EventEditorView(mode: EventEditorMode)` | |
+| W3 | `RecurringRuleEditorView` | `RecurringRuleEditorView(mode: RecurringEditorMode)` | |
+| W3 | `PaymentMethodEditorView` | `PaymentMethodEditorView(methodID: UUID?)` | nil = new card |
+| W3 | `CategoryEditorView` | `CategoryEditorView(categoryID: UUID?, kind: TransactionKind)` | nil = new |
+| W3 | `AmountKeypad` | `AmountKeypad(amount: Binding<Won>, maxAmount: Won = 999_999_999)` | keypad only (1–9, 00, 0, ⌫; long-press ⌫ clears) |
+| W3 | `AmountInputSheet` | `AmountInputSheet(title: String, message: String? = nil, initialAmount: Won = 0, confirmTitle: String = "저장", allowsZero: Bool = true, onSave: @escaping (Won) -> Void)` | small sheet: title, big amount, quick chips, `AmountKeypad`, confirm button; sets its own detents; dismisses itself after `onSave` |
+| W4 | `ManageScreen` | `ManageScreen()` | tab root, owns its `NavigationStack` |
+| W4 | `BudgetSettingsView`, `PaymentMethodsView`, `RecurringRulesView`, `CategoriesView` | `()` | pushed from ManageScreen |
+| W6 | `HandalWidgetsBundle` | — | `@main` in the widget target |
+
+Rules that make the pieces fit:
+- **Every editor / sheet view is self-contained**: it wraps its own content in `NavigationStack`,
+  puts 취소/저장 (or 닫기) in its own toolbar, sets its own `.presentationDetents` /
+  `.presentationDragIndicator(.visible)`, and closes with `@Environment(\.dismiss)`. Callers only write
+  `.sheet(item: $x) { AppSheetView(sheet: $0) }` or `.sheet(isPresented:) { SomeEditor(...) }`.
+- **Global sheets** go through `router.present(...)` / `router.quickAdd(...)` /
+  `router.present(entry:)` / `router.present(occurrence:)` (RootView shows `router.sheet`).
+- **From inside a sheet** (day sheet, search, an editor) never touch `router.sheet` — that would
+  replace the sheet you are in. Keep `@State private var nestedSheet: AppSheet?` and
+  `.sheet(item: $nestedSheet) { AppSheetView(sheet: $0) }`; build the value with
+  `AppRouter.editorSheet(for: entry)` / `AppRouter.editorSheet(for: occurrence)` /
+  `AppRouter.createSheet(for: kind, date:)`.
+- Amount entry outside the transaction editor (budget CTA in Ledger, budget settings, recurring
+  amount if wanted) uses `AmountInputSheet`; onboarding's budget page may embed `AmountKeypad`.
+- Helper types: prefer `private`. Any non-private helper must start with the owner prefix
+  (`Shell…`, `Cal…`, `Ledger…`, `Editor…`, `Manage…`; widget target `Widget…`). Before naming any
+  type (private included), grep the project to make sure no other type has that name — a private
+  type that shares a name with an internal one causes "ambiguous for type lookup".
+- Haptics: `Haptics.success()` after saves, `Haptics.warning()` before destructive confirms,
+  `Haptics.selection()` on month/segment changes (or `.sensoryFeedback`). App target only.
+
+### 8.0.1 Deep links vs. open screens (added after verification)
+
+- `HandalApp.handleDeepLink(_:)` is the only entry point for `handal://` links (widgets and
+  notification taps). Order: ignore while onboarding is showing → if `router.hasUnsavedEditor`,
+  keep the editor and show the toast "작성 중인 내용이 있어요…" → if a tab screen has its own sheet
+  or dialog up (`ShellPresentationProbe.hasPresentedScreen` while `router.sheet == nil`), call
+  `router.closeLocalSheets()`, poll every 50 ms (at most 1.5 s) until it is gone, re-check for an
+  unsaved editor, then `router.handle(url:)`; if a local screen is still up, clear `router.sheet`
+  so no unpresentable value stays set. Each link takes a serial (`router.beginDeepLink()`); a
+  newer link, or a sheet the user opened during the wait, cancels a pending one. Every editor
+  sheet has `.toastOverlay()` so the "작성 중인 내용이 있어요" toast shows on it (not when an
+  `AmountInputSheet` is on top of the editor).
+- Every view that presents its own `.sheet` / `.confirmationDialog` / `.alert` / `.fileImporter`
+  on a tab screen adds `.shellClosesLocalSheets { … }` that resets those states.
+- Editors report unsaved changes through `editorDiscardGuard(isDirty:onCancel:)`, which calls
+  `router.setEditor(_:isDirty:)`; no editor talks to the router about this directly.
+- `AppStore.payOffInstallment` in the current month folds a newly crossed 80 % / 100 % budget
+  alert into its undo toast (`takeBudgetAlert()`), so the undo button is never lost.
+
+### 8.1 Shell — `App/HandalApp.swift`, `App/RootView.swift`, Onboarding, Search, Lock (owner W0)
+- `@main struct HandalApp`: creates `AppStore`, `AppRouter`; injects; `onOpenURL` →
+  `router.handle(url:)`; `scenePhase` active → `store.refreshNow()`; day change
+  (`.NSCalendarDayChanged`) → `refreshNow()`. Sets notification delegate.
+- `RootView`: `TabView(selection:)` with `.tabItem` (iOS 17 API) — 캘린더 (`calendar`),
+  가계부 (`wonsign.circle` / `chart.pie`), 관리 (`gearshape`). Global `.sheet(item: $router.sheet)`
+  presenting the editors / day sheet / search per `AppSheet`. Toast overlay (bottom, above tab
+  bar). Privacy cover when `scenePhase != .active` and lock enabled (blurred logo screen).
+  `LockScreenView` overlay when `store.isLocked`. Onboarding `fullScreenCover` when
+  `!settings.hasCompletedOnboarding`.
+- Onboarding (3 short pages, skippable): welcome with 3 feature rows + "시작하기" and secondary
+  "예시 데이터로 둘러볼게요" (loads sample data, finishes); monthly budget input (quick chips
+  50만/100만/150만/200만 + keypad/TextField) with "나중에 할게요"; register cards (suggestion
+  chips 국민카드, 신한카드, 삼성카드, 현대카드, 카카오뱅크, 토스뱅크, 아빠카드, 엄마카드; choose
+  신용/체크; list of added) → "완료".
+- `SearchView`: `NavigationStack` + `.searchable` (prompt "내역이나 일정을 검색해요"), recent-free;
+  results grouped 내역 / 일정 with rows; tap → editor sheet (nested `.sheet`).
+- `LockScreenView`: app icon-like symbol, "한달이 잠겨 있어요", button "<biometry>로 잠금 해제".
+
+### 8.2 Calendar — `App/Features/Calendar/*` (owner W1)
+- Custom header: big "12월" (34 bold) + "2026" (secondary) — tap → `MonthPickerSheet`.
+  Trailing: search button (opens `.search` sheet), "오늘" capsule (enabled look when not on
+  current month / day). Weekday row 일…토 (Sunday red, Saturday blue; honors
+  `settings.weekStartsOnMonday`).
+- Month pager: horizontal paging `ScrollView` + `LazyHStack`, each page
+  `.containerRelativeFrame(.horizontal)`, `.scrollTargetBehavior(.paging)`,
+  `.scrollPosition(id:)` bound to a month index (range current ± 120 months). Sync with
+  `router.month` both ways. Selection haptic on change.
+- Grid fills all remaining height (GeometryReader): rows = 5 or 6 for that month; only days of
+  the month are drawn (leading/trailing blanks empty). Hairline separators between rows.
+- Day cell: day number (13 pt semibold) in a 24 pt circle — today = filled accent + white;
+  selected = soft accent fill; holiday/Sunday red, Saturday blue. Holiday name (9–10 pt, red,
+  1 line, clipped) under the number when space allows. Event chips (height 16, 10.5 pt medium,
+  `PaletteColor.softFill`/`.onSoft`), as many as fit the cell height minus the amount line,
+  overflow "+N". Multi-day occurrences render as continuous bars across the week row: lane
+  assignment per week so the same event keeps the same vertical lane; title only on the first
+  visible segment of each week; rounded only at real ends. Chip titles clip without "…"
+  (`fixedSize` + `clipped`). Bottom: daily expense (compact, secondary) and income
+  ("+50만", accent) when `settings.showAmountsInCalendar`; pending amounts in tertiary.
+- Tap day → `router.selectedDay = day` and present `.day(day)`. Long-press → context menu
+  (일정 추가 / 지출 추가 / 수입 추가).
+- Add menu in the header (`CalAddMenuButton`, as built — not a floating button, so it never covers
+  date cells) → `router.quickAdd`.
+- `DayDetailSheet(day: DayKey)`: detents `.medium, .large`. Header "12월 4일 금요일" + badges
+  (오늘, holiday names). Summary line "지출 21,000원 · 수입 0원" (+ 예정). Sections: 일정
+  (`EventRow`s; tap → event editor), 내역 (`TransactionRow`s; tap → transaction editor / recurring
+  editor for virtual rows; swipe delete with confirmation where needed). Empty states.
+  Bottom bar: "일정 추가" and "지출 추가" buttons + menu for 수입. Editors open via nested `.sheet`.
+
+### 8.3 Ledger — `App/Features/Ledger/*` (owner W2)
+`LedgerScreen`: `NavigationStack`, `ScrollView` of cards (spacing 12, horizontal padding 16),
+custom top bar with `MonthSwitcher` (‹ › + title tap → picker), search button. Horizontal swipe
+on the page also changes month. "이번 달" capsule when not on current month.
+Cards in order:
+1. **Hero**: "12월 지출" + big amount (numeric transition) + comparison vs last month through the
+   same day ("지난달 이맘때보다 48,000원 덜 썼어요" green / "더 썼어요" danger; past month: vs whole
+   last month; future month: "다음 달에 이미 잡힌 지출이에요" with pending total). Divider, then
+   income row "수입 +500,000원" and pending income line ("10일에 알바비 420,000원이 들어올 예정이에요").
+2. **Budget**: "예산 1,000,000원" + % used; `ProgressBar` with pace marker; remaining (big);
+   status line by `PaceState` ("하루 12,400원씩 쓰면 딱 맞아요" / "이 속도면 월말에 58,000원 넘어요" /
+   "예산을 32,000원 넘었어요"); pending expense note ("예정 지출 17,000원 포함하면 330,700원 남아요").
+   No budget → CTA "예산 정하기" (inline sheet with amount input; saves `setBudget`/default).
+3. **소비 흐름**: Swift Charts — cumulative expense this month (solid accent line + very light area),
+   last month (dashed gray), budget (horizontal `RuleMark`), today point. Y axis compact labels
+   (만 단위). Legend chips.
+4. **카테고리**: donut (`SectorMark`, innerRadius ratio 0.62) + top 5 rows (icon, name, %, amount,
+   thin bar) → `CategoryDetailView(categoryID:month:)` list.
+5. **결제수단**: rows per method (icon, name + kind tag, amount, share bar); credit/debit with
+   `monthlyTarget` show 실적 progress ("실적 245,000 / 300,000원"). Tap →
+   `PaymentMethodDetailView(methodID:month:)`.
+6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress, "남은 금액
+   239,332원 · 2027년 2월에 끝나요"; context menu "남은 할부 한 번에 갚기".
+7. **반복 내역**: applied vs upcoming this month, list of rules with day, amount, status
+   (기록됨 / 예정 / 건너뜀); "관리" link.
+8. **인사이트**: 2×2 metric tiles (무지출 데이, 가장 많이 쓴 날, 하루 평균, 가장 많이 쓴 카테고리).
+9. **최근 6개월**: bar chart expense vs income per month.
+10. **내역**: filter chips (전체 / 지출 / 수입), list grouped by day (header "4일 금요일" + day net),
+    `TransactionRow`s, swipe (삭제 / 복사), tap → editor. Pending rows at top under "예정".
+Empty month → friendly empty state with add button. `FloatingAddButton` bottom-trailing.
+
+### 8.4 Editors — `App/Features/Editors/*` (owner W3)
+- `TransactionEditorView(mode: TransactionEditorMode)` — `NavigationStack` sheet,
+  `.presentationDetents([.large])`. Top segmented 지출/수입 (create only). Amount header: label
+  ("얼마를 썼나요?" / "얼마가 들어왔나요?"), big amount (`+` prefix for income, accent), quick add chips
+  (+1천 +5천 +1만 +5만), custom `AmountKeypad` (1–9, 00, 0, ⌫; long-press ⌫ clears) shown while
+  amount field focused; max 999,999,999. Title `TextField` ("내용" placeholder e.g. "스타벅스") with
+  suggestion chips from `store.suggestions` (tap fills title, amount, category, payment).
+  Category grid (4 columns, `CategoryIcon` + name, names never truncated — 1 line,
+  `minimumScaleFactor(0.8)`), "편집" link → category management. Payment chips (expense only,
+  horizontal scroll, `PaymentMethodIcon` + name; "+ 카드 추가" chip opens `PaymentMethodEditorView`).
+  Installment section only for credit cards: chips 일시불 / 2 / 3 / 4 / 5 / 6 / 10 / 12 / 직접(stepper
+  2–36), 무이자 toggle (default on), fee field when off; live schedule preview (first 3 rounds +
+  "…" + last, with months, and "끝전은 1회차에 더해요"). Date (compact `DatePicker`, date only).
+  "매달 반복" toggle (create only) → on save also creates a `RecurringRule` (day = date's day,
+  startMonth = date's month) and links the transaction (`recurringRuleID`, `recurringMonth`).
+  Memo. Save button pinned at bottom (full width, accent, disabled look until amount > 0).
+  Edit mode: delete (confirmation), "복사해서 새로 기록", for installment "남은 할부 한 번에 갚기",
+  for materialized recurring a note "반복 내역에서 자동으로 기록됐어요" + "반복 설정 보기".
+  Saving: haptic success, dismiss, toast "저장했어요".
+- `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), color swatches,
+  하루 종일 toggle, start/end `DatePicker`s (end auto-adjusts to keep duration; end ≥ start),
+  반복 (menu) + 반복 종료 (optional date), 알림 (options per all-day), 장소, 메모. Edit of a repeating
+  occurrence: confirmation "이 일정만 / 이후 모든 일정 / 모든 일정" on save and delete.
+- `RecurringRuleEditorView(mode: RecurringEditorMode)` — kind (create only), title, amount,
+  category, payment (expense), day of month picker (1–31, footnote "31일은 짧은 달엔 말일로"),
+  시작 월 (이번 달 / 다음 달 / pick), 종료 월 optional, 하루 전 알림, 사용 중 toggle; footer "이미 기록된
+  내역은 바뀌지 않아요". Delete: dialog "기록된 내역도 삭제 / 반복만 삭제".
+- `PaymentMethodEditorView(methodID: UUID?)` — name (max 12 chars, counter), kind segmented
+  신용/체크 (cash not creatable), color swatches, 끝 4자리 (optional), 실적 목표 (optional amount),
+  memo; live card preview at top (rounded rect in color with name + kind + •••• 1234). Archive /
+  delete (only if unused) in edit mode.
+- `CategoryEditorView(categoryID: UUID?, kind: TransactionKind)` — name (max 6 chars), symbol
+  picker, color; delete/archive.
+- `AmountKeypad` (private or `AmountKeypad` public type in editors folder).
+
+### 8.5 Manage — `App/Features/Manage/*` (owner W4)
+`ManageScreen`: `NavigationStack`, `List` `.insetGrouped`, large title "관리". Rows use
+`SettingsIcon`. Sections:
+- 예산: "매달 예산" (default, value trailing) → `BudgetSettingsView` (default amount, this month override
+  toggle + amount, next 6 months overview).
+- 결제수단: list summary → `PaymentMethodsView` (sections 신용카드 / 체크카드 / 현금 / 보관함; reorder
+  via EditButton, add button, swipe archive/delete).
+- 반복 내역: → `RecurringRulesView` (sections 고정 지출 / 고정 수입 with monthly totals, paused rules dimmed).
+- 카테고리: → `CategoriesView` (segmented 지출/수입, reorder, add).
+- 화면: 한 주 시작 (일요일/월요일), 달력에 금액 표시, 공휴일 표시.
+- 알림: 알림 받기 (master `notificationsEnabled`; off hides the rows below and stops every
+  notification without changing them) → 일정 알림 (`eventAlertsEnabled`; when on, the 새 일정 기본
+  알림 picker), 반복 결제 전날 알림, 예산 알림. Use `settings.sendsEventAlerts`,
+  `sendsRecurringReminders`, `showsBudgetAlerts` (master AND the switch) everywhere a decision is
+  made: `NotificationPlanner`, `AppStore.takeBudgetAlert`, and the editors' "알림이 오지 않아요"
+  captions. Old files without these keys decode as on.
+- 보안: Face ID 잠금 (toggle authenticates before enabling), 위젯에서 금액 숨기기.
+- 데이터: 백업 내보내기 (`ShareLink`/`fileExporter`), 백업 불러오기 (`fileImporter`, confirmation
+  that current data will be replaced), 예시 데이터 넣기 (confirmation), 모든 데이터 지우기
+  (destructive confirmation).
+- 정보: 버전 (CFBundleShortVersionString).
+
+### 8.6 Ledger details — owner W2
+`PaymentMethodDetailView(methodID:month:)`, `CategoryDetailView(categoryID:month:)` — header card
+(total, count, 실적 for cards), month switcher, entries list grouped by day.
+
+---------------------------------------------------------------------------------------------------
+
+## 9. Widgets — `Widgets/*` (owner W6)
+
+- Data: `DataFileStore.shared.load()` + Shared/Logic calculators. Build one snapshot per timeline
+  entry date (so "today", pending/actual and due recurring items are correct at that moment).
+  Timeline: entry now + entries at each remaining event start/end today + next midnight; policy
+  `.after(nextMidnight)`. App also reloads all timelines on every change.
+- Respect `settings.hideAmountsInWidgets` → amounts shown as "•••••".
+- Every widget: `.containerBackground(for: .widget) { Theme.widgetBackground }` (white / #1C1C1E),
+  `widgetURL` deep link, supports `@Environment(\.widgetRenderingMode)` (`.accented`: use
+  `.widgetAccentable()` on key shapes/text, no reliance on color alone), cap Dynamic Type with
+  `.dynamicTypeSize(...DynamicTypeSize.large)`, every variable text `.lineLimit(1)` +
+  `.minimumScaleFactor(0.6–0.8)`. Never let text be cut off: design for the longest realistic
+  values ("12,345,678원", 15-character event titles) on the smallest widget size (small = 155×155 pt
+  on 375 pt devices; medium 329×155; large 329×345). Placeholder uses sample values.
+- Kinds:
+  1. `BudgetWidget` — `.systemSmall`: "남은 예산" + month tag, `RingGauge` (percent used in center;
+     accent → orange ≥ 85 % → danger over), remaining amount (bold), "하루 12,400원" or status.
+     No budget → this month's spending + "예산을 정해 보세요". URL `handal://ledger`.
+     Also `.accessoryCircular` (Gauge `.accessoryCircularCapacity`, center compact remaining) and
+     `.accessoryInline` ("남은 예산 347,700원").
+  2. `TodayWidget` — `.systemSmall`: weekday (accent) + big day number + holiday name; up to 3 of
+     today's occurrences (color bar + title + time) or "오늘 일정이 없어요" + today's spending.
+     URL `handal://day/<today>`.
+  3. `MonthSummaryWidget` — `.systemMedium`: left: "12월 지출", amount, progress bar, "남은 예산 …";
+     right: next 3 upcoming occurrences within 7 days ("오늘 오후 2:00", "내일", "12.8 (화)");
+     top-right `Link` "+" → `handal://add/expense`.
+  4. `CalendarWidget` — `.systemLarge`: header "12월" + spent / remaining; 7-column month grid
+     (today circle, Sunday/holiday red, Saturday blue, up to 3 color dots per day for events,
+     tiny compact expense under days when it fits — otherwise omit); bottom line: next event.
+  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: next event (time + title) and remaining budget.
+- `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in
+  Korean ("남은 예산", "이번 달 예산과 남은 금액을 보여줘요", …).
+
+---------------------------------------------------------------------------------------------------
+
+## 10. UX rules (everyone)
+
+- **No clipped / overlapping text.** Every single-line variable text: `.lineLimit(1)` and either
+  `.minimumScaleFactor(0.7)` (amounts, numbers) or `.truncationMode(.tail)` (user titles —
+  acceptable only for long user-entered titles). Fixed copy must fit at default Dynamic Type on a
+  375 pt-wide screen. Use `ViewThatFits` where a long and a short variant exist (e.g. full amount vs
+  compact). Amount columns use `.monospacedDigit()` and `.layoutPriority(1)` so titles shrink first.
+  Use `.fixedSize(horizontal: false, vertical: true)` for multi-line explanatory text.
+- Dynamic Type: screens scale naturally; dense grids (calendar cells, keypad) cap with
+  `.dynamicTypeSize(...DynamicTypeSize.xLarge)`.
+- Numbers: always grouped ("1,234,567원"); income "+" and accent; expense "-" only in lists
+  (hero shows plain amount); pending entries in secondary/tertiary with "예정" tag.
+- Tap targets ≥ 44 pt. Destructive actions confirm (`confirmationDialog`). Deletes show an undo toast.
+- Accessibility: meaningful `accessibilityLabel`s on icon-only buttons and chart summaries
+  (e.g. "12월 지출 652,300원, 예산의 65%").
+- Empty states always explain the next action.
+- Dark mode: only `Theme` colors / semantic colors; never hard-coded black/white text.
+
+---------------------------------------------------------------------------------------------------
+
+## 11. File ownership
+
+| Owner | Files |
+|---|---|
+| Lead (done) | `Shared/Models/*`, `Shared/Store/DefaultData.swift`, `Shared/Logic/KoreanHolidays.swift`, `App/State/Routes.swift`, `HandalTests/LossyDecodingTests.swift`, project/config files |
+| F1 | `Shared/Logic/*` (except KoreanHolidays.swift), `Shared/Store/DataFileStore.swift`, `Shared/Store/SampleData.swift`, `App/State/AppStore*.swift`, `App/State/AppRouter.swift`, `App/State/Toast.swift`, `App/Services/*`, `HandalTests/*` (except FormattingTests) |
+| F2 | `Shared/Design/*`, `App/Components/*`, `HandalTests/FormattingTests.swift` |
+| W0 | `App/HandalApp.swift`, `App/RootView.swift`, `App/Features/Shell/*`, `App/Features/Onboarding/*`, `App/Features/Search/*`, `App/Features/Lock/*` |
+| W1 | `App/Features/Calendar/*` |
+| W2 | `App/Features/Ledger/*` |
+| W3 | `App/Features/Editors/*` |
+| W4 | `App/Features/Manage/*` |
+| W6 | `Widgets/*` |
+
+---------------------------------------------------------------------------------------------------
+
+## 12. Tests (F1, F2)
+
+XCTest (`import XCTest`, `@testable import Handal`). Use a fixed `Calendar` (gregorian, Asia/Seoul)
+and fixed dates. Cover: installment split/schedule/payoff, recurring materialization
+(backfill, clamp to 28/29/30, skip, pause/resume, idempotency), ledger pending rule and totals,
+budget status/pace, event expansion (weekly, monthly 31st skip, yearly Feb 29, exclusions,
+multi-day spanning, repeatEnd), holidays (section 3 list), MonthKey/DayKey math, formatting
+(compact boundaries), Codable round-trip + decoding with missing keys.

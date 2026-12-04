@@ -1,0 +1,201 @@
+import XCTest
+@testable import Handal
+
+final class EventExpanderTests: XCTestCase {
+    private let december = TestDates.month(2026, 12)
+
+    private func occurrenceDays(_ event: CalendarEvent, from: Date, to: Date) -> [DayKey] {
+        EventExpander.occurrences(of: event, from: from, to: to).map { DayKey(date: $0.start) }
+    }
+
+    func testWeeklyRepeat() {
+        let event = TestFactory.event("스터디", start: TestDates.date(2026, 12, 1, 20), end: TestDates.date(2026, 12, 1, 22), repeatRule: .weekly)
+        let days = occurrenceDays(event, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(days.map { $0.day }, [1, 8, 15, 22, 29])
+    }
+
+    func testBiweeklyRepeat() {
+        let event = TestFactory.event("청소", start: TestDates.date(2026, 12, 1, 9), end: TestDates.date(2026, 12, 1, 10), repeatRule: .biweekly)
+        let days = occurrenceDays(event, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(days.map { $0.day }, [1, 15, 29])
+    }
+
+    func testDailyRepeatEndIsInclusive() {
+        let event = TestFactory.event(
+            "운동",
+            start: TestDates.date(2026, 12, 1, 7),
+            end: TestDates.date(2026, 12, 1, 8),
+            repeatRule: .daily,
+            repeatEnd: TestDates.date(2026, 12, 5, 0)
+        )
+        let days = occurrenceDays(event, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(days.map { $0.day }, [1, 2, 3, 4, 5])
+    }
+
+    func testWeeklyRepeatEndIsInclusive() {
+        let event = TestFactory.event(
+            "회의",
+            start: TestDates.date(2026, 12, 1, 10),
+            end: TestDates.date(2026, 12, 1, 11),
+            repeatRule: .weekly,
+            repeatEnd: TestDates.date(2026, 12, 15, 0)
+        )
+        let days = occurrenceDays(event, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(days.map { $0.day }, [1, 8, 15])
+    }
+
+    func testMonthlyOn31stSkipsShortMonths() {
+        let event = TestFactory.event("월말 정산", start: TestDates.date(2026, 1, 31, 18), end: TestDates.date(2026, 1, 31, 19), repeatRule: .monthly)
+        let days = occurrenceDays(event, from: TestDates.date(2026, 1, 1, 0), to: TestDates.date(2026, 8, 1, 0))
+        XCTAssertEqual(days, [
+            TestDates.day(2026, 1, 31),
+            TestDates.day(2026, 3, 31),
+            TestDates.day(2026, 5, 31),
+            TestDates.day(2026, 7, 31),
+        ])
+    }
+
+    func testMonthlyKeepsTime() {
+        let event = TestFactory.event("월세", start: TestDates.date(2026, 1, 15, 9, 30), end: TestDates.date(2026, 1, 15, 10), repeatRule: .monthly)
+        let occurrences = EventExpander.occurrences(of: event, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(occurrences.count, 1)
+        XCTAssertEqual(occurrences.first?.start, TestDates.date(2026, 12, 15, 9, 30))
+        XCTAssertEqual(occurrences.first?.end, TestDates.date(2026, 12, 15, 10))
+    }
+
+    func testYearlyFeb29OnlyInLeapYears() {
+        let event = TestFactory.event(
+            "윤일 기념일",
+            start: TestDates.date(2024, 2, 29, 0),
+            end: TestDates.date(2024, 2, 29, 0),
+            allDay: true,
+            repeatRule: .yearly
+        )
+        let days = occurrenceDays(event, from: TestDates.date(2024, 1, 1, 0), to: TestDates.date(2033, 1, 1, 0))
+        XCTAssertEqual(days, [
+            TestDates.day(2024, 2, 29),
+            TestDates.day(2028, 2, 29),
+            TestDates.day(2032, 2, 29),
+        ])
+    }
+
+    func testYearlyRepeat() {
+        let event = TestFactory.event("엄마 생신", start: TestDates.date(2020, 12, 13, 0), end: TestDates.date(2020, 12, 13, 0), allDay: true, repeatRule: .yearly)
+        let byDay = EventExpander.occurrencesByDay(events: [event], in: december)
+        XCTAssertEqual(Array(byDay.keys), [TestDates.day(2026, 12, 13)])
+    }
+
+    func testExcludedDaysAreSkipped() {
+        let event = TestFactory.event(
+            "스터디",
+            start: TestDates.date(2026, 12, 1, 20),
+            end: TestDates.date(2026, 12, 1, 22),
+            repeatRule: .weekly,
+            excluded: [TestDates.day(2026, 12, 8), TestDates.day(2026, 12, 22)]
+        )
+        let days = occurrenceDays(event, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(days.map { $0.day }, [1, 15, 29])
+    }
+
+    func testMultiDayAllDayEventAppearsInEveryCoveredDay() {
+        let trip = TestFactory.event(
+            "제주 여행",
+            start: TestDates.date(2026, 12, 30, 0),
+            end: TestDates.date(2027, 1, 2, 0),
+            allDay: true
+        )
+        let decByDay = EventExpander.occurrencesByDay(events: [trip], in: december)
+        XCTAssertEqual(Set(decByDay.keys), [TestDates.day(2026, 12, 30), TestDates.day(2026, 12, 31)])
+
+        let janByDay = EventExpander.occurrencesByDay(events: [trip], in: TestDates.month(2027, 1))
+        XCTAssertEqual(Set(janByDay.keys), [TestDates.day(2027, 1, 1), TestDates.day(2027, 1, 2)])
+        XCTAssertEqual(janByDay[TestDates.day(2027, 1, 1)]?.first?.title, "제주 여행")
+    }
+
+    func testTimedEventCrossingMidnightAndEndingAtMidnight() {
+        let lateNight = TestFactory.event("야간 근무", start: TestDates.date(2026, 12, 10, 22), end: TestDates.date(2026, 12, 11, 2))
+        let endsAtMidnight = TestFactory.event("파티", start: TestDates.date(2026, 12, 11, 20), end: TestDates.date(2026, 12, 12, 0))
+        let byDay = EventExpander.occurrencesByDay(events: [lateNight, endsAtMidnight], in: december)
+
+        XCTAssertEqual(byDay[TestDates.day(2026, 12, 10)]?.map { $0.title }, ["야간 근무"])
+        XCTAssertEqual(Set(byDay[TestDates.day(2026, 12, 11)]?.map { $0.title } ?? []), ["야간 근무", "파티"])
+        XCTAssertNil(byDay[TestDates.day(2026, 12, 12)])
+    }
+
+    func testRepeatingMultiDayEventCoversEachOccurrence() {
+        let weekend = TestFactory.event(
+            "주말 캠핑",
+            start: TestDates.date(2026, 12, 5, 0),
+            end: TestDates.date(2026, 12, 6, 0),
+            allDay: true,
+            repeatRule: .weekly
+        )
+        let byDay = EventExpander.occurrencesByDay(events: [weekend], in: december)
+        let days = byDay.keys.map { $0.day }.sorted()
+        XCTAssertEqual(days, [5, 6, 12, 13, 19, 20, 26, 27])
+    }
+
+    func testDaySortOrder() {
+        let day = TestDates.day(2026, 12, 10)
+        let longTrip = TestFactory.event("긴 여행", start: TestDates.date(2026, 12, 8, 0), end: TestDates.date(2026, 12, 14, 0), allDay: true)
+        let shortTrip = TestFactory.event("짧은 여행", start: TestDates.date(2026, 12, 8, 0), end: TestDates.date(2026, 12, 11, 0), allDay: true)
+        let laterTrip = TestFactory.event("출장", start: TestDates.date(2026, 12, 9, 0), end: TestDates.date(2026, 12, 20, 0), allDay: true)
+        let allDay = TestFactory.event("기념일", start: TestDates.date(2026, 12, 10, 0), end: TestDates.date(2026, 12, 10, 0), allDay: true)
+        let morning = TestFactory.event("치과", start: TestDates.date(2026, 12, 10, 9), end: TestDates.date(2026, 12, 10, 10))
+        let afternoonB = TestFactory.event("나 회의", start: TestDates.date(2026, 12, 10, 14), end: TestDates.date(2026, 12, 10, 15))
+        let afternoonA = TestFactory.event("가 회의", start: TestDates.date(2026, 12, 10, 14), end: TestDates.date(2026, 12, 10, 15))
+
+        let events = [afternoonB, morning, allDay, laterTrip, shortTrip, afternoonA, longTrip]
+        let titles = EventExpander.occurrences(events: events, on: day).map { $0.title }
+        XCTAssertEqual(titles, ["긴 여행", "짧은 여행", "출장", "기념일", "치과", "가 회의", "나 회의"])
+
+        let byDay = EventExpander.occurrencesByDay(events: events, in: december)
+        XCTAssertEqual(byDay[day]?.map { $0.title }, titles)
+    }
+
+    func testFarFutureQueryOfOldDailyEvent() {
+        let event = TestFactory.event("약 먹기", start: TestDates.date(2000, 1, 1, 8), end: TestDates.date(2000, 1, 1, 8, 10), repeatRule: .daily)
+        let occurrences = EventExpander.occurrences(of: event, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(occurrences.count, 31)
+        XCTAssertEqual(occurrences.first?.start, TestDates.date(2026, 12, 1, 8))
+
+        let weekly = TestFactory.event("주간 회고", start: TestDates.date(2001, 1, 5, 18), end: TestDates.date(2001, 1, 5, 19), repeatRule: .weekly)
+        let weeklyOccurrences = EventExpander.occurrences(of: weekly, from: december.firstDay(), to: december.endDate())
+        XCTAssertEqual(weeklyOccurrences.count, 4)
+        XCTAssertTrue(weeklyOccurrences.allSatisfy { DayKey(date: $0.start).weekday() == 6 })
+    }
+
+    func testNonRepeatingEventOutsideRangeIsExcluded() {
+        let event = TestFactory.event("지난 일정", start: TestDates.date(2026, 11, 30, 10), end: TestDates.date(2026, 11, 30, 11))
+        XCTAssertTrue(EventExpander.occurrences(of: event, from: december.firstDay(), to: december.endDate()).isEmpty)
+    }
+
+    func testUpcomingSkipsEndedAndOngoingFromEarlierDays() {
+        let now = TestDates.date(2026, 12, 10, 15)
+        let ended = TestFactory.event("아침 회의", start: TestDates.date(2026, 12, 10, 9), end: TestDates.date(2026, 12, 10, 10))
+        let ongoing = TestFactory.event("워크숍", start: TestDates.date(2026, 12, 10, 14), end: TestDates.date(2026, 12, 10, 16))
+        let allDayToday = TestFactory.event("기념일", start: TestDates.date(2026, 12, 10, 0), end: TestDates.date(2026, 12, 10, 0), allDay: true)
+        let tomorrow = TestFactory.event("치과", start: TestDates.date(2026, 12, 11, 10), end: TestDates.date(2026, 12, 11, 11))
+        let startedYesterday = TestFactory.event("출장", start: TestDates.date(2026, 12, 9, 0), end: TestDates.date(2026, 12, 12, 0), allDay: true)
+        let farAway = TestFactory.event("여행", start: TestDates.date(2027, 2, 1, 10), end: TestDates.date(2027, 2, 1, 11))
+
+        let upcoming = EventExpander.upcoming(
+            events: [ended, ongoing, allDayToday, tomorrow, startedYesterday, farAway],
+            after: now,
+            limit: 10,
+            withinDays: 30
+        )
+        XCTAssertEqual(upcoming.map { $0.title }, ["기념일", "워크숍", "치과"])
+
+        let limited = EventExpander.upcoming(events: [ongoing, allDayToday, tomorrow], after: now, limit: 2, withinDays: 30)
+        XCTAssertEqual(limited.count, 2)
+    }
+
+    func testOccurrenceLookupByStart() {
+        let event = TestFactory.event("스터디", start: TestDates.date(2026, 12, 1, 20), end: TestDates.date(2026, 12, 1, 22), repeatRule: .weekly)
+        let found = EventExpander.occurrence(of: event, startingAt: TestDates.date(2026, 12, 15, 20))
+        XCTAssertNotNil(found)
+        XCTAssertEqual(found?.end, TestDates.date(2026, 12, 15, 22))
+        XCTAssertNil(EventExpander.occurrence(of: event, startingAt: TestDates.date(2026, 12, 16, 20)))
+    }
+}

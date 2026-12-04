@@ -1,0 +1,100 @@
+import SwiftUI
+
+/// 화면 아래에 잠깐 떠오르는 알림 ("저장했어요", "삭제했어요 · 되돌리기").
+/// 떠 있는 표면(iOS 26 Liquid Glass / 그 이전 머티리얼) 위에 아이콘 + 메시지 + "되돌리기".
+///
+/// - 메시지가 길면 두 줄까지 보이고, "되돌리기"는 항상 보인다(줄어들거나 잘리지 않는다).
+/// - 가로 폭은 내용에 맞추고 최대 480pt (아이패드·가로 화면에서 너무 길어지지 않게).
+/// - VoiceOver 를 켠 사용자에게는 메시지를 소리 내어 알려 준다 (토스트는 초점을 받지 않으므로).
+///
+///     .overlay(alignment: .bottom) {
+///         if let toast = store.toast {
+///             ToastView(message: toast.message, systemImage: toast.systemImage, onUndo: toast.undo)
+///                 .padding(.bottom, 12)
+///                 .transition(ToastView.transition)
+///                 .id(toast.id)
+///         }
+///     }
+///     .animation(Theme.snappy, value: store.toast)
+struct ToastView: View {
+    private let message: String
+    private let systemImage: String?
+    private let tint: Color?
+    private let onUndo: (() -> Void)?
+
+    /// - Parameters:
+    ///   - message: 보여 줄 문장
+    ///   - systemImage: 앞에 붙일 SF Symbol (선택)
+    ///   - tint: 아이콘 색. 없으면 심볼 이름으로 고른다 (checkmark → 초록, exclamationmark → 주황, trash → 회색, 그 외 → 파랑)
+    ///   - onUndo: 있으면 "되돌리기" 버튼을 보여 준다
+    init(message: String, systemImage: String? = nil, tint: Color? = nil, onUndo: (() -> Void)? = nil) {
+        self.message = message
+        self.systemImage = systemImage
+        self.tint = tint
+        self.onUndo = onUndo
+    }
+
+    /// 아래에서 올라오며 나타나는 전환
+    static var transition: AnyTransition {
+        .move(edge: .bottom).combined(with: .opacity)
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .symbolRenderingMode(.monochrome)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(iconColor)
+                    .accessibilityHidden(true)
+            }
+            Text(message)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            if let onUndo {
+                Button(action: onUndo) {
+                    Text("되돌리기")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
+                        .padding(.leading, 6)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(SoftPressButtonStyle())
+                .fixedSize()
+                .layoutPriority(1)
+                .accessibilityHint("방금 한 일을 취소해요")
+            }
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, onUndo == nil ? 18 : 12)
+        .padding(.vertical, onUndo == nil ? 14 : 2)
+        .frame(minHeight: 48)
+        .floatingSurface(in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .frame(maxWidth: 480)
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .contain)
+        .onAppear {
+            announce(message)
+        }
+        .onChange(of: message) { _, newValue in
+            announce(newValue)
+        }
+    }
+
+    private func announce(_ text: String) {
+        AccessibilityNotification.Announcement(text).post()
+    }
+
+    private var iconColor: Color {
+        if let tint { return tint }
+        guard let systemImage else { return Theme.accent }
+        if systemImage.hasPrefix("checkmark") { return Theme.success }
+        if systemImage.contains("exclamationmark") { return Theme.warning }
+        if systemImage.contains("trash") { return Theme.textSecondary }
+        return Theme.accent
+    }
+}

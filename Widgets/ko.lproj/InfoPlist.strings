@@ -1,0 +1,4 @@
+/* 홈 화면에 보이는 이름.
+   Info.plist 의 기본 이름은 영어(Handal)로 두었어요.
+   SideStore 가 이 이름으로 Apple 에 App ID 를 등록하는데, 한글이 들어가면 등록이 거절될 수 있어서예요. */
+"CFBundleDisplayName" = "한달";

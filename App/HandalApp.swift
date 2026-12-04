@@ -1,0 +1,130 @@
+import Combine
+import SwiftUI
+import UIKit
+import UserNotifications
+
+/// 앱 시작점.
+/// - 저장소(AppStore)·라우터(AppRouter)를 만들어 환경에 넣는다.
+/// - 딥링크(handal://…) → `router.handle(url:)`
+/// - 앱이 다시 활성화되면 기준 시각을 갱신하고, 백그라운드로 가면 (잠금이 켜져 있을 때) 잠근다.
+/// - 자정·시간대 변경 때도 기준 시각을 갱신한다.
+@main
+struct HandalApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var store: AppStore
+    @State private var router: AppRouter
+
+    init() {
+        // 앱이 켜져 있을 때도 알림 배너를 보여 주고, 알림을 누르면 해당 화면으로 간다.
+        UNUserNotificationCenter.current().delegate = NotificationService.shared.delegate
+        _store = State(initialValue: AppStore())
+        _router = State(initialValue: AppRouter())
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(store)
+                .environment(router)
+                .tint(Theme.accent)
+                .onOpenURL { url in
+                    handleDeepLink(url)
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    handleScenePhase(newPhase)
+                }
+                .onReceive(timeChangePublisher) { _ in
+                    refreshForTimeChange()
+                }
+        }
+    }
+
+    // MARK: - Deep links
+
+    /// 위젯·알림에서 온 딥링크 (handal://…)
+    private func handleDeepLink(_ url: URL) {
+        // 첫 실행 안내(전체 화면) 중에는 시트를 띄울 수 없으므로 무시한다.
+        // (안내를 마친 뒤 엉뚱한 시트가 뜨거나 router.sheet 가 띄워지지 않은 채 남지 않게)
+        guard store.settings.hasCompletedOnboarding else { return }
+        let serial = router.beginDeepLink()
+        // 작성 중인 편집 화면을 덮으면 입력한 내용이 사라진다. 그 화면을 그대로 두고 알려 준다.
+        if keepsUnsavedEditor() { return }
+        // 탭 화면이 스스로 띄운 시트(달 고르기, 예산 입력, 관리 시트 등) 위로는 전역 시트를 띄울 수 없다.
+        // 먼저 닫고, 닫히는 애니메이션이 끝날 때까지 조금씩 기다렸다가 연다 (최대 약 1.5초).
+        if isBlockedByLocalScreen {
+            router.closeLocalSheets()
+            Task { @MainActor in
+                var waited: UInt64 = 0
+                repeat {
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                    waited += 50_000_000
+                } while isBlockedByLocalScreen && waited < 1_500_000_000
+                // 기다리는 동안 더 새 링크가 왔거나 사용자가 직접 다른 시트를 열었으면 이 링크는 버린다
+                guard router.deepLinkSerial == serial, router.sheet == nil else { return }
+                // 기다리는 동안 다른 편집 화면을 열어 쓰기 시작했을 수 있다
+                if keepsUnsavedEditor() { return }
+                let stillBlocked = isBlockedByLocalScreen
+                router.handle(url: url)
+                // 그래도 닫히지 않은 창이 있으면 띄울 수 없는 시트를 남기지 않는다 (탭·달 이동만 한다)
+                if stillBlocked {
+                    router.dismissSheet()
+                }
+            }
+            return
+        }
+        router.handle(url: url)
+    }
+
+    /// 전역 시트가 아닌 화면(탭 화면의 시트·확인 창)이 떠 있어 전역 시트를 띄울 수 없는지.
+    /// 이미 전역 시트가 떠 있으면 값만 바꾸면 되므로 막힌 것으로 보지 않는다.
+    private var isBlockedByLocalScreen: Bool {
+        router.sheet == nil && ShellPresentationProbe.hasPresentedScreen
+    }
+
+    /// 작성 중인 편집 화면이 있으면 알려 주고 true
+    private func keepsUnsavedEditor() -> Bool {
+        guard router.hasUnsavedEditor else { return false }
+        Haptics.warning()
+        store.showToast("작성 중인 내용이 있어요. 저장하거나 취소한 뒤 다시 열어 주세요", systemImage: "square.and.pencil")
+        return true
+    }
+
+    // MARK: - Scene phase
+
+    private func handleScenePhase(_ phase: ScenePhase) {
+        switch phase {
+        case .active:
+            refreshForTimeChange()
+        case .background:
+            store.lockIfNeeded()
+        case .inactive:
+            // Face ID 창이 떠도 inactive 가 되므로 여기서는 잠그지 않는다.
+            break
+        @unknown default:
+            break
+        }
+    }
+
+    // MARK: - Date rollover
+
+    /// 자정이 지났거나 시간대가 바뀌었을 때 (메인 스레드로 받는다)
+    private var timeChangePublisher: AnyPublisher<Notification, Never> {
+        let center = NotificationCenter.default
+        return center.publisher(for: .NSCalendarDayChanged)
+            .merge(with: center.publisher(for: UIApplication.significantTimeChangeNotification))
+            .receive(on: DispatchQueue.main)
+            .eraseToAnyPublisher()
+    }
+
+    /// 기준 시각을 갱신한다. 날짜가 바뀌었는데 '어제'를 오늘로 선택해 두고 있었다면 새 오늘로 옮긴다.
+    private func refreshForTimeChange() {
+        let previousToday = store.today
+        store.refreshNow()
+        let newToday = store.today
+        guard newToday != previousToday else { return }
+        if router.selectedDay == previousToday {
+            router.goToToday(now: store.now)
+        }
+    }
+}
