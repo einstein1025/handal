@@ -1,0 +1,246 @@
+# 코드를 올리면 클라우드 Mac 의 아이폰 시뮬레이터에서 앱 화면을 찍어 screenshots 브랜치에 올려요.
+# 브라우저에서 보기: https://github.com/<아이디>/<저장소>/tree/screenshots
+# (앱의 화면 캡처 모드는 Debug 빌드에만 있어요: App/Features/Shell/ShellScreenshotMode.swift)
+name: 앱 화면 캡처
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'HandalTests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Pick iPhone simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          # 선택된 Xcode 가 돌릴 수 있는 가장 높은 iOS 에서, Pro 크기 아이폰을 먼저 고른다
+          PICK=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          sdk = tuple(int(x) for x in sys.argv[1].split('.')[:2])
+          prefer = ['iPhone 17 Pro', 'iPhone 16 Pro', 'iPhone 17', 'iPhone 16', 'iPhone 15 Pro']
+          best = None
+          for runtime, items in json.load(sys.stdin)['devices'].items():
+              m = re.search(r'\.iOS-(\d+)-(\d+)', runtime)
+              if not m:
+                  continue
+              ver = (int(m.group(1)), int(m.group(2)))
+              if ver > sdk:
+                  continue
+              for d in items:
+                  name = d['name']
+                  if not name.startswith('iPhone'):
+                      continue
+                  rank = prefer.index(name) if name in prefer else len(prefer)
+                  key = (ver, -rank)
+                  if best is None or key > best[0]:
+                      best = (key, d['udid'], '%d.%d' % ver, name)
+          print('|'.join(best[1:]) if best else '')
+          " "$SDK")
+          if [ -z "$PICK" ]; then
+            echo "::error::iOS SDK $SDK 로 돌릴 수 있는 iPhone 시뮬레이터가 없어요"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          IFS='|' read -r UDID IOS DEVICE <<< "$PICK"
+          echo "Simulator: $DEVICE (iOS $IOS) $UDID"
+          {
+            echo "UDID=$UDID"
+            echo "IOS=$IOS"
+            echo "DEVICE=$DEVICE"
+            echo "RAW=$RUNNER_TEMP/raw"
+            echo "GALLERY=$RUNNER_TEMP/gallery"
+          } >> "$GITHUB_ENV"
+
+      - name: Build for simulator (Debug)
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project Handal.xcodeproj \
+            -scheme Handal \
+            -configuration Debug \
+            -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Handal.app"
+          test -d "$APP" || { echo "::error::시뮬레이터용 Handal.app 을 찾지 못했어요"; exit 1; }
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" >> "$GITHUB_ENV"
+
+      - name: Boot simulator and install
+        run: |
+          set -euo pipefail
+          # 시뮬레이터가 켜지다 멈추는 일이 가끔 있어서, 3분씩 기다리며 세 번까지 시도한다 (macOS 에는 timeout 이 없어 perl 로)
+          BOOTED=
+          for TRY in 1 2 3; do
+            xcrun simctl boot "$UDID" 2>/dev/null || true
+            if perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl bootstatus "$UDID" -b; then
+              BOOTED=1
+              break
+            fi
+            echo "::warning::시뮬레이터가 켜지다 멈췄어요 ($TRY번째). 다시 켭니다"
+            xcrun simctl shutdown "$UDID" 2>/dev/null || true
+            sleep 5
+          done
+          [ -n "$BOOTED" ] || { echo "::error::시뮬레이터를 켜지 못했어요"; exit 1; }
+          # 처음 키보드를 띄울 때 나오는 '밀어서 입력' 안내가 캡처를 가리지 않게 끈다
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.ContinuousPath KeyboardContinuousPathEnabled -bool false || true
+          xcrun simctl install "$UDID" "$APP"
+          # 상태 막대를 늘 같은 모습으로 (9:41, 배터리 가득)
+          xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 \
+            --batteryState charged --batteryLevel 100 || true
+
+      - name: Take screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAW"
+          export SIMCTL_CHILD_TZ=Asia/Seoul
+
+          launch() {  # 장면 쪽수
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" \
+              -HandalScreenshot "$1" -HandalScreenshotPage "$2" \
+              -AppleLanguages "(ko)" -AppleLocale ko_KR >/dev/null
+          }
+
+          # 첫 실행은 느리니 한 번 켜 두고 버린다
+          launch calendar 0
+          sleep 10
+
+          # 장면:더 내려 찍을 쪽수 (App/Features/Shell/ShellScreenshotMode.swift 의 이름과 같아야 해요)
+          SCENES="calendar day ledger:5 search expense event manage:4 budget:2 payments:1 recurring:2 categories:2 onboarding"
+          for MODE in light dark; do
+            xcrun simctl ui "$UDID" appearance "$MODE"
+            mkdir -p "$RAW/$MODE"
+            for ITEM in $SCENES; do
+              SCENE=${ITEM%%:*}
+              PAGES=0
+              if [[ "$ITEM" == *:* ]]; then PAGES=${ITEM##*:}; fi
+              PREV=""
+              for ((P = 0; P <= PAGES; P++)); do
+                launch "$SCENE" "$P"
+                sleep 5
+                FILE="$RAW/$MODE/$SCENE-$P.png"
+                xcrun simctl io "$UDID" screenshot --type=png "$FILE" >/dev/null 2>&1
+                SUM=$(md5 -q "$FILE")
+                # 더 내려가지 않아 앞 장과 같으면 버리고 다음 장면으로
+                if [ "$SUM" = "$PREV" ]; then
+                  rm -f "$FILE"
+                  break
+                fi
+                PREV=$SUM
+              done
+            done
+          done
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+          find "$RAW" -name '*.png' | sort
+
+      - name: Make gallery
+        run: |
+          set -euo pipefail
+          mkdir -p "$GALLERY"
+          # 원본은 너무 커서 긴 변 1200px 로 줄인다
+          for MODE in light dark; do
+            mkdir -p "$GALLERY/$MODE"
+            for FILE in "$RAW/$MODE"/*.png; do
+              [ -e "$FILE" ] || continue
+              sips -Z 1200 "$FILE" --out "$GALLERY/$MODE/$(basename "$FILE")" >/dev/null
+            done
+          done
+          python3 - "$GALLERY" <<'PY'
+          import datetime, os, sys
+          root = sys.argv[1]
+          titles = [
+              ("calendar", "캘린더"), ("day", "날짜 상세"), ("ledger", "가계부"), ("search", "검색"),
+              ("expense", "지출 기록"), ("event", "일정 추가"), ("manage", "관리"), ("budget", "예산 설정"),
+              ("payments", "결제수단"), ("recurring", "고정 지출·수입"), ("categories", "카테고리"),
+              ("onboarding", "첫 실행 안내"),
+          ]
+          kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+          sha = os.environ.get("GITHUB_SHA", "")[:7]
+          lines = [
+              "# 한달 화면 캡처",
+              "",
+              f"- 커밋 `{sha}` · {kst:%Y-%m-%d %H:%M} (한국 시간)",
+              f"- {os.environ.get('DEVICE', 'iPhone')} 시뮬레이터 (iOS {os.environ.get('IOS', '')}), 예시 데이터",
+              "- 위젯은 홈 화면에 직접 추가해야 해서 여기에는 없어요.",
+              "- 시뮬레이터라서 관리 > 정보의 **위젯 연결**은 '연결 안 됨'으로 보여요. 아이폰에 설치하면 '연결됨'이 정상이에요.",
+              "",
+          ]
+          total = 0
+          for scene, title in titles:
+              pages = sorted(
+                  (f for f in os.listdir(os.path.join(root, "light")) if f.startswith(scene + "-")),
+                  key=lambda f: int(f[len(scene) + 1:-4]),
+              ) if os.path.isdir(os.path.join(root, "light")) else []
+              if not pages:
+                  continue
+              lines += [f"## {title}", "", "| 라이트 | 다크 |", "|:---:|:---:|"]
+              for name in pages:
+                  dark = os.path.join(root, "dark", name)
+                  right = f'<img src="dark/{name}" width="300">' if os.path.exists(dark) else ""
+                  lines.append(f'| <img src="light/{name}" width="300"> | {right} |')
+                  total += 1
+              lines.append("")
+          if total == 0:
+              sys.exit("캡처한 화면이 없어요")
+          with open(os.path.join(root, "README.md"), "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          print(f"{total} rows")
+          PY
+
+      - name: Upload artifact (backup copy)
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: handal-screenshots
+          path: ${{ runner.temp }}/gallery
+          retention-days: 14
+
+      - name: Publish to screenshots branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$GALLERY"
+          git init -q -b screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "화면 캡처 (${GITHUB_SHA::7})"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" \
+            push -q -f "https://github.com/$GITHUB_REPOSITORY.git" screenshots
+
+      - name: Summary
+        run: |
+          {
+            echo "## 앱 화면 캡처"
+            echo ""
+            echo "전체 보기: https://github.com/$GITHUB_REPOSITORY/tree/screenshots"
+            echo ""
+            echo "<img src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/screenshots/light/calendar-0.png\" width=\"240\"> <img src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/screenshots/light/ledger-0.png\" width=\"240\"> <img src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/screenshots/light/manage-0.png\" width=\"240\">"
+          } >> "$GITHUB_STEP_SUMMARY"

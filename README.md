@@ -76,10 +76,20 @@ xcodegen generate
 
 ## 빌드 확인 (선택)
 
-이 저장소를 GitHub에 올리면 두 작업이 macOS 빌드 서버에서 돌아요.
+이 저장소를 GitHub에 올리면 세 작업이 macOS 빌드 서버에서 돌아요.
 
 - `.github/workflows/ios.yml`: Xcode 16으로 앱과 위젯을 빌드하고 단위 테스트를 돌려요.
 - `.github/workflows/ipa.yml`: Xcode 26으로 SideStore용 설치 파일(`Handal.ipa`)을 만들어 Releases에 올려요.
+- `.github/workflows/screenshots.yml`: 아이폰 시뮬레이터에서 예시 데이터로 주요 화면을 라이트·다크 모드로 찍어 `screenshots` 브랜치에 올려요.
+
+## 화면 미리 보기 (Windows에서)
+
+Windows에서는 아이폰 앱을 직접 실행할 수 없어서, 코드를 올릴 때마다 클라우드 Mac이 화면을 찍어 둬요.
+
+- 브라우저에서 `https://github.com/<내 아이디>/<저장소 이름>/tree/screenshots`를 열면 캡처가 모여 있어요.
+- 캘린더, 날짜 상세, 가계부(아래로 내린 모습까지), 검색, 지출·일정 기록, 관리, 예산·결제수단·고정 지출·카테고리 화면, 첫 실행 안내를 찍어요.
+- 위젯은 홈 화면에 직접 추가해야 해서 캡처에 없어요. 시뮬레이터라서 **위젯 연결**은 '연결 안 됨'으로 보이는 게 정상이에요.
+- 화면 캡처 모드는 Debug 빌드에만 있어요. 아이폰에 설치하는 파일에는 들어가지 않아요.
 
 ## 폴더 구조
 

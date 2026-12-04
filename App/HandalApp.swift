@@ -18,8 +18,18 @@ struct HandalApp: App {
     init() {
         // 앱이 켜져 있을 때도 알림 배너를 보여 주고, 알림을 누르면 해당 화면으로 간다.
         UNUserNotificationCenter.current().delegate = NotificationService.shared.delegate
-        _store = State(initialValue: AppStore())
+        _store = State(initialValue: HandalApp.makeStore())
         _router = State(initialValue: AppRouter())
+    }
+
+    /// 평소에는 디스크의 데이터를 쓴다. 화면 캡처 모드(Debug 빌드)에서는 예시 데이터를 쓴다.
+    private static func makeStore() -> AppStore {
+        #if DEBUG
+        if let scene = ScreenshotMode.scene {
+            return AppStore.screenshot(showsOnboarding: scene == .onboarding)
+        }
+        #endif
+        return AppStore()
     }
 
     var body: some Scene {
@@ -37,6 +47,7 @@ struct HandalApp: App {
                 .onReceive(timeChangePublisher) { _ in
                     refreshForTimeChange()
                 }
+                .handalScreenshotStage(store: store, router: router)
         }
     }
 

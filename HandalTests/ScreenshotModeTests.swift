@@ -1,0 +1,45 @@
+import XCTest
+@testable import Handal
+
+/// 화면 캡처 모드 (Debug 빌드 전용) 테스트
+/// - 캡처용 저장소는 예시 데이터를 쓰고 디스크에 쓰지 않는다
+/// - 장면마다 보여 줄 탭·시트가 정해져 있다
+@MainActor
+final class ScreenshotModeTests: XCTestCase {
+    private var now: Date { TestDates.date(2026, 12, 4, 15, 30) }
+
+    func testScreenshotStoreUsesSampleDataWithoutTouchingDisk() {
+        let store = AppStore.screenshot(now: now, showsOnboarding: false)
+        XCTAssertTrue(store.isPreview)
+        XCTAssertFalse(store.isLocked)
+        XCTAssertFalse(store.settings.appLockEnabled)
+        XCTAssertTrue(store.settings.hasCompletedOnboarding)
+        XCTAssertFalse(store.data.transactions.isEmpty)
+        XCTAssertFalse(store.sharesDataWithWidgets)
+    }
+
+    func testOnboardingSceneShowsFirstRunGuide() {
+        let store = AppStore.screenshot(now: now, showsOnboarding: true)
+        XCTAssertFalse(store.settings.hasCompletedOnboarding)
+    }
+
+    func testScenesPickTabsAndSheets() {
+        let store = AppStore.screenshot(now: now, showsOnboarding: false)
+        XCTAssertEqual(ScreenshotMode.Scene.ledger.tab, .ledger)
+        XCTAssertEqual(ScreenshotMode.Scene.budget.tab, .manage)
+        XCTAssertEqual(ScreenshotMode.Scene.calendar.tab, .calendar)
+        XCTAssertEqual(ScreenshotMode.Scene.day.sheet(store: store), .day(TestDates.day(2026, 12, 4)))
+        XCTAssertEqual(ScreenshotMode.Scene.search.sheet(store: store), .search)
+        XCTAssertNil(ScreenshotMode.Scene.manage.sheet(store: store))
+        // 캡처 작업(screenshots.yml)이 쓰는 이름
+        let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
+                     "recurring", "categories", "search", "expense", "event"]
+        XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
+    }
+
+    func testTestRunIsNotInScreenshotMode() {
+        // 테스트는 실행 인자 없이 돌기 때문에 캡처 모드가 꺼져 있어야 한다
+        XCTAssertNil(ScreenshotMode.scene)
+        XCTAssertEqual(ScreenshotMode.page, 0)
+    }
+}

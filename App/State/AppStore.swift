@@ -97,6 +97,17 @@ final class AppStore {
         return AppStore(previewData: SampleData.make(now: now), now: now)
     }()
 
+    #if DEBUG
+    /// 화면 캡처용 (`ScreenshotMode`). 미리보기처럼 예시 데이터를 쓰고 디스크·위젯·알림을 건드리지 않는다.
+    /// - Parameter showsOnboarding: true 면 첫 실행 안내를 띄운다
+    static func screenshot(now: Date = Date(), showsOnboarding: Bool) -> AppStore {
+        var data = SampleData.make(now: now)
+        data.settings.hasCompletedOnboarding = !showsOnboarding
+        data.settings.appLockEnabled = false
+        return AppStore(previewData: data, now: now)
+    }
+    #endif
+
     private func finishLaunch(status: DataFileStore.LoadStatus) {
         var shouldPersist = false
         var launchMessage: String? = nil

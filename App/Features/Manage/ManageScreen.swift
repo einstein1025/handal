@@ -13,9 +13,11 @@ struct ManageScreen: View {
     @State private var showsBudgetInput = false
     /// 기기 설정에서 알림이 꺼져 있는지 (알림 구역의 안내 상자)
     @State private var notificationsDenied = false
+    /// 들어간 화면들 (화면 캡처 모드에서는 예산·결제수단 같은 화면에서 바로 시작한다)
+    @State private var path = ManageScreen.initialPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 summarySection
                 ledgerSection
@@ -50,6 +52,21 @@ struct ManageScreen: View {
                 Task { await refreshNotificationStatus() }
             }
         }
+    }
+
+    /// 처음 보여 줄 화면. 평소에는 관리 목록이고, 화면 캡처 모드(Debug 빌드)에서만 안쪽 화면으로 바로 들어간다.
+    private static func initialPath() -> NavigationPath {
+        var path = NavigationPath()
+        #if DEBUG
+        switch ScreenshotMode.scene {
+        case .budget?: path.append(ManageRoute.budget)
+        case .payments?: path.append(ManageRoute.paymentMethods)
+        case .recurring?: path.append(ManageRoute.recurring)
+        case .categories?: path.append(ManageRoute.categories)
+        default: break
+        }
+        #endif
+        return path
     }
 
     // MARK: - Summary

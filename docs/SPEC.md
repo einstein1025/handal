@@ -481,6 +481,15 @@ Rules that make the pieces fit:
 - `SearchView`: `NavigationStack` + `.searchable` (prompt "내역이나 일정을 검색해요"), recent-free;
   results grouped 내역 / 일정 with rows; tap → editor sheet (nested `.sheet`).
 - `LockScreenView`: app icon-like symbol, "한달이 잠겨 있어요", button "<biometry>로 잠금 해제".
+- Screenshot mode (`App/Features/Shell/ShellScreenshotMode.swift`, **DEBUG only**): launch
+  arguments `-HandalScreenshot <scene>` (`ScreenshotMode.Scene` raw values) and
+  `-HandalScreenshotPage <n>`. `HandalApp` then uses `AppStore.screenshot(showsOnboarding:)`
+  (sample data, preview store: no disk writes, widgets or notifications, lock off), and
+  `handalScreenshotStage` sets the tab, presents the scene's `AppSheet`, or scrolls the largest
+  vertical scroll view down n screens. `ManageScreen` starts its `NavigationPath` at the scene's
+  `ManageRoute`. `.github/workflows/screenshots.yml` drives it on an iPhone simulator (light + dark,
+  TZ Asia/Seoul, ko locale), drops pages identical to the previous one, and force-pushes a
+  `README.md` gallery to the `screenshots` branch. Scene names there must match the enum.
 
 ### 8.2 Calendar — `App/Features/Calendar/*` (owner W1)
 - Custom header: big "12월" (34 bold) + "2026" (secondary) — tap → `MonthPickerSheet`.
