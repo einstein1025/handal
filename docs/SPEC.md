@@ -350,7 +350,8 @@ Files:
     card-shaped colored rectangle with kind glyph; cash = banknote).
   - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
     — icon, title (fallback category name, then "지출"/"수입"), subtitle
-    ("카페 · 국민카드 · 할부 1/3" / "고정" / "예정" badge), right-aligned signed amount; pending =
+    ("카페 · 국민카드 · 할부 1/3" / "고정" / "예정" badge; the "카페 · 국민카드" part wraps to 2 lines
+    with tail "…", the "할부 1/3 · 고정" part never truncates), right-aligned signed amount; pending =
     secondary colors; income amount in accent.
   - `EventRow(occurrence: EventOccurrence, day: DayKey?)` — color bar, title, time range
     ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.
@@ -560,7 +561,9 @@ Cards in order:
    2026-12-05; replaced the expense/income bar chart). Solid accent line + points up to this month
    (this month = so far, no projection); months after this month (only in the window when viewing a
    future month) show scheduled installments/fixed expenses as a faint dashed line. Compact amount
-   label above every point (capped at xLarge Dynamic Type), viewed month bold; Y axis hidden; months
+   label at every point (capped at xLarge Dynamic Type), placed where the line is not
+   (`LedgerTrendLabelPlacement`: above a peak/flat point, top-leading on a rise, top-trailing on a
+   fall, below a valley when there is room), viewed month bold; Y axis hidden; months
    before the first record keep their axis label but get no point. Subtitle: average over completed
    months ("한 달에 평균 …원 썼어요", ≥ 2 months). Footnote explains "오늘까지" / dashed line.
 10. **내역**: filter chips (전체 / 지출 / 수입), list grouped by day (header "4일 금요일" + day net),

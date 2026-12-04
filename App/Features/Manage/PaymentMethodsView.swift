@@ -351,6 +351,8 @@ private struct ManagePaymentMethodRow: View {
     let performance: CardPerformance?
     let monthName: String
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         HStack(spacing: 14) {
             PaymentMethodIcon(method: method, size: 40, framed: true)
@@ -392,7 +394,10 @@ private struct ManagePaymentMethodRow: View {
                 TagLabel(method.kind.shortName)
             }
             Spacer(minLength: 8)
+            // 금액은 줄이지 않는다 (실적 막대가 있는 줄에서 금액만 작아 보이던 문제). 이름이 두 줄로 내려간다.
+            // 손쉬운 사용의 아주 큰 글자에서는 줄 밖으로 넘치지 않게 다시 줄어들 수 있게 둔다
             AmountText(spent, size: 16, weight: .semibold, color: amountColor)
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: false)
                 .layoutPriority(1)
         }
     }

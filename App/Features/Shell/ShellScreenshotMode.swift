@@ -60,20 +60,49 @@ enum ScreenshotMode {
     /// `-HandalScreenshotLong YES`: 긴 제목이 잘리지 않는지 보려고 예시 데이터의 제목을 길게 바꾼다
     static let longTitles: Bool = UserDefaults.standard.bool(forKey: "HandalScreenshotLong")
 
-    /// 탭·시트·스크롤을 장면에 맞춘다. 화면이 그려진 뒤 조금씩 기다렸다가 바꾼다.
+    /// 장면을 다 맞췄다는 신호 파일 (앱 데이터 폴더의 tmp 안). 내용은 "장면-쪽수".
+    /// 캡처 쪽(screenshots.yml)은 이 파일이 생길 때까지 기다렸다가 찍는다.
+    /// 시뮬레이터가 느린 날에도 켜지는 중인 빈 화면이나 덜 내린 화면을 찍지 않으려는 것.
+    static let readyFileName = "handal-screenshot-ready"
+
+    /// 탭·시트·스크롤을 장면에 맞춘다. 화면이 그려진 뒤 조금씩 기다렸다가 바꾸고, 다 되면 신호 파일을 남긴다.
     @MainActor
     static func stage(_ scene: Scene, store: AppStore, router: AppRouter) async {
+        let readyURL = FileManager.default.temporaryDirectory.appendingPathComponent(readyFileName)
+        try? FileManager.default.removeItem(at: readyURL)
         router.tab = scene.tab
         try? await Task.sleep(nanoseconds: 600_000_000)
         if let sheet = scene.sheet(store: store) {
             router.present(sheet)
-            return
+            // 시트가 다 올라올 때까지
+            try? await Task.sleep(nanoseconds: 800_000_000)
+        } else if page > 0 {
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            await scrollMainContent(toPage: page)
         }
-        guard page > 0 else { return }
-        try? await Task.sleep(nanoseconds: 900_000_000)
-        // 목록은 내려야 아래쪽 줄이 만들어져 전체 길이가 늘어난다. 한 화면씩 내리며 길이를 다시 잰다.
+        try? Data((scene.rawValue + "-" + String(page)).utf8).write(to: readyURL, options: .atomic)
+    }
+
+    /// 목록은 내려야 아래쪽 줄이 만들어져 전체 길이가 늘어난다. 한 화면씩 내리며 길이를 다시 잰다.
+    /// 느린 시뮬레이터에서는 길이가 늦게 늘어나므로, 끝에 닿은 것처럼 보이면 조금씩 기다렸다가 다시 내린다.
+    @MainActor
+    private static func scrollMainContent(toPage page: Int) async {
+        let pause: UInt64 = 250_000_000
+        // 스크롤 영역이 아직 안 그려졌으면 최대 약 5초 기다린다
+        var waits = 0
+        while scrollMainContent(page: 0) == nil {
+            waits += 1
+            if waits > 20 { return }
+            try? await Task.sleep(nanoseconds: pause)
+        }
         for step in 1...page {
-            guard scrollMainContent(page: step) else { return }
+            var retries = 0
+            while scrollMainContent(page: step) == false {
+                // 끝에서 멈췄다. 2초 동안 길이가 더 늘지 않으면 진짜 끝이라 더 내리지 않는다
+                retries += 1
+                if retries > 8 { return }
+                try? await Task.sleep(nanoseconds: pause)
+            }
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
     }
@@ -129,10 +158,10 @@ enum ScreenshotMode {
 
     /// 화면에서 가장 큰 세로 스크롤 영역을 page 번째 화면까지 내린다 (앞 화면과 조금 겹치게).
     /// 끝을 넘으면 맨 아래에서 멈춘다. 캡처 쪽은 앞 장과 똑같은 사진이 나오면 버린다.
-    /// 스크롤할 영역을 찾았으면 true.
+    /// 스크롤할 영역이 없으면 nil, 원하는 곳까지 내렸으면 true, 끝에 걸려 덜 내렸으면 false.
     @MainActor
     @discardableResult
-    private static func scrollMainContent(page: Int) -> Bool {
+    private static func scrollMainContent(page: Int) -> Bool? {
         var best: UIScrollView? = nil
         var bestArea: CGFloat = 0
 
@@ -163,16 +192,17 @@ enum ScreenshotMode {
             visit(window)
         }
 
-        guard let scroll = best else { return false }
+        guard let scroll = best else { return nil }
         let inset = scroll.adjustedContentInset
         let visibleHeight = scroll.bounds.height - inset.top - inset.bottom
         let step = max(visibleHeight - 80, visibleHeight * 0.8)
         let top = -inset.top
         let bottom = max(top, scroll.contentSize.height - scroll.bounds.height + inset.bottom)
-        let target = min(top + step * CGFloat(page), bottom)
+        let wanted = top + step * CGFloat(page)
+        let target = min(wanted, bottom)
         scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: target), animated: false)
         scroll.layoutIfNeeded()
-        return true
+        return wanted <= bottom + 0.5
     }
 }
 #endif

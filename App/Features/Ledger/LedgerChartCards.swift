@@ -340,7 +340,7 @@ struct LedgerTrendChartCard: View {
         }
     }
 
-    /// 달마다 점(흰 테두리) + 점 위 금액. 보고 있는 달은 크게.
+    /// 달마다 점(흰 테두리) + 점 옆 금액 (선을 피해 위·아래·왼쪽 위·오른쪽 위). 보고 있는 달은 크게.
     @ChartContentBuilder
     private func pointMarks(_ model: LedgerTrendModel) -> some ChartContent {
         ForEach(model.points) { point in
@@ -356,7 +356,7 @@ struct LedgerTrendChartCard: View {
             )
             .foregroundStyle(point.isScheduled ? Theme.accent.opacity(0.45) : Theme.accent)
             .symbolSize(point.isFocused ? 70 : 34)
-            .annotation(position: .top, spacing: 4) {
+            .annotation(position: point.labelPlacement.annotationPosition, spacing: 4) {
                 LedgerTrendValueLabel(point: point)
             }
         }
@@ -388,8 +388,78 @@ private struct LedgerTrendPoint: Identifiable {
     let isFocused: Bool
     /// 다음 달 이후: 미리 잡힌 지출
     let isScheduled: Bool
+    /// 금액 글자를 점의 어느 쪽에 둘지 (선이 글자를 지나가지 않게)
+    var labelPlacement: LedgerTrendLabelPlacement = .above
 
     var id: String { label }
+}
+
+/// 월별 지출 차트에서 점 옆 금액 글자의 자리. 이웃 달로 이어지는 선이 글자를 지나가지 않게 고른다.
+///
+/// - 양옆이 더 낮거나 비슷하면(봉우리·평지): 점 위
+/// - 오르막 한가운데(왼쪽이 낮고 오른쪽이 높다): 왼쪽 위. 선은 왼쪽 아래에서 와서 오른쪽 위로 간다
+/// - 내리막 한가운데(왼쪽이 높고 오른쪽이 낮다): 오른쪽 위
+/// - 골짜기(양옆이 높거나, 한쪽만 높고 다른 쪽은 비슷하거나 없다): 점 아래.
+///   점이 바닥에 너무 붙어 아래 자리가 없으면 위쪽에서 선이 없는 쪽 (양쪽 다 높으면 그냥 위)
+enum LedgerTrendLabelPlacement: Equatable {
+    case above
+    case below
+    case aboveLeading
+    case aboveTrailing
+
+    /// - Parameters:
+    ///   - amounts: 점이 찍힌 달들의 금액 (왼쪽 달부터)
+    ///   - yMax: 차트 세로 축의 끝 금액
+    static func placements(for amounts: [Int], yMax: Int) -> [LedgerTrendLabelPlacement] {
+        let scale = Double(max(yMax, 1))
+        // 축 높이의 4% 안쪽 차이는 비슷한 높이로 본다
+        let tolerance = scale * 0.04
+        // 축 높이의 18%보다 낮은 점은 아래에 글자 놓을 자리가 없다 (달 이름 줄과 겹친다)
+        let roomBelow = scale * 0.18
+
+        func slope(from index: Int, to neighbor: Int) -> Int {
+            guard amounts.indices.contains(neighbor) else { return 0 }
+            let difference = Double(amounts[neighbor] - amounts[index])
+            if difference > tolerance { return 1 }
+            if difference < -tolerance { return -1 }
+            return 0
+        }
+
+        return amounts.indices.map { index in
+            let left = slope(from: index, to: index - 1)
+            let right = slope(from: index, to: index + 1)
+            if left < 1 && right < 1 {
+                return .above
+            }
+            if left == -1 && right == 1 {
+                return .aboveLeading
+            }
+            if left == 1 && right == -1 {
+                return .aboveTrailing
+            }
+            // 골짜기
+            if Double(amounts[index]) >= roomBelow {
+                return .below
+            }
+            if left == 1 && right == 1 {
+                return .above
+            }
+            return right == 1 ? .aboveLeading : .aboveTrailing
+        }
+    }
+
+    var annotationPosition: AnnotationPosition {
+        switch self {
+        case .above:
+            return .top
+        case .below:
+            return .bottom
+        case .aboveLeading:
+            return .topLeading
+        case .aboveTrailing:
+            return .topTrailing
+        }
+    }
 }
 
 private struct LedgerTrendModel {
@@ -445,12 +515,18 @@ private struct LedgerTrendModel {
             points.removeFirst(first)
             summaryParts.removeFirst(first)
         }
+        let peak = points.map(\.amount).max() ?? 0
+        // 점 위 금액이 차트 위로 넘치지 않게 30% 여유
+        let yMax = max(10_000, Int((Double(peak) * 1.3).rounded(.up)))
+        let placements = LedgerTrendLabelPlacement.placements(for: points.map(\.amount), yMax: yMax)
+        for index in points.indices {
+            points[index].labelPlacement = placements[index]
+        }
         let recorded = points.filter { !$0.isScheduled }
         var scheduledLine = points.filter { $0.isScheduled }
         if !scheduledLine.isEmpty, let bridge = recorded.last {
             scheduledLine.insert(bridge, at: 0)
         }
-        let peak = points.map(\.amount).max() ?? 0
 
         var notes: [String] = []
         let currentLabel = DateText.monthShort(currentMonth)
@@ -466,8 +542,7 @@ private struct LedgerTrendModel {
         self.scheduledLine = scheduledLine
         self.labels = labels
         focusedLabel = DateText.monthShort(focused)
-        // 점 위 금액이 차트 위로 넘치지 않게 30% 여유
-        yMax = max(10_000, Int((Double(peak) * 1.3).rounded(.up)))
+        self.yMax = yMax
         if completedMonths >= 2 {
             subtitle = "한 달에 평균 " + WonFormat.full(completedSum / completedMonths) + " 썼어요"
         } else {

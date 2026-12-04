@@ -119,11 +119,42 @@ jobs:
           mkdir -p "$RAW"
           export SIMCTL_CHILD_TZ=Asia/Seoul
 
+          # 앱이 장면을 다 맞추면 남기는 신호 파일 (ShellScreenshotMode.swift 의 readyFileName)
+          READY="$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)/tmp/handal-screenshot-ready"
+
           launch() {  # 장면 쪽수 긴제목(YES/NO)
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            rm -f "$READY"
             xcrun simctl launch "$UDID" "$BUNDLE_ID" \
               -HandalScreenshot "$1" -HandalScreenshotPage "$2" -HandalScreenshotLong "$3" \
               -AppleLanguages "(ko)" -AppleLocale ko_KR >/dev/null
+          }
+
+          wait_ready() {  # 장면-쪽수: 신호 파일이 생길 때까지 (최대 60초). 느린 날에 빈 화면을 찍지 않게
+            local WANT="$1" I
+            for ((I = 0; I < 120; I++)); do
+              if [ -f "$READY" ] && [ "$(cat "$READY" 2>/dev/null)" = "$WANT" ]; then
+                sleep 1.5  # 마지막 그리기·애니메이션
+                return 0
+              fi
+              sleep 0.5
+            done
+            echo "::warning::$WANT 화면이 60초 안에 준비되지 않았어요"
+            return 1
+          }
+
+          MISSES=0
+          launch_and_wait() {  # 장면 쪽수 긴제목(YES/NO): 켜고 준비 신호를 기다린다. 신호가 없으면 한 번 더 켠다
+            launch "$1" "$2" "$3"
+            if wait_ready "$1-$2"; then MISSES=0; return 0; fi
+            launch "$1" "$2" "$3"
+            if wait_ready "$1-$2"; then MISSES=0; return 0; fi
+            # 두 장 연달아 실패하면 앱이 망가진 것이라 멈춘다 (40분 제한에 걸려 사진을 하나도 못 올리기 전에)
+            MISSES=$((MISSES + 1))
+            if [ "$MISSES" -ge 2 ]; then
+              echo "::error::앱이 준비 신호를 보내지 않아요 (꺼졌거나 신호 파일 이름이 달라요)"
+              exit 1
+            fi
           }
 
           capture() {  # 저장폴더 긴제목(YES/NO) 장면목록
@@ -135,8 +166,7 @@ jobs:
               if [[ "$ITEM" == *:* ]]; then PAGES=${ITEM##*:}; fi
               PREV=""
               for ((P = 0; P <= PAGES; P++)); do
-                launch "$SCENE" "$P" "$LONG"
-                sleep 5
+                launch_and_wait "$SCENE" "$P" "$LONG"
                 FILE="$OUT_DIR/$SCENE-$P.png"
                 xcrun simctl io "$UDID" screenshot --type=png "$FILE" >/dev/null 2>&1
                 SUM=$(md5 -q "$FILE")
@@ -152,10 +182,10 @@ jobs:
 
           # 첫 실행은 느리니 한 번 켜 두고 버린다
           launch calendar 0 NO
-          sleep 10
+          wait_ready calendar-0 || { echo "::error::앱이 켜지지 않았어요"; exit 1; }
 
           # 장면:더 내려 찍을 쪽수 (App/Features/Shell/ShellScreenshotMode.swift 의 이름과 같아야 해요)
-          SCENES="calendar day ledger:6 search expense event manage:5 budget:2 payments:2 recurring:2 categories:3 onboarding"
+          SCENES="calendar day ledger:9 search expense event manage:5 budget:2 payments:2 recurring:2 categories:3 onboarding"
           for MODE in light dark; do
             xcrun simctl ui "$UDID" appearance "$MODE"
             capture "$MODE" NO "$SCENES"
@@ -163,7 +193,7 @@ jobs:
 
           # 긴 제목으로 바꾼 예시 데이터 (라이트 모드만): 글자가 잘리거나 겹치지 않는지 본다
           xcrun simctl ui "$UDID" appearance light
-          capture long YES "calendar day ledger:6 recurring:1 payments:1"
+          capture long YES "calendar day ledger:9 recurring:1 payments:1"
           xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
           find "$RAW" -name '*.png' | sort
 
