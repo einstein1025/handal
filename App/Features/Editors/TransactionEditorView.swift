@@ -274,13 +274,19 @@ struct TransactionEditorView: View {
     private var titleCard: some View {
         Card(spacing: 12) {
             EditorFieldLabel("내용")
-            HStack(spacing: 4) {
-                TextField(titlePlaceholder, text: $draft.title)
+            // 여러 줄이 되어도 지우기(✕) 버튼은 첫 줄 옆에 둔다
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                // 길게 쓰면 옆으로 밀리지 않고 아래로 늘어나 전체가 보인다 (줄바꿈은 넣지 않는다)
+                TextField(titlePlaceholder, text: $draft.title, axis: .vertical)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1...3)
                     .focused($focusedField, equals: .title)
                     .submitLabel(.done)
                     .onSubmit {
+                        focusedField = nil
+                    }
+                    .editorSingleLineText($draft.title) {
                         focusedField = nil
                     }
                 if !draft.title.isEmpty {

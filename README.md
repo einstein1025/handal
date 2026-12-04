@@ -78,7 +78,7 @@ xcodegen generate
 
 이 저장소를 GitHub에 올리면 세 작업이 macOS 빌드 서버에서 돌아요.
 
-- `.github/workflows/ios.yml`: Xcode 16으로 앱과 위젯을 빌드하고 단위 테스트를 돌려요.
+- `.github/workflows/ios.yml`: Xcode 26으로 앱과 위젯을 빌드하고 단위 테스트를 돌려요.
 - `.github/workflows/ipa.yml`: Xcode 26으로 SideStore용 설치 파일(`Handal.ipa`)을 만들어 Releases에 올려요.
 - `.github/workflows/screenshots.yml`: 아이폰 시뮬레이터에서 예시 데이터로 주요 화면을 라이트·다크 모드로 찍어 `screenshots` 브랜치에 올려요.
 

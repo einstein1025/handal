@@ -26,7 +26,7 @@ struct HandalApp: App {
     private static func makeStore() -> AppStore {
         #if DEBUG
         if let scene = ScreenshotMode.scene {
-            return AppStore.screenshot(showsOnboarding: scene == .onboarding)
+            return AppStore.screenshot(showsOnboarding: scene == .onboarding, longTitles: ScreenshotMode.longTitles)
         }
         #endif
         return AppStore()

@@ -381,12 +381,13 @@ private struct ManagePaymentMethodRow: View {
     }
 
     private var titleLine: some View {
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(displayName)
                 .font(.body.weight(.medium))
                 .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
+                .lineLimit(2)
                 .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
             if method.isArchived {
                 TagLabel(method.kind.shortName)
             }

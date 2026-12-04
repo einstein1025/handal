@@ -273,7 +273,9 @@ struct RecurringRulesView: View {
     private func toggleActive(_ rule: RecurringRule) {
         let appStore = store
         let activate = !rule.isActive
-        let name = ManageRecurringRuleRow.displayTitle(for: rule, category: appStore.category(rule.categoryID))
+        // 이름이 길어도 "멈췄어요"가 잘리지 않게 이름만 줄인다 (알림은 두 줄까지)
+        let fullName = ManageRecurringRuleRow.displayTitle(for: rule, category: appStore.category(rule.categoryID))
+        let name = EditorDefaults.shortened(fullName, limit: 12)
         withAnimation(Theme.snappy) {
             appStore.setRuleActive(rule.id, activate)
         }
@@ -486,12 +488,13 @@ private struct ManageRecurringRuleRow: View {
     }
 
     private var titleLine: some View {
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(ManageRecurringRuleRow.displayTitle(for: rule, category: category))
                 .font(.callout.weight(.medium))
                 .foregroundStyle(isDimmed ? Theme.textSecondary : Theme.textPrimary)
-                .lineLimit(1)
+                .lineLimit(2)
                 .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
             if !rule.isActive {
                 TagLabel("일시정지", systemImage: "pause.fill")
             } else if isEnded {

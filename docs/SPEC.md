@@ -496,10 +496,14 @@ Rules that make the pieces fit:
   Trailing: search button (opens `.search` sheet), "오늘" capsule (enabled look when not on
   current month / day). Weekday row 일…토 (Sunday red, Saturday blue; honors
   `settings.weekStartsOnMonday`).
-- Month pager: horizontal paging `ScrollView` + `LazyHStack`, each page
-  `.containerRelativeFrame(.horizontal)`, `.scrollTargetBehavior(.paging)`,
-  `.scrollPosition(id:)` bound to a month index (range current ± 120 months). Sync with
-  `router.month` both ways. Selection haptic on change.
+- Month pager: horizontal paging `ScrollView` + `LazyHStack` inside a `GeometryReader`; each page
+  is framed to the measured slot size (not `containerRelativeFrame`, whose vertical size followed
+  the tab bar's safe area on iOS 26 and pushed the first week out of view),
+  `.scrollTargetBehavior(.paging)`, `.scrollPosition(id:anchor: .center)` bound to a month index
+  (range current ± 120 months). Programmatic jumps use `scrollTo(anchor: .top)` so the page top
+  always sits under the weekday row; the card's bottom inset is padding outside the pager so the
+  scroll view never touches the safe area. Sync with `router.month` both ways. Selection haptic on
+  change.
 - Grid fills all remaining height (GeometryReader): rows = 5 or 6 for that month; only days of
   the month are drawn (leading/trailing blanks empty). Hairline separators between rows.
 - Day cell: day number (13 pt semibold) in a 24 pt circle — today = filled accent + white;
@@ -508,8 +512,11 @@ Rules that make the pieces fit:
   `PaletteColor.softFill`/`.onSoft`), as many as fit the cell height minus the amount line,
   overflow "+N". Multi-day occurrences render as continuous bars across the week row: lane
   assignment per week so the same event keeps the same vertical lane; title only on the first
-  visible segment of each week; rounded only at real ends. Chip titles clip without "…"
-  (`fixedSize` + `clipped`). Bottom: daily expense (compact, secondary) and income
+  visible segment of each week; rounded only at real ends. Chip titles: one line, clipped
+  without "…" (`fixedSize` + `clipped`). Exception: a single-day chip (not a holiday, not part of
+  a multi-day bar) may use the lane directly below when that lane is free in the same cell and
+  within its capacity; its title then wraps to 2 lines with tail "…" (the chip only grows when the
+  title doesn't fit one line). Lanes, bars, "+N" and amounts never move. Bottom: daily expense (compact, secondary) and income
   ("+50만", accent) when `settings.showAmountsInCalendar`; pending amounts in tertiary.
 - Tap day → `router.selectedDay = day` and present `.day(day)`. Long-press → context menu
   (일정 추가 / 지출 추가 / 수입 추가).
@@ -658,6 +665,11 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
   375 pt-wide screen. Use `ViewThatFits` where a long and a short variant exist (e.g. full amount vs
   compact). Amount columns use `.monospacedDigit()` and `.layoutPriority(1)` so titles shrink first.
   Use `.fixedSize(horizontal: false, vertical: true)` for multi-line explanatory text.
+- **Long user titles are shown, not cut, where there is room.** List rows show titles on up to
+  2 lines (`EventRow`: 3 lines, time·place 2 lines) with tail "…" after that. Editor title fields
+  (event title and place, transaction and recurring title) are `TextField(axis: .vertical)` that
+  grow up to 3–4 lines; `editorSingleLineText` keeps newlines out (Return moves on, pasted lines are
+  joined with spaces).
 - Dynamic Type: screens scale naturally; dense grids (calendar cells, keypad) cap with
   `.dynamicTypeSize(...DynamicTypeSize.xLarge)`.
 - Numbers: always grouped ("1,234,567원"); income "+" and accent; expense "-" only in lists

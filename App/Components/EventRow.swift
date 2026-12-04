@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// 일정 한 줄: 왼쪽 색 막대, 제목(반복이면 작은 반복 아이콘), 시간·장소, 여러 날 일정이면 "2/3일째".
+/// 제목은 세 줄, 시간·장소는 두 줄까지 보인다 (긴 제목이 한 줄에서 잘리지 않게).
 ///
 /// 시간 표시:
 /// - 하루 종일: "하루 종일" / 여러 날: "12.10 – 12.12"
@@ -22,12 +23,14 @@ struct EventRow: View {
     var body: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    // 긴 제목도 세 줄까지 다 보인다
                     Text(displayTitle)
                         .font(.callout.weight(.medium))
                         .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1)
+                        .lineLimit(3)
                         .truncationMode(.tail)
+                        .fixedSize(horizontal: false, vertical: true)
                     if occurrence.isRepeating {
                         Image(systemName: "repeat")
                             .font(.caption2.weight(.semibold))
@@ -39,8 +42,9 @@ struct EventRow: View {
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, 14)
             .overlay(alignment: .leading) {
@@ -73,7 +77,7 @@ struct EventRow: View {
         occurrence.location.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// 시간 + 장소 ("오후 2:00 – 3:00 · 강남역"). 길면 장소부터 "…"로 줄어든다.
+    /// 시간 + 장소 ("오후 2:00 – 3:00 · 강남역"). 두 줄까지 보이고, 더 길면 끝이 "…"로 줄어든다.
     private var detailText: String {
         location.isEmpty ? timeText : timeText + " · " + location
     }

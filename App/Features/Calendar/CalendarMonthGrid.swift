@@ -68,7 +68,7 @@ struct CalMonthPage: View {
         }
         .clipShape(cardShape)
         .padding(.horizontal, CalGridStyle.pageInset)
-        .padding(.bottom, CalGridStyle.pageInset)
+        // 아래 여백은 CalendarScreen 이 넘기는 영역 바깥에 둔다.
     }
 
     private var metrics: CalGridMetrics {
@@ -210,6 +210,9 @@ private struct CalLanePiece: Identifiable {
     var showsTitle: Bool
     var roundsLeading: Bool
     var roundsTrailing: Bool
+    /// 바로 아래 비어 있는 줄을 더 쓸 수 있는 개수 (하루짜리 일정 칩만, 0...1).
+    /// 제목이 한 줄에 다 안 들어갈 때만 칩이 실제로 길어진다 (CalChipView).
+    var extraLanes: Int = 0
 }
 
 /// 칸에 다 못 넣은 일정 수 ("+2")
@@ -535,6 +538,8 @@ private enum CalLayoutBuilder {
             let capacity = column < capacities.count ? capacities[column] : 0
             limit.append(max(capacity, 0))
         }
+        // "+N"으로 줄이기 전, 칸마다 들어가는 일정 줄 수
+        let fullCapacity = limit
 
         var relocatedLane: [String: Int] = [:]
         var overflow: [CalOverflowMark] = []
@@ -576,7 +581,53 @@ private enum CalLayoutBuilder {
             }
             pieces.append(contentsOf: visiblePieces(of: item, limit: limit))
         }
+        growSingleDayChips(&pieces, overflow: overflow, capacity: fullCapacity)
         return CalRowPlan(pieces: pieces, overflow: overflow, dotColumns: dots)
+    }
+
+    /// 하루짜리 일정 칩의 최대 줄 수 (아래 줄이 비어 있을 때)
+    private static let maxChipLines = 2
+
+    /// 하루짜리 일정 칩 바로 아래 줄이 그 칸에서 비어 있으면 그 줄까지 쓸 수 있게 표시한다.
+    /// 이미 빈 자리만 쓰므로 줄 배정·여러 날 막대·"+N"·금액 줄은 그대로다.
+    /// - "+N" 칸: 표시 줄이 차 있어서 그 위 칩은 늘지 않는다. "+1" 대신 올린 칩은 마지막 줄이라 늘지 않는다.
+    private static func growSingleDayChips(
+        _ pieces: inout [CalLanePiece],
+        overflow: [CalOverflowMark],
+        capacity: [Int]
+    ) {
+        var taken: [Set<Int>] = Array(repeating: [], count: 7)
+        for piece in pieces {
+            for column in piece.startColumn...piece.endColumn where column >= 0 && column < 7 {
+                taken[column].insert(piece.lane)
+            }
+        }
+        for mark in overflow where mark.column >= 0 && mark.column < 7 {
+            taken[mark.column].insert(mark.lane)
+        }
+        let order = pieces.indices.sorted { pieces[$0].lane < pieces[$1].lane }
+        for index in order {
+            let piece = pieces[index]
+            let item = piece.item
+            // 공휴일 이름과 여러 날 일정(주·달을 넘어 이어지는 한 칸짜리 조각 포함)은 늘이지 않는다.
+            guard piece.showsTitle, !item.isHoliday,
+                  item.startColumn == item.endColumn,
+                  piece.startColumn == piece.endColumn,
+                  !item.continuesFromPrevious, !item.continuesToNext else { continue }
+            let column = piece.startColumn
+            guard column >= 0, column < 7, column < capacity.count else { continue }
+            var extra = 0
+            while extra < maxChipLines - 1 {
+                let next = piece.lane + extra + 1
+                guard next < capacity[column], !taken[column].contains(next) else { break }
+                extra += 1
+            }
+            guard extra > 0 else { continue }
+            for lane in (piece.lane + 1)...(piece.lane + extra) {
+                taken[column].insert(lane)
+            }
+            pieces[index].extraLanes = extra
+        }
     }
 
     /// 칸마다 보이는 줄 수(limit) 안에 들어가는 부분만 이어진 조각으로 자른다.
@@ -727,7 +778,8 @@ private struct CalWeekRowView: View {
         let x: CGFloat = CGFloat(piece.startColumn) * cellWidth + leading
         let width: CGFloat = columns * cellWidth - leading - trailing
         let y: CGFloat = metrics.topBlock + CGFloat(piece.lane) * metrics.laneStride
-        return CGRect(x: x, y: y, width: max(width, 0), height: metrics.laneHeight)
+        let height: CGFloat = metrics.laneHeight + CGFloat(piece.extraLanes) * metrics.laneStride
+        return CGRect(x: x, y: y, width: max(width, 0), height: height)
     }
 
     private func lineCount(at column: Int, in list: [Int]) -> Int {
@@ -756,7 +808,7 @@ private struct CalPieceView: View {
 
     var body: some View {
         content
-            .frame(width: rect.width, height: rect.height, alignment: .leading)
+            .frame(width: rect.width, height: rect.height, alignment: .topLeading)
             .offset(x: rect.minX, y: rect.minY)
     }
 
@@ -776,26 +828,60 @@ private struct CalPieceView: View {
                 roundsLeading: piece.roundsLeading,
                 roundsTrailing: piece.roundsTrailing,
                 width: rect.width,
+                laneHeight: metrics.laneHeight,
                 height: rect.height,
+                maxLines: piece.extraLanes + 1,
                 fontSize: metrics.chipFontSize
             )
         }
     }
 }
 
-/// 옅은 색 일정 칩. 제목은 "…" 없이 칸 끝에서 잘린다 (Apple 캘린더 월 보기처럼).
+/// 옅은 색 일정 칩.
+/// - 보통: 한 줄. 제목은 "…" 없이 칸 끝에서 잘린다 (Apple 캘린더 월 보기처럼).
+/// - 하루짜리 일정이고 그 칸의 바로 아래 줄이 비어 있으면(maxLines > 1): 제목이 한 줄에 들어가면 평소와 같고,
+///   안 들어가면 아래 줄까지 두 줄로 보여 준다. 그래도 넘치면 끝을 "…"로 줄인다.
 private struct CalChipView: View {
     let title: String?
     let palette: PaletteColor
     let roundsLeading: Bool
     let roundsTrailing: Bool
     let width: CGFloat
+    /// 한 줄 칩 높이
+    let laneHeight: CGFloat
+    /// 쓸 수 있는 높이 (maxLines 가 1 이면 laneHeight 와 같다)
     let height: CGFloat
+    let maxLines: Int
     let fontSize: CGFloat
 
     var body: some View {
-        label
-            .frame(width: width, height: height, alignment: .leading)
+        if let title, maxLines > 1 {
+            wrappingChip(title)
+                .frame(width: width, height: height, alignment: .topLeading)
+        } else {
+            label
+                .frame(width: width, height: height, alignment: .leading)
+                .background {
+                    shape.fill(palette.softFill)
+                }
+                .clipShape(shape)
+        }
+    }
+
+    /// 제목 길이만큼만 커지는 칩 (한 줄이면 평소 칩과 같은 크기, 길면 두 줄)
+    private func wrappingChip(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: fontSize, weight: .medium))
+            .foregroundStyle(palette.onSoft)
+            .lineLimit(maxLines)
+            .truncationMode(.tail)
+            .multilineTextAlignment(.leading)
+            .padding(.leading, 4)
+            .padding(.trailing, 2)
+            .padding(.vertical, 1)
+            .frame(width: width, alignment: .leading)
+            .frame(minHeight: laneHeight, maxHeight: height)
+            .fixedSize(horizontal: false, vertical: true)
             .background {
                 shape.fill(palette.softFill)
             }

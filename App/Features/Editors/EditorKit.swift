@@ -42,6 +42,29 @@ enum EditorDefaults {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// 제목처럼 한 줄이어야 하는 값에 줄바꿈이 들어왔을 때 고친 값.
+    /// 여러 줄로 보이는 입력칸(axis: .vertical)은 리턴 키가 줄바꿈으로 들어온다.
+    /// - 리턴 키(줄바꿈만 더해짐): 줄바꿈을 빼서 원래 값으로 돌리고 isReturn = true
+    /// - 리턴 키와 함께 자동 고침·텍스트 대치가 적용됨(맨 끝에 줄바꿈 하나): 고친 글은 두고 isReturn = true
+    /// - 여러 줄을 붙여 넣음: 줄마다 앞뒤 공백을 빼고 한 칸 띄어 한 줄로 잇는다
+    /// - 줄바꿈이 없으면 nil (고칠 것 없음)
+    static func singleLine(old: String, new: String) -> (text: String, isReturn: Bool)? {
+        guard new.contains(where: \.isNewline) else { return nil }
+        if new.filter({ !$0.isNewline }) == old {
+            return (old, true)
+        }
+        if !old.contains(where: \.isNewline),
+           new.filter(\.isNewline).count == 1,
+           new.last?.isNewline == true {
+            return (String(new.dropLast()), true)
+        }
+        let joined = new.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return (joined, false)
+    }
+
     /// 가로 스크롤 칩처럼 폭을 정할 수 없는 곳에서 쓰는 글자 줄이기 ("스타벅스 리저브 강남…")
     static func shortened(_ text: String, limit: Int) -> String {
         let clean = trimmed(text)
@@ -473,6 +496,22 @@ struct EditorFieldLabel: View {
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                     .fixedSize()
+            }
+        }
+    }
+}
+
+// MARK: - Single-line title input
+
+extension View {
+    /// 길면 여러 줄로 보이는 제목 입력칸(`TextField(…, axis: .vertical)`)에 붙인다.
+    /// 줄바꿈은 값에 남기지 않는다. 리턴 키를 누르면 onReturn (다음 칸으로·키보드 닫기).
+    func editorSingleLineText(_ text: Binding<String>, onReturn: @escaping () -> Void) -> some View {
+        onChange(of: text.wrappedValue) { oldValue, newValue in
+            guard let fixed = EditorDefaults.singleLine(old: oldValue, new: newValue) else { return }
+            text.wrappedValue = fixed.text
+            if fixed.isReturn {
+                onReturn()
             }
         }
     }

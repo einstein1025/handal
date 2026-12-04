@@ -25,6 +25,9 @@ struct CalendarScreen: View {
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             CalMonthPager(initialMonth: router.month, currentMonth: store.currentMonth)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                // 카드 아래 여백은 넘기는 영역 바깥에 둔다. 넘기는 영역이 탭 바 쪽 안전 영역에 닿지 않아
+                // 스크롤 뷰가 위아래 여백을 따로 붙이지 않는다 (달 페이지 높이 = 보이는 높이).
+                .padding(.bottom, CalGridStyle.pageInset)
         }
         .background(Theme.background.ignoresSafeArea())
         .sheet(isPresented: $showsMonthPicker) {
@@ -351,10 +354,24 @@ private struct CalMonthPager: View {
         }
     }
 
+    /// `scrollTo` 기준점: 세로는 페이지 위 끝을 보이는 영역 위 끝에 맞춘다.
+    /// 높이가 잠깐 어긋나도(실행 직후 탭 바 여백이 정해지는 동안) 첫 주가 위로 밀려 가려지지 않게 한다.
+    private static let alignAnchor: UnitPoint = .top
+
     var body: some View {
         let liveIndex = index(of: router.month)
         let selectedDay = router.selectedDay
-        return ScrollViewReader { proxy in
+        return GeometryReader { geometry in
+            let pageSize = geometry.size
+            // 크기를 아직 모르는 첫 배치에서는 그리지 않는다 (폭 0 페이지 241개가 한꺼번에 만들어지지 않게)
+            if pageSize.width > 1, pageSize.height > 1 {
+                pager(pageSize: pageSize, liveIndex: liveIndex, selectedDay: selectedDay)
+            }
+        }
+    }
+
+    private func pager(pageSize: CGSize, liveIndex: Int, selectedDay: DayKey) -> some View {
+        ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
                     ForEach(0..<CalMonthPager.pageCount, id: \.self) { index in
@@ -365,12 +382,15 @@ private struct CalMonthPager: View {
                             onSelect: { day in select(day) },
                             onAdd: { kind, day in add(kind, on: day) }
                         )
-                        .containerRelativeFrame([.horizontal, .vertical])
+                        // 페이지 = 잰 자리 크기 그대로 (안전 영역 계산에 맡기지 않는다)
+                        .frame(width: pageSize.width, height: pageSize.height)
                     }
                 }
                 .scrollTargetLayout()
             }
+            .frame(width: pageSize.width, height: pageSize.height)
             .scrollTargetBehavior(.paging)
+            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             // 가운데 기준: 앞·뒤 어느 쪽으로 넘겨도 절반을 넘겼을 때 달이 바뀐다 (살짝 끌기만 해도 바뀌지 않게).
             .scrollPosition(id: $position, anchor: .center)
             .scrollIndicators(.hidden)
@@ -382,6 +402,10 @@ private struct CalMonthPager: View {
             }
             .onChange(of: router.month) { _, newMonth in
                 handleRouterMonth(newMonth, proxy: proxy)
+            }
+            // 자리 크기가 바뀌면(실행 직후, 금액 줄 켜고 끄기, 글자 크기) 페이지를 다시 맞춘다.
+            .onChange(of: pageSize) { _, _ in
+                align(to: router.month, proxy: proxy, force: true)
             }
         }
     }
@@ -447,7 +471,7 @@ private struct CalMonthPager: View {
                 position = targetIndex
             }
             if changed || force {
-                proxy.scrollTo(targetIndex, anchor: .leading)
+                proxy.scrollTo(targetIndex, anchor: CalMonthPager.alignAnchor)
             }
         }
     }

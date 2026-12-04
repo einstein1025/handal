@@ -4,7 +4,7 @@ import SwiftUI
 ///
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
 /// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(강조색). 예정이면 옅은 색 + "예정" 태그.
-/// - 좁은 화면(375pt)에서는 제목이 먼저 "…"로 줄어들고 금액("-12,345,678원")은 끝까지 보인다.
+/// - 제목은 두 줄까지 보인다. 더 길면 끝이 "…"로 줄어들고, 금액("-12,345,678원")은 늘 끝까지 보인다.
 /// - 설명은 "카페 · 국민카드" 부분이 먼저 줄어들고, "할부 1/3 · 반복"은 항상 보인다.
 /// - VoiceOver: "카페, 스타벅스, 4,500원 지출, 국민카드, 할부 1/3회차" 처럼 한 번에 읽는다.
 /// - 누르기·밀기 동작은 감싸는 쪽(Button + `RowPressButtonStyle`, List swipeActions)에서 붙인다.
@@ -54,12 +54,13 @@ struct TransactionRow: View {
                 .opacity(entry.isPending ? 0.55 : 1)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(title)
                         .font(.callout.weight(.medium))
                         .foregroundStyle(entry.isPending ? Theme.textSecondary : Theme.textPrimary)
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .truncationMode(.tail)
+                        .fixedSize(horizontal: false, vertical: true)
                     if entry.isPending {
                         PendingBadge()
                     }

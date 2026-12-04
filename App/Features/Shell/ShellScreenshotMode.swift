@@ -57,6 +57,8 @@ enum ScreenshotMode {
 
     static let scene: Scene? = UserDefaults.standard.string(forKey: "HandalScreenshot").flatMap(Scene.init(rawValue:))
     static let page: Int = max(0, UserDefaults.standard.integer(forKey: "HandalScreenshotPage"))
+    /// `-HandalScreenshotLong YES`: 긴 제목이 잘리지 않는지 보려고 예시 데이터의 제목을 길게 바꾼다
+    static let longTitles: Bool = UserDefaults.standard.bool(forKey: "HandalScreenshotLong")
 
     /// 탭·시트·스크롤을 장면에 맞춘다. 화면이 그려진 뒤 조금씩 기다렸다가 바꾼다.
     @MainActor
@@ -69,13 +71,68 @@ enum ScreenshotMode {
         }
         guard page > 0 else { return }
         try? await Task.sleep(nanoseconds: 900_000_000)
-        scrollMainContent(page: page)
+        // 목록은 내려야 아래쪽 줄이 만들어져 전체 길이가 늘어난다. 한 화면씩 내리며 길이를 다시 잰다.
+        for step in 1...page {
+            guard scrollMainContent(page: step) else { return }
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
+    }
+
+    /// 긴 제목 확인용: 예시 데이터의 제목 몇 개를 길게 바꾸고, 오늘에 긴 일정·내역을 더한다.
+    static func applyLongTitles(to data: inout AppData, now: Date, calendar: Calendar = .app) {
+        let today = DayKey(date: now, calendar: calendar)
+        let longEventTitles: [String: String] = [
+            "치과": "연세바른치과 스케일링이랑 사랑니 발치 상담",
+            "제주 여행": "제주도 가족 여행 (렌터카 픽업, 우도 배편 예약 확인)",
+            "동기 모임": "대학 동기 모임 겸 민수 취업 축하 파티",
+        ]
+        for index in data.events.indices {
+            if let long = longEventTitles[data.events[index].title] {
+                data.events[index].title = long
+            }
+        }
+        data.events.append(CalendarEvent(
+            title: "엄마랑 백화점에서 겨울 코트랑 목도리 고르고 저녁 먹기",
+            start: CalendarMath.date(on: today, hour: 14, minute: 0, calendar: calendar),
+            end: CalendarMath.date(on: today, hour: 16, minute: 0, calendar: calendar),
+            color: .orange,
+            location: "신세계백화점 강남점 본관 3층 여성복 매장 앞",
+            createdAt: now
+        ))
+
+        // 오늘 아직 오지 않은 시각은 쓰지 않는다 (미래 내역 금지)
+        let spentAt = max(today.date(calendar: calendar), now.addingTimeInterval(-120))
+        data.transactions.append(TransactionRecord(
+            kind: .expense,
+            amount: 23_500,
+            title: "편의점에서 친구 생일 케이크랑 초, 음료수 잔뜩 산 것",
+            date: spentAt,
+            categoryID: DefaultData.categoryID(named: "식비", kind: .expense, in: data),
+            paymentMethodID: PaymentMethod.cashID,
+            note: "민수 생일 파티 준비. 영수증은 지갑에 있음",
+            createdAt: spentAt,
+            updatedAt: spentAt
+        ))
+
+        if let ruleIndex = data.recurringRules.firstIndex(where: { $0.title == "넷플릭스" }) {
+            let longTitle = "넷플릭스 프리미엄 (가족 넷이 나눠 내는 요금)"
+            let ruleID = data.recurringRules[ruleIndex].id
+            data.recurringRules[ruleIndex].title = longTitle
+            for index in data.transactions.indices where data.transactions[index].recurringRuleID == ruleID {
+                data.transactions[index].title = longTitle
+            }
+        }
+        if let methodIndex = data.paymentMethods.firstIndex(where: { $0.name == "국민카드" }) {
+            data.paymentMethods[methodIndex].name = "KB국민 톡톡 신용카드 (생활비·교통 전용)"
+        }
     }
 
     /// 화면에서 가장 큰 세로 스크롤 영역을 page 번째 화면까지 내린다 (앞 화면과 조금 겹치게).
     /// 끝을 넘으면 맨 아래에서 멈춘다. 캡처 쪽은 앞 장과 똑같은 사진이 나오면 버린다.
+    /// 스크롤할 영역을 찾았으면 true.
     @MainActor
-    private static func scrollMainContent(page: Int) {
+    @discardableResult
+    private static func scrollMainContent(page: Int) -> Bool {
         var best: UIScrollView? = nil
         var bestArea: CGFloat = 0
 
@@ -106,7 +163,7 @@ enum ScreenshotMode {
             visit(window)
         }
 
-        guard let scroll = best else { return }
+        guard let scroll = best else { return false }
         let inset = scroll.adjustedContentInset
         let visibleHeight = scroll.bounds.height - inset.top - inset.bottom
         let step = max(visibleHeight - 80, visibleHeight * 0.8)
@@ -114,6 +171,8 @@ enum ScreenshotMode {
         let bottom = max(top, scroll.contentSize.height - scroll.bounds.height + inset.bottom)
         let target = min(top + step * CGFloat(page), bottom)
         scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: target), animated: false)
+        scroll.layoutIfNeeded()
+        return true
     }
 }
 #endif

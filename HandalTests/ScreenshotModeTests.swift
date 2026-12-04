@@ -37,9 +37,25 @@ final class ScreenshotModeTests: XCTestCase {
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
     }
 
+    func testLongTitlesVariantAddsLongTextsWithoutFutureRecords() {
+        let store = AppStore.screenshot(now: now, showsOnboarding: false, longTitles: true)
+        let today = TestDates.day(2026, 12, 4)
+        let todayTitles = store.data.events.filter { $0.firstDay == today }.map(\.title)
+        XCTAssertTrue(todayTitles.contains { $0.count >= 20 })
+        XCTAssertTrue(store.data.transactions.contains { $0.title.count >= 20 })
+        XCTAssertFalse(store.data.transactions.contains { $0.date > now })
+        let netflix = store.data.recurringRules.first { $0.title.hasPrefix("넷플릭스") }
+        XCTAssertEqual(netflix?.title, "넷플릭스 프리미엄 (가족 넷이 나눠 내는 요금)")
+        if let ruleID = netflix?.id {
+            XCTAssertTrue(store.data.transactions.filter { $0.recurringRuleID == ruleID }.allSatisfy { $0.title == netflix?.title })
+        }
+        XCTAssertTrue(store.data.paymentMethods.contains { $0.name.hasPrefix("KB국민") })
+    }
+
     func testTestRunIsNotInScreenshotMode() {
         // 테스트는 실행 인자 없이 돌기 때문에 캡처 모드가 꺼져 있어야 한다
         XCTAssertNil(ScreenshotMode.scene)
         XCTAssertEqual(ScreenshotMode.page, 0)
+        XCTAssertFalse(ScreenshotMode.longTitles)
     }
 }

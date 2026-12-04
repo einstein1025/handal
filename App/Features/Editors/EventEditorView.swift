@@ -192,39 +192,51 @@ struct EventEditorView: View {
     private var titleCard: some View {
         Card(padding: 0, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 12) {
+                // 제목이 여러 줄이 되어도 색 점·장소 아이콘은 첫 줄 옆에 둔다
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Circle()
                         .fill(draft.color.color)
                         .frame(width: 12, height: 12)
                         .frame(width: leadingGlyphWidth)
                         .animation(Theme.quick, value: draft.color)
                         .accessibilityHidden(true)
-                    TextField("일정 제목", text: $draft.title)
+                    // 길게 쓰면 옆으로 밀리지 않고 아래로 늘어나 전체가 보인다 (줄바꿈은 넣지 않는다)
+                    TextField("일정 제목", text: $draft.title, axis: .vertical)
                         .font(.title3.weight(.bold))
                         .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1...4)
                         .focused($focusedField, equals: .title)
                         .submitLabel(.next)
                         .onSubmit {
                             focusedField = .location
                         }
+                        .editorSingleLineText($draft.title) {
+                            focusedField = .location
+                        }
                 }
+                .padding(.vertical, 8)
                 .frame(minHeight: 60)
                 InsetHairline(leadingInset: leadingGlyphWidth + 12)
-                HStack(spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Image(systemName: "mappin.and.ellipse")
                         .font(.body)
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: leadingGlyphWidth)
                         .accessibilityHidden(true)
-                    TextField("장소", text: $draft.location)
+                    TextField("장소", text: $draft.location, axis: .vertical)
                         .font(.body)
                         .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1...3)
                         .focused($focusedField, equals: .location)
                         .submitLabel(.done)
                         .onSubmit {
                             focusedField = nil
                         }
+                        .editorSingleLineText($draft.location) {
+                            focusedField = nil
+                        }
                 }
+                .padding(.vertical, 8)
                 .frame(minHeight: 52)
             }
             .padding(.horizontal, Theme.cardPadding)

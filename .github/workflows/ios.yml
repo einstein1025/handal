@@ -1,5 +1,6 @@
 # GitHub에 올리면 macOS 빌드 서버에서 앱·위젯을 빌드하고 단위 테스트를 돌립니다.
-# (Xcode 16 으로 확인해요. 설치 파일은 ipa.yml 이 Xcode 26 으로 따로 만들어요.)
+# (설치 파일을 만드는 ipa.yml 과 같은 macOS 26 / Xcode 26 서버를 써요.
+#  macos-15 서버는 자리가 없어 작업이 시작되지 못한 적이 있어요.)
 name: iOS build & test
 
 on:
@@ -17,8 +18,8 @@ concurrency:
 
 jobs:
   build-and-test:
-    runs-on: macos-15
-    timeout-minutes: 25
+    runs-on: macos-26
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 

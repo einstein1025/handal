@@ -99,9 +99,14 @@ final class AppStore {
 
     #if DEBUG
     /// 화면 캡처용 (`ScreenshotMode`). 미리보기처럼 예시 데이터를 쓰고 디스크·위젯·알림을 건드리지 않는다.
-    /// - Parameter showsOnboarding: true 면 첫 실행 안내를 띄운다
-    static func screenshot(now: Date = Date(), showsOnboarding: Bool) -> AppStore {
+    /// - Parameters:
+    ///   - showsOnboarding: true 면 첫 실행 안내를 띄운다
+    ///   - longTitles: true 면 제목 몇 개를 길게 바꾼다 (잘리지 않는지 확인용)
+    static func screenshot(now: Date = Date(), showsOnboarding: Bool, longTitles: Bool = false) -> AppStore {
         var data = SampleData.make(now: now)
+        if longTitles {
+            ScreenshotMode.applyLongTitles(to: &data, now: now)
+        }
         data.settings.hasCompletedOnboarding = !showsOnboarding
         data.settings.appLockEnabled = false
         return AppStore(previewData: data, now: now)

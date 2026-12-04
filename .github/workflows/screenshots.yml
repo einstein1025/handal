@@ -119,31 +119,25 @@ jobs:
           mkdir -p "$RAW"
           export SIMCTL_CHILD_TZ=Asia/Seoul
 
-          launch() {  # 장면 쪽수
+          launch() {  # 장면 쪽수 긴제목(YES/NO)
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
             xcrun simctl launch "$UDID" "$BUNDLE_ID" \
-              -HandalScreenshot "$1" -HandalScreenshotPage "$2" \
+              -HandalScreenshot "$1" -HandalScreenshotPage "$2" -HandalScreenshotLong "$3" \
               -AppleLanguages "(ko)" -AppleLocale ko_KR >/dev/null
           }
 
-          # 첫 실행은 느리니 한 번 켜 두고 버린다
-          launch calendar 0
-          sleep 10
-
-          # 장면:더 내려 찍을 쪽수 (App/Features/Shell/ShellScreenshotMode.swift 의 이름과 같아야 해요)
-          SCENES="calendar day ledger:5 search expense event manage:4 budget:2 payments:1 recurring:2 categories:2 onboarding"
-          for MODE in light dark; do
-            xcrun simctl ui "$UDID" appearance "$MODE"
-            mkdir -p "$RAW/$MODE"
-            for ITEM in $SCENES; do
+          capture() {  # 저장폴더 긴제목(YES/NO) 장면목록
+            local OUT_DIR="$RAW/$1" LONG="$2" ITEM SCENE PAGES PREV P FILE SUM
+            mkdir -p "$OUT_DIR"
+            for ITEM in $3; do
               SCENE=${ITEM%%:*}
               PAGES=0
               if [[ "$ITEM" == *:* ]]; then PAGES=${ITEM##*:}; fi
               PREV=""
               for ((P = 0; P <= PAGES; P++)); do
-                launch "$SCENE" "$P"
+                launch "$SCENE" "$P" "$LONG"
                 sleep 5
-                FILE="$RAW/$MODE/$SCENE-$P.png"
+                FILE="$OUT_DIR/$SCENE-$P.png"
                 xcrun simctl io "$UDID" screenshot --type=png "$FILE" >/dev/null 2>&1
                 SUM=$(md5 -q "$FILE")
                 # 더 내려가지 않아 앞 장과 같으면 버리고 다음 장면으로
@@ -154,7 +148,22 @@ jobs:
                 PREV=$SUM
               done
             done
+          }
+
+          # 첫 실행은 느리니 한 번 켜 두고 버린다
+          launch calendar 0 NO
+          sleep 10
+
+          # 장면:더 내려 찍을 쪽수 (App/Features/Shell/ShellScreenshotMode.swift 의 이름과 같아야 해요)
+          SCENES="calendar day ledger:6 search expense event manage:5 budget:2 payments:2 recurring:2 categories:3 onboarding"
+          for MODE in light dark; do
+            xcrun simctl ui "$UDID" appearance "$MODE"
+            capture "$MODE" NO "$SCENES"
           done
+
+          # 긴 제목으로 바꾼 예시 데이터 (라이트 모드만): 글자가 잘리거나 겹치지 않는지 본다
+          xcrun simctl ui "$UDID" appearance light
+          capture long YES "calendar day ledger:6 recurring:1 payments:1"
           xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
           find "$RAW" -name '*.png' | sort
 
@@ -163,7 +172,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$GALLERY"
           # 원본은 너무 커서 긴 변 1200px 로 줄인다
-          for MODE in light dark; do
+          for MODE in light dark long; do
             mkdir -p "$GALLERY/$MODE"
             for FILE in "$RAW/$MODE"/*.png; do
               [ -e "$FILE" ] || continue
@@ -190,20 +199,40 @@ jobs:
               "- 시뮬레이터라서 관리 > 정보의 **위젯 연결**은 '연결 안 됨'으로 보여요. 아이폰에 설치하면 '연결됨'이 정상이에요.",
               "",
           ]
+          def pages(folder, scene):
+              path = os.path.join(root, folder)
+              if not os.path.isdir(path):
+                  return []
+              names = [f for f in os.listdir(path) if f.startswith(scene + "-") and f.endswith(".png")]
+              return sorted(names, key=lambda f: int(f[len(scene) + 1:-4]))
+
           total = 0
           for scene, title in titles:
-              pages = sorted(
-                  (f for f in os.listdir(os.path.join(root, "light")) if f.startswith(scene + "-")),
-                  key=lambda f: int(f[len(scene) + 1:-4]),
-              ) if os.path.isdir(os.path.join(root, "light")) else []
-              if not pages:
+              light = pages("light", scene)
+              if not light:
                   continue
               lines += [f"## {title}", "", "| 라이트 | 다크 |", "|:---:|:---:|"]
-              for name in pages:
+              for name in light:
                   dark = os.path.join(root, "dark", name)
                   right = f'<img src="dark/{name}" width="300">' if os.path.exists(dark) else ""
                   lines.append(f'| <img src="light/{name}" width="300"> | {right} |')
                   total += 1
+              lines.append("")
+
+          # 긴 제목 확인: 두 장씩 한 줄
+          long_cells = [f'<img src="long/{name}" width="300">' for scene, _ in titles for name in pages("long", scene)]
+          if long_cells:
+              lines += [
+                  "## 긴 제목 확인 (라이트 모드)",
+                  "",
+                  "일정·내역·고정 지출·결제수단 이름을 일부러 길게 바꾼 예시 데이터예요.",
+                  "",
+                  "| | |",
+                  "|:---:|:---:|",
+              ]
+              for i in range(0, len(long_cells), 2):
+                  pair = long_cells[i:i + 2] + [""]
+                  lines.append(f"| {pair[0]} | {pair[1]} |")
               lines.append("")
           if total == 0:
               sys.exit("캡처한 화면이 없어요")
