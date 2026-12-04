@@ -1,6 +1,8 @@
 # SideStore 로 설치할 아이폰 설치 파일(Handal.ipa)을 만듭니다.
 #
 # - main 브랜치에 올리거나 Actions 탭에서 "Run workflow" 를 누르면 실행돼요.
+#   빈 커밋이나 문서(docs, .md)만 바꾼 커밋으로는 실행되지 않아요. 다시 돌리려면 Actions 탭에서
+#   "Re-run all jobs" 또는 "Run workflow" 를 눌러요.
 # - 다 만들어지면 Releases 의 "latest-build" 에 Handal.ipa 가 올라가요.
 #   https://github.com/<내 아이디>/<저장소 이름>/releases/latest/download/Handal.ipa
 # - 서명은 SideStore 가 내 Apple ID 로 해요. 여기서는 App Group(앱과 위젯이 데이터를 함께 쓰는 공간)
