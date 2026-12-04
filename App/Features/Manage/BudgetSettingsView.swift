@@ -375,10 +375,14 @@ private struct ManageMonthBudgetProgress: View {
         case .over:
             return "예산을 " + WonFormat.full(status.overAmount) + " 넘었어요"
         case .fast:
-            if status.projectedOverAmount > 0 {
-                return "이 속도면 월말에 " + WonFormat.full(status.projectedOverAmount) + " 넘어요"
+            // 월말 예측 금액은 말하지 않는다
+            if status.remainingAfterPending < 0 {
+                return "예정 지출까지 더하면 예산을 넘어요"
             }
-            return "예정 지출까지 더하면 예산을 넘어요"
+            if status.progress >= status.expectedPace {
+                return "벌써 예산의 " + String(status.percentUsed) + "%를 썼어요"
+            }
+            return "예정 지출까지 더하면 예산의 " + String(status.percentIncludingPending) + "%예요"
         case .onTrack:
             if status.dailyAllowance > 0 {
                 return "하루 " + WonFormat.full(status.dailyAllowance) + "씩 쓰면 딱 맞아요"

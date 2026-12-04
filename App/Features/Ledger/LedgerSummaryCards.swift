@@ -537,13 +537,22 @@ struct LedgerBudgetCard: View {
                 let text: String = "예정 지출까지 더하면 예산을 " + over + " 넘어요. 조금만 아껴 볼까요?"
                 return (text, "exclamationmark.circle.fill", NoticeCallout.Tone.warning)
             }
-            let projected = WonFormat.full(status.projectedOverAmount)
+            // 월말 예측 금액은 말하지 않는다. 지금까지 쓴 비율(또는 예정 지출 포함 비율)과
+            // 남은 날 기준 금액만 알려 준다.
+            let used: String
+            if status.progress >= status.expectedPace {
+                used = "벌써 예산의 " + String(status.percentUsed) + "%를 썼어요. "
+            } else {
+                // 쓴 속도는 괜찮은데 미리 잡힌 지출 때문에 빠듯한 경우
+                used = "예정 지출까지 더하면 예산의 " + String(status.percentIncludingPending) + "%예요. "
+            }
             var advice = "조금만 아껴 볼까요?"
             if status.dailyAllowance > 0 {
-                advice = "하루 " + daily + " 안으로 써 볼까요?"
+                advice = isLastDay
+                    ? "오늘은 " + daily + " 안으로 써 볼까요?"
+                    : "남은 날은 하루 " + daily + " 안으로 써 볼까요?"
             }
-            let text: String = "이 속도면 월말에 " + projected + " 넘어요. " + advice
-            return (text, "speedometer", NoticeCallout.Tone.warning)
+            return (used + advice, "exclamationmark.circle.fill", NoticeCallout.Tone.warning)
         case .comfortable:
             var text = "여유 있게 쓰고 있어요. 하루 " + daily + "까지 써도 괜찮아요"
             if isLastDay {

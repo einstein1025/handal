@@ -162,7 +162,18 @@ private struct BudgetSmallView: View {
             return ("예산 " + snapshot.amount(status.budget), ink.secondary)
         }
         if status.paceState == .fast {
-            return ("이 속도면 넘어요", ink.tinted(Theme.warningText))
+            // 월말 예측은 쓰지 않는다. 쓴 비율은 링에 이미 있으니 남은 날 기준 하루 금액을 알려 준다.
+            let warn = ink.tinted(Theme.warningText)
+            if status.remainingAfterPending < 0 {
+                return ("예정 지출 더하면 넘어요", warn)
+            }
+            if status.dailyAllowance <= 0 {
+                return ("더 쓰면 넘어요", warn)
+            }
+            if snapshot.hidesAmounts {
+                return ("조금 아껴 써요", warn)
+            }
+            return ("하루 " + WonFormat.full(status.dailyAllowance) + " 안으로", warn)
         }
         if status.dailyAllowance <= 0 {
             return ("더 쓰면 넘어요", ink.tinted(Theme.warningText))

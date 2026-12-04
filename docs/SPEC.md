@@ -538,8 +538,10 @@ Cards in order:
    last month; future month: "다음 달에 이미 잡힌 지출이에요" with pending total). Divider, then
    income row "수입 +500,000원" and pending income line ("10일에 알바비 420,000원이 들어올 예정이에요").
 2. **Budget**: "예산 1,000,000원" + % used; `ProgressBar` with pace marker; remaining (big);
-   status line by `PaceState` ("하루 12,400원씩 쓰면 딱 맞아요" / "이 속도면 월말에 58,000원 넘어요" /
-   "예산을 32,000원 넘었어요"); pending expense note ("예정 지출 17,000원 포함하면 330,700원 남아요").
+   status line by `PaceState` ("하루 12,400원씩 쓰면 딱 맞아요" / "벌써 예산의 82%를 썼어요. 남은 날은
+   하루 9,800원 안으로 써 볼까요?" — or, when only scheduled expenses make it tight, "예정 지출까지
+   더하면 예산의 95%예요. …" / "예산을 32,000원 넘었어요"). Never state a month-end projection
+   ("이 속도면 월말에 …") anywhere — budget card, budget screen, widgets (user decision 2026-12-05); pending expense note ("예정 지출 17,000원 포함하면 330,700원 남아요").
    No budget → CTA "예산 정하기" (inline sheet with amount input; saves `setBudget`/default).
 3. **소비 흐름**: Swift Charts — cumulative expense this month (solid accent line + very light area),
    last month (dashed gray), budget (horizontal `RuleMark`), today point. Y axis compact labels
@@ -554,7 +556,13 @@ Cards in order:
 7. **고정 지출·수입**: applied vs upcoming this month, list of rules with day, amount, status
    (기록됨 / 예정 / 건너뜀); "관리" link.
 8. **인사이트**: 2×2 metric tiles (무지출 데이, 가장 많이 쓴 날, 하루 평균, 가장 많이 쓴 카테고리).
-9. **최근 6개월**: bar chart expense vs income per month.
+9. **월별 지출**: line chart of spending for the 6 months ending at the viewed month (user request
+   2026-12-05; replaced the expense/income bar chart). Solid accent line + points up to this month
+   (this month = so far, no projection); months after this month (only in the window when viewing a
+   future month) show scheduled installments/fixed expenses as a faint dashed line. Compact amount
+   label above every point (capped at xLarge Dynamic Type), viewed month bold; Y axis hidden; months
+   before the first record keep their axis label but get no point. Subtitle: average over completed
+   months ("한 달에 평균 …원 썼어요", ≥ 2 months). Footnote explains "오늘까지" / dashed line.
 10. **내역**: filter chips (전체 / 지출 / 수입), list grouped by day (header "4일 금요일" + day net),
     `TransactionRow`s, swipe (삭제 / 복사), tap → editor. Pending rows at top under "예정".
 Empty month → friendly empty state with add button. `FloatingAddButton` bottom-trailing.

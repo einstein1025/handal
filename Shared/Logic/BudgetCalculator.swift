@@ -8,7 +8,8 @@ enum PaceState: String, Hashable, Sendable {
     case comfortable
     /// 예상 속도대로 쓰는 중
     case onTrack
-    /// 이 속도면 월말에 예산을 넘음 (또는 예정 지출까지 더하면 넘음)
+    /// 지금 속도로는 예산을 넘을 것 같음 (또는 예정 지출까지 더하면 넘음).
+    /// 화면에는 월말 예측 금액을 쓰지 않고, 쓴 비율·남은 날 기준 금액만 보여 준다 (사용자 결정).
     case fast
     /// 이미 예산을 넘음
     case over
@@ -54,6 +55,11 @@ struct BudgetStatus: Hashable, Sendable {
     var percentUsed: Int {
         guard hasBudget else { return 0 }
         return Int((progress * 100).rounded())
+    }
+    /// 예정 지출까지 더한 사용률(%) 반올림
+    var percentIncludingPending: Int {
+        guard hasBudget, progressIncludingPending.isFinite else { return 0 }
+        return Int((progressIncludingPending * 100).rounded())
     }
 }
 

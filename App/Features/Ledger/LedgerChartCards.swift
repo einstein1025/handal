@@ -248,7 +248,10 @@ private struct LedgerAxisAmountLabel: View {
 
 // MARK: - Trend chart
 
-/// 9. 최근 6개월: 달마다 지출·수입 막대. 보고 있는 달을 진하게.
+/// 9. 월별 지출: 최근 6개월 동안 달마다 쓴 돈을 선으로 잇고, 점 위에 금액을 적는다. 보고 있는 달을 진하게.
+/// 처음 기록하기 전 달은 점 없이 달 이름만 둔다.
+/// - 지난 달: 그 달에 쓴 돈. 이번 달: 오늘까지 쓴 돈 (월말 예측은 하지 않는다).
+/// - 다음 달 이후(그 달을 보고 있을 때만 6개월 안에 들어온다): 미리 잡힌 지출(할부·고정 지출)을 옅은 점선으로.
 struct LedgerTrendChartCard: View {
     private let month: MonthKey
 
@@ -266,29 +269,27 @@ struct LedgerTrendChartCard: View {
         )
         if model.hasData {
             Card(spacing: 14) {
-                CardHeader(title: "최근 6개월", subtitle: model.subtitle)
+                CardHeader(title: "월별 지출", subtitle: model.subtitle)
                 chart(model)
-                HStack(spacing: 14) {
-                    LegendSwatch("지출", color: Theme.accent)
-                    LegendSwatch("수입", color: Theme.success)
-                    Spacer(minLength: 0)
+                if let note = model.note {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(Theme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
     }
 
     private func chart(_ model: LedgerTrendModel) -> some View {
-        Chart(model.bars) { bar in
-            BarMark(
-                x: .value("월", bar.label),
-                y: .value("금액", bar.amount)
-            )
-            .foregroundStyle(bar.isExpense ? Theme.accent : Theme.success)
-            .opacity(bar.isFocused ? 1 : 0.35)
-            .position(by: .value("구분", bar.isExpense ? "지출" : "수입"))
-            .cornerRadius(4)
+        Chart {
+            recordedLine(model)
+            scheduledLine(model)
+            pointMarks(model)
         }
         .chartXScale(domain: model.labels)
+        .chartYScale(domain: 0...model.yMax)
         .chartXAxis {
             AxisMarks { value in
                 AxisValueLabel {
@@ -300,72 +301,180 @@ struct LedgerTrendChartCard: View {
                 }
             }
         }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                    .foregroundStyle(Theme.separator)
-                AxisValueLabel {
-                    LedgerAxisAmountLabel(value: value)
-                }
+        // 점마다 금액을 적으니 금액 축은 감춘다
+        .chartYAxis(.hidden)
+        .chartLegend(.hidden)
+        .frame(height: 176)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("최근 6개월 월별 지출")
+        .accessibilityValue(model.accessibilitySummary)
+    }
+
+    /// 기록된 지출 (지난 달 ~ 이번 달): 진한 실선
+    @ChartContentBuilder
+    private func recordedLine(_ model: LedgerTrendModel) -> some ChartContent {
+        ForEach(model.recorded) { point in
+            LineMark(
+                x: .value("월", point.label),
+                y: .value("금액", point.amount),
+                series: .value("구분", "recorded")
+            )
+            .foregroundStyle(Theme.accent)
+            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            .interpolationMethod(.monotone)
+        }
+    }
+
+    /// 미리 잡힌 지출 (다음 달 이후): 이번 달 점에서 이어지는 옅은 점선
+    @ChartContentBuilder
+    private func scheduledLine(_ model: LedgerTrendModel) -> some ChartContent {
+        ForEach(model.scheduledLine) { point in
+            LineMark(
+                x: .value("월", point.label),
+                y: .value("금액", point.amount),
+                series: .value("구분", "scheduled")
+            )
+            .foregroundStyle(Theme.accent.opacity(0.45))
+            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
+            .interpolationMethod(.monotone)
+        }
+    }
+
+    /// 달마다 점(흰 테두리) + 점 위 금액. 보고 있는 달은 크게.
+    @ChartContentBuilder
+    private func pointMarks(_ model: LedgerTrendModel) -> some ChartContent {
+        ForEach(model.points) { point in
+            PointMark(
+                x: .value("월", point.label),
+                y: .value("금액", point.amount)
+            )
+            .foregroundStyle(Theme.card)
+            .symbolSize(point.isFocused ? 150 : 90)
+            PointMark(
+                x: .value("월", point.label),
+                y: .value("금액", point.amount)
+            )
+            .foregroundStyle(point.isScheduled ? Theme.accent.opacity(0.45) : Theme.accent)
+            .symbolSize(point.isFocused ? 70 : 34)
+            .annotation(position: .top, spacing: 4) {
+                LedgerTrendValueLabel(point: point)
             }
         }
-        .chartLegend(.hidden)
-        .frame(height: 168)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("최근 6개월 지출과 수입")
-        .accessibilityValue(model.accessibilitySummary)
     }
 }
 
-/// 막대 하나
-private struct LedgerTrendBar: Identifiable {
-    let label: String
-    let amount: Int
-    let isExpense: Bool
-    let isFocused: Bool
+/// 점 위 금액 ("65.2만"). 선이 지나가도 읽히게 카드 색 바탕을 깐다.
+private struct LedgerTrendValueLabel: View {
+    let point: LedgerTrendPoint
 
-    var id: String { label + (isExpense ? "-e" : "-i") }
+    var body: some View {
+        Text(verbatim: WonFormat.compact(point.amount))
+            .font(.caption2.weight(point.isFocused ? .bold : .medium))
+            .monospacedDigit()
+            .foregroundStyle(point.isFocused ? Theme.textPrimary : Theme.textSecondary)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 3)
+            .background(Theme.card.opacity(0.85), in: Capsule())
+            // 한 달 칸(375pt 화면에서 약 50pt)에 들어가게. 전체 금액은 VoiceOver 가 읽는다.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}
+
+/// 한 달 점
+private struct LedgerTrendPoint: Identifiable {
+    let label: String
+    let amount: Won
+    let isFocused: Bool
+    /// 다음 달 이후: 미리 잡힌 지출
+    let isScheduled: Bool
+
+    var id: String { label }
 }
 
 private struct LedgerTrendModel {
-    let bars: [LedgerTrendBar]
+    let points: [LedgerTrendPoint]
+    /// 실선으로 이을 점 (이번 달까지)
+    let recorded: [LedgerTrendPoint]
+    /// 점선으로 이을 점 (이번 달 점 + 다음 달 이후). 다음 달 이후가 없으면 비어 있다.
+    let scheduledLine: [LedgerTrendPoint]
     let labels: [String]
     let focusedLabel: String
+    let yMax: Int
     let subtitle: String?
+    let note: String?
     let accessibilitySummary: String
     let hasData: Bool
 
     init(totals: [MonthTotals], focused: MonthKey, currentMonth: MonthKey) {
-        var bars: [LedgerTrendBar] = []
+        var points: [LedgerTrendPoint] = []
         var labels: [String] = []
         var summaryParts: [String] = []
-        var expenseSum: Won = 0
-        var expenseMonths = 0
+        var completedSum: Won = 0
+        var completedMonths = 0
+        var includesCurrentMonth = false
         for total in totals {
             let label = DateText.monthShort(total.month)
-            let isFuture = total.month > currentMonth
+            let isScheduled = total.month > currentMonth
             // 다음 달 이후는 미리 잡힌 금액(예정)을 보여 준다
-            let expense = isFuture ? total.expenseIncludingPending : total.expense
-            let income = isFuture ? total.incomeIncludingPending : total.income
-            let isFocused = total.month == focused
+            let amount = isScheduled ? total.expenseIncludingPending : total.expense
             labels.append(label)
-            bars.append(LedgerTrendBar(label: label, amount: expense, isExpense: true, isFocused: isFocused))
-            bars.append(LedgerTrendBar(label: label, amount: income, isExpense: false, isFocused: isFocused))
-            summaryParts.append(label + " 지출 " + WonFormat.full(expense) + ", 수입 " + WonFormat.full(income))
-            if !isFuture && total.expense > 0 {
-                expenseSum += total.expense
-                expenseMonths += 1
+            points.append(LedgerTrendPoint(
+                label: label,
+                amount: amount,
+                isFocused: total.month == focused,
+                isScheduled: isScheduled
+            ))
+            var part = label + " " + WonFormat.full(amount)
+            if isScheduled {
+                part += " 예정"
+            } else if total.month == currentMonth {
+                includesCurrentMonth = true
+                part += ", 오늘까지"
+            }
+            summaryParts.append(part)
+            // 평균은 다 지나간 달만 (이번 달은 아직 덜 쓴 상태라 평균을 낮춘다)
+            if total.month < currentMonth && total.expense > 0 {
+                completedSum += total.expense
+                completedMonths += 1
             }
         }
-        self.bars = bars
+
+        // 처음 기록하기 전 달(지출 0원)은 점을 찍지 않는다 (달 이름만 축에 남는다)
+        if let first = points.firstIndex(where: { $0.amount > 0 || $0.isScheduled }) {
+            points.removeFirst(first)
+            summaryParts.removeFirst(first)
+        }
+        let recorded = points.filter { !$0.isScheduled }
+        var scheduledLine = points.filter { $0.isScheduled }
+        if !scheduledLine.isEmpty, let bridge = recorded.last {
+            scheduledLine.insert(bridge, at: 0)
+        }
+        let peak = points.map(\.amount).max() ?? 0
+
+        var notes: [String] = []
+        let currentLabel = DateText.monthShort(currentMonth)
+        if includesCurrentMonth && recorded.contains(where: { $0.label == currentLabel }) {
+            notes.append("이번 달은 오늘까지 쓴 금액이에요")
+        }
+        if !scheduledLine.isEmpty {
+            notes.append("점선은 미리 잡힌 할부·고정 지출이에요")
+        }
+
+        self.points = points
+        self.recorded = recorded
+        self.scheduledLine = scheduledLine
         self.labels = labels
         focusedLabel = DateText.monthShort(focused)
-        hasData = bars.contains { $0.amount > 0 }
-        if expenseMonths >= 2 {
-            subtitle = "한 달에 평균 " + WonFormat.full(expenseSum / expenseMonths) + " 썼어요"
+        // 점 위 금액이 차트 위로 넘치지 않게 30% 여유
+        yMax = max(10_000, Int((Double(peak) * 1.3).rounded(.up)))
+        if completedMonths >= 2 {
+            subtitle = "한 달에 평균 " + WonFormat.full(completedSum / completedMonths) + " 썼어요"
         } else {
             subtitle = nil
         }
+        note = notes.isEmpty ? nil : notes.joined(separator: ". ")
         accessibilitySummary = summaryParts.joined(separator: ". ")
+        hasData = points.contains { $0.amount > 0 }
     }
 }

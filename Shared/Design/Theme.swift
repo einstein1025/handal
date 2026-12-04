@@ -38,7 +38,7 @@ enum Theme {
     ///
     ///     Text("지난달 이맘때보다 48,000원 덜 썼어요").foregroundStyle(Theme.successText)
     static let successText: Color = .dynamic(light: "#028752", dark: "#2FD18A")
-    /// 작은 글자로 쓰는 주황 ("이 속도면 월말에 58,000원 넘어요"). 흰 카드 위 4.5:1 이상.
+    /// 작은 글자로 쓰는 주황 ("벌써 예산의 82%를 썼어요"). 흰 카드 위 4.5:1 이상.
     static let warningText: Color = .dynamic(light: "#AD6500", dark: "#FF9F0A")
     /// 작은 글자로 쓰는 빨강 ("예산을 32,000원 넘었어요"). 흰 카드 위 약 5:1, 회색 바탕 위 4.5:1 이상.
     /// `danger`(#F04452)는 흰 바탕에서 3.7:1 이라 아이콘·막대·굵은 큰 숫자에만 쓴다.
