@@ -396,9 +396,15 @@ private struct ManagePaymentMethodRow: View {
             Spacer(minLength: 8)
             // 금액은 줄이지 않는다 (실적 막대가 있는 줄에서 금액만 작아 보이던 문제). 이름이 두 줄로 내려간다.
             // 손쉬운 사용의 아주 큰 글자에서는 줄 밖으로 넘치지 않게 다시 줄어들 수 있게 둔다
-            AmountText(spent, size: 16, weight: .semibold, color: amountColor)
-                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: false)
-                .layoutPriority(1)
+            AmountText(
+                spent,
+                size: 16,
+                weight: .semibold,
+                color: amountColor,
+                minimumScale: dynamicTypeSize.isAccessibilitySize ? 0.6 : 1
+            )
+            .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+            .layoutPriority(1)
         }
     }
 

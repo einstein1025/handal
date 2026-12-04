@@ -350,8 +350,9 @@ Files:
     card-shaped colored rectangle with kind glyph; cash = banknote).
   - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
     — icon, title (fallback category name, then "지출"/"수입"), subtitle
-    ("카페 · 국민카드 · 할부 1/3" / "고정" / "예정" badge; the "카페 · 국민카드" part wraps to 2 lines
-    with tail "…", the "할부 1/3 · 고정" part never truncates), right-aligned signed amount; pending =
+    ("카페 · 국민카드 · 할부 1/3" / "고정" / "예정" badge; one paragraph that wraps only after " · "
+    (pieces never split) up to 2 lines, then middle-truncates so "할부 1/3 · 고정" stays), right-aligned
+    signed amount; pending =
     secondary colors; income amount in accent.
   - `EventRow(occurrence: EventOccurrence, day: DayKey?)` — color bar, title, time range
     ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.

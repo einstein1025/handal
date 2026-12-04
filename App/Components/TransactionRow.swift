@@ -5,7 +5,7 @@ import SwiftUI
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
 /// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(강조색). 예정이면 옅은 색 + "예정" 태그.
 /// - 제목은 두 줄까지 보인다. 더 길면 끝이 "…"로 줄어들고, 금액("-12,345,678원")은 늘 끝까지 보인다.
-/// - 설명의 "카페 · 국민카드" 부분은 두 줄까지 보이고 넘치면 끝이 "…"로 줄어든다. "할부 1/3 · 고정"은 항상 보인다.
+/// - 설명은 " · " 자리에서 줄을 바꿔 두 줄까지 보인다. 넘치면 가운데가 줄어들고 끝의 "할부 1/3 · 고정"은 남는다.
 /// - VoiceOver: "카페, 스타벅스, 4,500원 지출, 국민카드, 할부 1/3회차" 처럼 한 번에 읽는다.
 /// - 누르기·밀기 동작은 감싸는 쪽(Button + `RowPressButtonStyle`, List swipeActions)에서 붙인다.
 ///
@@ -89,30 +89,28 @@ struct TransactionRow: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    /// "카페 · 국민카드"(두 줄까지, 넘치면 끝이 "…") + " · 할부 1/3 · 고정"(항상 보임, 마지막 줄 옆).
-    /// 긴 카드 이름이 "K…"처럼 한 글자만 남지 않게 앞부분은 두 줄까지 내려간다.
+    /// "12.20 · 쇼핑 · 국민카드 · 할부 4/6 · 고정"을 한 문단으로 보여 준다. 한 줄에 안 들어가면
+    /// " · " 자리에서 줄을 바꿔 두 줄까지 (긴 카드 이름이 "K…"처럼 한 글자만 남지 않게).
+    /// 카드 이름은 12자까지라 보통 두 줄 안에 다 들어간다. 그래도 넘치면 가운데가 줄어들어
+    /// 끝의 "할부 4/6 · 고정"을 남긴다.
     private var subtitleLine: some View {
-        Group {
-            if detailText.isEmpty || badgeText.isEmpty {
-                wrappingSubtitle(detailText.isEmpty ? badgeText : detailText)
-            } else {
-                HStack(alignment: .lastTextBaseline, spacing: 0) {
-                    wrappingSubtitle(detailText)
-                    Text(" · " + badgeText)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            }
-        }
-        .font(.footnote)
-        .foregroundStyle(entry.isPending ? Theme.textTertiary : Theme.textSecondary)
+        Text(TransactionRow.subtitle(detail: detailText, badge: badgeText))
+            .font(.footnote)
+            .foregroundStyle(entry.isPending ? Theme.textTertiary : Theme.textSecondary)
+            .lineLimit(2)
+            .truncationMode(badgeText.isEmpty ? .tail : .middle)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func wrappingSubtitle(_ text: String) -> some View {
-        Text(text)
-            .lineLimit(2)
-            .truncationMode(.tail)
-            .fixedSize(horizontal: false, vertical: true)
+    /// 설명 한 줄 글자. "국민카드", "할부 4/6" 같은 조각 안에서는 줄을 바꾸지 않도록
+    /// 조각 안의 띄어쓰기를 줄바꿈 없는 공백으로 바꾸고, "·"는 앞 조각에 붙인다.
+    static func subtitle(detail: String, badge: String) -> String {
+        [detail, badge]
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+            .components(separatedBy: " · ")
+            .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }
+            .joined(separator: "\u{00A0}· ")
     }
 
     // MARK: Text
