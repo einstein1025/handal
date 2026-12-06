@@ -168,7 +168,7 @@ struct LedgerInstallmentCard: View {
 
 // MARK: - Recurring
 
-/// 7. 고정 지출·수입: 이번 달 고정 지출 중 나간 돈 / 나갈 돈, 규칙별 날짜·금액·상태(기록됨 / 예정 / 건너뜀).
+/// 7. 고정 지출·수입: 이번 달 나가는 돈(파랑)과 들어오는 돈(빨강)을 금액 비율대로 나눈 막대, 규칙별 날짜·금액·상태(기록됨 / 예정 / 건너뜀).
 /// "관리"를 누르면 가계부 안에서 고정 지출·수입 관리 화면을 연다.
 struct LedgerRecurringCard: View {
     private let month: MonthKey
@@ -223,9 +223,9 @@ struct LedgerRecurringCard: View {
         let summary = LedgerRecurringSummary(items: items)
         let visible = showsAll ? items : Array(items.prefix(visibleLimit))
         return Card(spacing: 0) {
-            CardHeader(title: RecurringRule.groupName, subtitle: summary.subtitle, actionTitle: "관리", action: onManage)
-            if summary.expenseTotal > 0 {
-                progressSection(summary)
+            CardHeader(title: RecurringRule.groupName, actionTitle: "관리", action: onManage)
+            if summary.expenseTotal > 0 || summary.incomeTotal > 0 {
+                flowSection(summary)
                     .padding(.top, 14)
                     .padding(.bottom, 6)
             }
@@ -278,30 +278,68 @@ struct LedgerRecurringCard: View {
         )
     }
 
-    private func progressSection(_ summary: LedgerRecurringSummary) -> some View {
+    // MARK: Out / in
+
+    /// 나가는 돈은 파란색, 들어오는 돈은 빨간색 (사용자 요청 2026-12-07).
+    /// 이 카드 안에서만 쓰는 색이다: 막대, 범례, 줄 금액이 같은 색이라 무엇이 들어오는지 한눈에 보인다.
+    static let outColor: Color = Theme.accent
+    static let inColor: Color = Theme.danger
+    /// 작은 글자용 (대비가 더 높은 빨강)
+    static let inTextColor: Color = Theme.dangerText
+
+    /// 이번 달 고정 지출(파랑)과 고정 수입(빨강)을 금액 비율대로 나눈 막대 + 아래 범례
+    private func flowSection(_ summary: LedgerRecurringSummary) -> some View {
         VStack(spacing: 10) {
-            ProgressBar(progress: summary.appliedRatio, tint: Theme.accent, height: 6)
-                .accessibilityLabel("고정 지출 중 나간 비율")
+            splitBar(out: summary.expenseTotal, in: summary.incomeTotal)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("나갔어요")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                    AmountText(summary.appliedExpense, size: 15, weight: .semibold)
+                if summary.expenseTotal > 0 {
+                    legend(title: "나가는 돈", amount: summary.expenseTotal, dot: Self.outColor, text: Self.outColor, alignment: .leading)
                 }
-                .accessibilityElement(children: .combine)
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("나갈 예정")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                    AmountText(summary.upcomingExpense, size: 15, weight: .semibold, isPending: true)
+                if summary.incomeTotal > 0 {
+                    legend(title: "들어오는 돈", amount: summary.incomeTotal, dot: Self.inColor, text: Self.inTextColor, alignment: .trailing)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    private func splitBar(out: Won, in income: Won) -> some View {
+        let total = Double(max(out + income, 1))
+        let outShare = CGFloat(Double(out) / total)
+        let gap: CGFloat = out > 0 && income > 0 ? 3 : 0
+        return GeometryReader { proxy in
+            let width = max(proxy.size.width - gap, 0)
+            HStack(spacing: gap) {
+                if out > 0 {
+                    Capsule()
+                        .fill(Self.outColor)
+                        .frame(width: income > 0 ? max(width * outShare, 6) : width)
+                }
+                if income > 0 {
+                    Capsule()
+                        .fill(Self.inColor)
+                }
+            }
+        }
+        .frame(height: 8)
+        .accessibilityHidden(true)
+    }
+
+    private func legend(title: String, amount: Won, dot: Color, text: Color, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 3) {
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(dot)
+                    .frame(width: 8, height: 8)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+            }
+            AmountText(amount, size: 16, weight: .semibold, color: text)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func row(_ item: RecurringMonthItem) -> some View {
@@ -329,15 +367,17 @@ struct LedgerRecurringCard: View {
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 4) {
+                    // 나가는 돈 파랑, 들어오는 돈 빨강 (위 막대와 같은 색). 예정은 조금 옅게.
                     AmountText(
                         item.amount,
                         kind: item.kind,
                         showsSign: true,
-                        size: 15,
+                        size: 16,
                         weight: .semibold,
                         isPending: item.status == .upcoming,
-                        color: isInactive ? Theme.textTertiary : nil
+                        color: isInactive ? Theme.textTertiary : (item.kind == .expense ? Self.outColor : Self.inTextColor)
                     )
+                    .opacity(item.status == .upcoming ? 0.7 : 1)
                     statusTag(item.status)
                 }
                 .layoutPriority(1)
@@ -482,115 +522,4 @@ private struct LedgerRecurringSummary {
     }
 
     var expenseTotal: Won { appliedExpense + upcomingExpense }
-
-    var appliedRatio: Double {
-        guard expenseTotal > 0 else { return 0 }
-        return Double(appliedExpense) / Double(expenseTotal)
-    }
-
-    var subtitle: String? {
-        var parts: [String] = []
-        if expenseTotal > 0 {
-            parts.append("고정 지출 " + WonFormat.full(expenseTotal))
-        }
-        if incomeTotal > 0 {
-            parts.append("고정 수입 " + WonFormat.full(incomeTotal))
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-}
-
-// MARK: - Insights
-
-/// 8. 인사이트: 2×2 타일 (무지출 데이, 가장 많이 쓴 날, 하루 평균, 가장 많이 쓴 카테고리).
-struct LedgerInsightsCard: View {
-    private let insights: MonthInsights
-
-    @Environment(AppStore.self) private var store
-
-    init(insights: MonthInsights) {
-        self.insights = insights
-    }
-
-    var body: some View {
-        if insights.elapsedDays > 0 {
-            Card(spacing: 14) {
-                CardHeader(title: "인사이트", subtitle: subtitle)
-                Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-                    GridRow {
-                        noSpendTile
-                        biggestDayTile
-                    }
-                    GridRow {
-                        averageTile
-                        topCategoryTile
-                    }
-                }
-            }
-        }
-    }
-
-    private var subtitle: String {
-        switch insights.phase {
-        case .current: return "오늘까지 " + String(insights.elapsedDays) + "일 동안 살펴봤어요"
-        case .past, .future: return DateText.monthShort(insights.month) + " 한 달을 살펴봤어요"
-        }
-    }
-
-    private var noSpendTile: some View {
-        var caption: String = String(insights.elapsedDays) + "일 중 안 쓴 날이에요"
-        if insights.noSpendDays == 0 {
-            caption = insights.phase == .current ? "하루쯤 쉬어 가 볼까요?" : "매일 조금씩 썼어요"
-        }
-        return KeyFigureTile(
-            title: "무지출 데이",
-            value: String(insights.noSpendDays) + "일",
-            caption: caption,
-            symbol: "leaf.fill",
-            tint: Theme.success
-        )
-    }
-
-    private var biggestDayTile: some View {
-        let value: String
-        let caption: String
-        if let day = insights.biggestDay, insights.hasSpending {
-            value = DateText.dayShort(day)
-            caption = WonFormat.full(insights.biggestDayAmount) + " 썼어요"
-        } else {
-            value = "없어요"
-            caption = "아직 지출이 없어요"
-        }
-        return KeyFigureTile(title: "가장 많이 쓴 날", value: value, caption: caption, symbol: "flame.fill", tint: Theme.warning)
-    }
-
-    private var averageTile: some View {
-        KeyFigureTile(
-            title: "하루 평균",
-            value: WonFormat.full(insights.averagePerDay),
-            caption: "하루에 이만큼 썼어요",
-            symbol: "chart.bar.fill",
-            tint: Theme.accent
-        )
-    }
-
-    private var topCategoryTile: some View {
-        let category = store.category(insights.topCategoryID)
-        let value: String
-        let caption: String
-        if insights.hasTopCategory {
-            value = LedgerCopy.categoryName(category)
-            caption = "지출의 " + WonFormat.percent(insights.topCategoryShare) + " · " + WonFormat.full(insights.topCategoryAmount)
-        } else {
-            value = "없어요"
-            caption = "아직 지출이 없어요"
-        }
-        return KeyFigureTile(
-            title: "가장 많이 쓴 카테고리",
-            value: value,
-            caption: caption,
-            symbol: "crown.fill",
-            tint: (category?.color ?? .yellow).color
-        )
-    }
 }

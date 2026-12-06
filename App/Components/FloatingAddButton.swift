@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 화면 오른쪽 아래에 떠 있는 + 버튼 (지름 58, 강조색).
-/// 누르면 메뉴가 열린다: 지출 기록 / 수입 기록 / 일정 추가 (순서 고정).
+/// 누르면 메뉴가 열린다: 지출 입력 / 수입 입력 / 일정 추가 (순서 고정).
 /// iOS 26 에서는 강조색 Liquid Glass, 그 이전에는 강조색 원 + 옅은 그림자.
 ///
 ///     .overlay(alignment: .bottomTrailing) {
@@ -49,8 +49,8 @@ struct FloatingAddButton: View {
 
     private func menuTitle(for kind: QuickAddKind) -> String {
         switch kind {
-        case .expense: return "지출 기록"
-        case .income: return "수입 기록"
+        case .expense: return "지출 입력"
+        case .income: return "수입 입력"
         case .event: return "일정 추가"
         }
     }

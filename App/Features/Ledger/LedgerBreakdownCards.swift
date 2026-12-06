@@ -3,7 +3,7 @@ import Charts
 
 // MARK: - Category
 
-/// 4. 카테고리: 도넛 + 가장 많이 쓴 카테고리, 아래에 상위 5개 (더 보기로 전체). 누르면 카테고리 상세.
+/// 5. 카테고리: 도넛 + 가장 많이 쓴 카테고리, 아래에 상위 5개 (더 보기로 전체). 누르면 카테고리 상세.
 struct LedgerCategoryCard: View {
     private let ledger: MonthLedger
 
@@ -81,12 +81,12 @@ struct LedgerCategoryCard: View {
             .chartLegend(.hidden)
             VStack(spacing: 1) {
                 Text(ledger.phase == .future ? "예정" : "지출")
-                    .font(.caption2.weight(.medium))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
-                AmountText(total, size: 13, weight: .bold, allowsCompact: true, minimumScale: 0.6)
+                AmountText(total, size: 15, weight: .bold, allowsCompact: true, minimumScale: 0.6)
             }
-            .frame(width: 68)
+            .frame(width: 74)
         }
         .frame(width: 124, height: 124)
         .accessibilityElement(children: .ignore)
@@ -161,7 +161,7 @@ struct LedgerCategoryCard: View {
                             .lineLimit(1)
                             .fixedSize()
                         Spacer(minLength: 8)
-                        AmountText(total.amount, size: 15, weight: .semibold)
+                        AmountText(total.amount, size: 17, weight: .semibold)
                             .layoutPriority(1)
                     }
                     ProgressBar(progress: total.share, tint: palette.color, height: 4)
@@ -213,7 +213,7 @@ private struct LedgerCategorySlice: Identifiable {
 
 // MARK: - Payment methods
 
-/// 5. 결제수단: 수단별 지출, 지출 비율 막대, 카드 실적 목표가 있으면 실적 진행. 누르면 결제수단 상세.
+/// 3. 결제수단: 수단별 지출, 지출 비율 막대, 카드 실적 목표가 있으면 실적 진행. 누르면 결제수단 상세.
 struct LedgerPaymentCard: View {
     private let ledger: MonthLedger
 
@@ -305,7 +305,7 @@ struct LedgerPaymentCard: View {
                         TagLabel(tag)
                     }
                     Spacer(minLength: 8)
-                    AmountText(row.amount, size: 15, weight: .semibold, color: row.amount > 0 ? nil : Theme.textTertiary)
+                    AmountText(row.amount, size: 17, weight: .semibold, color: row.amount > 0 ? nil : Theme.textTertiary)
                         .layoutPriority(1)
                     if showsChevron {
                         Image(systemName: "chevron.right")

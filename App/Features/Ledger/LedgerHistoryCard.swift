@@ -29,7 +29,7 @@ enum LedgerHistoryFilter: String, CaseIterable, Identifiable {
 
 // MARK: - History card
 
-/// 10. 내역: 필터 칩 + 맨 위 "예정" 묶음 + 날짜별 묶음.
+/// 9. 내역: 필터 칩 + 맨 위 "예정" 묶음 + 날짜별 묶음.
 struct LedgerHistoryCard: View {
     private let ledger: MonthLedger
     @Binding private var filter: LedgerHistoryFilter
@@ -162,7 +162,8 @@ struct LedgerEntryList: View {
     @ViewBuilder
     private func sectionHeader(_ section: LedgerEntrySection) -> some View {
         if let day = section.day {
-            DaySummaryHeader(day: day, today: store.today, summary: section.summary, summaryColor: section.summaryColor)
+            // 날짜별 합계 금액은 숫자가 많아 헷갈린다는 의견으로 뺐다 (사용자 요청 2026-12-07)
+            DaySummaryHeader(day: day, today: store.today)
         } else {
             HStack(spacing: 6) {
                 Text("예정")
@@ -171,13 +172,6 @@ struct LedgerEntryList: View {
                     .lineLimit(1)
                 TagLabel(String(section.entries.count) + "건", palette: .blue)
                 Spacer(minLength: 8)
-                Text(section.summary)
-                    .font(.footnote.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(section.summaryColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .layoutPriority(1)
             }
             .padding(.top, 8)
             .accessibilityElement(children: .combine)
@@ -289,8 +283,6 @@ private struct LedgerEntrySection: Identifiable {
     /// nil = "예정" 묶음
     let day: DayKey?
     let entries: [LedgerEntry]
-    let summary: String
-    let summaryColor: Color
 
     var id: String { day?.description ?? "pending" }
 
@@ -326,24 +318,7 @@ private struct LedgerEntrySection: Identifiable {
         return sections
     }
 
-    /// 머리글 오른쪽 요약: 수입 - 지출 ("-21,000원" / "+500,000원")
     private static func section(day: DayKey?, entries: [LedgerEntry]) -> LedgerEntrySection {
-        var net: Won = 0
-        for entry in entries {
-            net += entry.kind == .income ? entry.amount : -entry.amount
-        }
-        let summary: String
-        let color: Color
-        if net > 0 {
-            summary = WonFormat.signed(net, kind: .income)
-            color = Theme.income
-        } else if net < 0 {
-            summary = WonFormat.signed(net, kind: .expense)
-            color = Theme.textSecondary
-        } else {
-            summary = "0원"
-            color = Theme.textTertiary
-        }
-        return LedgerEntrySection(day: day, entries: entries, summary: summary, summaryColor: color)
+        LedgerEntrySection(day: day, entries: entries)
     }
 }

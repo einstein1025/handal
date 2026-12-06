@@ -3,7 +3,7 @@ import Charts
 
 // MARK: - Flow chart
 
-/// 3. 소비 흐름: 이번 달 누적 지출(파란 실선 + 옅은 면), 지난달(회색 점선), 예산 기준선, 오늘 점.
+/// 4. 소비 흐름: 이번 달 누적 지출(파란 실선 + 옅은 면), 지난달(회색 점선), 예산 기준선, 오늘 점.
 struct LedgerFlowChartCard: View {
     private let ledger: MonthLedger
     private let previous: MonthLedger
@@ -67,11 +67,19 @@ struct LedgerFlowChartCard: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+            AxisMarks(position: .trailing, values: model.yTicks) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
                     .foregroundStyle(Theme.separator)
                 AxisValueLabel {
                     LedgerAxisAmountLabel(value: value)
+                }
+            }
+            // 빨간 점선(예산)이 얼마인지 세로축에 같은 색으로 적는다 (사용자 요청 2026-12-07)
+            AxisMarks(position: .trailing, values: model.budget > 0 ? [model.budget] : []) { _ in
+                AxisValueLabel {
+                    Text(verbatim: "예산 " + WonFormat.compact(model.budget))
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Theme.dangerText)
                 }
             }
         }
@@ -167,6 +175,8 @@ private struct LedgerFlowModel {
     let budget: Won
     let daysInMonth: Int
     let yMax: Int
+    /// 금액 축 눈금 (예산 글자와 겹치는 눈금은 뺐다)
+    let yTicks: [Int]
     let xTicks: [Int]
     let thisLabel: String
     let lastLabel: String
@@ -215,13 +225,49 @@ private struct LedgerFlowModel {
         // 매개변수 budget 이 속성을 가리므로 self 를 붙인다
         self.budget = safeBudget
         daysInMonth = days
-        yMax = max(10_000, Int(padded.rounded(.up)))
+        let top = max(10_000, Int(padded.rounded(.up)))
+        yMax = top
+        yTicks = LedgerFlowAxis.ticks(yMax: top, budget: safeBudget)
         xTicks = ticks
         thisLabel = currentLabel
         lastLabel = previousLabel
         subtitle = isCurrent ? "1일부터 오늘까지 쌓인 지출이에요" : "한 달 동안 쌓인 지출이에요"
         accessibilitySummary = summary
         hasData = thisMax > 0 || lastMax > 0
+    }
+}
+
+/// 소비 흐름 차트의 금액 축 눈금
+enum LedgerFlowAxis {
+    /// 0부터 보기 좋은 간격(1·2·5 × 10ⁿ)으로 4칸 안팎. 예산이 있으면 그 자리에 "예산 100만"을 따로 적으므로
+    /// 예산과 높이 차이가 축의 9%보다 가까운 눈금은 빼서 글자가 겹치지 않게 한다.
+    ///
+    ///     LedgerFlowAxis.ticks(yMax: 1_120_000, budget: 1_000_000)  // [0, 500_000]
+    static func ticks(yMax: Int, budget: Won) -> [Int] {
+        guard yMax > 0 else { return [0] }
+        let rough = Double(yMax) / 4
+        let magnitude = pow(10, (log10(rough)).rounded(.down))
+        let residual = rough / magnitude
+        let nice: Double
+        if residual <= 1 {
+            nice = 1
+        } else if residual <= 2 {
+            nice = 2
+        } else if residual <= 5 {
+            nice = 5
+        } else {
+            nice = 10
+        }
+        let step = max(1, Int((nice * magnitude).rounded()))
+        var ticks: [Int] = []
+        var value = 0
+        while value <= yMax {
+            ticks.append(value)
+            value += step
+        }
+        guard budget > 0 else { return ticks }
+        let gap = Double(yMax) * 0.09
+        return ticks.filter { abs(Double($0 - budget)) >= gap }
     }
 }
 
@@ -248,7 +294,7 @@ private struct LedgerAxisAmountLabel: View {
 
 // MARK: - Trend chart
 
-/// 9. 월별 지출: 최근 6개월 동안 달마다 쓴 돈을 선으로 잇고, 점 위에 금액을 적는다. 보고 있는 달을 진하게.
+/// 8. 월별 지출: 최근 6개월 동안 달마다 쓴 돈을 선으로 잇고, 점 위에 금액을 적는다. 보고 있는 달을 진하게.
 /// 처음 기록하기 전 달은 점 없이 달 이름만 둔다.
 /// - 지난 달: 그 달에 쓴 돈. 이번 달: 오늘까지 쓴 돈 (월말 예측은 하지 않는다).
 /// - 다음 달 이후(그 달을 보고 있을 때만 6개월 안에 들어온다): 미리 잡힌 지출(할부·고정 지출)을 옅은 점선으로.

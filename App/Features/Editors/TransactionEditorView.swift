@@ -91,8 +91,6 @@ struct TransactionEditorView: View {
         return store.rule(record.recurringRuleID)
     }
 
-    private var canRepeat: Bool { !isEditMode }
-
     // MARK: - Toolbar
 
     @ViewBuilder
@@ -323,7 +321,6 @@ struct TransactionEditorView: View {
 
     private var showsInstallment: Bool {
         guard draft.kind == .expense, selectedMethod?.kind == .credit else { return false }
-        if canRepeat && draft.repeatsMonthly { return false }
         if linkedRule != nil && draft.installmentMonths < 2 { return false }
         return true
     }
@@ -367,10 +364,8 @@ struct TransactionEditorView: View {
                     )
                     .padding(.bottom, 12)
                 }
-                if canRepeat {
-                    InsetHairline()
-                    EditorToggleRow(title: draft.kind.fixedNameWithRo + " 등록", caption: repeatCaption, isOn: repeatBinding)
-                }
+                // "고정 지출로 등록" 스위치는 뺐다 (사용자 요청 2026-12-07).
+                // 고정 지출·수입은 가계부 "고정 지출·수입" → 관리에서 날짜를 골라 등록한다.
                 InsetHairline()
                 memoField
             }
@@ -451,32 +446,6 @@ struct TransactionEditorView: View {
             set: { newValue in
                 let day = DayKey(date: newValue, calendar: store.calendar)
                 draft.date = CalendarMath.combine(day: day, timeOf: draft.date, calendar: store.calendar)
-            }
-        )
-    }
-
-    private var repeatCaption: String {
-        let day = store.calendar.component(.day, from: draft.date)
-        if draft.repeatsMonthly {
-            let base = "매달 " + String(day) + "일에 자동으로 기록돼요"
-            return day >= 29 ? base + ". 짧은 달엔 말일에 기록해요" : base
-        }
-        switch draft.kind {
-        case .expense:
-            return "구독료·월세처럼 매달 나가는 돈이면 켜 두세요"
-        case .income:
-            return "월급·용돈처럼 매달 들어오는 돈이면 켜 두세요"
-        }
-    }
-
-    private var repeatBinding: Binding<Bool> {
-        Binding(
-            get: { draft.repeatsMonthly },
-            set: { newValue in
-                hideKeypad()
-                withAnimation(Theme.quick) {
-                    draft.repeatsMonthly = newValue
-                }
             }
         )
     }
@@ -722,7 +691,6 @@ struct TransactionEditorView: View {
         focusedField = nil
         var copy = draft
         copy.date = Date()
-        copy.repeatsMonthly = false
         withAnimation(Theme.snappy) {
             mode = .duplicate(id: id)
             draft = copy
@@ -756,14 +724,8 @@ struct TransactionEditorView: View {
         }
         let record = buildRecord()
         isClosing = true
-        if canRepeat && draft.repeatsMonthly {
-            let rule = buildRule(for: record)
-            store.save(record, creatingRule: rule)
-            store.showToast("저장했어요. 매달 " + String(rule.dayOfMonth) + "일에 기록할게요", systemImage: "repeat")
-        } else {
-            store.save(record)
-            store.showToast("저장했어요", systemImage: "checkmark.circle.fill")
-        }
+        store.save(record)
+        store.showToast("저장했어요", systemImage: "checkmark.circle.fill")
         Haptics.success()
         dismiss()
     }
@@ -811,24 +773,6 @@ struct TransactionEditorView: View {
             paidOffMonth: original?.installment?.paidOffMonth
         )
     }
-
-    private func buildRule(for record: TransactionRecord) -> RecurringRule {
-        let day = store.calendar.component(.day, from: record.date)
-        let month = MonthKey(date: record.date, calendar: store.calendar)
-        var title = record.title
-        if title.isEmpty {
-            title = store.category(record.categoryID)?.name ?? record.kind.displayName
-        }
-        return RecurringRule(
-            kind: record.kind,
-            title: title,
-            amount: record.amount,
-            categoryID: record.categoryID,
-            paymentMethodID: record.paymentMethodID,
-            dayOfMonth: min(max(day, 1), 31),
-            startMonth: month
-        )
-    }
 }
 
 // MARK: - Draft
@@ -845,7 +789,6 @@ private struct EditorTxDraft: Equatable {
     var installmentMonths: Int = 1
     var isInterestFree: Bool = true
     var installmentFee: Won = 0
-    var repeatsMonthly: Bool = false
     var note: String = ""
 }
 

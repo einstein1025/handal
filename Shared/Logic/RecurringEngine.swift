@@ -7,7 +7,7 @@ struct RecurringMonthItem: Identifiable, Hashable, Sendable {
         case recorded
         /// 날짜는 지났지만 아직 저장 전 (실제 지출/수입으로 계산된다. 앱이 곧 기록한다)
         case due
-        /// 아직 날짜가 안 됨 (예정)
+        /// 아직 날짜가 안 됨 (예정). 날짜를 미리 적어 둔 기록이 있어도 그날까지는 예정이다.
         case upcoming
         /// 사용자가 이 달만 건너뜀
         case skipped
@@ -35,7 +35,7 @@ struct RecurringMonthItem: Identifiable, Hashable, Sendable {
     var categoryID: UUID?
     var paymentMethodID: UUID?
     var status: Status
-    /// 기록된 내역 ID (recorded 일 때만)
+    /// 기록된 내역 ID (recorded, 또는 앞날로 미리 기록된 upcoming 일 때)
     var transactionID: UUID?
 
     /// LedgerEntry 와 같은 형식의 ID: "r-<규칙uuid>-<yyyy-MM>"
@@ -191,16 +191,18 @@ enum RecurringEngine {
         var items: [RecurringMonthItem] = []
         for rule in rules {
             if let tx = recordedByRule[rule.id] {
+                let recordDay = DayKey(date: tx.date, calendar: calendar)
                 items.append(RecurringMonthItem(
                     ruleID: rule.id,
                     kind: tx.kind,
                     title: tx.title.isEmpty ? rule.title : tx.title,
                     month: month,
-                    day: DayKey(date: tx.date, calendar: calendar),
+                    day: recordDay,
                     amount: tx.amount,
                     categoryID: tx.categoryID,
                     paymentMethodID: tx.paymentMethodID,
-                    status: .recorded,
+                    // 앞날로 적어 둔 기록은 가계부에서도 그날까지 '예정'이라 같은 상태로 보여 준다
+                    status: recordDay > todayKey ? .upcoming : .recorded,
                     transactionID: tx.id
                 ))
                 continue
@@ -236,6 +238,60 @@ enum RecurringEngine {
             return lhs.ruleID.uuidString < rhs.ruleID.uuidString
         }
         return items
+    }
+
+    // MARK: - 규칙 날짜를 따라가는 기록
+
+    /// 만든 뒤 손으로 고친 적이 없는 내역인지 (만든 시각과 고친 시각이 몇 초 안쪽)
+    static func isUntouched(_ record: TransactionRecord) -> Bool {
+        abs(record.updatedAt.timeIntervalSince(record.createdAt)) < 5
+    }
+
+    /// 규칙의 날짜(매달 N일)를 바꾸면 함께 옮겨야 하는 기록인지.
+    /// 날짜를 손으로 옮기지 않은 기록이다: 만든 뒤 한 번도 고치지 않았거나,
+    /// 바꾸기 전 규칙(previous)의 예정일에 그대로 있는 기록 (금액·메모만 고친 경우).
+    static func followsRuleDay(_ record: TransactionRecord, previous: RecurringRule?, calendar: Calendar = .app) -> Bool {
+        if isUntouched(record) { return true }
+        guard let previous, let month = record.recurringMonth else { return false }
+        return DayKey(date: record.date, calendar: calendar) == dueDay(for: previous, in: month, calendar: calendar)
+    }
+
+    /// 이번 달과 그 뒤의 고정 지출·수입 기록을 지금 규칙의 예정일로 옮긴다.
+    /// 예: 12월 7일에 "매달 7일"을 "매달 10일"로 바꾸면 이미 들어간 12월 7일 기록이 12월 10일로 옮겨져
+    /// 그날까지 '예정'으로 보인다 (두 화면의 날짜가 어긋나지 않게).
+    /// 지난 달 기록, 날짜를 손으로 옮긴 기록, 일시 중지·건너뛴 달은 그대로 둔다. 시각은 그대로 둔다.
+    /// - Parameters:
+    ///   - rules: 지금 규칙들
+    ///   - previous: 방금 바꾼 규칙의 바꾸기 전 모습 (규칙 ID → 규칙). 그 예정일에 있던 기록도 옮긴다
+    /// - Returns: 옮긴 기록이 있으면 true
+    @discardableResult
+    static func alignRecords(
+        _ transactions: inout [TransactionRecord],
+        with rules: [RecurringRule],
+        previous: [UUID: RecurringRule] = [:],
+        today: Date = Date(),
+        calendar: Calendar = .app
+    ) -> Bool {
+        let currentMonth = DayKey(date: today, calendar: calendar).monthKey
+        var ruleByID: [UUID: RecurringRule] = [:]
+        for rule in rules {
+            ruleByID[rule.id] = rule
+        }
+        var changed = false
+        for index in transactions.indices {
+            let record = transactions[index]
+            guard let ruleID = record.recurringRuleID,
+                  let month = record.recurringMonth,
+                  month >= currentMonth,
+                  let rule = ruleByID[ruleID],
+                  isScheduled(rule, in: month) else { continue }
+            let target = dueDay(for: rule, in: month, calendar: calendar)
+            guard DayKey(date: record.date, calendar: calendar) != target,
+                  followsRuleDay(record, previous: previous[ruleID], calendar: calendar) else { continue }
+            transactions[index].date = CalendarMath.combine(day: target, timeOf: record.date, calendar: calendar)
+            changed = true
+        }
+        return changed
     }
 
     /// 그 달에 반영되는 규칙들의 금액 합계 (설정 화면의 "매달 고정 지출 합계" 등)

@@ -264,7 +264,7 @@ private struct CalMonthTotalsPart: Identifiable, Hashable {
     var isPending: Bool
 }
 
-/// 머리글의 + 버튼: 지출 기록 / 수입 기록 / 일정 추가 (선택한 날짜로)
+/// 머리글의 + 버튼: 지출 입력 / 수입 입력 / 일정 추가 (선택한 날짜로)
 private struct CalAddMenuButton: View {
     let onSelect: (QuickAddKind) -> Void
 
@@ -276,8 +276,8 @@ private struct CalAddMenuButton: View {
 
     var body: some View {
         Menu {
-            menuButton(.expense, title: "지출 기록")
-            menuButton(.income, title: "수입 기록")
+            menuButton(.expense, title: "지출 입력")
+            menuButton(.income, title: "수입 입력")
             Divider()
             menuButton(.event, title: "일정 추가")
         } label: {

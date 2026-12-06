@@ -156,6 +156,45 @@ final class AppStoreTests: XCTestCase {
         XCTAssertEqual(store.recurringEntries(in: TestDates.month(2027, 1)).first?.status, .recorded)
     }
 
+    func testChangingRuleDayMovesThisMonthsRecord() throws {
+        // 12월 7일에 "매달 7일" 고정 수입을 등록하면 오늘 바로 기록된다
+        let store = makeStore(now: TestDates.date(2026, 12, 7, 15))
+        var rule = TestFactory.rule(kind: .income, title: "알바비", amount: 420_000, day: 7, start: december)
+        store.save(rule)
+        let recordID = try XCTUnwrap(store.data.transactions.first?.id)
+        XCTAssertEqual(store.recurringEntries(in: december).first?.status, .recorded)
+
+        // "매달 10일"로 바꾸면 이번 달 기록도 10일로 옮겨지고, 그날까지는 예정이다
+        rule.dayOfMonth = 10
+        store.save(rule)
+        XCTAssertEqual(store.data.transactions.count, 1)
+        XCTAssertEqual(store.transaction(recordID)?.date, TestDates.date(2026, 12, 10, 9))
+        let item = try XCTUnwrap(store.recurringEntries(in: december).first)
+        XCTAssertEqual(item.status, .upcoming)
+        XCTAssertEqual(item.day, TestDates.day(2026, 12, 10))
+        XCTAssertEqual(store.ledger(for: december).incomeTotal, 0)
+        XCTAssertEqual(store.ledger(for: december).pendingIncomeTotal, 420_000)
+    }
+
+    func testRecordLeftOnOldRuleDayIsFixedWhenAppOpens() throws {
+        // 예전 버전에서 규칙만 10일로 바뀌고 기록은 7일에 남은 데이터
+        let directory = makeDirectory()
+        let now = TestDates.date(2026, 12, 7, 15)
+        let fileStore = DataFileStore(directory: directory)
+        let store = AppStore(fileStore: fileStore, now: now, sideEffectsEnabled: false)
+        let rule = TestFactory.rule(kind: .income, title: "알바비", amount: 420_000, day: 7, start: december)
+        store.save(rule)
+        var stale = store.data
+        let ruleIndex = try XCTUnwrap(stale.recurringRules.firstIndex { $0.id == rule.id })
+        stale.recurringRules[ruleIndex].dayOfMonth = 10
+        try fileStore.save(stale)
+
+        let reopened = AppStore(fileStore: DataFileStore(directory: directory), now: now, sideEffectsEnabled: false)
+        XCTAssertEqual(reopened.data.transactions.count, 1)
+        XCTAssertEqual(reopened.data.transactions.first?.date, TestDates.date(2026, 12, 10, 9))
+        XCTAssertEqual(reopened.recurringEntries(in: december).first?.status, .upcoming)
+    }
+
     func testDeleteRuleKeepsRecordsAsPlainTransactions() throws {
         let store = makeStore()
         let rule = TestFactory.rule(title: "넷플릭스", amount: 17_000, day: 5, start: november)

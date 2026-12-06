@@ -74,11 +74,12 @@ for the files you own. Then read the actual code of everything you depend on bef
 - **Manage tab (설정; code name `manage`)** — budget, payment methods (credit/debit/cash, custom names & colors,
   reorder, archive), recurring items (fixed expense & income), categories, display options,
   notifications, Face ID lock, widget privacy, backup/restore, sample data, erase.
-- **Add / edit** — + menu (지출 / 수입 / 일정): in the Calendar header (so it never covers date
+- **Add / edit** — + menu (지출 입력 / 수입 입력 / 일정 추가): in the Calendar header (so it never covers date
   cells) and as a floating button on the Ledger tab; also the day sheet and the
   widget deep link. Transaction editor with Toss-like amount keypad, category grid,
-  payment chips, installment (credit card only, 무이자 default, fee optional), "고정 지출로 등록" toggle,
-  recent-entry suggestions. Event editor with all-day, color, repeat, alert, location, memo.
+  payment chips, installment (credit card only, 무이자 default, fee optional), recent-entry
+  suggestions. Fixed expenses/income are registered only from 고정 지출·수입 (the editor's
+  "고정 지출로 등록" toggle was removed — user request 2026-12-07). Event editor with all-day, color, repeat, alert, location, memo.
 - **Recurring items** — monthly rule (day 1–31, clamped to month end). Due items are
   automatically recorded as transactions; not-yet-due ones show as "예정". Missed months
   backfilled; deleting one generated instance skips that month only.
@@ -381,7 +382,7 @@ Files:
   `FilledActionButtonStyle` (54 pt full-width CTA), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
   `GlyphCircleButton` (round icon button; `.raised` for header buttons on the gray canvas),
   `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
-  5 tones), `KeyFigureTile` (insight tile; lay out with `Grid`), `PaymentCardFace` (card preview),
+  5 tones), `KeyFigureTile` (metric tile for search and fixed-expense totals; lay out with `Grid`), `PaymentCardFace` (card preview),
   `LegendSwatch` (chart legend), `DaySummaryHeader` (day title + 오늘 tag + summary line),
   `EmptyStateView(isCompact: true)` for empty sections in sheets/cards, `MonthSwitcher(bounds:)`.
 - `TransactionRow(..., showsDate:, showsCategoryName:)`, `CardHeader(title:subtitle:trailingText:actionTitle:action:)`.
@@ -534,9 +535,11 @@ Rules that make the pieces fit:
 `LedgerScreen`: `NavigationStack`, `ScrollView` of cards (spacing 12, horizontal padding 16),
 custom top bar with `MonthSwitcher` (‹ › + title tap → picker), search button. Horizontal swipe
 on the page also changes month. "이번 달" capsule when not on current month.
-Cards in order:
-1. **Hero**: "12월 지출" + big amount (numeric transition) + comparison vs last month through the
-   same day ("지난달 이맘때보다 48,000원 덜 썼어요" green / "더 썼어요" danger; past month: vs whole
+Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card removed — user request 2026-12-07):
+1. **Hero**: "12월 지출" + big amount (numeric transition), then right under it a small box with
+   spending per payment method, biggest first ("아빠카드 412,000원" / "내카드 230,000원"; up to 4 rows,
+   more → 3 + "그 외 N곳"; future month = scheduled amounts), then comparison vs last month through
+   the same day ("지난달 이맘때보다 48,000원 덜 썼어요" green / "더 썼어요" danger; past month: vs whole
    last month; future month: "다음 달에 이미 잡힌 지출이에요" with pending total). Divider, then
    income row "수입 +500,000원" and pending income line ("10일에 알바비 420,000원이 들어올 예정이에요").
 2. **Budget**: "예산 1,000,000원" + % used; `ProgressBar` with pace marker; remaining (big);
@@ -545,20 +548,26 @@ Cards in order:
    더하면 예산의 95%예요. …" / "예산을 32,000원 넘었어요"). Never state a month-end projection
    ("이 속도면 월말에 …") anywhere — budget card, budget screen, widgets (user decision 2026-12-05); pending expense note ("예정 지출 17,000원 포함하면 330,700원 남아요").
    No budget → CTA "예산 정하기" (inline sheet with amount input; saves `setBudget`/default).
-3. **소비 흐름**: Swift Charts — cumulative expense this month (solid accent line + very light area),
-   last month (dashed gray), budget (horizontal `RuleMark`), today point. Y axis compact labels
-   (만 단위). Legend chips.
-4. **카테고리**: donut (`SectorMark`, innerRadius ratio 0.62) + top 5 rows (icon, name, %, amount,
-   thin bar) → `CategoryDetailView(categoryID:month:)` list.
-5. **결제수단**: rows per method (icon, name + kind tag, amount, share bar); credit/debit with
+3. **결제수단**: rows per method (icon, name + kind tag, amount 17pt, share bar); credit/debit with
    `monthlyTarget` show 실적 progress ("실적 245,000 / 300,000원"). Tap →
    `PaymentMethodDetailView(methodID:month:)`.
+4. **소비 흐름**: Swift Charts — cumulative expense this month (solid accent line + very light area),
+   last month (dashed gray), budget (red dashed `RuleMark`), today point. Y axis compact labels
+   (만 단위) at nice steps (`LedgerFlowAxis.ticks`); the budget amount is written on the Y axis in the
+   same red ("예산 100만") and a regular tick too close to it is dropped. Legend chips.
+5. **카테고리**: donut (`SectorMark`, innerRadius ratio 0.62; center total 15pt) + top 5 rows (icon,
+   name, %, amount 17pt, thin bar) → `CategoryDetailView(categoryID:month:)` list.
 6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress, "남은 금액
    239,332원 · 2027년 2월에 끝나요"; context menu "남은 할부 한 번에 갚기".
-7. **고정 지출·수입**: applied vs upcoming this month, list of rules with day, amount, status
-   (기록됨 / 예정 / 건너뜀); "관리" link.
-8. **인사이트**: 2×2 metric tiles (무지출 데이, 가장 많이 쓴 날, 하루 평균, 가장 많이 쓴 카테고리).
-9. **월별 지출**: line chart of spending for the 6 months ending at the viewed month (user request
+7. **고정 지출·수입**: a bar split by amount — 나가는 돈 (fixed expenses) in blue, 들어오는 돈 (fixed
+   income) in red, with a legend under it (user request 2026-12-07; this card only). Rows: rule
+   name, "매달 N일", amount (expense blue / income red, 예정 slightly faded), status (기록됨 / 예정 /
+   건너뜀; a record dated after today is 예정 until that day); "관리" link.
+   Changing a rule's day ("매달 7일" → "매달 10일") moves this month's (and later) records that still
+   follow the rule — never hand-edited, or still on the old due day — to the new day
+   (`RecurringEngine.alignRecords`, also run on every load/commit), so the card, the record and the
+   rule editor always show the same date. Past months and hand-moved records stay.
+8. **월별 지출**: line chart of spending for the 6 months ending at the viewed month (user request
    2026-12-05; replaced the expense/income bar chart). Solid accent line + points up to this month
    (this month = so far, no projection); months after this month (only in the window when viewing a
    future month) show scheduled installments/fixed expenses as a faint dashed line. Compact amount
@@ -567,8 +576,9 @@ Cards in order:
    fall, below a valley when there is room), viewed month bold; Y axis hidden; months
    before the first record keep their axis label but get no point. Subtitle: average over completed
    months ("한 달에 평균 …원 썼어요", ≥ 2 months). Footnote explains "오늘까지" / dashed line.
-10. **내역**: filter chips (전체 / 지출 / 수입), list grouped by day (header "4일 금요일" + day net),
-    `TransactionRow`s, swipe (삭제 / 복사), tap → editor. Pending rows at top under "예정".
+9. **내역**: filter chips (전체 / 지출 / 수입), list grouped by day (header "4일 금요일" only — no per-day
+   total, user request 2026-12-07), `TransactionRow`s, swipe (삭제 / 복사), tap → editor. Pending rows
+   at top under "예정" (with a count, no total).
 Empty month → friendly empty state with add button. `FloatingAddButton` bottom-trailing.
 
 ### 8.4 Editors — `App/Features/Editors/*` (owner W3)
@@ -584,9 +594,8 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
   Installment section only for credit cards: chips 일시불 / 2 / 3 / 4 / 5 / 6 / 10 / 12 / 직접(stepper
   2–36), 무이자 toggle (default on), fee field when off; live schedule preview (first 3 rounds +
   "…" + last, with months, and "끝전은 1회차에 더해요"). Date (compact `DatePicker`, date only).
-  "고정 지출로 등록" toggle ("고정 수입으로 등록" for income; create only; caption "매달 N일에 자동으로 기록돼요")
-  → on save also creates a `RecurringRule` (day = date's day,
-  startMonth = date's month) and links the transaction (`recurringRuleID`, `recurringMonth`).
+  No "고정 지출로 등록" toggle (removed 2026-12-07; its rule day came from the record date and
+  confused users) — fixed items are added from 고정 지출·수입 → 관리.
   Memo. Save button pinned at bottom (full width, accent, disabled look until amount > 0).
   Edit mode: delete (confirmation), "복사해서 새로 기록", for installment "남은 할부 한 번에 갚기",
   for materialized recurring a note "고정 지출로 자동 기록됐어요" + "고정 지출 보기" (고정 수입으로 / 고정 수입 보기 for income).

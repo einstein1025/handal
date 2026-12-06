@@ -204,20 +204,27 @@ struct RecurringRuleEditorView: View {
         return text
     }
 
-    /// 다음에 기록될 날. 이번 달 회차가 이미 기록됐으면(오늘이 예정일이었거나 날짜를 뒤로 옮긴 경우) 다음 달부터 찾는다.
+    /// 다음에 기록될 날. 이번 달 회차가 이미 기록됐으면 저장한 뒤 그 기록이 놓일 날을 본다:
+    /// 규칙 날짜를 따라가는 기록이면 새 예정일, 날짜를 손으로 옮긴 기록이면 그 날짜.
+    /// 그날이 아직 오지 않았으면 그날이 다음 기록이고, 지났거나 오늘이면 다음 달부터 찾는다.
     private var nextRecordDay: DayKey? {
         let calendar = store.calendar
         let rule = previewRule
         guard let next = RecurringEngine.nextDueDay(for: rule, today: store.now, calendar: calendar) else { return nil }
-        guard next.monthKey == currentMonth, isCurrentMonthRecorded else { return next }
+        guard next.monthKey == currentMonth, let record = currentMonthRecord else { return next }
+        let recordDay = RecurringEngine.followsRuleDay(record, previous: originalRule, calendar: calendar)
+            ? next
+            : DayKey(date: record.date, calendar: calendar)
+        if recordDay > store.today { return recordDay }
         let nextMonthStart = currentMonth.next.firstDay(calendar: calendar)
         return RecurringEngine.nextDueDay(for: rule, today: nextMonthStart, calendar: calendar)
     }
 
-    private var isCurrentMonthRecorded: Bool {
-        guard let id = editingID else { return false }
+    /// 이번 달에 이미 기록된 회차 (편집할 때만)
+    private var currentMonthRecord: TransactionRecord? {
+        guard let id = editingID else { return nil }
         let month = currentMonth
-        return store.data.transactions.contains { $0.recurringRuleID == id && $0.recurringMonth == month }
+        return store.data.transactions.first { $0.recurringRuleID == id && $0.recurringMonth == month }
     }
 
     /// "오늘" / "내일" / "12월 25일"

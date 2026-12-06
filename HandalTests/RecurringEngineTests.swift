@@ -180,6 +180,93 @@ final class RecurringEngineTests: XCTestCase {
         XCTAssertEqual(items.map { $0.day.day }, [1, 5, 8, 15, 25])
     }
 
+    // MARK: - 규칙 날짜를 따라가는 기록
+
+    /// 규칙으로 자동 기록된 내역 (edited 면 나중에 손으로 고친 기록)
+    private func record(for rule: RecurringRule, month: MonthKey, on date: Date, edited: Bool = false) -> TransactionRecord {
+        var record = RecurringEngine.makeTransaction(for: rule, month: month, now: TestDates.fixedCreatedAt)
+        record.date = date
+        if edited {
+            record.updatedAt = TestDates.fixedCreatedAt.addingTimeInterval(3_600)
+        }
+        return record
+    }
+
+    func testMonthItemsShowsRecordAheadOfTodayAsUpcoming() {
+        let december = TestDates.month(2026, 12)
+        let rule = TestFactory.rule(kind: .income, title: "알바비", amount: 420_000, day: 10, start: december)
+        let early = record(for: rule, month: december, on: TestDates.date(2026, 12, 10, 9))
+
+        let before = RecurringEngine.monthItems(rules: [rule], transactions: [early], month: december, today: TestDates.date(2026, 12, 7, 12))
+        XCTAssertEqual(before.first?.status, .upcoming)
+        XCTAssertEqual(before.first?.transactionID, early.id)
+        XCTAssertEqual(before.first?.day, TestDates.day(2026, 12, 10))
+
+        let onTheDay = RecurringEngine.monthItems(rules: [rule], transactions: [early], month: december, today: TestDates.date(2026, 12, 10, 12))
+        XCTAssertEqual(onTheDay.first?.status, .recorded)
+    }
+
+    func testAlignRecordsMovesUntouchedRecordToNewRuleDay() {
+        // 12월 7일에 "매달 7일"로 등록해 바로 기록됨 → 나중에 "매달 10일"로 바꿈
+        let december = TestDates.month(2026, 12)
+        let today = TestDates.date(2026, 12, 7, 15)
+        var rule = TestFactory.rule(kind: .income, title: "알바비", amount: 420_000, day: 7, start: december)
+        var transactions = [record(for: rule, month: december, on: TestDates.date(2026, 12, 7, 9))]
+        rule.dayOfMonth = 10
+
+        XCTAssertTrue(RecurringEngine.alignRecords(&transactions, with: [rule], today: today))
+        XCTAssertEqual(transactions.first?.date, TestDates.date(2026, 12, 10, 9))
+        // 여러 번 불러도 결과가 같다
+        XCTAssertFalse(RecurringEngine.alignRecords(&transactions, with: [rule], today: today))
+
+        let items = RecurringEngine.monthItems(rules: [rule], transactions: transactions, month: december, today: today)
+        XCTAssertEqual(items.first?.status, .upcoming)
+        XCTAssertEqual(items.first?.day, TestDates.day(2026, 12, 10))
+    }
+
+    func testAlignRecordsKeepsHandMovedAndPastRecords() {
+        let november = TestDates.month(2026, 11)
+        let december = TestDates.month(2026, 12)
+        var rule = TestFactory.rule(day: 5, start: november)
+        let past = record(for: rule, month: november, on: TestDates.date(2026, 11, 5, 9))
+        // 12월 기록은 손으로 3일로 옮겨 둠
+        let handMoved = record(for: rule, month: december, on: TestDates.date(2026, 12, 3, 9), edited: true)
+        var transactions = [past, handMoved]
+        let old = rule
+        rule.dayOfMonth = 20
+
+        XCTAssertFalse(RecurringEngine.alignRecords(&transactions, with: [rule], previous: [old.id: old], today: TestDates.date(2026, 12, 7, 15)))
+        XCTAssertEqual(transactions.map { $0.date }, [past.date, handMoved.date])
+    }
+
+    func testAlignRecordsMovesEditedRecordStillOnOldRuleDay() {
+        let december = TestDates.month(2026, 12)
+        let today = TestDates.date(2026, 12, 7, 15)
+        var rule = TestFactory.rule(day: 5, start: december)
+        var edited = record(for: rule, month: december, on: TestDates.date(2026, 12, 5, 9), edited: true)
+        edited.amount = 18_000
+        var transactions = [edited]
+        let old = rule
+        rule.dayOfMonth = 6
+
+        // 바꾸기 전 규칙을 모르면 손댄 기록은 그대로 둔다
+        XCTAssertFalse(RecurringEngine.alignRecords(&transactions, with: [rule], today: today))
+        // 금액만 고치고 날짜는 예전 예정일 그대로면 함께 옮긴다 (금액은 그대로)
+        XCTAssertTrue(RecurringEngine.alignRecords(&transactions, with: [rule], previous: [old.id: old], today: today))
+        XCTAssertEqual(transactions.first?.date, TestDates.date(2026, 12, 6, 9))
+        XCTAssertEqual(transactions.first?.amount, 18_000)
+    }
+
+    func testAlignRecordsLeavesPausedRule() {
+        let december = TestDates.month(2026, 12)
+        var rule = TestFactory.rule(day: 5, start: december)
+        var transactions = [record(for: rule, month: december, on: TestDates.date(2026, 12, 5, 9))]
+        rule.dayOfMonth = 9
+        rule.isActive = false
+        XCTAssertFalse(RecurringEngine.alignRecords(&transactions, with: [rule], today: TestDates.date(2026, 12, 7, 15)))
+        XCTAssertEqual(transactions.first?.date, TestDates.date(2026, 12, 5, 9))
+    }
+
     func testMonthlyAmountAndNextDueDay() {
         let a = TestFactory.rule(amount: 10_000, day: 5, start: TestDates.month(2026, 1))
         let b = TestFactory.rule(amount: 20_000, day: 20, start: TestDates.month(2026, 1))

@@ -843,7 +843,9 @@ final class AppStore {
 
     // MARK: - Recurring rules
 
-    /// 반복 규칙 저장 후 날짜가 지난 달을 기록한다. 이미 기록된 내역은 바뀌지 않는다.
+    /// 반복 규칙 저장 후 날짜가 지난 달을 기록한다. 이미 기록된 내역의 금액·내용은 바뀌지 않는다.
+    /// 날짜(매달 N일)를 바꾸면 이번 달 이후 기록 중 날짜를 손으로 옮기지 않은 것은 새 날짜로 함께 옮긴다
+    /// (`RecurringEngine.alignRecords`). 새 날짜가 오늘 뒤면 그날까지 '예정'으로 보인다.
     /// 편집 화면에서 멈춘 규칙을 다시 켠 경우(시작 월은 그대로)는 `setRuleActive` 와 같이
     /// 시작 월을 이번 달로 옮겨, 멈춘 동안의 달을 소급 기록하지 않는다.
     func save(_ rule: RecurringRule) {
@@ -860,6 +862,13 @@ final class AppStore {
                 }
             }
             copy.recurringRules[index] = updated
+            RecurringEngine.alignRecords(
+                &copy.transactions,
+                with: [updated],
+                previous: [existing.id: existing],
+                today: now,
+                calendar: calendar
+            )
         } else {
             copy.recurringRules.append(updated)
         }
@@ -1180,15 +1189,23 @@ final class AppStore {
         }
     }
 
+    /// 고정 지출·수입: 손대지 않은 이번 달 이후 기록을 규칙 날짜에 맞추고, 날짜가 된 회차를 기록한다.
+    /// (예전 버전에서 규칙 날짜만 바뀌고 기록은 옛 날짜에 남은 경우도 여기서 바로잡힌다.)
     @discardableResult
     private func materializeRecurring(into target: inout AppData) -> Bool {
+        let aligned = RecurringEngine.alignRecords(
+            &target.transactions,
+            with: target.recurringRules,
+            today: now,
+            calendar: calendar
+        )
         let missing = RecurringEngine.missingTransactions(
             rules: target.recurringRules,
             existing: target.transactions,
             today: now,
             calendar: calendar
         )
-        guard !missing.isEmpty else { return false }
+        guard !missing.isEmpty else { return aligned }
         target.transactions.append(contentsOf: missing)
         return true
     }

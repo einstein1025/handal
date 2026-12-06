@@ -41,26 +41,24 @@ struct LedgerMonthPage: View {
             if ledger.isEmpty {
                 emptyMonthCard(phase: ledger.phase)
             } else {
-                analysisCards(ledger: ledger, status: status, insights: insights)
+                analysisCards(ledger: ledger, status: status)
             }
         }
     }
 
     // MARK: - Cards
 
+    /// 결제수단은 소비 흐름보다 먼저 보여 준다 (사용자 요청 2026-12-07). 인사이트 카드는 뺐다.
     @ViewBuilder
-    private func analysisCards(ledger: MonthLedger, status: BudgetStatus, insights: MonthInsights) -> some View {
+    private func analysisCards(ledger: MonthLedger, status: BudgetStatus) -> some View {
+        LedgerPaymentCard(ledger: ledger)
         if ledger.phase != .future {
             LedgerFlowChartCard(ledger: ledger, previous: store.ledger(for: month.previous), budget: status.budget)
         }
         LedgerCategoryCard(ledger: ledger)
-        LedgerPaymentCard(ledger: ledger)
         LedgerInstallmentCard(month: month, summaries: store.installmentSummaries(in: month))
         LedgerRecurringCard(month: month, items: store.recurringEntries(in: month)) {
             onNavigate(.recurringRules)
-        }
-        if ledger.phase != .future {
-            LedgerInsightsCard(insights: insights)
         }
         LedgerTrendChartCard(month: month)
         LedgerHistoryCard(ledger: ledger, filter: $historyFilter)

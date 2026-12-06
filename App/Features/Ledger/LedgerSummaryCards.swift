@@ -2,7 +2,8 @@ import SwiftUI
 
 // MARK: - Hero
 
-/// 1. 히어로: "12월 지출" + 큰 금액 + 지난달 비교, 아래에 수입과 들어올 예정인 돈.
+/// 1. 히어로: "12월 지출" + 큰 금액 + 결제수단별 금액(아빠카드 얼마, 내카드 얼마) + 지난달 비교,
+/// 아래에 수입과 들어올 예정인 돈.
 struct LedgerHeroCard: View {
     private let ledger: MonthLedger
     private let insights: MonthInsights
@@ -42,6 +43,11 @@ struct LedgerHeroCard: View {
                 )
                 .layoutPriority(1)
             }
+            let shares = methodShares
+            if !shares.isEmpty {
+                methodBreakdown(shares)
+                    .padding(.vertical, 4)
+            }
             comparisonLine
             if let pendingLine = pendingExpenseLine {
                 pendingLine
@@ -53,6 +59,71 @@ struct LedgerHeroCard: View {
     private var heroTitle: String {
         let name = DateText.monthTitle(ledger.month, hidingYear: store.currentMonth.year)
         return isFuture ? name + " 예정 지출" : name + " 지출"
+    }
+
+    // MARK: By payment method
+
+    /// 큰 금액 바로 아래 결제수단별 금액 ("아빠카드 412,000원", "내카드 230,000원").
+    /// 큰 순으로 4곳까지 보여 주고, 더 많으면 3곳 + "그 외 N곳".
+    private var methodShares: [LedgerHeroMethodShare] {
+        let totals = (isFuture ? ledger.paymentMethodTotals(includePending: true) : ledger.expenseByPaymentMethod)
+            .filter { $0.amount > 0 }
+        let maxRows = 4
+        let shown = totals.count > maxRows ? Array(totals.prefix(maxRows - 1)) : totals
+        var shares = shown.map { total -> LedgerHeroMethodShare in
+            let method = store.paymentMethod(total.paymentMethodID)
+            return LedgerHeroMethodShare(
+                id: total.id,
+                method: method,
+                name: LedgerCopy.methodName(method),
+                amount: total.amount,
+                isOthers: false
+            )
+        }
+        if totals.count > shown.count {
+            let rest = totals.dropFirst(shown.count)
+            shares.append(LedgerHeroMethodShare(
+                id: "others",
+                method: nil,
+                name: "그 외 " + String(rest.count) + "곳",
+                amount: rest.reduce(0) { $0 + $1.amount },
+                isOthers: true
+            ))
+        }
+        return shares
+    }
+
+    private func methodBreakdown(_ shares: [LedgerHeroMethodShare]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(shares) { share in
+                HStack(spacing: 10) {
+                    methodIcon(share)
+                        .frame(width: 26)
+                    Text(share.name)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Spacer(minLength: 8)
+                    AmountText(share.amount, size: 16, weight: .semibold, isPending: isFuture)
+                        .layoutPriority(1)
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func methodIcon(_ share: LedgerHeroMethodShare) -> some View {
+        if share.isOthers {
+            Image(systemName: "ellipsis")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(Theme.textTertiary)
+        } else {
+            PaymentMethodIcon(method: share.method, size: 24)
+        }
     }
 
     /// 달의 위치(지난 달 / 이번 달 / 다음 달)마다 다른 한 줄 이야기
@@ -168,6 +239,17 @@ struct LedgerHeroCard: View {
             symbolColor: Theme.textSecondary
         )
     }
+}
+
+/// 히어로의 결제수단별 금액 한 줄
+private struct LedgerHeroMethodShare: Identifiable {
+    let id: String
+    /// nil = 결제수단 없음 (또는 "그 외" 묶음)
+    let method: PaymentMethod?
+    let name: String
+    let amount: Won
+    /// 4곳이 넘을 때 나머지를 묶은 "그 외 N곳" 줄
+    let isOthers: Bool
 }
 
 // MARK: - Budget
