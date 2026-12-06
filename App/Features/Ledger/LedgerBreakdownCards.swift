@@ -161,7 +161,7 @@ struct LedgerCategoryCard: View {
                             .lineLimit(1)
                             .fixedSize()
                         Spacer(minLength: 8)
-                        AmountText(total.amount, size: 17, weight: .semibold)
+                        AmountText(total.amount, size: 17, weight: .semibold, keepsSize: true)
                             .layoutPriority(1)
                     }
                     ProgressBar(progress: total.share, tint: palette.color, height: 4)
@@ -305,7 +305,7 @@ struct LedgerPaymentCard: View {
                         TagLabel(tag)
                     }
                     Spacer(minLength: 8)
-                    AmountText(row.amount, size: 17, weight: .semibold, color: row.amount > 0 ? nil : Theme.textTertiary)
+                    AmountText(row.amount, size: 17, weight: .semibold, color: row.amount > 0 ? nil : Theme.textTertiary, keepsSize: true)
                         .layoutPriority(1)
                     if showsChevron {
                         Image(systemName: "chevron.right")

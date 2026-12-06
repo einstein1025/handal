@@ -97,7 +97,7 @@ struct LedgerInstallmentCard: View {
                             .lineLimit(1)
                             .fixedSize()
                         Spacer(minLength: 8)
-                        AmountText(summary.monthAmount, size: 15, weight: .semibold, isPending: isPending)
+                        AmountText(summary.monthAmount, size: 16, weight: .semibold, isPending: isPending, keepsSize: true)
                             .layoutPriority(1)
                     }
                     RoundStepsBar(
@@ -337,7 +337,7 @@ struct LedgerRecurringCard: View {
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
-            AmountText(amount, size: 16, weight: .semibold, color: text)
+            AmountText(amount, size: 16, weight: .semibold, color: text, keepsSize: true)
         }
         .accessibilityElement(children: .combine)
     }

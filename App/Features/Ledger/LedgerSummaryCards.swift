@@ -105,7 +105,7 @@ struct LedgerHeroCard: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Spacer(minLength: 8)
-                    AmountText(share.amount, size: 16, weight: .semibold, isPending: isFuture)
+                    AmountText(share.amount, size: 16, weight: .semibold, isPending: isFuture, keepsSize: true)
                         .layoutPriority(1)
                 }
             }

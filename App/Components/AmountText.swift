@@ -22,11 +22,13 @@ struct AmountText: View {
     private let allowsCompact: Bool
     private let showsUnit: Bool
     private let minimumScale: CGFloat
+    private let keepsSize: Bool
 
     /// 본문 글자 크기 변화 비율 (기본 크기에서 1.0). 목록·본문 금액용.
     @ScaledMetric(relativeTo: .body) private var bodyScale: CGFloat = 1
     /// 큰 제목 크기 변화 비율. 히어로 금액(24pt 이상)은 이걸 따라 덜 과하게 커진다.
     @ScaledMetric(relativeTo: .largeTitle) private var titleScale: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var dynamicScale: CGFloat {
         size >= 24 ? titleScale : bodyScale
@@ -43,6 +45,9 @@ struct AmountText: View {
     ///   - allowsCompact: 좁으면 "1,250만원"처럼 짧게
     ///   - showsUnit: "원"을 붙일지
     ///   - minimumScale: 최대로 줄어드는 비율 (기본 0.6)
+    ///   - keepsSize: 목록 줄처럼 옆에 이름이 있는 금액. 보통 글자 크기에서는 줄어들지 않고 제 크기로 보인다
+    ///     (자리가 넉넉해도 SwiftUI 가 숫자를 60%까지 작게 그리던 문제를 막는다. 옆 이름이 대신 줄어든다).
+    ///     손쉬운 사용의 아주 큰 글자에서는 minimumScale 까지 줄어들 수 있다.
     init(
         _ amount: Won,
         kind: TransactionKind? = nil,
@@ -53,7 +58,8 @@ struct AmountText: View {
         color: Color? = nil,
         allowsCompact: Bool = false,
         showsUnit: Bool = true,
-        minimumScale: CGFloat = 0.6
+        minimumScale: CGFloat = 0.6,
+        keepsSize: Bool = false
     ) {
         self.amount = amount
         self.kind = kind
@@ -65,6 +71,12 @@ struct AmountText: View {
         self.allowsCompact = allowsCompact
         self.showsUnit = showsUnit
         self.minimumScale = minimumScale
+        self.keepsSize = keepsSize
+    }
+
+    /// 지금 글자 크기에서 제 크기를 지킬지
+    private var holdsSize: Bool {
+        keepsSize && !dynamicTypeSize.isAccessibilitySize
     }
 
     var body: some View {
@@ -78,6 +90,7 @@ struct AmountText: View {
                 styled(fullText)
             }
         }
+        .fixedSize(horizontal: holdsSize, vertical: holdsSize)
         .foregroundStyle(resolvedColor)
         .animation(Theme.snappy, value: amount)
         .accessibilityElement(children: .ignore)
@@ -89,7 +102,7 @@ struct AmountText: View {
             .font(.system(size: size * dynamicScale, weight: weight))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(minimumScale)
+            .minimumScaleFactor(holdsSize ? 1 : minimumScale)
             .contentTransition(.numericText(value: Double(amount)))
     }
 
