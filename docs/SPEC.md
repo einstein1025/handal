@@ -540,7 +540,7 @@ Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card
    spending per payment method, biggest first ("아빠카드 412,000원" / "내카드 230,000원"; up to 4 rows,
    more → 3 + "그 외 N곳"; future month = scheduled amounts), then comparison vs last month through
    the same day ("지난달 이맘때보다 48,000원 덜 썼어요" green / "더 썼어요" danger; past month: vs whole
-   last month; future month: "다음 달에 이미 잡힌 지출이에요" with pending total). Divider, then
+   last month; future month: "다음 달에 이미 잡힌 지출이에요" with pending total; no line at all when the month before has no records — user request 2026-12-08). Divider, then
    income row "수입 +500,000원" and pending income line ("10일에 알바비 420,000원이 들어올 예정이에요").
 2. **Budget**: "예산 1,000,000원" + % used; `ProgressBar` with pace marker; remaining (big);
    status line by `PaceState` ("하루 12,400원씩 쓰면 딱 맞아요" / "벌써 예산의 82%를 썼어요. 남은 날은

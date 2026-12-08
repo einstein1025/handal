@@ -48,7 +48,9 @@ struct LedgerHeroCard: View {
                 methodBreakdown(shares)
                     .padding(.vertical, 4)
             }
-            comparisonLine
+            if let line = comparisonLine {
+                line
+            }
             if let pendingLine = pendingExpenseLine {
                 pendingLine
             }
@@ -126,8 +128,10 @@ struct LedgerHeroCard: View {
         }
     }
 
-    /// 달의 위치(지난 달 / 이번 달 / 다음 달)마다 다른 한 줄 이야기
-    private var comparisonLine: LedgerComparisonLine {
+    /// 달의 위치(지난 달 / 이번 달 / 다음 달)마다 다른 한 줄 이야기.
+    /// 비교할 전 달 기록이 없으면 아무 말도 하지 않는다
+    /// ("지난달 기록이 없어서 비교는 다음 달부터…"는 필요 없다는 의견으로 뺐다, 사용자 요청 2026-12-08).
+    private var comparisonLine: LedgerComparisonLine? {
         switch ledger.phase {
         case .future:
             return futureLine
@@ -139,7 +143,7 @@ struct LedgerHeroCard: View {
                 return LedgerComparisonLine(text: "아직 이번 달 지출이 없어요", symbol: "leaf")
             }
             if insights.lastMonthTotal == 0 {
-                return LedgerComparisonLine(text: "지난달 기록이 없어서 비교는 다음 달부터 해 드릴게요")
+                return nil
             }
             return spendingComparison
         case .past:
@@ -147,8 +151,7 @@ struct LedgerHeroCard: View {
                 return LedgerComparisonLine(text: DateText.monthShort(ledger.month) + "엔 지출이 없었어요")
             }
             if insights.lastMonthTotal == 0 {
-                let previousName = DateText.monthShort(ledger.month.previous)
-                return LedgerComparisonLine(text: previousName + " 기록이 없어서 비교할 수 없어요")
+                return nil
             }
             return spendingComparison
         }
