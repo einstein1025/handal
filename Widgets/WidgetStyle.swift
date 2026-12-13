@@ -123,10 +123,15 @@ enum WidgetEventText {
         return DateText.timeRange(start: occurrence.start, end: occurrence.end, calendar: calendar)
     }
 
-    /// 다가오는 일정의 때: "오늘 오후 2:00", "내일", "12.8 (화) 오후 2:00", 진행 중이면 "지금 · 오후 3:00까지"
+    /// 다가오는 일정의 때: "오늘 오후 2:00", "내일", "12.8 (화) 오후 2:00", 진행 중이면 "지금 · 오후 3:00까지",
+    /// 전에 시작해 오늘도 이어지는 하루 종일 일정이면 "오늘 · 12.20까지" / "오늘까지"
     static func upcomingDetail(_ occurrence: EventOccurrence, now: Date, today: DayKey, calendar: Calendar = .app) -> String {
         if isInProgress(occurrence, now: now) {
             return "지금 · " + todayDetail(occurrence, now: now, calendar: calendar)
+        }
+        if occurrence.isAllDay && EventExpander.firstDay(of: occurrence, calendar: calendar) < today {
+            let last = EventExpander.lastDay(of: occurrence, calendar: calendar)
+            return last > today ? "오늘 · " + DateText.monthDay(last) + "까지" : "오늘까지"
         }
         return DateText.relativeStart(occurrence.start, isAllDay: occurrence.isAllDay, today: today, calendar: calendar)
     }

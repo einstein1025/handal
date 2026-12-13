@@ -170,25 +170,68 @@ final class EventExpanderTests: XCTestCase {
         XCTAssertTrue(EventExpander.occurrences(of: event, from: december.firstDay(), to: december.endDate()).isEmpty)
     }
 
-    func testUpcomingSkipsEndedAndOngoingFromEarlierDays() {
+    func testUpcomingKeepsTodaysEventsUntilTheyEnd() {
         let now = TestDates.date(2026, 12, 10, 15)
         let ended = TestFactory.event("아침 회의", start: TestDates.date(2026, 12, 10, 9), end: TestDates.date(2026, 12, 10, 10))
         let ongoing = TestFactory.event("워크숍", start: TestDates.date(2026, 12, 10, 14), end: TestDates.date(2026, 12, 10, 16))
         let allDayToday = TestFactory.event("기념일", start: TestDates.date(2026, 12, 10, 0), end: TestDates.date(2026, 12, 10, 0), allDay: true)
         let tomorrow = TestFactory.event("치과", start: TestDates.date(2026, 12, 11, 10), end: TestDates.date(2026, 12, 11, 11))
         let startedYesterday = TestFactory.event("출장", start: TestDates.date(2026, 12, 9, 0), end: TestDates.date(2026, 12, 12, 0), allDay: true)
+        let endedYesterday = TestFactory.event("세미나", start: TestDates.date(2026, 12, 8, 0), end: TestDates.date(2026, 12, 9, 0), allDay: true)
         let farAway = TestFactory.event("여행", start: TestDates.date(2027, 2, 1, 10), end: TestDates.date(2027, 2, 1, 11))
 
         let upcoming = EventExpander.upcoming(
-            events: [ended, ongoing, allDayToday, tomorrow, startedYesterday, farAway],
+            events: [ended, ongoing, allDayToday, tomorrow, startedYesterday, endedYesterday, farAway],
             after: now,
             limit: 10,
             withinDays: 30
         )
-        XCTAssertEqual(upcoming.map { $0.title }, ["기념일", "워크숍", "치과"])
+        XCTAssertEqual(upcoming.map { $0.title }, ["출장", "기념일", "워크숍", "치과"])
 
         let limited = EventExpander.upcoming(events: [ongoing, allDayToday, tomorrow], after: now, limit: 2, withinDays: 30)
         XCTAssertEqual(limited.count, 2)
+    }
+
+    func testNextShowsTodaysAllDayEventBeforeLaterDays() {
+        // 오늘 하루 종일 일정이 있으면 그날이 되어도 내일 일정에 밀려나지 않는다.
+        let now = TestDates.date(2026, 12, 10, 15)
+        let allDayToday = TestFactory.event("엄마 생신", start: TestDates.date(2026, 12, 10, 0), end: TestDates.date(2026, 12, 10, 0), allDay: true)
+        let tomorrow = TestFactory.event("치과", start: TestDates.date(2026, 12, 11, 10), end: TestDates.date(2026, 12, 11, 11))
+        XCTAssertEqual(EventExpander.next(events: [allDayToday, tomorrow], after: now)?.title, "엄마 생신")
+
+        // 밤 11시 59분까지 남아 있다가 자정이 지나면 다음 날 일정으로 넘어간다.
+        XCTAssertEqual(EventExpander.next(events: [allDayToday, tomorrow], after: TestDates.date(2026, 12, 10, 23, 59))?.title, "엄마 생신")
+        XCTAssertEqual(EventExpander.next(events: [allDayToday, tomorrow], after: TestDates.date(2026, 12, 11, 0))?.title, "치과")
+    }
+
+    func testNextPrefersTodaysRemainingTimedEvent() {
+        let now = TestDates.date(2026, 12, 10, 15)
+        let allDayToday = TestFactory.event("기념일", start: TestDates.date(2026, 12, 10, 0), end: TestDates.date(2026, 12, 10, 0), allDay: true)
+        let ongoing = TestFactory.event("워크숍", start: TestDates.date(2026, 12, 10, 14), end: TestDates.date(2026, 12, 10, 16))
+        let evening = TestFactory.event("저녁 약속", start: TestDates.date(2026, 12, 10, 19), end: TestDates.date(2026, 12, 10, 21))
+        let ended = TestFactory.event("아침 회의", start: TestDates.date(2026, 12, 10, 9), end: TestDates.date(2026, 12, 10, 10))
+
+        XCTAssertEqual(EventExpander.next(events: [allDayToday, ongoing, evening, ended], after: now)?.title, "워크숍")
+        XCTAssertEqual(EventExpander.next(events: [allDayToday, evening, ended], after: now)?.title, "저녁 약속")
+        // 오늘 시간 일정이 다 끝나면 하루 종일 일정이 남는다.
+        XCTAssertEqual(EventExpander.next(events: [allDayToday, evening, ended], after: TestDates.date(2026, 12, 10, 21, 30))?.title, "기념일")
+    }
+
+    func testNextKeepsMultiDayEventGoingOnToday() {
+        let now = TestDates.date(2026, 12, 20, 10)
+        let trip = TestFactory.event("제주 여행", start: TestDates.date(2026, 12, 19, 0), end: TestDates.date(2026, 12, 21, 0), allDay: true)
+        let later = TestFactory.event("팀 회의", start: TestDates.date(2026, 12, 21, 10), end: TestDates.date(2026, 12, 21, 11))
+        XCTAssertEqual(EventExpander.next(events: [trip, later], after: now)?.title, "제주 여행")
+    }
+
+    func testNextSkipsEndedEventsAndFarAwayOnes() {
+        let now = TestDates.date(2026, 12, 10, 15)
+        let ended = TestFactory.event("아침 회의", start: TestDates.date(2026, 12, 10, 9), end: TestDates.date(2026, 12, 10, 10))
+        let tomorrow = TestFactory.event("치과", start: TestDates.date(2026, 12, 11, 10), end: TestDates.date(2026, 12, 11, 11))
+        let farAway = TestFactory.event("여행", start: TestDates.date(2027, 2, 1, 10), end: TestDates.date(2027, 2, 1, 11))
+
+        XCTAssertEqual(EventExpander.next(events: [ended, tomorrow, farAway], after: now)?.title, "치과")
+        XCTAssertNil(EventExpander.next(events: [ended, farAway], after: now))
     }
 
     func testOccurrenceLookupByStart() {

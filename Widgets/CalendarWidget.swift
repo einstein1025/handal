@@ -250,7 +250,7 @@ private struct CalendarWidgetView: View {
     @ViewBuilder
     private var nextEventLine: some View {
         if let next = snapshot.nextOccurrence {
-            Link(destination: HandalDeepLink.day(EventExpander.firstDay(of: next)).url) {
+            Link(destination: HandalDeepLink.day(max(EventExpander.firstDay(of: next), snapshot.today)).url) {
                 HStack(spacing: 6) {
                     Circle()
                         .fill(ink.tinted(next.color.color))

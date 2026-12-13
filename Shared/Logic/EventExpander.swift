@@ -120,9 +120,9 @@ enum EventExpander {
             .sorted { isInDayOrder($0, $1, calendar: calendar) }
     }
 
-    /// 다가오는 회차: 아직 끝나지 않았고, 시작일이 오늘(after 의 날짜) 이후이며,
-    /// withinDays 일 안에 시작하는 회차를 시작 순으로 limit 개까지.
-    /// (어제 시작해서 진행 중인 여러 날 일정은 넣지 않는다.)
+    /// 다가오는 회차: 아직 끝나지 않았고 withinDays 일 안에 시작하는 회차를 시작 순으로 limit 개까지.
+    /// 오늘 일정도 들어간다: 하루 종일 일정은 그날 내내, 시간 일정은 끝날 때까지,
+    /// 전에 시작해 오늘까지 이어지는 여러 날 일정도 끝나기 전까지 남는다.
     static func upcoming(
         events: [CalendarEvent],
         after date: Date,
@@ -135,8 +135,30 @@ enum EventExpander {
         let horizon = todayKey.adding(days: withinDays, calendar: calendar).date(calendar: calendar)
         guard date < horizon else { return [] }
         let list = occurrences(events: events, from: date, to: horizon, calendar: calendar)
-            .filter { firstDay(of: $0, calendar: calendar) >= todayKey }
         return Array(list.prefix(limit))
+    }
+
+    /// "다음 일정" 하나. 오늘 일정이 먼저다:
+    /// 오늘 아직 끝나지 않은 시간 일정(진행 중 포함, 시작 순) → 오늘에 걸친 하루 종일 일정
+    /// → 내일부터 withinDays 일 안에 시작하는 일정.
+    static func next(
+        events: [CalendarEvent],
+        after date: Date,
+        withinDays: Int = 30,
+        calendar: Calendar = .app
+    ) -> EventOccurrence? {
+        let todayKey = DayKey(date: date, calendar: calendar)
+        let tomorrow = todayKey.adding(days: 1, calendar: calendar).date(calendar: calendar)
+        if date < tomorrow {
+            let todays = occurrences(events: events, from: date, to: tomorrow, calendar: calendar)
+            if let timed = todays.first(where: { !$0.isAllDay }) {
+                return timed
+            }
+            if let allDay = todays.first(where: { $0.isAllDay }) {
+                return allDay
+            }
+        }
+        return upcoming(events: events, after: date, limit: 1, withinDays: withinDays, calendar: calendar).first
     }
 
     /// 일정 자체(첫 회차)를 회차 형태로. 반복·제외 여부와 상관없이 항상 만든다.

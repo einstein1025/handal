@@ -31,9 +31,9 @@ struct WidgetSnapshot {
     let todayHolidays: [Holiday]
     /// 오늘에 걸친 모든 일정 (하루 안 정렬 순서)
     let todayOccurrences: [EventOccurrence]
-    /// 진행 중이거나 7일 안에 시작하는 일정 (시작 순, 최대 3개)
+    /// 오늘 남은 일정과 7일 안에 시작하는 일정 (시작 순, 최대 3개)
     let upcoming: [EventOccurrence]
-    /// 다음 일정 하나 (30일 안). 이미 진행 중인 하루 종일 일정보다 앞으로 올 일정을 고른다.
+    /// 다음 일정 하나 (30일 안). 오늘 남은 시간 일정 → 오늘 하루 종일 일정 → 그 뒤 일정 순으로 고른다.
     let nextOccurrence: EventOccurrence?
     /// 이번 달 달력 격자 (그 달이 아닌 칸은 nil)
     let weeks: [[DayKey?]]
@@ -157,15 +157,13 @@ enum WidgetSnapshotBuilder {
             withinDays: upcomingWithinDays,
             calendar: calendar
         )
-        let candidates = EventExpander.upcoming(
+        // 오늘 일정(하루 종일 포함)이 있으면 그날 내내 그것을 먼저 보여 준다.
+        let next = EventExpander.next(
             events: data.events,
             after: date,
-            limit: 8,
             withinDays: nextEventWithinDays,
             calendar: calendar
         )
-        // 이미 진행 중인 하루 종일 일정(생일 등)보다 앞으로 올 일정이 더 쓸모 있다.
-        let next = candidates.first { $0.start >= date || !$0.isAllDay } ?? candidates.first
 
         return WidgetSnapshot(
             date: date,

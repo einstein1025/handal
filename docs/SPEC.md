@@ -178,7 +178,10 @@ Required capabilities (names are suggestions; document the final API with doc co
   only in leap years), `repeatEnd` (inclusive day), `excludedDays`. `occurrencesByDay(in month:)`
   → `[DayKey: [EventOccurrence]]` where multi-day occurrences appear in every covered day;
   per-day sort: multi-day first (earlier start first, longer first), then all-day, then timed
-  by start time, then title. Also `upcoming(after:limit:withinDays:)`.
+  by start time, then title. Also `upcoming(after:limit:withinDays:)` (every occurrence not yet
+  ended, by start: today's all-day events stay all day, timed ones until they end, multi-day ones
+  that started earlier until they end) and `next(after:withinDays:)` (today's remaining timed event,
+  in progress included → today's all-day event → the first one from tomorrow on).
 - **KoreanHolidays** — ALREADY IMPLEMENTED by the lead in `Shared/Logic/KoreanHolidays.swift`
   (KST astronomical new-moon / solar-term computation, verified for 2025–2028). API:
   `KoreanHolidays.holidays(in year: Int) -> [Holiday]`, `.holidaysByDay(in month: MonthKey) -> [DayKey: [Holiday]]`,
@@ -670,12 +673,14 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
      today's occurrences (color bar + title + time) or "오늘 일정이 없어요" + today's spending.
      URL `handal://day/<today>`.
   3. `MonthSummaryWidget` — `.systemMedium`: left: "12월 지출", amount, progress bar, "남은 예산 …";
-     right: next 3 upcoming occurrences within 7 days ("오늘 오후 2:00", "내일", "12.8 (화)");
+     right: today's remaining and upcoming occurrences within 7 days, 3 at most ("오늘 오후 2:00",
+     "내일", "12.8 (화)", a multi-day all-day event that started earlier: "오늘 · 12.20까지");
      top-right `Link` "+" → `handal://add/expense`.
   4. `CalendarWidget` — `.systemLarge`: header "12월" + spent / remaining; 7-column month grid
      (today circle, Sunday/holiday red, Saturday blue, up to 3 color dots per day for events,
-     tiny compact expense under days when it fits — otherwise omit); bottom line: next event.
-  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: next event (time + title) and remaining budget.
+     tiny compact expense under days when it fits — otherwise omit); bottom line: next event
+     (`EventExpander.next`: today's events stay there all day, all-day ones included).
+  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: next event (time + title, same pick as above) and remaining budget.
 - `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in
   Korean ("남은 예산", "이번 달 예산과 남은 금액을 보여줘요", …).
 

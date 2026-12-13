@@ -194,7 +194,7 @@ private struct MonthSummaryWidgetView: View {
         let shown = Array(snapshot.upcoming.prefix(limit))
         return VStack(alignment: .leading, spacing: 6) {
             ForEach(shown) { occurrence in
-                Link(destination: HandalDeepLink.day(EventExpander.firstDay(of: occurrence)).url) {
+                Link(destination: HandalDeepLink.day(max(EventExpander.firstDay(of: occurrence), snapshot.today)).url) {
                     WidgetEventLine(
                         title: WidgetEventText.title(occurrence),
                         detail: WidgetEventText.upcomingDetail(occurrence, now: snapshot.date, today: snapshot.today),

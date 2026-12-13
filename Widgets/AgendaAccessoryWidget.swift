@@ -45,7 +45,7 @@ private struct AgendaAccessoryView: View {
 
     private var linkURL: URL {
         guard let next = snapshot.nextOccurrence else { return HandalDeepLink.calendar.url }
-        return HandalDeepLink.day(EventExpander.firstDay(of: next)).url
+        return HandalDeepLink.day(max(EventExpander.firstDay(of: next), snapshot.today)).url
     }
 
     private func eventLines(_ next: EventOccurrence) -> some View {
