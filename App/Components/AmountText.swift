@@ -3,7 +3,7 @@ import SwiftUI
 /// 금액 텍스트. 한 줄, 숫자 폭 고정(`monospacedDigit`), 공간이 모자라면 글자를 줄여서
 /// (`minimumScaleFactor`) 절대 잘리지 않는다. 글자 크기는 Dynamic Type 에 맞춰 함께 커진다.
 ///
-/// - 색: `color`를 주면 그 색 → 예정(`isPending`)이면 secondary → 수입이면 accent → 나머지 primary.
+/// - 색: `color`를 주면 그 색 → 예정(`isPending`)이면 secondary → 수입이면 빨강(`Theme.income`) → 나머지 primary.
 /// - `showsSign`: 목록용 "-12,000원" / "+500,000원" (kind 가 있어야 붙는다). 히어로 금액은 부호 없이.
 /// - `allowsCompact`: 전체 금액이 들어가지 않으면 "1,250만원"처럼 짧은 표기로 바꾼다.
 /// - 금액이 바뀌면 숫자가 굴러가듯 바뀐다 (`numericText`).

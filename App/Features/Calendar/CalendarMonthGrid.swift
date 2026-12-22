@@ -6,6 +6,10 @@ import SwiftUI
 enum CalGridStyle {
     /// 카드 바깥 좌우 여백
     static let pageInset: CGFloat = 8
+    /// 일정 칩과 칸 사이 여백
+    static let chipInset: CGFloat = 2
+    /// 첫 칸·마지막 칸의 칩이 카드 가장자리(둥근 모서리)에 붙어 보이지 않게 두는 여백
+    static let chipEdgeInset: CGFloat = 6
 }
 
 // MARK: - CalMonthPage
@@ -27,8 +31,8 @@ struct CalMonthPage: View {
     @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 16
     @ScaledMetric(relativeTo: .caption2) private var chipFontSize: CGFloat = 10.5
     @ScaledMetric(relativeTo: .caption2) private var holidayFontSize: CGFloat = 10
-    @ScaledMetric(relativeTo: .caption2) private var amountFontSize: CGFloat = 10
-    @ScaledMetric(relativeTo: .caption2) private var amountLineHeight: CGFloat = 12.5
+    @ScaledMetric(relativeTo: .caption2) private var amountFontSize: CGFloat = 11
+    @ScaledMetric(relativeTo: .caption2) private var amountLineHeight: CGFloat = 13.5
 
     init(
         month: MonthKey,
@@ -772,8 +776,9 @@ private struct CalWeekRowView: View {
     }
 
     private func rect(for piece: CalLanePiece) -> CGRect {
-        let leading: CGFloat = piece.roundsLeading ? 2 : 0
-        let trailing: CGFloat = piece.roundsTrailing ? 2 : 0
+        // 앞뒤 주로 이어지는 막대는 끝까지 붙이고, 거기서 시작하거나 끝나는 칩만 띄운다
+        let leading: CGFloat = piece.roundsLeading ? leadingInset(column: piece.startColumn) : 0
+        let trailing: CGFloat = piece.roundsTrailing ? trailingInset(column: piece.endColumn) : 0
         let columns = CGFloat(piece.endColumn - piece.startColumn + 1)
         let x: CGFloat = CGFloat(piece.startColumn) * cellWidth + leading
         let width: CGFloat = columns * cellWidth - leading - trailing
@@ -788,9 +793,19 @@ private struct CalWeekRowView: View {
     }
 
     private func rect(for mark: CalOverflowMark) -> CGRect {
-        let x: CGFloat = CGFloat(mark.column) * cellWidth + 2
+        let leading = leadingInset(column: mark.column)
+        let width: CGFloat = cellWidth - leading - trailingInset(column: mark.column)
+        let x: CGFloat = CGFloat(mark.column) * cellWidth + leading
         let y: CGFloat = metrics.topBlock + CGFloat(mark.lane) * metrics.laneStride
-        return CGRect(x: x, y: y, width: max(cellWidth - 4, 0), height: metrics.laneHeight)
+        return CGRect(x: x, y: y, width: max(width, 0), height: metrics.laneHeight)
+    }
+
+    private func leadingInset(column: Int) -> CGFloat {
+        column == 0 ? CalGridStyle.chipEdgeInset : CalGridStyle.chipInset
+    }
+
+    private func trailingInset(column: Int) -> CGFloat {
+        column == 6 ? CalGridStyle.chipEdgeInset : CalGridStyle.chipInset
     }
 
     private func dotX(column: Int) -> CGFloat {
@@ -987,8 +1002,8 @@ private struct CalDayButton: View {
         .accessibilityHint("두 번 탭하면 이 날의 일정과 내역을 볼 수 있어요")
         .accessibilityAddTraits(traits)
         .accessibilityAction(named: Text("일정 추가")) { onAdd(.event, day) }
-        .accessibilityAction(named: Text("지출 추가")) { onAdd(.expense, day) }
-        .accessibilityAction(named: Text("수입 추가")) { onAdd(.income, day) }
+        .accessibilityAction(named: Text("지출 입력")) { onAdd(.expense, day) }
+        .accessibilityAction(named: Text("수입 입력")) { onAdd(.income, day) }
     }
 
     @ViewBuilder
@@ -1001,12 +1016,12 @@ private struct CalDayButton: View {
         Button {
             onAdd(.expense, day)
         } label: {
-            Label("지출 추가", systemImage: QuickAddKind.expense.systemImage)
+            Label("지출 입력", systemImage: QuickAddKind.expense.systemImage)
         }
         Button {
             onAdd(.income, day)
         } label: {
-            Label("수입 추가", systemImage: QuickAddKind.income.systemImage)
+            Label("수입 입력", systemImage: QuickAddKind.income.systemImage)
         }
         Divider()
         Button {
@@ -1096,14 +1111,14 @@ private struct CalDayCellView: View {
             lines.append(CalAmountLine(
                 id: "income",
                 text: WonFormat.compactSigned(info.income, kind: .income),
-                color: info.isPending ? Theme.textTertiary : Theme.income
+                color: info.isPending ? Theme.textSecondary : Theme.income
             ))
         }
         if hasExpense {
             lines.append(CalAmountLine(
                 id: "expense",
                 text: WonFormat.compactSigned(info.expense, kind: .expense),
-                color: info.isPending ? Theme.textTertiary : Theme.textSecondary
+                color: info.isPending ? Theme.textSecondary : Theme.textPrimary
             ))
         }
         return Array(lines.suffix(amountLines))

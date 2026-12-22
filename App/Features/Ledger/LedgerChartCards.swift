@@ -147,14 +147,12 @@ struct LedgerFlowChartCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// 예산 점선은 세로축에 "예산 100만"이라고 적혀 있어서 여기에 넣지 않는다
     @ViewBuilder
     private func legendItems(_ model: LedgerFlowModel) -> some View {
         LegendSwatch(model.thisLabel, color: Theme.accent, marker: .line)
         if !model.lastSeries.isEmpty {
             LegendSwatch(model.lastLabel, color: Theme.textTertiary, marker: .dashed)
-        }
-        if model.budget > 0 {
-            LegendSwatch("예산", color: budgetColor, marker: .dashed)
         }
     }
 }

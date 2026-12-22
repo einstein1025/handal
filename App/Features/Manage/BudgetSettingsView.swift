@@ -344,11 +344,10 @@ private struct ManageMonthBudgetProgress: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
             }
-            ProgressBar(progress: status.progress, tint: tint, marker: marker)
+            ProgressBar(progress: status.progress, tint: tint)
                 .accessibilityLabel("예산 사용률")
             if !statusLine.isEmpty {
                 Text(statusLine)
@@ -358,10 +357,6 @@ private struct ManageMonthBudgetProgress: View {
             }
         }
         .padding(.vertical, 8)
-    }
-
-    private var marker: Double? {
-        status.phase == .current ? status.expectedPace : nil
     }
 
     private var tint: Color {

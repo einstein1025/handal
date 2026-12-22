@@ -15,12 +15,13 @@ enum Theme {
 
     // MARK: Brand & status
 
-    /// 강조색: 버튼, 선택 상태, 수입 금액, 토요일, 오늘 표시
+    /// 강조색: 버튼, 선택 상태, 토요일, 오늘 표시
     static let accent: Color = .dynamic(light: "#3182F6", dark: "#4B91F7")
     /// 강조색을 옅게 깐 불투명 배경 (선택된 칩, 배지, 빈 화면 아이콘 원)
     static let accentSoft: Color = .dynamic(light: "#E8F3FF", dark: "#1B2B44")
-    /// 수입 금액 색 (= accent)
-    static let income: Color = accent
+    /// 수입 금액 색. 들어오는 돈은 어느 화면에서나 빨간색이다 (고정 지출·수입 카드와 같은 색).
+    /// 작은 글자로도 쓰므로 대비가 충분한 `dangerText` 와 같은 색을 쓴다.
+    static let income: Color = dangerText
     /// 지출 금액 색 (= 기본 글자색)
     static let expense: Color = textPrimary
     /// 위험·초과·일요일/공휴일
@@ -139,8 +140,6 @@ enum Theme {
     /// TransactionRow 의 글자가 시작하는 위치 (아이콘 40 + 간격 12).
     /// 행 사이 구분선을 글자 시작에 맞출 때: `InsetHairline(leadingInset: Theme.rowTextInset)`
     static let rowTextInset: CGFloat = 52
-    /// 떠 있는 + 버튼 지름
-    static let floatingButtonSize: CGFloat = 58
     /// 위젯 안쪽 여백 (시스템 기본 여백을 쓰지 않을 때)
     static let widgetPadding: CGFloat = 16
 

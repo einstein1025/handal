@@ -257,8 +257,8 @@ private struct LedgerHeroMethodShare: Identifiable {
 
 // MARK: - Budget
 
-/// 2. 예산: 남은 예산(크게), 사용률, 진행 막대(쓴 돈 + 옅은 예정 지출 + 오늘까지 적정 속도 눈금),
-/// 속도별 상태 문장, 예정 지출 안내. 예산이 없으면 "예산 정하기" 안내.
+/// 2. 예산: 남은 예산(크게), 사용률, 진행 막대(쓴 돈 + 옅은 예정 지출),
+/// 속도별 상태 문장. 예정 지출 금액은 바로 위 히어로에 있어서 여기서 다시 적지 않는다. 예산이 없으면 "예산 정하기" 안내.
 struct LedgerBudgetCard: View {
     private let status: BudgetStatus
     private let isMonthOverride: Bool
@@ -341,17 +341,11 @@ struct LedgerBudgetCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 budgetBar
                     .padding(.vertical, 4)
-                if hasScaleLegend {
-                    scaleRow
+                if showsLegend {
+                    legendRow
                 }
             }
             statusCallout
-            if let note = pendingNote {
-                Text(note)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 
@@ -439,7 +433,6 @@ struct LedgerBudgetCard: View {
             ProgressBar(
                 progress: status.progress,
                 tint: barTint,
-                marker: status.phase == .current ? status.expectedPace : nil,
                 height: 10,
                 trackColor: showsPendingSegment ? Color.clear : Theme.track
             )
@@ -459,64 +452,16 @@ struct LedgerBudgetCard: View {
         barTint.opacity(0.32)
     }
 
-    /// 다음 달 이후인데 잡힌 지출도 없으면 범례에 보여 줄 게 없다
-    private var hasScaleLegend: Bool {
-        status.phase != .future || showsPendingSegment
+    /// 막대가 진한 부분과 옅은 부분으로 나뉠 때만 무엇인지 알려 준다
+    private var showsLegend: Bool {
+        status.phase == .current && showsPendingSegment && !isOver
     }
 
-    /// 막대 아래 범례: ■ 쓴 돈 652,300원  ■ 예정 17,000원  | 오늘까지 적정 속도.
-    /// 좁거나 글자가 크면 두 줄, 세 줄로 내려간다 (금액이 잘리지 않게).
-    private var scaleRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                spentLegend
-                pendingLegend
-                Spacer(minLength: 8)
-                paceLegend
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 12) {
-                    spentLegend
-                    pendingLegend
-                }
-                paceLegend
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                spentLegend
-                pendingLegend
-                paceLegend
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var spentLegend: some View {
-        if status.phase != .future {
-            legendItem(color: barTint, text: "쓴 돈 " + WonFormat.full(status.spent))
-        }
-    }
-
-    @ViewBuilder
-    private var pendingLegend: some View {
-        if showsPendingSegment {
-            legendItem(color: pendingTint, text: "예정 " + WonFormat.full(status.pendingExpense))
-        }
-    }
-
-    @ViewBuilder
-    private var paceLegend: some View {
-        if status.phase == .current {
-            HStack(spacing: 5) {
-                Capsule()
-                    .fill(Theme.textPrimary.opacity(0.6))
-                    .frame(width: 2, height: 11)
-                Text("오늘까지 적정 속도")
-                    .font(.caption)
-                    .foregroundStyle(Theme.textTertiary)
-                    .lineLimit(1)
-            }
-            .fixedSize()
-            .accessibilityHidden(true)
+    /// 막대 아래 색 이름: ■ 쓴 돈  ■ 예정. 금액은 바로 위 히어로에 있으므로 적지 않는다.
+    private var legendRow: some View {
+        HStack(spacing: 12) {
+            legendItem(color: barTint, text: "쓴 돈")
+            legendItem(color: pendingTint, text: "예정")
         }
     }
 
@@ -528,10 +473,8 @@ struct LedgerBudgetCard: View {
                 .accessibilityHidden(true)
             Text(verbatim: text)
                 .font(.footnote.weight(.medium))
-                .monospacedDigit()
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
     }
@@ -654,13 +597,5 @@ struct LedgerBudgetCard: View {
             }
             return (text, "checkmark.circle.fill", NoticeCallout.Tone.accent)
         }
-    }
-
-    /// "예정 지출 17,000원 포함하면 330,700원 남아요"
-    private var pendingNote: String? {
-        guard status.phase == .current, status.pendingExpense > 0, status.remainingAfterPending >= 0, !isOver else { return nil }
-        let pending = WonFormat.full(status.pendingExpense)
-        let left = WonFormat.full(status.remainingAfterPending)
-        return "예정 지출 " + pending + " 포함하면 " + left + " 남아요"
     }
 }

@@ -102,8 +102,8 @@ struct LedgerInstallmentCard: View {
                     }
                     RoundStepsBar(
                         total: summary.totalRounds,
-                        completed: completedRounds(summary),
-                        tint: summary.portion.isPayoff || summary.isLastRound ? Theme.success : Theme.accent
+                        completed: completedRounds(summary, isPending: isPending),
+                        tint: (category?.color ?? .gray).color
                     )
                     Text(detailText(summary))
                         .font(.footnote)
@@ -146,7 +146,11 @@ struct LedgerInstallmentCard: View {
         String(summary.round) + "/" + String(summary.totalRounds) + "회차"
     }
 
-    private func completedRounds(_ summary: InstallmentSummary) -> Int {
+    /// 이미 나간 회차 수. 이번 달 회차가 아직 예정이면 그 칸은 비워 둔다.
+    private func completedRounds(_ summary: InstallmentSummary, isPending: Bool) -> Int {
+        if isPending {
+            return max(summary.round - 1, 0)
+        }
         if summary.portion.isPayoff || summary.isLastRound {
             return summary.totalRounds
         }
@@ -168,7 +172,8 @@ struct LedgerInstallmentCard: View {
 
 // MARK: - Recurring
 
-/// 7. 고정 지출·수입: 이번 달 나가는 돈(파랑)과 들어오는 돈(빨강)을 금액 비율대로 나눈 막대, 규칙별 날짜·금액·상태(기록됨 / 예정 / 건너뜀).
+/// 7. 고정 지출·수입: 이번 달 나가는 돈(파랑)과 들어오는 돈(빨강)을 금액 비율대로 나눈 막대, 규칙별 날짜·금액·상태(예정 / 건너뜀).
+/// 아직 나가지 않은 것이 먼저 나오고, 처음에는 3개만 보인다 (더 보기로 전체).
 /// "관리"를 누르면 가계부 안에서 고정 지출·수입 관리 화면을 연다.
 struct LedgerRecurringCard: View {
     private let month: MonthKey
@@ -180,7 +185,7 @@ struct LedgerRecurringCard: View {
     @State private var showsAll = false
     @State private var skipTarget: RecurringMonthItem? = nil
 
-    private let visibleLimit = 6
+    private let visibleLimit = 3
 
     /// - Parameters:
     ///   - month: 보여 줄 달
@@ -219,9 +224,16 @@ struct LedgerRecurringCard: View {
 
     // MARK: List
 
+    /// 아직 남은 것(예정)을 먼저, 이미 지난 것은 그 뒤에. 각각 날짜순이다.
+    private var orderedItems: [RecurringMonthItem] {
+        items.filter { $0.status == .upcoming } + items.filter { $0.status != .upcoming }
+    }
+
     private var listCard: some View {
         let summary = LedgerRecurringSummary(items: items)
-        let visible = showsAll ? items : Array(items.prefix(visibleLimit))
+        // 딱 하나만 숨기느라 버튼을 두지는 않는다
+        let rowLimit = items.count <= visibleLimit + 1 ? items.count : visibleLimit
+        let visible = showsAll ? orderedItems : Array(orderedItems.prefix(rowLimit))
         return Card(spacing: 0) {
             CardHeader(title: RecurringRule.groupName, actionTitle: "관리", action: onManage)
             if summary.expenseTotal > 0 || summary.incomeTotal > 0 {
@@ -236,7 +248,7 @@ struct LedgerRecurringCard: View {
                 }
                 row(item)
             }
-            if items.count > visibleLimit {
+            if items.count > rowLimit {
                 moreButton(hiddenCount: items.count - visibleLimit)
             }
         }
@@ -281,11 +293,11 @@ struct LedgerRecurringCard: View {
     // MARK: Out / in
 
     /// 나가는 돈은 파란색, 들어오는 돈은 빨간색 (사용자 요청 2026-12-07).
-    /// 이 카드 안에서만 쓰는 색이다: 막대, 범례, 줄 금액이 같은 색이라 무엇이 들어오는지 한눈에 보인다.
+    /// 막대, 범례, 줄 금액이 같은 색이라 무엇이 들어오는지 한눈에 보인다. 수입의 빨강은 앱 전체가 같다.
     static let outColor: Color = Theme.accent
     static let inColor: Color = Theme.danger
     /// 작은 글자용 (대비가 더 높은 빨강)
-    static let inTextColor: Color = Theme.dangerText
+    static let inTextColor: Color = Theme.income
 
     /// 이번 달 고정 지출(파랑)과 고정 수입(빨강)을 금액 비율대로 나눈 막대 + 아래 범례
     private func flowSection(_ summary: LedgerRecurringSummary) -> some View {
@@ -458,11 +470,12 @@ struct LedgerRecurringCard: View {
         return text
     }
 
+    /// 이미 기록된 것이 보통이라 태그를 붙이지 않는다. 예정·건너뜀처럼 다른 것만 알려 준다.
     @ViewBuilder
     private func statusTag(_ status: RecurringMonthItem.Status) -> some View {
         switch status {
         case .recorded, .due:
-            TagLabel(status.title, palette: .green, systemImage: "checkmark")
+            EmptyView()
         case .upcoming:
             PendingBadge()
         case .skipped:

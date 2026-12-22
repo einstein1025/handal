@@ -314,7 +314,8 @@ very subtle chart area fills. Must look great in light **and** dark mode and at 
 Dynamic Type size on a 375 pt-wide iPhone SE/mini as well as Pro Max.
 
 Tokens (`Theme`):
-- accent `#3182F6` (dark `#4B91F7`); income = accent; expense = primary text; danger `#F04452`
+- accent `#3182F6` (dark `#4B91F7`); income = red (`dangerText`,
+  `#D42536` / `#FF6B76`, everywhere — 2026-12-22); expense = primary text; danger `#F04452`
   (dark `#FF6B76`); warning = systemOrange; success `#03B26C` (dark `#2FD18A`).
 - background: light `#F2F4F6`, dark `#000000`; card: light `#FFFFFF`, dark `#1C1C1E`;
   elevated/secondary fill: light `#F2F4F6`, dark `#2C2C2E`; separator light `#E5E8EB`, dark `#38383A`.
@@ -357,15 +358,21 @@ Files:
     ("카페 · 국민카드 · 할부 1/3" / "고정" / "예정" badge; one paragraph that wraps only after " · "
     (pieces never split) up to 2 lines, then middle-truncates so "할부 1/3 · 고정" stays), right-aligned
     signed amount; pending =
-    secondary colors; income amount in accent.
+    secondary colors; income amount in red (`Theme.income`). `showsPendingBadge: false` inside an
+    "예정" group.
   - `EventRow(occurrence: EventOccurrence, day: DayKey?)` — color bar, title, time range
     ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.
   - `ProgressBar(progress:tint:marker:)` (marker = expected pace tick), `RingGauge`.
   - `ChipButton` / selectable chip, `SegmentedPicker` (pill style, 2–3 items).
-  - `FloatingAddButton(onSelect: (QuickAddKind) -> Void)` — 58 pt circle, accent, plus symbol,
-    `Menu` with 지출 / 수입 / 일정 (`menuOrder(.fixed)`), floating surface/shadow, haptic.
+  - `HeaderAddButton(onSelect: (QuickAddKind) -> Void)` — 36 pt accent circle with a plus in the
+    header, `Menu` with 지출 입력 / 수입 입력 / 일정 추가 (`menuOrder(.fixed)`), haptic. Shared by
+    calendar and ledger; there is no floating add button (it covered amounts — 2026-12-22).
   - `ToastView(message:systemImage:onUndo:)` — capsule, floating surface, "되돌리기" button.
-  - `MonthSwitcher(month: Binding<MonthKey>, onTitleTap:)` — ‹ 2026년 12월 › with chevrons.
+  - `MonthTitleButton(month:action:)` — tab header title: small "2026년" + big "12월" + ⌄, the same in
+    calendar and ledger; `MonthStepButtons(month:bounds:)` — ‹ › next to it (ledger).
+  - `MonthSwitcher(month: Binding<MonthKey>, onTitleTap:)` — ‹ 2026년 12월 › with chevrons (detail
+    screens and editors).
+  - `View.shrinksOnlyIfNeeded(_:)` — one-line text at full size, scaled down only when it can't fit.
   - `MonthPickerSheet(month: Binding<MonthKey>)` — year/month wheel pickers + "이번 달" + "완료".
   - `EmptyStateView(symbol:title:message:)`.
   - `ColorSwatchPicker(selection: Binding<PaletteColor>)`, `SymbolPicker(selection: Binding<String>, tint:)`
@@ -518,26 +525,29 @@ Rules that make the pieces fit:
   `PaletteColor.softFill`/`.onSoft`), as many as fit the cell height minus the amount line,
   overflow "+N". Multi-day occurrences render as continuous bars across the week row: lane
   assignment per week so the same event keeps the same vertical lane; title only on the first
-  visible segment of each week; rounded only at real ends. Chip titles: one line, clipped
+  visible segment of each week; rounded only at real ends. Chips that start in the first column or
+  end in the last keep 6 pt from the card edge. Chip titles: one line, clipped
   without "…" (`fixedSize` + `clipped`). Exception: a single-day chip (not a holiday, not part of
   a multi-day bar) may use the lane directly below when that lane is free in the same cell and
   within its capacity; its title then wraps to 2 lines with tail "…" (the chip only grows when the
-  title doesn't fit one line). Lanes, bars, "+N" and amounts never move. Bottom: daily expense (compact, secondary) and income
-  ("+50만", accent) when `settings.showAmountsInCalendar`; pending amounts in tertiary.
+  title doesn't fit one line). Lanes, bars, "+N" and amounts never move. Bottom: daily expense (compact, 11 pt, primary) and income
+  ("+50만", red) when `settings.showAmountsInCalendar`; pending amounts in secondary.
 - Tap day → `router.selectedDay = day` and present `.day(day)`. Long-press → context menu
-  (일정 추가 / 지출 추가 / 수입 추가).
-- Add menu in the header (`CalAddMenuButton`, as built — not a floating button, so it never covers
+  (일정 추가 / 지출 입력 / 수입 입력).
+- Add menu in the header (`HeaderAddButton` — not a floating button, so it never covers
   date cells) → `router.quickAdd`.
-- `DayDetailSheet(day: DayKey)`: detents `.medium, .large`. Header "12월 4일 금요일" + badges
-  (오늘, holiday names). Summary line "지출 21,000원 · 수입 0원" (+ 예정). Sections: 일정
+- `DayDetailSheet(day: DayKey)`: detents `.medium, .large`. Header "12월 4일 금요일" with the
+  오늘/내일/D-n tag beside the date, holiday names under it. Summary line "지출 21,000원 · 수입 +500,000원"
+  (+ 예정); a side that is 0 is left out, "지출 0원" only when both are. Sections: 일정
   (`EventRow`s; tap → event editor), 내역 (`TransactionRow`s; tap → transaction editor / recurring
   editor for virtual rows; swipe delete with confirmation where needed). Empty states.
-  Bottom bar: "일정 추가" and "지출 추가" buttons + menu for 수입. Editors open via nested `.sheet`.
+  Bottom bar: 일정 추가 / 수입 입력 / 지출 입력. Editors open via nested `.sheet`.
 
 ### 8.3 Ledger — `App/Features/Ledger/*` (owner W2)
 `LedgerScreen`: `NavigationStack`, `ScrollView` of cards (spacing 12, horizontal padding 16),
-custom top bar with `MonthSwitcher` (‹ › + title tap → picker), search button. Horizontal swipe
-on the page also changes month. "이번 달" capsule when not on current month.
+custom top bar with `MonthTitleButton` (tap → picker), ‹ ›, search and `HeaderAddButton`; its bottom
+edge fades so cards don't end in a hard cut. Horizontal swipe on the page also changes month. "이번 달"
+capsule when not on current month (shortens to "오늘", then an icon, on narrow phones).
 Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card removed — user request 2026-12-07):
 1. **Hero**: "12월 지출" + big amount (numeric transition), then right under it a small box with
    spending per payment method, biggest first ("아빠카드 412,000원" / "내카드 230,000원"; up to 4 rows,
@@ -545,11 +555,12 @@ Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card
    the same day ("지난달 이맘때보다 48,000원 덜 썼어요" green / "더 썼어요" danger; past month: vs whole
    last month; future month: "다음 달에 이미 잡힌 지출이에요" with pending total; no line at all when the month before has no records — user request 2026-12-08). Divider, then
    income row "수입 +500,000원" and pending income line ("10일에 알바비 420,000원이 들어올 예정이에요").
-2. **Budget**: "예산 1,000,000원" + % used; `ProgressBar` with pace marker; remaining (big);
+2. **Budget**: "예산 1,000,000원" + % used; `ProgressBar` (spent + faint scheduled part, legend
+   "쓴 돈 / 예정" without amounts; no pace marker — removed 2026-12-22); remaining (big);
    status line by `PaceState` ("하루 12,400원씩 쓰면 딱 맞아요" / "벌써 예산의 82%를 썼어요. 남은 날은
    하루 9,800원 안으로 써 볼까요?" — or, when only scheduled expenses make it tight, "예정 지출까지
    더하면 예산의 95%예요. …" / "예산을 32,000원 넘었어요"). Never state a month-end projection
-   ("이 속도면 월말에 …") anywhere — budget card, budget screen, widgets (user decision 2026-12-05); pending expense note ("예정 지출 17,000원 포함하면 330,700원 남아요").
+   ("이 속도면 월말에 …") anywhere — budget card, budget screen, widgets (user decision 2026-12-05). The scheduled amount is stated only once, in the hero.
    No budget → CTA "예산 정하기" (inline sheet with amount input; saves `setBudget`/default).
 3. **결제수단**: rows per method (icon, name + kind tag, amount 17pt, share bar); credit/debit with
    `monthlyTarget` show 실적 progress ("실적 245,000 / 300,000원"). Tap →
@@ -557,15 +568,17 @@ Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card
 4. **소비 흐름**: Swift Charts — cumulative expense this month (solid accent line + very light area),
    last month (dashed gray), budget (red dashed `RuleMark`), today point. Y axis compact labels
    (만 단위) at nice steps (`LedgerFlowAxis.ticks`); the budget amount is written on the Y axis in the
-   same red ("예산 100만") and a regular tick too close to it is dropped. Legend chips.
-5. **카테고리**: donut (`SectorMark`, innerRadius ratio 0.62; center total 15pt) + top 5 rows (icon,
-   name, %, amount 17pt, thin bar) → `CategoryDetailView(categoryID:month:)` list.
-6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress, "남은 금액
+   same red ("예산 100만") and a regular tick too close to it is dropped. Legend: 이번 달 / 지난달
+   (no 예산 entry, the axis already says it).
+5. **카테고리**: donut (`SectorMark`, innerRadius ratio 0.62; center total 15pt) + top 3 rows, "더 보기"
+   for the rest (icon, name, amount 17pt, thin bar with the % at its right end, same as 결제수단) → `CategoryDetailView(categoryID:month:)` list.
+6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress in the category
+   color (a round that is still 예정 stays empty), "남은 금액
    239,332원 · 2027년 2월에 끝나요"; context menu "남은 할부 한 번에 갚기".
 7. **고정 지출·수입**: a bar split by amount — 나가는 돈 (fixed expenses) in blue, 들어오는 돈 (fixed
-   income) in red, with a legend under it (user request 2026-12-07; this card only). Rows: rule
-   name, "매달 N일", amount (expense blue / income red, 예정 slightly faded), status (기록됨 / 예정 /
-   건너뜀; a record dated after today is 예정 until that day); "관리" link.
+   income) in red, with a legend under it (user request 2026-12-07). 예정 items first, 3 rows then "더 보기". Rows: rule
+   name, "매달 N일", amount (expense blue / income red, 예정 slightly faded), status tag only when it is not
+   simply recorded (예정 / 건너뜀; a record dated after today is 예정 until that day); "관리" link.
    Changing a rule's day ("매달 7일" → "매달 10일") moves this month's (and later) records that still
    follow the rule — never hand-edited, or still on the old due day — to the new day
    (`RecurringEngine.alignRecords`, also run on every load/commit), so the card, the record and the
@@ -579,15 +592,15 @@ Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card
    fall, below a valley when there is room), viewed month bold; Y axis hidden; months
    before the first record keep their axis label but get no point. Subtitle: average over completed
    months ("한 달에 평균 …원 썼어요", ≥ 2 months). Footnote explains "오늘까지" / dashed line.
-9. **내역**: filter chips (전체 / 지출 / 수입), list grouped by day (header "4일 금요일" only — no per-day
+9. **내역**: filter chips with counts (전체 16 / 지출 / 수입; no count in the title), list grouped by day (header "4일 금요일" only — no per-day
    total, user request 2026-12-07), `TransactionRow`s, swipe (삭제 / 복사), tap → editor. Pending rows
-   at top under "예정" (with a count, no total).
-Empty month → friendly empty state with add button. `FloatingAddButton` bottom-trailing.
+   at top under "예정" (with a count, no total, no tag on each row).
+Empty month → friendly empty state with add button.
 
 ### 8.4 Editors — `App/Features/Editors/*` (owner W3)
 - `TransactionEditorView(mode: TransactionEditorMode)` — `NavigationStack` sheet,
   `.presentationDetents([.large])`. Top segmented 지출/수입 (create only). Amount header: label
-  ("얼마를 썼나요?" / "얼마가 들어왔나요?"), big amount (`+` prefix for income, accent), quick add chips
+  ("얼마를 썼나요?" / "얼마가 들어왔나요?"), big amount (`+` prefix for income, red), quick add chips
   (+1천 +5천 +1만 +5만), custom `AmountKeypad` (1–9, 00, 0, ⌫; long-press ⌫ clears) shown while
   amount field focused; max 999,999,999. Title `TextField` ("내용" placeholder e.g. "스타벅스") with
   suggestion chips from `store.suggestions` (tap fills title, amount, category, payment).
@@ -639,7 +652,7 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
   captions. Old files without these keys decode as on.
 - 보안: Face ID 잠금 (toggle authenticates before enabling), 위젯에서 금액 숨기기.
 - 데이터: 백업 내보내기 (`ShareLink`/`fileExporter`), 백업 불러오기 (`fileImporter`, confirmation
-  that current data will be replaced), 예시 데이터 넣기 (confirmation), 모든 데이터 지우기
+  that current data will be replaced), 모든 데이터 지우기
   (destructive confirmation).
 - 정보: 버전 (CFBundleShortVersionString).
 
@@ -701,7 +714,7 @@ Empty month → friendly empty state with add button. `FloatingAddButton` bottom
   joined with spaces).
 - Dynamic Type: screens scale naturally; dense grids (calendar cells, keypad) cap with
   `.dynamicTypeSize(...DynamicTypeSize.xLarge)`.
-- Numbers: always grouped ("1,234,567원"); income "+" and accent; expense "-" only in lists
+- Numbers: always grouped ("1,234,567원"); income "+" and red; expense "-" only in lists
   (hero shows plain amount); pending entries in secondary/tertiary with "예정" tag.
 - Tap targets ≥ 44 pt. Destructive actions confirm (`confirmationDialog`). Deletes show an undo toast.
 - Accessibility: meaningful `accessibilityLabel`s on icon-only buttons and chart summaries

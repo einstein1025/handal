@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - CalendarScreen
 
 /// 캘린더 탭.
-/// - 머리글: 큰 "12월" + 연도(누르면 달 고르기)와 그 달 지출·수입 한 줄, 오른쪽에 "오늘"·검색·추가(+).
+/// - 머리글: "2026년 12월"(누르면 달 고르기, 가계부와 같은 모양)과 그 달 지출·수입 한 줄, 오른쪽에 "오늘"·검색·추가(+).
 ///   추가 버튼은 떠 있는 + 대신 머리글에 둔다. 높이를 꽉 채운 달력에서 떠 있는 버튼은
 ///   마지막 주의 금·토 칸(날짜·일정·금액)을 가리기 때문이다 (Apple 캘린더와 같은 자리).
 /// - 요일 줄(설정의 한 주 시작 요일 반영) 아래, 남은 높이를 꽉 채우는 월 격자.
@@ -59,7 +59,10 @@ struct CalendarScreen: View {
 
     private var titleRow: some View {
         HStack(alignment: .center, spacing: 6) {
-            monthTitleButton
+            MonthTitleButton(month: router.month) {
+                showsMonthPicker = true
+            }
+            .layoutPriority(1)
             Spacer(minLength: 8)
             JumpToTodayButton("오늘", isActive: isAwayFromToday, inactiveBackground: Theme.card) {
                 router.goToToday(now: store.now)
@@ -67,44 +70,12 @@ struct CalendarScreen: View {
             GlyphCircleButton("magnifyingglass", label: "검색", style: .raised) {
                 router.present(.search)
             }
-            CalAddMenuButton { kind in
+            HeaderAddButton { kind in
                 router.quickAdd(kind)
             }
         }
         .padding(.leading, 20)
         .padding(.trailing, 12)
-    }
-
-    private var monthTitleButton: some View {
-        Button {
-            showsMonthPicker = true
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(DateText.monthShort(router.month))
-                    .font(Theme.largeTitleFont)
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textPrimary)
-                    .contentTransition(.numericText(value: Double(router.month.index)))
-                Text(verbatim: String(router.month.year))
-                    .font(.title3.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textSecondary)
-                    .contentTransition(.numericText(value: Double(router.month.year)))
-                Image(systemName: "chevron.down")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Theme.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SoftPressButtonStyle())
-        .animation(Theme.snappy, value: router.month)
-        .layoutPriority(1)
-        .accessibilityLabel(DateText.monthTitle(router.month))
-        .accessibilityHint("다른 달을 골라요")
     }
 
     /// 다른 달을 보고 있거나 오늘이 아닌 날을 골랐으면 "오늘" 버튼을 진하게
@@ -262,47 +233,6 @@ private struct CalMonthTotalsPart: Identifiable, Hashable {
     var amount: Won
     var kind: TransactionKind
     var isPending: Bool
-}
-
-/// 머리글의 + 버튼: 지출 입력 / 수입 입력 / 일정 추가 (선택한 날짜로)
-private struct CalAddMenuButton: View {
-    let onSelect: (QuickAddKind) -> Void
-
-    @State private var selectionCount = 0
-
-    init(onSelect: @escaping (QuickAddKind) -> Void) {
-        self.onSelect = onSelect
-    }
-
-    var body: some View {
-        Menu {
-            menuButton(.expense, title: "지출 입력")
-            menuButton(.income, title: "수입 입력")
-            Divider()
-            menuButton(.event, title: "일정 추가")
-        } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Theme.textOnAccent)
-                .frame(width: 36, height: 36)
-                .background(Theme.accent, in: Circle())
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .menuOrder(.fixed)
-        .accessibilityLabel("추가")
-        .accessibilityHint("고른 날짜에 지출, 수입, 일정을 추가할 수 있어요")
-        .sensoryFeedback(.impact(weight: .light), trigger: selectionCount)
-    }
-
-    private func menuButton(_ kind: QuickAddKind, title: String) -> some View {
-        Button {
-            selectionCount += 1
-            onSelect(kind)
-        } label: {
-            Label(title, systemImage: kind.systemImage)
-        }
-    }
 }
 
 // MARK: - New entry date
