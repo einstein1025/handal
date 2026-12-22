@@ -140,6 +140,20 @@ enum WidgetEventText {
         return DateText.relativeStart(occurrence.start, isAllDay: occurrence.isAllDay, today: today, calendar: calendar)
     }
 
+    /// 제목 앞에 붙이는 아주 짧은 때: "오후 8:00", "하루 종일", "지금", "내일 오전 10:00", "12.30 (수)".
+    /// 오늘 일정은 "오늘"을, 모레부터는 시각을 뺀다 (좁은 줄에서 제목이 보이게).
+    static func shortWhen(_ occurrence: EventOccurrence, now: Date, today: DayKey, calendar: Calendar = .app) -> String {
+        if isInProgress(occurrence, now: now) {
+            return "지금"
+        }
+        let first = EventExpander.firstDay(of: occurrence, calendar: calendar)
+        if first <= today {
+            return occurrence.isAllDay ? "하루 종일" : DateText.time(occurrence.start)
+        }
+        let isTomorrow = first == today.adding(days: 1, calendar: calendar)
+        return DateText.relativeStart(occurrence.start, isAllDay: occurrence.isAllDay || !isTomorrow, today: today, calendar: calendar)
+    }
+
     static func isInProgress(_ occurrence: EventOccurrence, now: Date) -> Bool {
         !occurrence.isAllDay && occurrence.start <= now && now < occurrence.end
     }

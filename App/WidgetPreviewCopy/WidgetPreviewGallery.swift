@@ -28,7 +28,8 @@ struct WidgetPreviewGallery: View {
         hides: Bool = false,
         long: Bool = false,
         extra: Won = 0,
-        empty: Bool = false
+        empty: Bool = false,
+        only: String? = nil
     ) -> WidgetSnapshot {
         var data = empty ? DefaultData.makeInitial() : SampleData.make(now: now)
         #if DEBUG
@@ -36,6 +37,7 @@ struct WidgetPreviewGallery: View {
         #endif
         if let budget { data.settings.defaultMonthlyBudget = budget }
         data.settings.hideAmountsInWidgets = hides
+        if let only { data.events = data.events.filter { $0.title == only } }
         if extra > 0 {
             let at = now.addingTimeInterval(-3600)
             data.transactions.append(TransactionRecord(
@@ -158,7 +160,7 @@ struct WidgetPreviewGallery: View {
                 lockRow(Self.make(shownAt: Self.day(2026, 12, 16, 11, 30), budget: 15_000_000, long: true, extra: 1_234_567))
                 lockRow(Self.make(budget: 293_908))
                 lockRow(Self.make(shownAt: Self.day(2026, 12, 29, 9, 0), budget: 0))
-                lockRow(Self.make(budget: 200_000, hides: true))
+                lockRow(Self.make(only: "치과"))
             }
             .environment(\.widgetRenderingMode, .vibrant)
             .environment(\.colorScheme, .dark)

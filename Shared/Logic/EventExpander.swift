@@ -147,18 +147,29 @@ enum EventExpander {
         withinDays: Int = 30,
         calendar: Calendar = .app
     ) -> EventOccurrence? {
+        nextList(events: events, after: date, limit: 1, withinDays: withinDays, calendar: calendar).first
+    }
+
+    /// `next` 와 같은 순서로 limit 개까지 (첫 번째가 `next`, 두 번째가 그다음 일정)
+    static func nextList(
+        events: [CalendarEvent],
+        after date: Date,
+        limit: Int,
+        withinDays: Int = 30,
+        calendar: Calendar = .app
+    ) -> [EventOccurrence] {
+        guard limit > 0 else { return [] }
         let todayKey = DayKey(date: date, calendar: calendar)
         let tomorrow = todayKey.adding(days: 1, calendar: calendar).date(calendar: calendar)
-        if date < tomorrow {
-            let todays = occurrences(events: events, from: date, to: tomorrow, calendar: calendar)
-            if let timed = todays.first(where: { !$0.isAllDay }) {
-                return timed
-            }
-            if let allDay = todays.first(where: { $0.isAllDay }) {
-                return allDay
-            }
+        let todays = occurrences(events: events, from: date, to: tomorrow, calendar: calendar)
+        var result = todays.filter { !$0.isAllDay } + todays.filter { $0.isAllDay }
+        let horizon = todayKey.adding(days: withinDays, calendar: calendar).date(calendar: calendar)
+        if result.count < limit && tomorrow < horizon {
+            // 오늘부터 이어지는 일정은 위에서 이미 넣었으므로 내일부터 시작하는 것만 더한다.
+            result += occurrences(events: events, from: tomorrow, to: horizon, calendar: calendar)
+                .filter { $0.start >= tomorrow }
         }
-        return upcoming(events: events, after: date, limit: 1, withinDays: withinDays, calendar: calendar).first
+        return Array(result.prefix(limit))
     }
 
     /// 일정 자체(첫 회차)를 회차 형태로. 반복·제외 여부와 상관없이 항상 만든다.
