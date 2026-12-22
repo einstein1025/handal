@@ -69,11 +69,13 @@ struct ShellBrandMark: View {
         isDark ? Color.white.opacity(0.10) : Color.black.opacity(0.05)
     }
 
+    /// 앱 아이콘 바탕과 같은 하늘색 (docs/make_app_icon.py). 어두운 모드에서도 아이콘처럼 그대로 둔다.
     private var backgroundGradient: LinearGradient {
-        let colors: [Color] = isDark
-            ? [Color(hex: "#313131"), Color(hex: "#141414")]
-            : [Color(hex: "#FFFFFF"), Color(hex: "#DEEBFF")]
-        return LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
+        LinearGradient(
+            colors: [Color(hex: "#E8F4FF"), Color(hex: "#A6D1FF")],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 }
 

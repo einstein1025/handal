@@ -2,15 +2,16 @@
 
     python docs/make_app_icon.py      (Pillow 가 필요해요: pip install pillow)
 
-- AppIcon.png         밝은 화면: 흰색에서 옅은 하늘색으로 이어지는 바탕
-- AppIcon-Dark.png    어두운 화면: 바탕은 투명 (아이폰이 어두운 바탕을 깔아 준다)
+- AppIcon.png         밝은 화면: 파란 지갑과 이어지는 하늘색 바탕
+- AppIcon-Dark.png    어두운 화면: 밝은 화면과 같은 그림. 바탕을 비워 두면 아이폰이 검은 회색을 깔아서
+                      파란 지갑과 어울리지 않는다 (사용자 의견 2026-12-23)
 - AppIcon-Tinted.png  한 가지 색으로 물들인 화면: 흑백, 바탕은 투명
 - BrandMark.png       앱 안에서 쓰는 그림 (ShellBrandMark)
 """
 import io
 from pathlib import Path
 
-from PIL import Image, ImageCms, ImageFilter
+from PIL import Image, ImageCms, ImageDraw, ImageFilter
 
 DOCS = Path(__file__).resolve().parent
 ASSETS = DOCS.parent / "App" / "Assets.xcassets"
@@ -43,16 +44,23 @@ def placed(art, size, fill):
 
 
 def light(layer):
-    top, bottom = (255, 255, 255), (222, 235, 255)
+    # 색을 바꾸면 App/Features/Shell/ShellBrandMark.swift 의 타일 색도 같이 바꾼다
+    top, bottom = (226, 241, 255), (160, 206, 255)
     column = Image.new("RGB", (1, SIZE))
     for y in range(SIZE):
         t = y / (SIZE - 1)
         column.putpixel((0, y), tuple(round(a + (b - a) * t) for a, b in zip(top, bottom)))
     base = column.resize((SIZE, SIZE)).convert("RGBA")
-    shadow = Image.new("RGBA", (SIZE, SIZE), (10, 50, 150, 0))
-    blurred = layer.getchannel("A").filter(ImageFilter.GaussianBlur(22)).point(lambda v: round(v * 0.26))
+    # 지갑 뒤를 은은하게 밝혀서 테두리가 또렷하게 보이게 한다
+    spot = Image.new("L", (SIZE, SIZE), 0)
+    ImageDraw.Draw(spot).ellipse((112, 92, 912, 892), fill=150)
+    glow = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
+    glow.putalpha(spot.filter(ImageFilter.GaussianBlur(150)))
+    base.alpha_composite(glow)
+    shadow = Image.new("RGBA", (SIZE, SIZE), (8, 60, 170, 0))
+    blurred = layer.getchannel("A").filter(ImageFilter.GaussianBlur(24)).point(lambda v: round(v * 0.34))
     moved = Image.new("L", (SIZE, SIZE), 0)
-    moved.paste(blurred, (0, 20))
+    moved.paste(blurred, (0, 22))
     shadow.putalpha(moved)
     base.alpha_composite(shadow)
     base.alpha_composite(layer)
@@ -73,7 +81,7 @@ def main():
     light_icon = light(layer)
     light_icon.save(icons / "AppIcon.png", optimize=True)
     light_icon.save(DOCS / "app-icon.png", optimize=True)
-    layer.save(icons / "AppIcon-Dark.png", optimize=True)
+    light_icon.save(icons / "AppIcon-Dark.png", optimize=True)
     tinted(layer).save(icons / "AppIcon-Tinted.png", optimize=True)
     brand = ASSETS / "BrandMark.imageset"
     brand.mkdir(exist_ok=True)
