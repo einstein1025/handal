@@ -155,7 +155,7 @@ struct WidgetPreviewGallery: View {
         case "lock2":
             VStack(spacing: 34) {
                 lockRow(Self.make(shownAt: Self.day(2026, 12, 16, 10, 20)))
-                lockRow(Self.make(budget: 15_000_000, long: true, extra: 1_234_567))
+                lockRow(Self.make(shownAt: Self.day(2026, 12, 16, 11, 30), budget: 15_000_000, long: true, extra: 1_234_567))
                 lockRow(Self.make(budget: 293_908))
                 lockRow(Self.make(shownAt: Self.day(2026, 12, 29, 9, 0), budget: 0))
                 lockRow(Self.make(budget: 200_000, hides: true))
