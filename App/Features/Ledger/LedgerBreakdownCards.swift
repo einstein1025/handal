@@ -412,8 +412,7 @@ struct LedgerPerformanceBox: View {
             ProgressBar(
                 progress: performance.progress,
                 tint: performance.isAchieved ? Theme.success : Theme.accent,
-                height: 6,
-                surface: Theme.elevated
+                height: 6
             )
             Text(caption)
                 .font(.caption)
