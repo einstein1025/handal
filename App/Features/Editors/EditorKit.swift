@@ -102,12 +102,6 @@ enum EditorDefaults {
         return String(clean.prefix(limit - 1)) + "…"
     }
 
-    /// 이름이 같은 추천은 앞의 것(더 자주 쓴 것) 하나만 남긴다. 금액 없이 이름만 보여 줄 때 쓴다.
-    static func uniqueTitles(_ templates: [TransactionTemplate]) -> [TransactionTemplate] {
-        var seen = Set<String>()
-        return templates.filter { seen.insert(trimmed($0.title)).inserted }
-    }
-
     /// 가장 최근에 직접 기록한 지출의 결제수단 (보관하지 않은 것만). 매일 기록할 때 한 번 덜 누르게.
     @MainActor
     static func recentPaymentMethodID(in store: AppStore) -> UUID? {
@@ -298,8 +292,8 @@ struct EditorBlinkingCaret: View {
 /// 금액만 적는 단계의 모양 (지출·수입 창과 고정 지출·수입 창이 함께 쓴다).
 /// 숫자판이 떠 있는 동안에는 다른 카드를 숨겨서, 숫자판이 내용을 가리는 느낌이 없게 한다.
 enum EditorAmountStep {
-    /// 금액 위 여백. 숫자판 위 남는 자리의 가운데쯤에 오게 한다 (작은 아이폰에서도 추천 칩까지 다 보이는 크기)
-    static let topPadding: CGFloat = 32
+    /// 금액 위 여백. 숫자판 위 남는 자리의 가운데쯤에 오게 한다 (작은 아이폰에서도 다 보이는 크기)
+    static let topPadding: CGFloat = 56
 
     /// 숫자판이 내려가면 나머지 카드가 살짝 올라오며 나타난다
     static var fieldsTransition: AnyTransition {

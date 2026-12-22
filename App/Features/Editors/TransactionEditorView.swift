@@ -165,9 +165,7 @@ struct TransactionEditorView: View {
                     amountHeader
                         .id(EditorTxAnchor.top)
                         .padding(.top, isKeypadVisible ? EditorAmountStep.topPadding : 0)
-                    if isKeypadVisible {
-                        amountStepSuggestions
-                    } else {
+                    if !isKeypadVisible {
                         fields
                             .transition(EditorAmountStep.fieldsTransition)
                     }
@@ -220,19 +218,6 @@ struct TransactionEditorView: View {
     }
 
     // MARK: - Amount
-
-    /// 금액을 적기 전에만 보이는 자주 쓴 내역. 누르면 금액까지 한 번에 채우고 다음으로 넘어간다
-    private var amountStepSuggestions: some View {
-        ZStack {
-            if !isEditMode && draft.amount == 0 {
-                EditorTxSuggestionRow(kind: draft.kind, query: "", hidesAmount: false, onSelect: apply)
-                    .equatable()
-                    .transition(.opacity)
-            }
-        }
-        .padding(.horizontal, 4)
-        .animation(Theme.quick, value: draft.amount == 0)
-    }
 
     private var amountHeader: some View {
         EditorAmountHeader(
@@ -336,7 +321,7 @@ struct TransactionEditorView: View {
             }
             .frame(minHeight: 44)
             if !isEditMode {
-                EditorTxSuggestionRow(kind: draft.kind, query: draft.title, hidesAmount: draft.amount > 0, onSelect: apply)
+                EditorTxSuggestionRow(kind: draft.kind, query: draft.title, onSelect: apply)
                     .equatable()
             }
         }
@@ -700,16 +685,13 @@ struct TransactionEditorView: View {
         }
     }
 
+    /// 추천을 누르면 내용·카테고리·결제수단만 채운다. 금액은 건드리지 않는다
     private func apply(_ template: TransactionTemplate) {
         hideKeypad()
         focusedField = nil
         withAnimation(Theme.quick) {
             if !template.title.isEmpty {
                 draft.title = template.title
-            }
-            // 금액을 이미 적었으면 그 금액을 지킨다 (추천 칩에도 금액을 보이지 않는다)
-            if draft.amount == 0 && template.amount > 0 {
-                draft.amount = min(template.amount, EditorDefaults.maxAmount)
             }
             if let categoryID = template.categoryID {
                 draft.categoryID = categoryID
@@ -871,29 +853,21 @@ private enum EditorTxPayoffState {
 
 // MARK: - Suggestions
 
-/// 추천 칩: 자주 쓴 (내용, 금액, 카테고리, 결제수단). 누르면 한 번에 채운다.
-/// 금액을 이미 적었으면(`hidesAmount`) 이름만 보여 주고, 같은 이름은 하나만 둔다.
+/// 추천 칩: 자주 쓴 이름. 누르면 내용과 그때 쓴 카테고리·결제수단을 채운다 (금액은 보이지도 채우지도 않는다).
 /// 금액을 누를 때마다 다시 계산하지 않도록 종류와 검색어가 바뀔 때만 새로 그린다.
 private struct EditorTxSuggestionRow: View, Equatable {
     @Environment(AppStore.self) private var store
 
     let kind: TransactionKind
     let query: String
-    let hidesAmount: Bool
     let onSelect: (TransactionTemplate) -> Void
 
     nonisolated static func == (lhs: EditorTxSuggestionRow, rhs: EditorTxSuggestionRow) -> Bool {
-        lhs.kind == rhs.kind && lhs.query == rhs.query && lhs.hidesAmount == rhs.hidesAmount
-    }
-
-    private var templates: [TransactionTemplate] {
-        let matching = EditorDefaults.trimmed(query)
-        guard hidesAmount else { return store.suggestions(kind: kind, matching: matching, limit: 8) }
-        return Array(EditorDefaults.uniqueTitles(store.suggestions(kind: kind, matching: matching, limit: 24)).prefix(8))
+        lhs.kind == rhs.kind && lhs.query == rhs.query
     }
 
     var body: some View {
-        let items = templates
+        let items = store.suggestions(kind: kind, matching: EditorDefaults.trimmed(query), limit: 8)
         if !items.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -910,25 +884,12 @@ private struct EditorTxSuggestionRow: View, Equatable {
 
     private func chip(_ item: TransactionTemplate) -> some View {
         let category = store.category(item.categoryID)
-        return ChipButton(label(for: item, category: category)) {
+        return ChipButton(EditorDefaults.shortened(item.title, limit: 12)) {
             CategoryIcon(category: category, kind: item.kind, size: 22)
         } action: {
             onSelect(item)
         }
-        .accessibilityLabel(accessibilityText(for: item, category: category))
-        .accessibilityHint(hidesAmount ? "두 번 탭하면 내용을 채워요" : "두 번 탭하면 내용과 금액을 채워요")
-    }
-
-    private func label(for item: TransactionTemplate, category: LedgerCategory?) -> String {
-        let name = EditorDefaults.trimmed(item.title)
-        let title = name.isEmpty ? (category?.name ?? item.kind.displayName) : name
-        let shortTitle = EditorDefaults.shortened(title, limit: 10)
-        return hidesAmount ? shortTitle : shortTitle + " " + WonFormat.full(item.amount)
-    }
-
-    private func accessibilityText(for item: TransactionTemplate, category: LedgerCategory?) -> String {
-        let name = EditorDefaults.trimmed(item.title)
-        let title = name.isEmpty ? (category?.name ?? item.kind.displayName) : name
-        return hidesAmount ? title : title + ", " + WonFormat.full(item.amount)
+        .accessibilityLabel(item.title)
+        .accessibilityHint("두 번 탭하면 내용을 채워요")
     }
 }

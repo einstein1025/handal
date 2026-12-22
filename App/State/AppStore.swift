@@ -407,31 +407,25 @@ final class AppStore {
         return cardPerformance(for: method, in: month)
     }
 
-    /// 편집 화면 추천: 최근 자주 쓴 (내용, 금액, 카테고리, 결제수단) 조합.
+    /// 편집 화면 추천: 최근 자주 쓴 내용(이름)과 그때 고른 카테고리·결제수단. 금액은 담지 않는다.
     /// 보관하거나 지운 카테고리·결제수단은 비워서 돌려준다.
     func suggestions(kind: TransactionKind, matching query: String = "", limit: Int = 8) -> [TransactionTemplate] {
-        guard limit > 0 else { return [] }
-        let raw = SuggestionEngine.suggestions(
+        SuggestionEngine.suggestions(
             kind: kind,
             matching: query,
             transactions: data.transactions,
-            limit: limit * 2,
+            limit: limit,
             now: now
-        )
-        var seen = Set<String>()
-        var result: [TransactionTemplate] = []
-        for var template in raw {
+        ).map { item in
+            var template = item
             if let id = template.categoryID, category(id)?.isArchived ?? true {
                 template.categoryID = nil
             }
             if let id = template.paymentMethodID, paymentMethod(id)?.isArchived ?? true {
                 template.paymentMethodID = nil
             }
-            guard seen.insert(template.id).inserted else { continue }
-            result.append(template)
-            if result.count >= limit { break }
+            return template
         }
-        return result
     }
 
     /// 내역·일정 검색 (각각 최신순, 최대 200개)

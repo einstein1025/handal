@@ -487,10 +487,9 @@ Rules that make the pieces fit:
   Content fades out just above the bar.
   View-only sheets close with ✕ / "닫기" at the top right.
 - Amount step: while the keypad is up, the 지출·수입 and 고정 지출·수입 editors show only the amount
-  (plus recent-entry chips until the first digit) on one plain `Theme.card` page; every other card is
-  hidden, so the keypad never covers anything. "다음" (off at 0원) slides the keypad away and the cards
-  rise in (`EditorAmountStep`). Tapping the amount (pencil) goes back. After an amount is typed the
-  chips show names only and never overwrite it.
+  on one plain `Theme.card` page; every other card is hidden, so the keypad never covers anything.
+  "다음" (off at 0원) slides the keypad away and the cards rise in (`EditorAmountStep`). Tapping the
+  amount (pencil) goes back.
 - One-line text that shares a row or card with other text uses `.shrinksOnlyIfNeeded(_:)`, not
   `minimumScaleFactor` alone (SwiftUI draws it smaller even when there is room); amounts use `keepsSize`.
   Exception: the first text of a `List` row, because the row separator lines up with it.
@@ -628,7 +627,8 @@ Empty month → friendly empty state with add button.
   ("얼마를 썼나요?" / "얼마가 들어왔나요?", with the date in front when it is not today), big amount (`+` prefix for income, red), quick add chips
   (+1천 +5천 +1만 +5만), custom `AmountKeypad` (1–9, 00, 0, ⌫; long-press ⌫ clears) shown while
   amount field focused; max 999,999,999. Title `TextField` ("내용" placeholder e.g. "스타벅스") with
-  suggestion chips from `store.suggestions` (tap fills title, amount, category, payment).
+  suggestion chips from `store.suggestions` (names only, one per name;
+  tap fills title, latest category and payment, never the amount).
   Category grid (4 columns, `CategoryIcon` + name, names never truncated — 1 line,
   `minimumScaleFactor(0.8)`), "편집" link → category management. Payment chips (expense only,
   horizontal scroll, `PaymentMethodIcon` + name; "+ 카드 추가" chip opens `PaymentMethodEditorView`).
