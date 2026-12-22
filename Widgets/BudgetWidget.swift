@@ -253,7 +253,8 @@ private struct BudgetCircularView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(verbatim: centerValue)
-                    .font(.system(size: 14, weight: .bold))
+                    // "71.4만"처럼 긴 금액이 테두리에 닿지 않는 크기
+                    .font(.system(size: 12, weight: .bold))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)

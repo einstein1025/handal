@@ -362,7 +362,7 @@ Files:
     "예정" group.
   - `EventRow(occurrence: EventOccurrence, day: DayKey?)` — color bar, title, time range
     ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.
-  - `ProgressBar(progress:tint:marker:)` (marker = expected pace tick), `RingGauge`.
+  - `ProgressBar(progress:tint:)`, `RingGauge`.
   - `ChipButton` / selectable chip, `SegmentedPicker` (pill style, 2–3 items).
   - `HeaderAddButton(onSelect: (QuickAddKind) -> Void)` — 36 pt accent circle with a plus in the
     header, `Menu` with 지출 입력 / 수입 입력 / 일정 추가 (`menuOrder(.fixed)`), haptic. Shared by
@@ -677,7 +677,7 @@ Empty month → friendly empty state with add button.
   values ("12,345,678원", 15-character event titles) on the smallest widget size (small = 155×155 pt
   on 375 pt devices; medium 329×155; large 329×345). Placeholder uses sample values.
 - Kinds:
-  1. `BudgetWidget` — `.systemSmall`: "남은 예산" + month tag, `RingGauge` (percent used in center;
+  1. `BudgetWidget` — `.systemSmall`: "남은 예산" + gray month tag, `RingGauge` (percent used in center;
      accent → orange ≥ 85 % → danger over), remaining amount (bold), "하루 12,400원" or status.
      No budget → this month's spending + "예산을 정해 보세요". URL `handal://ledger`.
      Also `.accessoryCircular` (Gauge `.accessoryCircularCapacity`, center compact remaining) and
@@ -685,13 +685,14 @@ Empty month → friendly empty state with add button.
   2. `TodayWidget` — `.systemSmall`: weekday (accent) + big day number + holiday name; up to 3 of
      today's occurrences (color bar + title + time) or "오늘 일정이 없어요" + today's spending.
      URL `handal://day/<today>`.
-  3. `MonthSummaryWidget` — `.systemMedium`: left: "12월 지출", amount, progress bar, "남은 예산 …";
+  3. `MonthSummaryWidget` — `.systemMedium`: left: "12월 지출", amount, progress bar
+     (no pace tick), "남은 예산 …";
      right: today's remaining and upcoming occurrences within 7 days, 3 at most ("오늘 오후 2:00",
      "내일", "12.8 (화)", a multi-day all-day event that started earlier: "오늘 · 12.20까지");
      top-right `Link` "+" → `handal://add/expense`.
-  4. `CalendarWidget` — `.systemLarge`: header "12월" + spent / remaining; 7-column month grid
+  4. `CalendarWidget` — `.systemLarge`: header "2026년 12월" (same order as the app) + spent / remaining; 7-column month grid
      (today circle, Sunday/holiday red, Saturday blue, up to 3 color dots per day for events,
-     tiny compact expense under days when it fits — otherwise omit); bottom line: next event
+     compact expense (10 pt, primary; scheduled in secondary) under days when it fits — otherwise omit); bottom line: next event
      (`EventExpander.next`: today's events stay there all day, all-day ones included).
   5. `AgendaAccessoryWidget` — `.accessoryRectangular`: next event (time + title, same pick as above) and remaining budget.
 - `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in

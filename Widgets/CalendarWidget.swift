@@ -15,7 +15,7 @@ struct CalendarWidget: Widget {
     }
 }
 
-/// 12월 2026                  지출 652,300원
+/// 2026년 12월                지출 652,300원
 ///                       남은 예산 347,700원
 /// 일 월 화 수 목 금 토
 /// (날짜 격자: 오늘 원, 일정 색 점 최대 3개, 자리가 되면 하루 지출)
@@ -54,14 +54,15 @@ private struct CalendarWidgetView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
+                // 앱 머리글과 같은 순서: 작은 연도 + 큰 달
+                Text(verbatim: String(snapshot.month.year) + "년")
+                    .font(.system(size: 13, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(ink.secondary)
                 Text(verbatim: DateText.monthShort(snapshot.month))
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(ink.primary)
                     .widgetAccentable()
-                Text(verbatim: String(snapshot.month.year))
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(ink.tertiary)
             }
             .lineLimit(1)
             .fixedSize()
@@ -302,14 +303,15 @@ private struct WidgetCalendarDayCell: View {
     let ink: WidgetInk
 
     var body: some View {
-        VStack(spacing: 1.5) {
+        // 여백 1 + 숫자 20 + 점 4 + 금액 12 + 사이 1×2 = 39 (minRowHeightForAmounts)
+        VStack(spacing: 1) {
             dayNumber
             dots
             if let amountText {
                 Text(verbatim: amountText)
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.system(size: 10, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(amountIsPending ? ink.tertiary : ink.secondary)
+                    .foregroundStyle(amountIsPending ? ink.secondary : ink.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 1)
