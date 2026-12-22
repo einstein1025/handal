@@ -35,6 +35,8 @@ struct WidgetSnapshot {
     let upcoming: [EventOccurrence]
     /// 다음 일정 하나 (30일 안). 오늘 남은 시간 일정 → 오늘 하루 종일 일정 → 그 뒤 일정 순으로 고른다.
     let nextOccurrence: EventOccurrence?
+    /// 다음 일정 바로 뒤의 일정 (같은 순서, 30일 안)
+    let followingOccurrence: EventOccurrence?
     /// 이번 달 달력 격자 (그 달이 아닌 칸은 nil)
     let weeks: [[DayKey?]]
     let occurrencesByDay: [DayKey: [EventOccurrence]]
@@ -158,9 +160,10 @@ enum WidgetSnapshotBuilder {
             calendar: calendar
         )
         // 오늘 일정(하루 종일 포함)이 있으면 그날 내내 그것을 먼저 보여 준다.
-        let next = EventExpander.next(
+        let nextTwo = EventExpander.nextList(
             events: data.events,
             after: date,
+            limit: 2,
             withinDays: nextEventWithinDays,
             calendar: calendar
         )
@@ -178,7 +181,8 @@ enum WidgetSnapshotBuilder {
             todayHolidays: facts.todayHolidays,
             todayOccurrences: facts.occurrencesByDay[facts.today] ?? [],
             upcoming: upcoming,
-            nextOccurrence: next,
+            nextOccurrence: nextTwo.first,
+            followingOccurrence: nextTwo.dropFirst().first,
             weeks: facts.weeks,
             occurrencesByDay: facts.occurrencesByDay,
             holidaysByDay: facts.holidaysByDay,

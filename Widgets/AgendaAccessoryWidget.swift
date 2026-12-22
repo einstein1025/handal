@@ -1,7 +1,8 @@
 import SwiftUI
 import WidgetKit
 
-/// 잠금 화면 직사각형 위젯: 다음 일정(제목 + 때)과 남은 예산.
+/// 잠금 화면 직사각형 위젯: 다음 일정(제목 + 때)과 그다음 일정 한 줄.
+/// 남은 예산은 원형·한 줄 위젯이 보여 주므로 여기에는 쓰지 않는다 (나란히 두면 같은 금액이 두 번 보인다).
 struct AgendaAccessoryWidget: Widget {
     static let kind = "HandalAgendaAccessoryWidget"
 
@@ -9,15 +10,15 @@ struct AgendaAccessoryWidget: Widget {
         StaticConfiguration(kind: AgendaAccessoryWidget.kind, provider: WidgetTimelineProvider()) { entry in
             AgendaAccessoryView(snapshot: entry.snapshot)
         }
-        .configurationDisplayName("다음 일정과 예산")
-        .description("다음 일정과 남은 예산을 잠금 화면에서 바로 봐요")
+        .configurationDisplayName("다음 일정")
+        .description("다음 일정과 그다음 일정을 잠금 화면에서 바로 봐요")
         .supportedFamilies([.accessoryRectangular])
     }
 }
 
 /// | 팀 회의
 /// | 오늘 오후 2:00
-///   남은 예산 347,700원
+///   오후 8:00 스터디
 private struct AgendaAccessoryView: View {
     let snapshot: WidgetSnapshot
 
@@ -25,18 +26,19 @@ private struct AgendaAccessoryView: View {
 
     private var ink: WidgetInk { WidgetInk(renderingMode) }
 
-    /// 일정 막대(3) + 사이(6). 예산 줄도 이만큼 들여서 글자 시작을 맞춘다.
+    /// 일정 막대(3) + 사이(6). 그다음 일정 줄도 이만큼 들여서 글자 시작을 맞춘다.
     private static let textInset: CGFloat = 9
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let next = snapshot.nextOccurrence {
                 eventLines(next)
-                budgetLine
-                    .padding(.leading, AgendaAccessoryView.textInset)
+                if let following = snapshot.followingOccurrence {
+                    followingLine(following)
+                        .padding(.leading, AgendaAccessoryView.textInset)
+                }
             } else {
                 emptyLine
-                budgetLine
             }
         }
         .multilineTextAlignment(.leading)
@@ -96,13 +98,14 @@ private struct AgendaAccessoryView: View {
             .minimumScaleFactor(0.75)
     }
 
-    /// 사진 배경 위에서도 읽히게 보통의 보조 글자보다 진하게 쓴다.
-    private var budgetLine: some View {
-        Text(verbatim: WidgetBudgetCopy.longLine(snapshot))
+    /// "오후 8:00 스터디". 길면 제목 끝이 줄어든다. 사진 배경 위에서도 읽히게 보통의 보조 글자보다 진하게 쓴다.
+    private func followingLine(_ following: EventOccurrence) -> some View {
+        let when = WidgetEventText.shortWhen(following, now: snapshot.date, today: snapshot.today)
+        return Text(verbatim: when + " " + WidgetEventText.title(following))
             .font(.system(size: 13, weight: .medium))
             .monospacedDigit()
             .foregroundStyle(ink.primary.opacity(0.85))
             .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            .truncationMode(.tail)
     }
 }

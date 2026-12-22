@@ -697,7 +697,9 @@ Empty month → friendly empty state with add button.
      compact expense (10 pt, primary; scheduled in secondary) under days when it fits — otherwise omit); bottom line: next event
      (`EventExpander.next`: today's events stay there all day, all-day ones included).
   5. `AgendaAccessoryWidget` — `.accessoryRectangular`: color bar + next event title (17 pt) +
-     time (14 pt; same pick as above, today-only all-day → "오늘 하루 종일"), then the budget line (13 pt), no icons.
+     time (14 pt; same pick as above, today-only all-day → "오늘 하루 종일"), then the following event on one line
+     (13 pt, "오후 8:00 스터디" / "내일 오전 10:00 치과" / "12.30 (수) 제주 여행"; omitted when there is none), no icons.
+     No budget here: the circular and inline widgets show it, and side by side the same amount appeared twice.
 - `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in
   Korean ("남은 예산", "이번 달 예산과 남은 금액을 보여줘요", …).
 
