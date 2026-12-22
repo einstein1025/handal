@@ -252,7 +252,7 @@ final class EventExpanderTests: XCTestCase {
         XCTAssertEqual(severalDays.map { EventExpander.lastDay(of: $0) }, TestDates.day(2026, 12, 27))
     }
 
-    /// 잠금 화면 일정 위젯은 다음 일정 아래에 그다음 일정을 한 줄 더 보여 준다.
+    /// 잠금 화면 일정 위젯은 다음 일정 아래에 그다음 일정도 보여 준다.
     func testNextListKeepsNextFirstAndNeverRepeatsAnEvent() {
         let now = TestDates.date(2026, 12, 10, 15)
         let trip = TestFactory.event("제주 여행", start: TestDates.date(2026, 12, 9, 0), end: TestDates.date(2026, 12, 12, 0), allDay: true)
