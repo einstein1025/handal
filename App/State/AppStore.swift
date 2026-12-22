@@ -109,6 +109,9 @@ final class AppStore {
         }
         data.settings.hasCompletedOnboarding = !showsOnboarding
         data.settings.appLockEnabled = false
+        // 시뮬레이터의 밝은·어두운 모드를 그대로 찍는다. 긴 제목 사진만 앱 설정을 "밝게"로 두고 어두운 모드에서
+        // 찍어서, 앱에서 고른 화면 모드가 아이폰 설정보다 먼저인지도 함께 확인한다.
+        data.settings.appearance = longTitles ? .light : .system
         return AppStore(previewData: data, now: now)
     }
     #endif

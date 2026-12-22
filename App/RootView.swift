@@ -30,6 +30,7 @@ struct RootView: View {
                 onboardingBackdrop
             }
             .shellSecurityCurtain()
+            .shellAppearance(store.settings.appearance)
             .fullScreenCover(isPresented: $isOnboardingPresented) {
                 OnboardingView()
                     .shellSecurityCurtain()

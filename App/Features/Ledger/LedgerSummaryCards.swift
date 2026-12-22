@@ -46,7 +46,7 @@ struct LedgerHeroCard: View {
             let shares = methodShares
             if !shares.isEmpty {
                 methodBreakdown(shares)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 8)
             }
             if let line = comparisonLine {
                 line
@@ -66,6 +66,7 @@ struct LedgerHeroCard: View {
     // MARK: By payment method
 
     /// 큰 금액 바로 아래 결제수단별 금액 ("아빠카드 412,000원", "내카드 230,000원").
+    /// 카드 안에 상자를 또 깔지 않고 줄만 놓는다 (사용자 요청 2026-12-23: 깔끔한 화면).
     /// 큰 순으로 4곳까지 보여 주고, 더 많으면 3곳 + "그 외 N곳".
     private var methodShares: [LedgerHeroMethodShare] {
         let totals = (isFuture ? ledger.paymentMethodTotals(includePending: true) : ledger.expenseByPaymentMethod)
@@ -112,9 +113,6 @@ struct LedgerHeroCard: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     @ViewBuilder
@@ -484,7 +482,7 @@ struct LedgerBudgetCard: View {
     @ViewBuilder
     private var statusCallout: some View {
         let message = statusMessage
-        NoticeCallout(message.text, systemImage: message.symbol, tone: message.tone)
+        NoticeCallout(message.text, systemImage: message.symbol, tone: message.tone, isBoxed: false)
     }
 
     // 문장은 먼저 String 으로 만들어 두고 튜플에 넣는다 (긴 + 연결과 암시적 멤버를 한 식에 섞지 않게).

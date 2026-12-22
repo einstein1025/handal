@@ -156,6 +156,15 @@ struct ManageScreen: View {
 
     private var displaySection: some View {
         Section {
+            Picker(selection: appearanceBinding) {
+                ForEach(AppAppearance.allCases) { appearance in
+                    Text(appearance.displayName).tag(appearance)
+                }
+            } label: {
+                ManageRowLabel("화면 모드", symbol: "sun.max.fill", palette: .yellow)
+            }
+            .pickerStyle(.menu)
+
             Picker(selection: weekStartBinding) {
                 Text("일요일").tag(false)
                 Text("월요일").tag(true)
@@ -173,8 +182,17 @@ struct ManageScreen: View {
         } header: {
             Text("화면")
         } footer: {
-            Text("달력 칸 아래에 그날 쓴 돈과 들어온 돈을 작게 보여 줘요.")
+            Text("달력 칸 아래에 그날 쓴 돈과 들어온 돈을 작게 보여 줘요. 위젯은 아이폰의 화면 모드를 따라가요.")
         }
+    }
+
+    private var appearanceBinding: Binding<AppAppearance> {
+        Binding(
+            get: { store.settings.appearance },
+            set: { newValue in
+                store.updateSettings { $0.appearance = newValue }
+            }
+        )
     }
 
     private var weekStartBinding: Binding<Bool> {

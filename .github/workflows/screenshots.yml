@@ -191,8 +191,9 @@ jobs:
             capture "$MODE" NO "$SCENES"
           done
 
-          # 긴 제목으로 바꾼 예시 데이터 (라이트 모드만): 글자가 잘리거나 겹치지 않는지 본다
-          xcrun simctl ui "$UDID" appearance light
+          # 긴 제목으로 바꾼 예시 데이터: 글자가 잘리거나 겹치지 않는지 본다.
+          # 이때만 앱 설정이 "밝게"라서, 아이폰은 어두운 모드로 두고 찍어 앱 설정이 먼저인지도 함께 본다
+          xcrun simctl ui "$UDID" appearance dark
           capture long YES "calendar day ledger:9 recurring:1 payments:1"
           xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
           find "$RAW" -name '*.png' | sort
@@ -253,9 +254,9 @@ jobs:
           long_cells = [f'<img src="long/{name}" width="300">' for scene, _ in titles for name in pages("long", scene)]
           if long_cells:
               lines += [
-                  "## 긴 제목 확인 (라이트 모드)",
+                  "## 긴 제목 확인 (앱 화면 모드: 밝게)",
                   "",
-                  "일정·내역·고정 지출·결제수단 이름을 일부러 길게 바꾼 예시 데이터예요.",
+                  "일정·내역·고정 지출·결제수단 이름을 일부러 길게 바꾼 예시 데이터예요. 아이폰은 어두운 모드인데 앱 설정이 밝게라서 밝게 보여야 해요.",
                   "",
                   "| | |",
                   "|:---:|:---:|",

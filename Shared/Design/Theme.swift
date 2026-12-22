@@ -49,6 +49,8 @@ enum Theme {
 
     /// 화면 바탕 (grouped canvas)
     static let background: Color = .dynamic(light: "#F2F4F6", dark: "#000000")
+    /// 달력 화면 바탕. 아이폰 기본 캘린더처럼 카드 없이 화면 끝까지 펼친다 (밝게: 흰색, 어둡게: 검정)
+    static let calendarBackground: Color = .dynamic(light: "#FFFFFF", dark: "#000000")
     /// 카드 바탕
     static let card: Color = .dynamic(light: "#FFFFFF", dark: "#1C1C1E")
     /// 카드 안의 한 단계 올라온 면 (칩, 세그먼트 배경, 타일, 입력칸)

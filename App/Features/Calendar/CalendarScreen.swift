@@ -7,6 +7,7 @@ import SwiftUI
 ///   추가 버튼은 떠 있는 + 대신 머리글에 둔다. 높이를 꽉 채운 달력에서 떠 있는 버튼은
 ///   마지막 주의 금·토 칸(날짜·일정·금액)을 가리기 때문이다 (Apple 캘린더와 같은 자리).
 /// - 요일 줄(설정의 한 주 시작 요일 반영) 아래, 남은 높이를 꽉 채우는 월 격자.
+///   아이폰 기본 캘린더처럼 카드로 감싸지 않고 화면 양 끝까지 편다 (사용자 요청 2026-12-23).
 /// - 좌우로 넘기면 달이 바뀐다 (`router.month` 와 양방향으로 맞춘다).
 /// - 날짜를 누르면 하루 상세, 길게 누르면 그 날에 바로 추가.
 struct CalendarScreen: View {
@@ -25,11 +26,11 @@ struct CalendarScreen: View {
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             CalMonthPager(initialMonth: router.month, currentMonth: store.currentMonth)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                // 카드 아래 여백은 넘기는 영역 바깥에 둔다. 넘기는 영역이 탭 바 쪽 안전 영역에 닿지 않아
+                // 달력 아래 여백은 넘기는 영역 바깥에 둔다. 넘기는 영역이 탭 바 쪽 안전 영역에 닿지 않아
                 // 스크롤 뷰가 위아래 여백을 따로 붙이지 않는다 (달 페이지 높이 = 보이는 높이).
-                .padding(.bottom, CalGridStyle.pageInset)
+                .padding(.bottom, CalGridStyle.bottomInset)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(Theme.calendarBackground.ignoresSafeArea())
         .sheet(isPresented: $showsMonthPicker) {
             MonthPickerSheet(month: monthSelection, currentMonth: store.currentMonth)
                 .shellSecurityCurtain()
@@ -64,10 +65,10 @@ struct CalendarScreen: View {
             }
             .layoutPriority(1)
             Spacer(minLength: 8)
-            JumpToTodayButton("오늘", isActive: isAwayFromToday, inactiveBackground: Theme.card) {
+            JumpToTodayButton("오늘", isActive: isAwayFromToday) {
                 router.goToToday(now: store.now)
             }
-            GlyphCircleButton("magnifyingglass", label: "검색", style: .raised) {
+            GlyphCircleButton("magnifyingglass", label: "검색") {
                 router.present(.search)
             }
             HeaderAddButton { kind in
@@ -137,7 +138,6 @@ struct CalendarScreen: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .padding(.horizontal, CalGridStyle.pageInset)
         .padding(.top, 6)
         .padding(.bottom, 6)
         .accessibilityHidden(true)

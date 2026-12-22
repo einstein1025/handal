@@ -6,6 +6,8 @@ struct AppSettings: Hashable, Sendable {
     var defaultMonthlyBudget: Won = 0
     /// 특정 달만 다른 예산. 키는 MonthKey.description ("2026-12")
     var budgetOverrides: [String: Won] = [:]
+    /// 화면 모드. 기본은 밝게 (사용자 요청 2026-12-23)
+    var appearance: AppAppearance = .light
     var weekStartsOnMonday: Bool = false
     var showAmountsInCalendar: Bool = true
     var showHolidays: Bool = true
@@ -58,7 +60,7 @@ extension AppSettings: Codable {
         case defaultMonthlyBudget, budgetOverrides, weekStartsOnMonday, showAmountsInCalendar
         case showHolidays, appLockEnabled, hideAmountsInWidgets, budgetAlertsEnabled
         case recurringRemindersEnabled, defaultEventAlert, hasCompletedOnboarding, budgetAlertMarks
-        case notificationsEnabled, eventAlertsEnabled
+        case notificationsEnabled, eventAlertsEnabled, appearance
     }
 
     init(from decoder: Decoder) throws {
@@ -66,6 +68,7 @@ extension AppSettings: Codable {
         let defaults = AppSettings()
         defaultMonthlyBudget = c.value(.defaultMonthlyBudget, default: defaults.defaultMonthlyBudget)
         budgetOverrides = c.value(.budgetOverrides, default: defaults.budgetOverrides)
+        appearance = c.value(.appearance, default: defaults.appearance)
         weekStartsOnMonday = c.value(.weekStartsOnMonday, default: defaults.weekStartsOnMonday)
         showAmountsInCalendar = c.value(.showAmountsInCalendar, default: defaults.showAmountsInCalendar)
         showHolidays = c.value(.showHolidays, default: defaults.showHolidays)

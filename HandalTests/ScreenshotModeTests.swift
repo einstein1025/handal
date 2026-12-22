@@ -16,6 +16,9 @@ final class ScreenshotModeTests: XCTestCase {
         XCTAssertTrue(store.settings.hasCompletedOnboarding)
         XCTAssertFalse(store.data.transactions.isEmpty)
         XCTAssertFalse(store.sharesDataWithWidgets)
+        // 밝은·어두운 사진을 둘 다 찍으려면 시뮬레이터 설정을 따라야 한다. 긴 제목 사진은 앱 설정(밝게)이 먼저다
+        XCTAssertEqual(store.settings.appearance, .system)
+        XCTAssertEqual(AppStore.screenshot(now: now, showsOnboarding: false, longTitles: true).settings.appearance, .light)
     }
 
     func testOnboardingSceneShowsFirstRunGuide() {

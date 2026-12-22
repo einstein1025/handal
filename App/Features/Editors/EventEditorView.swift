@@ -2,7 +2,8 @@ import SwiftUI
 
 /// 일정 추가·수정 화면.
 ///
-/// - 제목(바로 입력), 장소, 하루 종일, 시작/종료(끝은 길이를 지키며 따라 움직인다), 반복 + 반복 종료일, 알림, 색, 메모.
+/// - 제목(바로 입력), 장소, 색(새 일정은 돌아가며 다른 색으로 시작), 하루 종일, 시작/종료(끝은 길이를 지키며 따라
+///   움직인다), 반복 + 반복 종료일, 알림, 메모.
 /// - 반복 일정의 한 회차를 고치거나 지우면 "이 일정만 / 이후 모든 일정 / 모든 일정"을 묻는다.
 struct EventEditorView: View {
     @Environment(AppStore.self) private var store
@@ -152,7 +153,6 @@ struct EventEditorView: View {
                 titleCard
                 timeCard
                 repeatCard
-                colorCard
                 noteCard
                 if isEditMode {
                     deleteCard
@@ -250,6 +250,11 @@ struct EventEditorView: View {
                 }
                 .padding(.vertical, 8)
                 .frame(minHeight: 52)
+                InsetHairline(leadingInset: leadingGlyphWidth + 12)
+                // 색은 제목 바로 아래에 둔다. 예전에는 맨 아래 카드라 키보드에 가려 있는 줄 몰랐다 (사용자 의견 2026-12-23)
+                ColorSwatchPicker(selection: $draft.color, layout: .strip(inset: Theme.cardPadding))
+                    .padding(.horizontal, -Theme.cardPadding)
+                    .padding(.vertical, 6)
             }
             .padding(.horizontal, Theme.cardPadding)
             .padding(.vertical, 4)
@@ -582,47 +587,7 @@ struct EventEditorView: View {
         return "알림 시간이 이미 지났어요"
     }
 
-    // MARK: - Color & note
-
-    private var colorCard: some View {
-        Card(spacing: 14) {
-            HStack(spacing: 12) {
-                Text("색상")
-                    .font(Theme.cardTitleFont)
-                    .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                Spacer(minLength: 8)
-                colorPreviewChip
-            }
-            ColorSwatchPicker(selection: $draft.color)
-        }
-    }
-
-    /// 캘린더 칸에 보일 모습 미리보기
-    private var colorPreviewChip: some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                .fill(draft.color.color)
-                .frame(width: 3, height: 14)
-            Text(previewTitle)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(draft.color.onSoft)
-                .lineLimit(1)
-                .truncationMode(.tail)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(draft.color.softFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .frame(maxWidth: 170, alignment: .trailing)
-        .animation(Theme.quick, value: draft.color)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("미리보기, " + draft.color.displayName)
-    }
-
-    private var previewTitle: String {
-        let title = EditorDefaults.trimmed(draft.title)
-        return title.isEmpty ? "새 일정" : title
-    }
+    // MARK: - Note
 
     private var noteCard: some View {
         Card(spacing: 8) {
@@ -722,6 +687,7 @@ struct EventEditorView: View {
         switch mode {
         case .create(let date):
             var new = EditorEventDraft()
+            new.color = EventColorRotation.next(after: store.data.events)
             let times = defaultTimes(for: date)
             new.start = times.start
             new.end = times.end

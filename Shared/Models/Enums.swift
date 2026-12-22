@@ -25,6 +25,21 @@ enum PaletteColor: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// 앱 화면 모드 (설정 > 화면). 위젯은 늘 아이폰 설정을 따른다.
+enum AppAppearance: String, Codable, CaseIterable, Identifiable, Sendable {
+    case light, dark, system
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .light: return "밝게"
+        case .dark: return "어둡게"
+        case .system: return "아이폰 설정대로"
+        }
+    }
+}
+
 /// 지출 / 수입
 enum TransactionKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case expense

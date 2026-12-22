@@ -63,7 +63,9 @@ for the files you own. Then read the actual code of everything you depend on bef
 
 ## 1. Feature summary
 
-- **Calendar tab** — full-height month grid; event titles visible inside day cells (chips,
+- **Calendar tab** — full-height, edge-to-edge month grid on `Theme.calendarBackground` (no card,
+  like the iPhone calendar); event titles visible inside day cells (chips; a long one-day title takes
+  up to two lines and pushes the chips below it down when the cell has room, then ends in "…";
   multi-day bars), Korean public holidays, daily expense/income amounts; swipe to change
   month; tap a day → day sheet (events + transactions + quick add).
 - **Ledger tab (가계부)** — one long page for the displayed month: total spending hero,
@@ -401,7 +403,9 @@ Files:
 
 ## 8. Screens (owners: WF2 agents)
 
-General: every screen sits on `Theme.background`; cards use `Card`. Navigation titles use
+General: every screen sits on `Theme.background` (the calendar tab: `Theme.calendarBackground`);
+cards use `Card`, and do not nest another filled box inside a card just for text (user request
+2026-12-23: clean UI). Navigation titles use
 inline or custom large headers as specified. Sheets: `.presentationDragIndicator(.visible)`,
 rounded corners default. All lists support swipe actions where items are editable.
 
@@ -616,9 +620,10 @@ Empty month → friendly empty state with add button.
   Edit mode: delete (confirmation), "복사해서 새로 기록", for installment "남은 할부 한 번에 갚기",
   for materialized recurring a note "고정 지출로 자동 기록됐어요" + "고정 지출 보기" (고정 수입으로 / 고정 수입 보기 for income).
   Saving: haptic success, dismiss, toast "저장했어요".
-- `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), color swatches,
+- `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), 장소, one-row color
+  strip (a new event starts with the least recently used color, `EventColorRotation`),
   하루 종일 toggle, start/end `DatePicker`s (end auto-adjusts to keep duration; end ≥ start),
-  반복 (menu) + 반복 종료 (optional date), 알림 (options per all-day), 장소, 메모. Edit of a repeating
+  반복 (menu) + 반복 종료 (optional date), 알림 (options per all-day), 메모. Edit of a repeating
   occurrence: confirmation "이 일정만 / 이후 모든 일정 / 모든 일정" on save and delete.
 - `RecurringRuleEditorView(mode: RecurringEditorMode)` — kind (create only), title, amount,
   category, payment (expense), day of month picker (1–31, footnote "31일은 짧은 달엔 말일로"),
@@ -643,7 +648,8 @@ Empty month → friendly empty state with add button.
   Naming (user decision 2026-12-05): the feature is "고정 지출·수입" (`RecurringRule.groupName`); one item is
   "고정 지출" / "고정 수입" (`TransactionKind.fixedName`). Never "반복 내역" — "반복" is for calendar events.
 - 카테고리: → `CategoriesView` (segmented 지출/수입, reorder, add).
-- 화면: 한 주 시작 (일요일/월요일), 달력에 금액 표시, 공휴일 표시.
+- 화면: 화면 모드 (밝게 / 어둡게 / 아이폰 설정대로; default 밝게, user request 2026-12-23; applied to the
+  app windows by `ShellAppearance`, widgets always follow the iPhone), 한 주 시작 (일요일/월요일), 달력에 금액 표시, 공휴일 표시.
 - 알림: 알림 받기 (master `notificationsEnabled`; off hides the rows below and stops every
   notification without changing them) → 일정 알림 (`eventAlertsEnabled`; when on, the 새 일정 기본
   알림 picker), 고정 지출·수입 알림 (day before, 8 pm), 예산 알림. Use `settings.sendsEventAlerts`,

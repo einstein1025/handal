@@ -119,6 +119,11 @@ final class ShellSecurityWindow {
         apply(isLocked: isLocked, store: store)
     }
 
+    /// 앱에서 고른 화면 모드 (ShellAppearance 가 부른다)
+    func updateInterfaceStyle(_ style: UIUserInterfaceStyle) {
+        window?.overrideUserInterfaceStyle = style
+    }
+
     // MARK: State
 
     private func apply(isLocked: Bool, store: AppStore) {
@@ -222,6 +227,7 @@ final class ShellSecurityWindow {
         let newWindow = UIWindow(windowScene: scene)
         newWindow.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.alert.rawValue + 1)
         newWindow.backgroundColor = .clear
+        newWindow.overrideUserInterfaceStyle = ShellAppearance.shared.style
         newWindow.rootViewController = hosting
         newWindow.isHidden = true
         window = newWindow
