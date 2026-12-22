@@ -28,6 +28,8 @@ enum ScreenshotMode {
         case expenseEdit
         /// 새 일정을 쓰다가 창을 아래로 밀었을 때의 확인 창
         case leave
+        /// 새 고정 지출 창 (금액만 적는 단계)
+        case recurringAdd
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
@@ -36,7 +38,7 @@ enum ScreenshotMode {
                 return .calendar
             case .ledger, .search, .expense, .expenseEdit:
                 return .ledger
-            case .manage, .budget, .payments, .recurring, .categories:
+            case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
             }
         }
@@ -53,6 +55,8 @@ enum ScreenshotMode {
                 return .transaction(.create(kind: .expense, date: store.now))
             case .event, .leave:
                 return .event(.create(date: store.now))
+            case .recurringAdd:
+                return .recurring(.create(kind: .expense))
             case .expenseEdit:
                 let latest = store.data.transactions
                     .filter { $0.kind == .expense && !$0.isInstallment && $0.recurringRuleID == nil }

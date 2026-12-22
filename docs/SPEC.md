@@ -486,6 +486,11 @@ Rules that make the pieces fit:
   sits right above the keyboard and hides while a field with a keyboard "완료" button is focused.
   Content fades out just above the bar.
   View-only sheets close with ✕ / "닫기" at the top right.
+- Amount step: while the keypad is up, the 지출·수입 and 고정 지출·수입 editors show only the amount
+  (plus recent-entry chips until the first digit) on one plain `Theme.card` page; every other card is
+  hidden, so the keypad never covers anything. "다음" (off at 0원) slides the keypad away and the cards
+  rise in (`EditorAmountStep`). Tapping the amount (pencil) goes back. After an amount is typed the
+  chips show names only and never overwrite it.
 - One-line text that shares a row or card with other text uses `.shrinksOnlyIfNeeded(_:)`, not
   `minimumScaleFactor` alone (SwiftUI draws it smaller even when there is room); amounts use `keepsSize`.
   Exception: the first text of a `List` row, because the row separator lines up with it.

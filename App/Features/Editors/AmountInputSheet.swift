@@ -70,7 +70,6 @@ struct AmountInputSheet: View {
                 quickAmounts: quickAmounts,
                 confirmTitle: confirmTitle,
                 isConfirmEnabled: canConfirm,
-                showsBackground: false,
                 onExceed: handleExceed,
                 onConfirm: confirm
             )

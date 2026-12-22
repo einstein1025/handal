@@ -102,6 +102,12 @@ enum EditorDefaults {
         return String(clean.prefix(limit - 1)) + "…"
     }
 
+    /// 이름이 같은 추천은 앞의 것(더 자주 쓴 것) 하나만 남긴다. 금액 없이 이름만 보여 줄 때 쓴다.
+    static func uniqueTitles(_ templates: [TransactionTemplate]) -> [TransactionTemplate] {
+        var seen = Set<String>()
+        return templates.filter { seen.insert(trimmed($0.title)).inserted }
+    }
+
     /// 가장 최근에 직접 기록한 지출의 결제수단 (보관하지 않은 것만). 매일 기록할 때 한 번 덜 누르게.
     @MainActor
     static func recentPaymentMethodID(in store: AppStore) -> UUID? {
@@ -217,6 +223,12 @@ struct EditorAmountHeader: View {
                 .layoutPriority(1)
             if isActive {
                 EditorBlinkingCaret(height: amountSize * 0.9)
+            } else {
+                // 눌러서 금액을 고칠 수 있다는 표시
+                Image(systemName: "pencil")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.textTertiary)
+                    .padding(.leading, 5)
             }
             Spacer(minLength: 0)
         }
@@ -281,16 +293,35 @@ struct EditorBlinkingCaret: View {
     }
 }
 
+// MARK: - EditorAmountStep
+
+/// 금액만 적는 단계의 모양 (지출·수입 창과 고정 지출·수입 창이 함께 쓴다).
+/// 숫자판이 떠 있는 동안에는 다른 카드를 숨겨서, 숫자판이 내용을 가리는 느낌이 없게 한다.
+enum EditorAmountStep {
+    /// 금액 위 여백. 숫자판 위 남는 자리의 가운데쯤에 오게 한다 (작은 아이폰에서도 추천 칩까지 다 보이는 크기)
+    static let topPadding: CGFloat = 32
+
+    /// 숫자판이 내려가면 나머지 카드가 살짝 올라오며 나타난다
+    static var fieldsTransition: AnyTransition {
+        AnyTransition.offset(y: 28).combined(with: .opacity)
+    }
+
+    /// 금액 단계는 숫자판까지 한 장의 흰 화면, 그다음은 카드가 놓이는 회색 바탕
+    static func background(isActive: Bool) -> Color {
+        isActive ? Theme.card : Theme.background
+    }
+}
+
 // MARK: - EditorKeypadPanel
 
 /// 화면 아래에서 올라오는 금액 입력판: 빠른 입력 칩 + AmountKeypad + 확인 버튼.
+/// 바탕은 화면과 같은 색이라 떠 있는 판처럼 보이지 않는다 (`Theme.card` 바탕 위에 둔다).
 struct EditorKeypadPanel: View {
     @Binding private var amount: Won
     private let maxAmount: Won
     private let quickAmounts: [Won]
     private let confirmTitle: String
     private let isConfirmEnabled: Bool
-    private let showsBackground: Bool
     private let onExceed: () -> Void
     private let onConfirm: () -> Void
 
@@ -303,7 +334,6 @@ struct EditorKeypadPanel: View {
         quickAmounts: [Won] = EditorDefaults.expenseQuickAmounts,
         confirmTitle: String = "확인",
         isConfirmEnabled: Bool = true,
-        showsBackground: Bool = true,
         onExceed: @escaping () -> Void = {},
         onConfirm: @escaping () -> Void
     ) {
@@ -312,7 +342,6 @@ struct EditorKeypadPanel: View {
         self.quickAmounts = quickAmounts
         self.confirmTitle = confirmTitle
         self.isConfirmEnabled = isConfirmEnabled
-        self.showsBackground = showsBackground
         self.onExceed = onExceed
         self.onConfirm = onConfirm
     }
@@ -331,22 +360,13 @@ struct EditorKeypadPanel: View {
             .padding(.top, 4)
         }
         .padding(.horizontal, Theme.screenPadding)
-        .padding(.top, showsBackground ? 12 : 0)
         .padding(.bottom, 8)
         .background {
-            if showsBackground {
-                panelShape
-                    .fill(Theme.card)
-                    .shadow(color: Theme.floatingShadow, radius: 14, x: 0, y: -2)
-                    .ignoresSafeArea(edges: .bottom)
-            }
+            Theme.card
+                .ignoresSafeArea(edges: .bottom)
         }
         .sensoryFeedback(.warning, trigger: warningCount)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: chipTapCount)
-    }
-
-    private var panelShape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: Theme.cardRadius, topTrailingRadius: Theme.cardRadius, style: .continuous)
     }
 
     private var quickRow: some View {

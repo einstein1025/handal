@@ -25,6 +25,18 @@ final class EditorTextTests: XCTestCase {
         XCTAssertEqual(EditorDefaults.addedEventMessage(day: other, today: today), "12월 30일에 일정을 추가했어요")
     }
 
+    func testNameOnlySuggestionsKeepTheFirstOfEachTitle() {
+        func template(_ title: String, _ amount: Won) -> TransactionTemplate {
+            TransactionTemplate(
+                kind: .expense, title: title, amount: amount, categoryID: nil, paymentMethodID: nil,
+                useCount: 1, lastUsed: Date(timeIntervalSince1970: 0)
+            )
+        }
+        let items = [template("스타벅스", 4_500), template("김밥천국", 8_000), template("스타벅스", 6_100)]
+        XCTAssertEqual(EditorDefaults.uniqueTitles(items).map(\.amount), [4_500, 8_000])
+        XCTAssertTrue(EditorDefaults.uniqueTitles([]).isEmpty)
+    }
+
     func testNoNewlineNeedsNoFix() {
         XCTAssertNil(EditorDefaults.singleLine(old: "치과", new: "치과 예약"))
     }
