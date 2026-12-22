@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 가계부 탭.
-/// 위쪽 고정 줄(‹ 2026년 12월 ›, 이번 달, 검색) 아래로 한 달의 카드가 이어진다.
+/// 위쪽 고정 줄(2026년 12월 ‹ ›, 이번 달, 검색, +) 아래로 한 달의 카드가 이어진다.
 /// 달은 캘린더 탭과 함께 쓰는 `router.month` 이고, 화살표·달 고르기·좌우로 밀기로 바꾼다.
 struct LedgerScreen: View {
     @Environment(AppStore.self) private var store
@@ -21,16 +21,12 @@ struct LedgerScreen: View {
             ScrollView {
                 monthPages
                     .padding(.horizontal, Theme.screenPadding)
-                    .padding(.top, 4)
-                    // + 버튼에 마지막 줄이 가리지 않게
-                    .padding(.bottom, 96)
+                    .padding(.top, 8)
+                    .padding(.bottom, 32)
             }
             .background(Theme.background)
             .safeAreaInset(edge: .top, spacing: 0) {
                 topBar
-            }
-            .overlay(alignment: .bottomTrailing) {
-                addButton
             }
             .simultaneousGesture(monthSwipeGesture)
             .toolbar(.hidden, for: .navigationBar)
@@ -82,49 +78,79 @@ struct LedgerScreen: View {
 
     // MARK: - Top bar
 
+    /// 자리가 모자라면 "이번 달" → "오늘" → 화살표 아이콘 순서로 짧아진다.
     private var topBar: some View {
         let isCurrent = router.month == store.currentMonth
         return ViewThatFits(in: .horizontal) {
-            topBarContent(isCurrent: isCurrent, compactJump: false)
-            topBarContent(isCurrent: isCurrent, compactJump: true)
+            topBarContent(isCurrent: isCurrent, jump: .full)
+            topBarContent(isCurrent: isCurrent, jump: .short)
+            topBarContent(isCurrent: isCurrent, jump: .icon)
         }
-        .padding(.leading, 4)
+        .padding(.leading, 20)
         .padding(.trailing, 12)
-        .padding(.vertical, 2)
+        .padding(.top, 4)
         .frame(maxWidth: .infinity)
-        .background(Theme.background.ignoresSafeArea(edges: .top))
+        .background {
+            topBarBackground
+        }
         .animation(Theme.quick, value: isCurrent)
     }
 
-    private func topBarContent(isCurrent: Bool, compactJump: Bool) -> some View {
-        HStack(spacing: 4) {
-            MonthSwitcher(month: monthBinding, bounds: monthBounds, onTitleTap: { showsMonthPicker = true })
+    /// 카드가 머리글 밑에서 뚝 잘리지 않고 옅어지며 사라지게, 바탕 아래쪽을 투명하게 푼다.
+    private var topBarBackground: some View {
+        VStack(spacing: 0) {
+            Theme.background
+            LinearGradient(
+                colors: [Theme.background, Theme.background.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 14)
+        }
+        .padding(.bottom, -10)
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+    }
+
+    private func topBarContent(isCurrent: Bool, jump: LedgerJumpStyle) -> some View {
+        HStack(spacing: 0) {
+            MonthTitleButton(month: router.month) {
+                showsMonthPicker = true
+            }
+            .layoutPriority(1)
+            MonthStepButtons(month: monthBinding, bounds: monthBounds)
+                .padding(.leading, 2)
             Spacer(minLength: 0)
             if !isCurrent {
-                if compactJump {
-                    GlyphCircleButton("arrow.uturn.backward", label: "이번 달로", style: .raised) {
-                        goToCurrentMonth()
-                    }
+                jumpButton(jump)
                     .transition(.opacity)
-                } else {
-                    JumpToTodayButton("이번 달") {
-                        goToCurrentMonth()
-                    }
-                    .transition(.opacity)
-                }
             }
             GlyphCircleButton("magnifyingglass", label: "검색", style: .raised) {
                 router.present(.search)
             }
+            HeaderAddButton { kind in
+                router.quickAdd(kind, now: Date())
+            }
         }
     }
 
-    private var addButton: some View {
-        FloatingAddButton { kind in
-            router.quickAdd(kind, now: Date())
+    @ViewBuilder
+    private func jumpButton(_ style: LedgerJumpStyle) -> some View {
+        switch style {
+        case .full:
+            JumpToTodayButton("이번 달") {
+                goToCurrentMonth()
+            }
+            .padding(.trailing, 4)
+        case .short:
+            JumpToTodayButton("오늘") {
+                goToCurrentMonth()
+            }
+        case .icon:
+            GlyphCircleButton("arrow.uturn.backward", label: "이번 달로", style: .raised) {
+                goToCurrentMonth()
+            }
         }
-        .padding(.trailing, 20)
-        .padding(.bottom, 16)
     }
 
     // MARK: - Month navigation
@@ -150,7 +176,7 @@ struct LedgerScreen: View {
     }
 
     /// 가로로 민 경우만 달을 바꾼다. 세로 스크롤은 그대로 두고(simultaneous), 손을 뗐을 때만 판단한다.
-    /// 햅틱은 MonthSwitcher 가 달이 바뀔 때마다 알아서 준다.
+    /// 햅틱은 MonthStepButtons 가 달이 바뀔 때마다 알아서 준다.
     private var monthSwipeGesture: some Gesture {
         DragGesture(minimumDistance: 24)
             .onEnded { value in
@@ -231,6 +257,13 @@ struct LedgerScreen: View {
         Haptics.success()
         store.showToast("예산을 " + WonFormat.full(amount) + "으로 정했어요", systemImage: "checkmark.circle.fill")
     }
+}
+
+/// 이번 달로 돌아가는 버튼의 길이
+private enum LedgerJumpStyle {
+    case full
+    case short
+    case icon
 }
 
 // MARK: - Navigation value

@@ -8,7 +8,7 @@ import SwiftUI
 ///   (머리글에 두면 작은 화면의 중간 높이 시트에서 목록 자리가 줄어든다).
 /// - 일정(EventRow) → 일정 편집, 내역(TransactionRow) → 내역 편집 / 아직 기록 전인 반복 항목은 반복 설정.
 /// - 밀어서 삭제(되돌리기 토스트), 반복 일정은 범위를 묻고, 할부는 전체 삭제를 한 번 더 확인한다.
-/// - 아래 고정 버튼: 일정 추가 / 수입 추가 / 지출 추가 (이 날짜 + 지금 시각).
+/// - 아래 고정 버튼: 일정 추가 / 수입 입력 / 지출 입력 (이 날짜 + 지금 시각).
 struct DayDetailSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
@@ -234,7 +234,7 @@ struct DayDetailSheet: View {
             EmptyStateView(
                 symbol: "wonsign.circle",
                 title: isFuture ? "예정된 내역이 없어요" : "기록한 내역이 없어요",
-                message: isFuture ? "미리 적어 두면 예정으로 보여요" : "‘지출 추가’로 바로 기록할 수 있어요",
+                message: isFuture ? "미리 적어 두면 예정으로 보여요" : "‘지출 입력’으로 바로 기록할 수 있어요",
                 isCompact: true
             )
             .listRowInsets(EdgeInsets())
@@ -337,8 +337,8 @@ struct DayDetailSheet: View {
     private var actionBar: some View {
         HStack(spacing: 8) {
             actionButton(.event, title: "일정 추가", isProminent: false)
-            actionButton(.income, title: "수입 추가", isProminent: false)
-            actionButton(.expense, title: "지출 추가", isProminent: true)
+            actionButton(.income, title: "수입 입력", isProminent: false)
+            actionButton(.expense, title: "지출 입력", isProminent: true)
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
@@ -498,7 +498,7 @@ private struct CalDaySheetHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             titleRow
-            if relativeTag != nil || !holidays.isEmpty || showsYear {
+            if !holidays.isEmpty || showsYear {
                 tagRow
             }
             summaryRow
@@ -521,6 +521,11 @@ private struct CalDaySheetHeader: View {
                 .minimumScaleFactor(0.7)
                 .contentTransition(.numericText(countsDown: countsDown))
                 .accessibilityAddTraits(.isHeader)
+                .layoutPriority(1)
+            if let tag = relativeTag {
+                TagLabel(tag.text, palette: tag.palette)
+                    .padding(.leading, 4)
+            }
             Spacer(minLength: 4)
             HStack(spacing: -4) {
                 GlyphCircleButton("chevron.left", label: "전날", style: .raised, diameter: 32) {
@@ -538,9 +543,6 @@ private struct CalDaySheetHeader: View {
 
     private var tagRow: some View {
         HStack(spacing: 6) {
-            if let tag = relativeTag {
-                TagLabel(tag.text, palette: tag.palette)
-            }
             if showsYear {
                 // ‹ › 로 해를 넘겼을 때 어느 해인지 헷갈리지 않게
                 TagLabel(DateText.yearTitle(day.year))
@@ -630,21 +632,26 @@ private struct CalDaySheetHeader: View {
                 return list
             }
         }
-        list.append(CalSummaryFigure(
-            id: "expense",
-            label: "지출",
-            amount: WonFormat.full(total.expense),
-            value: total.expense,
-            color: Theme.textPrimary
-        ))
+        // 0원인 쪽은 적지 않는다. 둘 다 없을 때만 "지출 0원"
         let hasIncome = total.income > 0
-        list.append(CalSummaryFigure(
-            id: "income",
-            label: "수입",
-            amount: hasIncome ? WonFormat.signed(total.income, kind: .income) : WonFormat.full(0),
-            value: total.income,
-            color: hasIncome ? Theme.income : Theme.textPrimary
-        ))
+        if total.expense > 0 || !hasIncome {
+            list.append(CalSummaryFigure(
+                id: "expense",
+                label: "지출",
+                amount: WonFormat.full(total.expense),
+                value: total.expense,
+                color: Theme.textPrimary
+            ))
+        }
+        if hasIncome {
+            list.append(CalSummaryFigure(
+                id: "income",
+                label: "수입",
+                amount: WonFormat.signed(total.income, kind: .income),
+                value: total.income,
+                color: Theme.income
+            ))
+        }
         return list
     }
 

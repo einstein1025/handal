@@ -3,14 +3,17 @@ import Charts
 
 // MARK: - Category
 
-/// 5. 카테고리: 도넛 + 가장 많이 쓴 카테고리, 아래에 상위 5개 (더 보기로 전체). 누르면 카테고리 상세.
+/// 5. 카테고리: 도넛 + 가장 많이 쓴 카테고리, 아래에 상위 3개 (더 보기로 전체). 누르면 카테고리 상세.
 struct LedgerCategoryCard: View {
     private let ledger: MonthLedger
 
     @Environment(AppStore.self) private var store
     @State private var showsAll = false
 
-    private let visibleLimit = 5
+    /// 처음에 보여 줄 줄 수. 나머지는 "더 보기"로 펼친다 (가계부가 너무 길어지지 않게)
+    private let visibleLimit = 3
+    /// 도넛에 따로 그리는 조각 수. 나머지는 "그 외" 한 조각
+    private let sliceLimit = 5
 
     init(ledger: MonthLedger) {
         self.ledger = ledger
@@ -29,7 +32,7 @@ struct LedgerCategoryCard: View {
                 overview(totals: totals, grandTotal: grandTotal)
                     .padding(.bottom, 10)
                 rows(totals)
-                if totals.count > visibleLimit {
+                if totals.count > rowLimit(of: totals.count) {
                     moreButton(hiddenCount: totals.count - visibleLimit)
                 }
             }
@@ -100,7 +103,7 @@ struct LedgerCategoryCard: View {
         var othersAmount: Won = 0
         var othersShare: Double = 0
         for (index, total) in totals.enumerated() {
-            if index < visibleLimit {
+            if index < sliceLimit {
                 let category = store.category(total.categoryID)
                 slices.append(LedgerCategorySlice(
                     id: total.id,
@@ -128,8 +131,13 @@ struct LedgerCategoryCard: View {
 
     // MARK: Rows
 
+    /// 딱 하나만 숨기느라 버튼을 두지는 않는다
+    private func rowLimit(of count: Int) -> Int {
+        count <= visibleLimit + 1 ? count : visibleLimit
+    }
+
     private func rows(_ totals: [MonthLedger.CategoryTotal]) -> some View {
-        let visible = showsAll ? totals : Array(totals.prefix(visibleLimit))
+        let visible = showsAll ? totals : Array(totals.prefix(rowLimit(of: totals.count)))
         return VStack(spacing: 0) {
             ForEach(visible) { total in
                 row(total)
@@ -154,17 +162,11 @@ struct LedgerCategoryCard: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                             .truncationMode(.tail)
-                        Text(WonFormat.percent(total.share))
-                            .font(.footnote.weight(.medium))
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.textTertiary)
-                            .lineLimit(1)
-                            .fixedSize()
                         Spacer(minLength: 8)
                         AmountText(total.amount, size: 17, weight: .semibold, keepsSize: true)
                             .layoutPriority(1)
                     }
-                    ProgressBar(progress: total.share, tint: palette.color, height: 4)
+                    LedgerShareBar(share: total.share, tint: palette.color)
                 }
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
@@ -209,6 +211,34 @@ private struct LedgerCategorySlice: Identifiable {
     let amount: Won
     let share: Double
     let color: Color
+}
+
+// MARK: - Share bar
+
+/// 지출 비율 막대 + 오른쪽 끝의 퍼센트. 카테고리와 결제수단 줄이 같은 모양으로 쓴다.
+/// 퍼센트 칸의 폭이 늘 같아서 막대 길이를 줄끼리 비교할 수 있다.
+private struct LedgerShareBar: View {
+    let share: Double
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressBar(progress: share, tint: tint, height: 4)
+            Text(verbatim: "100%")
+                .fixedSize()
+                .hidden()
+                .overlay(alignment: .trailing) {
+                    Text(WonFormat.percent(share))
+                        .fixedSize()
+                }
+        }
+        .font(.footnote.weight(.medium))
+        .monospacedDigit()
+        .foregroundStyle(Theme.textSecondary)
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("지출의 " + WonFormat.percent(share))
+    }
 }
 
 // MARK: - Payment methods
@@ -316,17 +346,7 @@ struct LedgerPaymentCard: View {
                 }
                 // 이번 달에 안 쓴 카드(실적 확인용으로만 보이는 줄)는 0% 막대를 그리지 않는다
                 if row.amount > 0 {
-                    HStack(spacing: 8) {
-                        ProgressBar(progress: row.share, tint: palette.color, height: 4)
-                        Text(WonFormat.percent(row.share))
-                            .font(.caption.weight(.medium))
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.textTertiary)
-                            .lineLimit(1)
-                            .fixedSize()
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("지출의 " + WonFormat.percent(row.share))
+                    LedgerShareBar(share: row.share, tint: palette.color)
                 }
                 if let performance = row.performance {
                     LedgerPerformanceBox(performance: performance, phase: ledger.phase)
@@ -375,8 +395,8 @@ struct LedgerPerformanceBox: View {
                     .font(.footnote.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
+                    .layoutPriority(1)
                 Spacer(minLength: 6)
                 if performance.isAchieved {
                     TagLabel("달성", palette: .green, systemImage: "checkmark")
@@ -384,7 +404,7 @@ struct LedgerPerformanceBox: View {
                     Text(WonFormat.percent(performance.progress))
                         .font(.footnote.weight(.bold))
                         .monospacedDigit()
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                         .fixedSize()
                 }

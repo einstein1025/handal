@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// 설정 화면의 "데이터" 구역: 백업 내보내기 / 불러오기, 예시 데이터 넣기, 모든 데이터 지우기.
+/// 설정 화면의 "데이터" 구역: 백업 내보내기 / 불러오기, 모든 데이터 지우기.
 /// 데이터를 바꾸는 동작은 잃을 데이터가 있을 때만 한 번 더 묻고, 바꾼 뒤에는 store 가 "되돌리기" 토스트를 띄운다.
 ///
 /// - 내보내기: 백업 파일을 만들어 공유 시트로 (파일 앱 저장, AirDrop 등). 마지막으로 내보낸 날을 줄에 보여 준다.
@@ -24,7 +24,6 @@ struct ManageDataSection: View {
     @State private var pendingImport: ManageBackupFile? = nil
     @State private var showsImportConfirm = false
     @State private var importAlert: ManageDataAlert? = nil
-    @State private var showsSampleConfirm = false
     @State private var showsEraseConfirm = false
     @State private var showsEraseFinal = false
 
@@ -32,7 +31,6 @@ struct ManageDataSection: View {
         Section {
             exportRow
             importRow
-            sampleRow
             eraseRow
         } header: {
             Text("데이터")
@@ -119,31 +117,6 @@ struct ManageDataSection: View {
         }
     }
 
-    private var sampleRow: some View {
-        Button {
-            if hasDataToLose {
-                Haptics.warning()
-                showsSampleConfirm = true
-            } else {
-                // 잃을 데이터가 없으면 묻지 않고 바로 넣는다 (되돌리기 토스트는 그대로)
-                loadSample()
-            }
-        } label: {
-            ManageRowLabel("예시 데이터 넣기", symbol: "sparkles", palette: .yellow)
-        }
-        .confirmationDialog("예시 데이터를 넣을까요?", isPresented: $showsSampleConfirm, titleVisibility: .visible) {
-            Button("예시 데이터 넣기", role: .destructive) {
-                loadSample()
-            }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text("지금 데이터가 예시 데이터로 바뀌어요. 화면·알림·보안 설정은 그대로이고, 넣은 뒤 잠깐 동안은 되돌릴 수 있어요.")
-        }
-        .shellClosesLocalSheets {
-            showsSampleConfirm = false
-        }
-    }
-
     private var eraseRow: some View {
         Button {
             Haptics.warning()
@@ -221,13 +194,6 @@ struct ManageDataSection: View {
         lastBackupAt = Date().timeIntervalSince1970
         Haptics.success()
         store.showToast("백업 파일을 내보냈어요", systemImage: "checkmark.circle.fill")
-    }
-
-    // MARK: - Sample & erase
-
-    private func loadSample() {
-        store.loadSampleData()
-        Haptics.success()
     }
 
     // MARK: - Import

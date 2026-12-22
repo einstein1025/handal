@@ -42,7 +42,8 @@ struct LedgerHistoryCard: View {
     var body: some View {
         let entries = filteredEntries
         Card(spacing: 8) {
-            CardHeader(title: "내역", trailingText: String(entries.count) + "건")
+            // 건수는 아래 칩("전체 16")에 있으므로 머리글에는 적지 않는다
+            CardHeader(title: "내역")
             filterChips
             if entries.isEmpty {
                 EmptyStateView(
@@ -170,7 +171,7 @@ struct LedgerEntryList: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
-                TagLabel(String(section.entries.count) + "건", palette: .blue)
+                TagLabel(String(section.entries.count) + "건")
                 Spacer(minLength: 8)
             }
             .padding(.top, 8)
@@ -190,7 +191,9 @@ struct LedgerEntryList: View {
                 category: store.category(entry.categoryID),
                 paymentMethod: store.paymentMethod(entry.paymentMethodID),
                 showsDate: showsDate,
-                showsCategoryName: showsCategoryName
+                showsCategoryName: showsCategoryName,
+                // "예정" 묶음 아래에 모여 있으므로 줄마다 다시 붙이지 않는다
+                showsPendingBadge: false
             )
         }
         .buttonStyle(RowPressButtonStyle())

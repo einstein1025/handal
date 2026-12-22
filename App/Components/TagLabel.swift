@@ -70,7 +70,7 @@ struct TagLabel: View {
 // MARK: - PendingBadge
 
 /// "예정" 태그. 오늘 이후 날짜의 내역(아직 지출 합계에 들어가지 않은 금액)에 붙인다.
-/// 옅은 파랑 바탕 + 진한 파랑 글자 (작은 글자도 4.5:1 이상).
+/// 회색 태그. 파란색은 누르는 것과 오늘 표시에 남겨 둔다.
 struct PendingBadge: View {
     private let title: String
 
@@ -79,6 +79,6 @@ struct PendingBadge: View {
     }
 
     var body: some View {
-        TagLabel(title, palette: .blue)
+        TagLabel(title)
     }
 }

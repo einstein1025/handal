@@ -411,7 +411,7 @@ private struct ManageRecurringOverview: View {
             value: WonFormat.full(income.amount),
             caption: caption(for: income, emptyText: "고정 수입이 없어요", doneText: "이번 달은 다 들어왔어요"),
             symbol: "arrow.down.left",
-            tint: Theme.accent,
+            tint: Theme.income,
             valueColor: income.amount > 0 ? Theme.income : Theme.textPrimary
         )
     }

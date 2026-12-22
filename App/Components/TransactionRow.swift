@@ -3,7 +3,7 @@ import SwiftUI
 /// 가계부 한 줄: 카테고리 아이콘, 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
 ///
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
-/// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(강조색). 예정이면 옅은 색 + "예정" 태그.
+/// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(빨간색). 예정이면 옅은 색 + "예정" 태그.
 /// - 제목은 두 줄까지 보인다. 더 길면 끝이 "…"로 줄어들고, 금액("-12,345,678원")은 늘 끝까지 보인다.
 /// - 설명은 " · " 자리에서 줄을 바꿔 두 줄까지 보인다. 넘치면 가운데가 줄어들고 끝의 "할부 1/3 · 고정"은 남는다.
 /// - VoiceOver: "카페, 스타벅스, 4,500원 지출, 국민카드, 할부 1/3회차" 처럼 한 번에 읽는다.
@@ -21,6 +21,7 @@ struct TransactionRow: View {
     private let paymentMethod: PaymentMethod?
     private let showsDate: Bool
     private let showsCategoryName: Bool
+    private let showsPendingBadge: Bool
     /// 할부 구매 건 전체를 보여 줄 때의 개월 수 ("3개월 할부"). 회차 줄이면 nil.
     private let purchaseInstallmentMonths: Int?
 
@@ -30,6 +31,7 @@ struct TransactionRow: View {
     ///   - paymentMethod: 결제수단 (이름을 설명에 넣는다). nil 이면 빼고 보여 준다
     ///   - showsDate: 설명 앞에 날짜("12.8")를 붙일지 (검색 결과처럼 여러 날이 섞인 목록)
     ///   - showsCategoryName: 설명에 카테고리 이름을 넣을지 (아이콘은 항상 보인다)
+    ///   - showsPendingBadge: 예정이면 "예정" 태그를 붙일지 ("예정" 묶음 안에서는 false)
     ///   - purchaseInstallmentMonths: 검색 결과처럼 할부 구매 금액 전체를 보여 줄 때 개월 수.
     ///     금액이 가계부의 한 달 몫보다 커 보여도 헷갈리지 않게 "3개월 할부"를 붙인다
     init(
@@ -38,6 +40,7 @@ struct TransactionRow: View {
         paymentMethod: PaymentMethod?,
         showsDate: Bool = false,
         showsCategoryName: Bool = true,
+        showsPendingBadge: Bool = true,
         purchaseInstallmentMonths: Int? = nil
     ) {
         self.entry = entry
@@ -45,6 +48,7 @@ struct TransactionRow: View {
         self.paymentMethod = paymentMethod
         self.showsDate = showsDate
         self.showsCategoryName = showsCategoryName
+        self.showsPendingBadge = showsPendingBadge
         self.purchaseInstallmentMonths = purchaseInstallmentMonths
     }
 
@@ -61,7 +65,7 @@ struct TransactionRow: View {
                         .lineLimit(2)
                         .truncationMode(.tail)
                         .fixedSize(horizontal: false, vertical: true)
-                    if entry.isPending {
+                    if entry.isPending && showsPendingBadge {
                         PendingBadge()
                     }
                 }

@@ -1,9 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 토스트를 + 버튼(58pt, 아래 여백 16–20pt) 위로 띄우는 여백. 탭 화면 안쪽(탭 바 위)에서 잰다.
-private let shellToastPaddingAboveAddButton: CGFloat = Theme.floatingButtonSize + 30
-/// + 버튼이 없는 탭(관리)의 토스트 여백
+/// 토스트 아래 여백. 탭 화면 안쪽(탭 바 위)에서 잰다.
 private let shellToastPaddingPlain: CGFloat = 12
 /// 앱이 활성화된 뒤 Face ID 창을 띄우기까지 기다리는 시간 (실행 직후 바로 부르면 실패할 수 있다)
 private let shellAutoUnlockDelay: UInt64 = 400_000_000
@@ -66,14 +64,13 @@ struct RootView: View {
 
     private func tabView(selection: Binding<AppTab>) -> some View {
         TabView(selection: selection) {
-            // 캘린더는 + 버튼이 머리글에 있어서 떠 있는 버튼 위로 띄울 필요가 없다.
             CalendarScreen()
                 .toastOverlay(bottomPadding: shellToastPaddingPlain)
                 .tabItem { tabLabel(.calendar) }
                 .tag(AppTab.calendar)
 
             LedgerScreen()
-                .toastOverlay(bottomPadding: shellToastPaddingAboveAddButton)
+                .toastOverlay(bottomPadding: shellToastPaddingPlain)
                 .tabItem { tabLabel(.ledger) }
                 .tag(AppTab.ledger)
 

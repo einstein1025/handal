@@ -189,17 +189,29 @@ struct EventEditorView: View {
     /// 제목 앞 색 점과 장소 아이콘이 같은 폭의 칸에 놓여 글자 시작이 맞는다
     private let leadingGlyphWidth: CGFloat = 20
 
+    /// 입력칸 첫 줄과 높이가 같은 칸. 가운데에 색 점·아이콘을 놓으면 첫 줄 글자와 가운데가 맞는다.
+    /// (여러 줄 입력칸은 글자 밑선을 위쪽으로 알려 줘서 `.firstTextBaseline` 으로 맞추면 아이콘이 떠 보인다)
+    private func firstLineSlot<Glyph: View>(font: Font, @ViewBuilder glyph: () -> Glyph) -> some View {
+        Text(verbatim: "가")
+            .font(font)
+            .lineLimit(1)
+            .hidden()
+            .frame(width: leadingGlyphWidth)
+            .overlay { glyph() }
+            .accessibilityHidden(true)
+    }
+
     private var titleCard: some View {
         Card(padding: 0, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 // 제목이 여러 줄이 되어도 색 점·장소 아이콘은 첫 줄 옆에 둔다
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Circle()
-                        .fill(draft.color.color)
-                        .frame(width: 12, height: 12)
-                        .frame(width: leadingGlyphWidth)
-                        .animation(Theme.quick, value: draft.color)
-                        .accessibilityHidden(true)
+                HStack(alignment: .top, spacing: 12) {
+                    firstLineSlot(font: .title3.weight(.bold)) {
+                        Circle()
+                            .fill(draft.color.color)
+                            .frame(width: 12, height: 12)
+                            .animation(Theme.quick, value: draft.color)
+                    }
                     // 길게 쓰면 옆으로 밀리지 않고 아래로 늘어나 전체가 보인다 (줄바꿈은 넣지 않는다)
                     TextField("일정 제목", text: $draft.title, axis: .vertical)
                         .font(.title3.weight(.bold))
@@ -217,12 +229,12 @@ struct EventEditorView: View {
                 .padding(.vertical, 8)
                 .frame(minHeight: 60)
                 InsetHairline(leadingInset: leadingGlyphWidth + 12)
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: "mappin.and.ellipse")
-                        .font(.body)
-                        .foregroundStyle(Theme.textSecondary)
-                        .frame(width: leadingGlyphWidth)
-                        .accessibilityHidden(true)
+                HStack(alignment: .top, spacing: 12) {
+                    firstLineSlot(font: .body) {
+                        Image(systemName: "mappin.and.ellipse")
+                            .font(.body)
+                            .foregroundStyle(Theme.textSecondary)
+                    }
                     TextField("장소", text: $draft.location, axis: .vertical)
                         .font(.body)
                         .foregroundStyle(Theme.textPrimary)
