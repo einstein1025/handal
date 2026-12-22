@@ -21,6 +21,8 @@ struct WidgetInk {
     var hairline: Color { isFullColor ? Theme.separator : Color.primary.opacity(0.18) }
     var accent: Color { isFullColor ? Theme.accent : Color.primary }
     var softFill: Color { isFullColor ? Theme.accentSoft : Color.primary.opacity(0.14) }
+    /// 눌러도 되는 것처럼 보이지 않는 회색 바탕 (달 표시 등)
+    var neutralFill: Color { isFullColor ? Theme.elevated : Color.primary.opacity(0.14) }
 
     /// 전체 색 모드에서만 그 색, 나머지 모드에서는 기본 글자색
     func tinted(_ base: Color) -> Color {
@@ -52,6 +54,8 @@ struct WidgetEventLine: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+        // 누를 수 있는 줄(Link) 안에서는 글자가 가운데로 맞춰져서, 끝이 "…"로 줄어든 긴 제목이 오른쪽으로 밀린다
+        .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, 9)
         .overlay(alignment: .leading) {
@@ -66,7 +70,7 @@ struct WidgetEventLine: View {
 
 // MARK: - Month tag
 
-/// 작은 달 표시 캡슐 ("12월")
+/// 작은 달 표시 캡슐 ("12월"). 버튼이 아니므로 파란색을 쓰지 않는다.
 struct WidgetMonthTag: View {
     let text: String
     let ink: WidgetInk
@@ -74,12 +78,12 @@ struct WidgetMonthTag: View {
     var body: some View {
         Text(verbatim: text)
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(ink.accent)
+            .foregroundStyle(ink.secondary)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(ink.softFill, in: Capsule())
+            .background(ink.neutralFill, in: Capsule())
             .widgetAccentable()
     }
 }

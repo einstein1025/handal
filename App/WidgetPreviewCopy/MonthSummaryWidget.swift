@@ -18,7 +18,7 @@ struct MonthSummaryWidget: Widget {
 /// 12월 지출              | 다가오는 일정    (+ 지출)
 /// 652,300원              | | 팀 회의
 ///                        | | 오늘 오후 2:00
-/// [=========|----]       | | 엄마 생신
+/// [=========-----]       | | 엄마 생신
 /// 남은 예산 347,700원     | | 내일
 struct MonthSummaryWidgetView: View {
     let snapshot: WidgetSnapshot
@@ -103,13 +103,11 @@ struct MonthSummaryWidgetView: View {
                 ProgressBar(
                     progress: status.progress,
                     tint: ink.tinted(WidgetBudgetCopy.tint(for: status)),
-                    marker: ink.isFullColor ? status.expectedPace : nil,
                     height: 6,
-                    trackColor: ink.track,
-                    surface: Theme.widgetBackground
+                    trackColor: ink.track
                 )
                 .widgetAccentable()
-                .padding(.vertical, 5)
+                .padding(.vertical, 2)
                 .accessibilityLabel("예산 사용률")
                 remainingLine
             }
