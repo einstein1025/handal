@@ -234,6 +234,24 @@ final class EventExpanderTests: XCTestCase {
         XCTAssertNil(EventExpander.next(events: [ended, farAway], after: now))
     }
 
+    /// 잠금 화면 위젯은 첫날과 마지막 날이 모두 오늘인 하루 종일 일정만 "오늘 하루 종일"로 적는다.
+    func testAllDayEventCoversOnlyItsOwnDays() {
+        let now = TestDates.date(2026, 12, 25, 9)
+        let today = TestDates.day(2026, 12, 25)
+        let birthday = TestFactory.event("엄마 생신", start: TestDates.date(2026, 12, 25, 0), end: TestDates.date(2026, 12, 25, 0), allDay: true)
+        let trip = TestFactory.event("제주 여행", start: TestDates.date(2026, 12, 25, 0), end: TestDates.date(2026, 12, 27, 0), allDay: true)
+
+        let oneDay = EventExpander.next(events: [birthday], after: now)
+        XCTAssertNotNil(oneDay)
+        XCTAssertEqual(oneDay.map { EventExpander.firstDay(of: $0) }, today)
+        XCTAssertEqual(oneDay.map { EventExpander.lastDay(of: $0) }, today)
+
+        let severalDays = EventExpander.next(events: [trip], after: now)
+        XCTAssertNotNil(severalDays)
+        XCTAssertEqual(severalDays.map { EventExpander.firstDay(of: $0) }, today)
+        XCTAssertEqual(severalDays.map { EventExpander.lastDay(of: $0) }, TestDates.day(2026, 12, 27))
+    }
+
     func testOccurrenceLookupByStart() {
         let event = TestFactory.event("스터디", start: TestDates.date(2026, 12, 1, 20), end: TestDates.date(2026, 12, 1, 22), repeatRule: .weekly)
         let found = EventExpander.occurrence(of: event, startingAt: TestDates.date(2026, 12, 15, 20))
