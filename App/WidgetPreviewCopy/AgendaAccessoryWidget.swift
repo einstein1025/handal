@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// 잠금 화면 직사각형 위젯: 다음 일정(때 + 제목)과 남은 예산.
+/// 잠금 화면 직사각형 위젯: 다음 일정(제목 + 때)과 남은 예산.
 struct AgendaAccessoryWidget: Widget {
     static let kind = "HandalAgendaAccessoryWidget"
 
@@ -15,9 +15,9 @@ struct AgendaAccessoryWidget: Widget {
     }
 }
 
-/// [달력] 오늘 오후 2:00
-/// 팀 회의
-/// [원] 남은 예산 347,700원
+/// | 팀 회의
+/// | 오늘 오후 2:00
+///   남은 예산 347,700원
 struct AgendaAccessoryView: View {
     let snapshot: WidgetSnapshot
 
@@ -25,16 +25,22 @@ struct AgendaAccessoryView: View {
 
     private var ink: WidgetInk { WidgetInk(renderingMode) }
 
+    /// 일정 막대(3) + 사이(6). 예산 줄도 이만큼 들여서 글자 시작을 맞춘다.
+    private static let textInset: CGFloat = 9
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 4) {
             if let next = snapshot.nextOccurrence {
                 eventLines(next)
+                budgetLine
+                    .padding(.leading, AgendaAccessoryView.textInset)
             } else {
-                emptyLines
+                emptyLine
+                budgetLine
             }
-            budgetLine
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.large)
         // 잠금 화면 위젯은 투명 바탕 (불투명한 면은 비비드 모드에서 글자를 덮는다)
         .containerBackground(for: .widget) {
@@ -50,57 +56,53 @@ struct AgendaAccessoryView: View {
 
     private func eventLines(_ next: EventOccurrence) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 4) {
-                Image(systemName: snapshot.isInProgress(next) ? "clock.fill" : "calendar")
-                    .font(.system(size: 11, weight: .semibold))
-                Text(verbatim: WidgetEventText.upcomingDetail(next, now: snapshot.date, today: snapshot.today))
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
-            .foregroundStyle(ink.primary)
-            .widgetAccentable()
             Text(verbatim: WidgetEventText.title(next))
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(ink.primary)
+                .font(.system(size: 17, weight: .semibold))
                 .lineLimit(1)
                 .truncationMode(.tail)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var emptyLines: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 4) {
-                Image(systemName: "calendar")
-                    .font(.system(size: 11, weight: .semibold))
-                Text("다가오는 일정")
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(ink.primary)
-            .widgetAccentable()
-            Text("한 달 안에 일정이 없어요")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(ink.primary)
+            Text(verbatim: whenText(next))
+                .font(.system(size: 14, weight: .medium))
+                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
+        .foregroundStyle(ink.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, AgendaAccessoryView.textInset)
+        .overlay(alignment: .leading) {
+            Capsule()
+                .fill(ink.primary)
+                .frame(width: 3)
+                .widgetAccentable()
+        }
         .accessibilityElement(children: .combine)
     }
 
-    private var budgetLine: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "wonsign.circle")
-                .font(.system(size: 11, weight: .semibold))
-            Text(verbatim: WidgetBudgetCopy.longLine(snapshot))
-                .font(.system(size: 12, weight: .medium))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+    /// "오늘 오후 2:00", "지금 · 오후 3:00까지", "내일". 오늘 하루짜리 종일 일정은 "오늘" 대신 "오늘 하루 종일"
+    private func whenText(_ next: EventOccurrence) -> String {
+        let isOnlyToday = EventExpander.firstDay(of: next) == snapshot.today
+            && EventExpander.lastDay(of: next) == snapshot.today
+        if next.isAllDay && isOnlyToday {
+            return "오늘 하루 종일"
         }
-        .foregroundStyle(ink.secondary)
-        .accessibilityElement(children: .combine)
+        return WidgetEventText.upcomingDetail(next, now: snapshot.date, today: snapshot.today)
+    }
+
+    private var emptyLine: some View {
+        Text("다가오는 일정이 없어요")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(ink.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+    }
+
+    /// 사진 배경 위에서도 읽히게 보통의 보조 글자보다 진하게 쓴다.
+    private var budgetLine: some View {
+        Text(verbatim: WidgetBudgetCopy.longLine(snapshot))
+            .font(.system(size: 13, weight: .medium))
+            .monospacedDigit()
+            .foregroundStyle(ink.primary.opacity(0.85))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 }

@@ -63,7 +63,7 @@ struct WidgetPreviewGallery: View {
         )
     }
 
-    private var isLock: Bool { page == "lock" || page == "tint" }
+    private var isLock: Bool { page.hasPrefix("lock") || page == "tint" }
 
     private func home<V: View>(_ width: CGFloat, _ height: CGFloat, _ view: V) -> some View {
         view
@@ -152,6 +152,16 @@ struct WidgetPreviewGallery: View {
                 tinted(338, 158, MonthSummaryWidgetView(snapshot: Self.make()))
                 tinted(338, 354, CalendarWidgetView(snapshot: Self.make()))
             }
+        case "lock2":
+            VStack(spacing: 34) {
+                lockRow(Self.make(shownAt: Self.day(2026, 12, 16, 10, 20)))
+                lockRow(Self.make(budget: 15_000_000, long: true, extra: 1_234_567))
+                lockRow(Self.make(budget: 293_908))
+                lockRow(Self.make(shownAt: Self.day(2026, 12, 29, 9, 0), budget: 0))
+                lockRow(Self.make(budget: 200_000, hides: true))
+            }
+            .environment(\.widgetRenderingMode, .vibrant)
+            .environment(\.colorScheme, .dark)
         default:
             VStack(spacing: 34) {
                 lockRow(Self.make())
@@ -171,7 +181,7 @@ struct WidgetPreviewGallery: View {
                 .font(.system(size: 17, weight: .semibold))
                 .frame(width: 250)
             HStack(spacing: 16) {
-                BudgetCircularView(snapshot: snapshot)
+                BudgetCircularView(snapshot: snapshot, ink: WidgetInk(.vibrant))
                     .frame(width: 72, height: 72)
                 AgendaAccessoryView(snapshot: snapshot)
                     .frame(width: 160, height: 72)
