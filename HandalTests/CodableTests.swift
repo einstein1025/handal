@@ -244,6 +244,7 @@ final class CodableTests: XCTestCase {
         XCTAssertTrue(decoded.settings.weekStartsOnMonday)
         // 예전 파일에는 없는 값: 밝은 화면으로 시작한다
         XCTAssertEqual(decoded.settings.appearance, .light)
+        XCTAssertFalse(decoded.settings.hasSpreadEventColors)
         XCTAssertTrue(decoded.settings.showHolidays)
         XCTAssertTrue(decoded.settings.showAmountsInCalendar)
         XCTAssertTrue(decoded.settings.budgetAlertsEnabled)

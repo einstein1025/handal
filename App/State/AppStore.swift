@@ -144,11 +144,23 @@ final class AppStore {
             version &+= 1
             shouldPersist = true
         }
+        // 제대로 읽은 파일만 고친다 (못 읽었을 때는 data 가 임시로 만든 빈 데이터다)
+        var recoloredEvents: Set<UUID> = []
+        if case .loaded = status, !data.settings.hasSpreadEventColors {
+            recoloredEvents = EventColorRotation.spreadBlue(in: &data.events)
+            data.settings.hasSpreadEventColors = true
+            version &+= 1
+            shouldPersist = true
+        }
         if shouldPersist {
             persist()
         }
         if let launchMessage {
             showToast(launchMessage, systemImage: "exclamationmark.triangle.fill")
+        } else if !recoloredEvents.isEmpty {
+            showToast("파란 일정에 색을 나눠 드렸어요", systemImage: "paintpalette.fill", undo: { [weak self, recoloredEvents] in
+                self?.restoreBlue(recoloredEvents)
+            })
         }
         if sideEffectsEnabled {
             WidgetRefresher.shared.reload()
@@ -1087,6 +1099,7 @@ final class AppStore {
         let previous = data
         var sample = SampleData.make(now: now, calendar: calendar)
         let current = data.settings
+        sample.settings.appearance = current.appearance
         sample.settings.weekStartsOnMonday = current.weekStartsOnMonday
         sample.settings.showAmountsInCalendar = current.showAmountsInCalendar
         sample.settings.showHolidays = current.showHolidays
@@ -1283,6 +1296,16 @@ final class AppStore {
         copy.transactions[index].installment?.paidOffMonth = month
         copy.transactions[index].updatedAt = Date()
         commit(copy)
+    }
+
+    /// 처음 켤 때 나눠 준 일정 색을 다시 파란색으로 되돌린다.
+    private func restoreBlue(_ ids: Set<UUID>) {
+        var copy = data
+        for index in copy.events.indices where ids.contains(copy.events[index].id) {
+            copy.events[index].color = .blue
+        }
+        commit(copy)
+        showToast("일정 색을 되돌렸어요", systemImage: "arrow.uturn.backward")
     }
 
     private func restoreEvent(_ original: CalendarEvent) {

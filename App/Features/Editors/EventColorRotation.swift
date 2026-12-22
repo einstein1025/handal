@@ -19,4 +19,37 @@ enum EventColorRotation {
             (lastUsed[lhs] ?? .distantPast) < (lastUsed[rhs] ?? .distantPast)
         } ?? .blue
     }
+
+    /// 예전 버전에서는 새 일정이 늘 파란색으로 시작했다. 그렇게 쌓인 파란 일정에 색을 골고루 나눠 준다.
+    /// - 제목이 같은 일정은 같은 색으로 둔다. 먼저 만든 제목부터 색을 받는다.
+    /// - 파란색이 아닌 일정은 직접 고른 색이라 건드리지 않는다.
+    /// - Returns: 색이 바뀐 일정의 id
+    static func spreadBlue(in events: inout [CalendarEvent]) -> Set<UUID> {
+        var useCount: [PaletteColor: Int] = [:]
+        for event in events where event.color != .blue {
+            useCount[event.color, default: 0] += 1
+        }
+        let blueIndices = events.indices
+            .filter { events[$0].color == .blue }
+            .sorted { events[$0].createdAt < events[$1].createdAt }
+        var colorByTitle: [String: PaletteColor] = [:]
+        var changed: Set<UUID> = []
+        for index in blueIndices {
+            let title = events[index].title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let color: PaletteColor
+            if let known = colorByTitle[title] {
+                color = known
+            } else {
+                // 지금까지 가장 적게 쓴 색. 같으면 order 순서 (처음은 파랑).
+                color = order.min { (useCount[$0] ?? 0) < (useCount[$1] ?? 0) } ?? .blue
+                colorByTitle[title] = color
+                useCount[color, default: 0] += 1
+            }
+            if color != .blue {
+                events[index].color = color
+                changed.insert(events[index].id)
+            }
+        }
+        return changed
+    }
 }

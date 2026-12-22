@@ -621,7 +621,8 @@ Empty month → friendly empty state with add button.
   for materialized recurring a note "고정 지출로 자동 기록됐어요" + "고정 지출 보기" (고정 수입으로 / 고정 수입 보기 for income).
   Saving: haptic success, dismiss, toast "저장했어요".
 - `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), 장소, one-row color
-  strip (a new event starts with the least recently used color, `EventColorRotation`),
+  strip (a new event starts with the least recently used color, `EventColorRotation`;
+  blue events from older versions are recolored once at launch, by title, with an undo toast),
   하루 종일 toggle, start/end `DatePicker`s (end auto-adjusts to keep duration; end ≥ start),
   반복 (menu) + 반복 종료 (optional date), 알림 (options per all-day), 메모. Edit of a repeating
   occurrence: confirmation "이 일정만 / 이후 모든 일정 / 모든 일정" on save and delete.
