@@ -82,6 +82,8 @@ xcodegen generate
 - `.github/workflows/ipa.yml`: Xcode 26으로 SideStore용 설치 파일(`Handal.ipa`)을 만들어 Releases에 올려요.
 - `.github/workflows/screenshots.yml`: 아이폰 시뮬레이터에서 예시 데이터로 주요 화면을 라이트·다크 모드로 찍어 `screenshots` 브랜치에 올려요.
 
+빌릴 Mac이 없어서 시작도 못 하고 취소된 작업은 `.github/workflows/retry.yml`이 저절로 다시 돌려요(최대 8번).
+
 ## 화면 미리 보기 (Windows에서)
 
 Windows에서는 아이폰 앱을 직접 실행할 수 없어서, 코드를 올릴 때마다 클라우드 Mac이 화면을 찍어 둬요.
