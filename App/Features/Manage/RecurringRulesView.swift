@@ -379,38 +379,34 @@ private struct ManageRecurringOverview: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .accessibilityAddTraits(.isHeader)
-            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            Grid(horizontalSpacing: 16, verticalSpacing: 10) {
                 GridRow {
-                    expenseTile
-                    incomeTile
+                    KeyFigureTile(
+                        title: "나갈 돈",
+                        value: WonFormat.full(expense.amount),
+                        caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요")
+                    )
+                    KeyFigureTile(
+                        title: "들어올 돈",
+                        value: WonFormat.full(income.amount),
+                        caption: caption(for: income, emptyText: "고정 수입이 없어요", doneText: "이번 달은 다 들어왔어요"),
+                        valueColor: income.amount > 0 ? Theme.income : Theme.textPrimary
+                    )
                 }
             }
             if let nextSentence {
-                NoticeCallout(nextSentence, systemImage: "clock.fill", tone: .neutral)
+                InsetHairline()
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "clock")
+                        .accessibilityHidden(true)
+                    Text(nextSentence)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.subheadline)
+                .foregroundStyle(Theme.textSecondary)
             }
         }
         .padding(.vertical, 6)
-    }
-
-    private var expenseTile: some View {
-        KeyFigureTile(
-            title: "나갈 돈",
-            value: WonFormat.full(expense.amount),
-            caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요"),
-            symbol: "arrow.up.right",
-            tint: Theme.textSecondary
-        )
-    }
-
-    private var incomeTile: some View {
-        KeyFigureTile(
-            title: "들어올 돈",
-            value: WonFormat.full(income.amount),
-            caption: caption(for: income, emptyText: "고정 수입이 없어요", doneText: "이번 달은 다 들어왔어요"),
-            symbol: "arrow.down.left",
-            tint: Theme.income,
-            valueColor: income.amount > 0 ? Theme.income : Theme.textPrimary
-        )
     }
 
     private func caption(for figure: Figure, emptyText: String, doneText: String) -> String {
@@ -508,7 +504,8 @@ private struct ManageRecurringRuleRow: View {
                 showsSign: rule.kind == .income,
                 size: 16,
                 weight: .semibold,
-                color: amountColor
+                color: amountColor,
+                keepsSize: true
             )
             .layoutPriority(1)
         }

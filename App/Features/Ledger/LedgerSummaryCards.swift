@@ -206,7 +206,8 @@ struct LedgerHeroCard: View {
                     size: 17,
                     weight: .semibold,
                     isPending: isFuture,
-                    color: amount > 0 ? nil : Theme.textSecondary
+                    color: amount > 0 ? nil : Theme.textSecondary,
+                    keepsSize: true
                 )
                 .layoutPriority(1)
             }
@@ -356,10 +357,11 @@ struct LedgerBudgetCard: View {
                     .lineLimit(1)
                 AmountText(
                     isOver ? status.overAmount : status.remaining,
-                    size: 22,
+                    size: 20,
                     weight: .bold,
                     color: isOver ? Theme.danger : nil,
-                    minimumScale: 0.5
+                    minimumScale: 0.5,
+                    keepsSize: true
                 )
             }
             .layoutPriority(1)

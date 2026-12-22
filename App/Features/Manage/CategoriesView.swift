@@ -162,7 +162,7 @@ struct CategoriesView: View {
         Button {
             sheet = ManageCategorySheet.create(kind)
         } label: {
-            ManageAddRowLabel(kind.displayName + " 카테고리 추가")
+            ManageAddRowLabel(kind.displayName + " 카테고리 추가", iconWidth: 34)
         }
         .disabled(editMode.isEditing)
     }
@@ -423,7 +423,7 @@ private struct ManageCategoryRow: View {
                 .truncationMode(.tail)
             Spacer(minLength: 8)
             if amount > 0 {
-                AmountText(amount, size: 15, weight: .medium, color: Theme.textSecondary)
+                AmountText(amount, size: 15, weight: .medium, color: Theme.textSecondary, keepsSize: true)
                     .layoutPriority(1)
             }
         }

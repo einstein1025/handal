@@ -935,20 +935,26 @@ private struct CalChipView: View {
         }
     }
 
-    /// 제목 길이만큼만 커지는 칩 (한 줄이면 평소 칩과 같은 크기, 길면 두 줄)
+    /// 한 줄에 다 들어가면 평소 칩과 같은 크기, 길면 두 줄 자리를 꽉 채운다
+    /// (글자 높이만큼만 칠하면 바로 아래 일정과의 간격이 다른 곳보다 벌어져 보인다).
     private func wrappingChip(_ title: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            chipBody(title, lines: 1, height: laneHeight)
+            chipBody(title, lines: maxLines, height: height)
+        }
+    }
+
+    private func chipBody(_ title: String, lines: Int, height: CGFloat) -> some View {
         Text(title)
             .font(.system(size: fontSize, weight: .medium))
             .foregroundStyle(palette.onSoft)
-            .lineLimit(maxLines)
+            .lineLimit(lines)
             .truncationMode(.tail)
             .multilineTextAlignment(.leading)
             .padding(.leading, CalGridStyle.chipTextLeading)
             .padding(.trailing, CalGridStyle.chipTextTrailing)
-            .padding(.vertical, 1)
-            .frame(width: width, alignment: .leading)
-            .frame(minHeight: laneHeight, maxHeight: height)
-            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: height)
             .background {
                 shape.fill(palette.softFill)
             }

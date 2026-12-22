@@ -240,7 +240,7 @@ struct SearchView: View {
 
     /// 찾은 내역의 지출·수입 합계 ("스타벅스"로 찾으면 그동안 쓴 돈). 할부는 구매 금액 전체.
     private func totalsGrid(_ totals: ShellSearchTotals) -> some View {
-        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+        Grid(horizontalSpacing: 16, verticalSpacing: 10) {
             GridRow {
                 if totals.expenseCount > 0 {
                     KeyFigureTile(

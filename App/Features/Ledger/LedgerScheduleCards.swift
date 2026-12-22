@@ -373,7 +373,8 @@ struct LedgerRecurringCard: View {
                         size: 16,
                         weight: .semibold,
                         isPending: item.status == .upcoming,
-                        color: isInactive ? Theme.textTertiary : (item.kind == .expense ? Self.outColor : Self.inTextColor)
+                        color: isInactive ? Theme.textTertiary : (item.kind == .expense ? Self.outColor : Self.inTextColor),
+                        keepsSize: true
                     )
                     .opacity(item.status == .upcoming ? 0.7 : 1)
                     statusTag(item.status)

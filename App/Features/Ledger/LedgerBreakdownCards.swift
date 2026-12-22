@@ -350,6 +350,7 @@ struct LedgerPaymentCard: View {
                 }
                 if let performance = row.performance {
                     LedgerPerformanceBox(performance: performance, phase: ledger.phase)
+                        .padding(.top, 6)
                 }
             }
         }
@@ -376,6 +377,7 @@ private struct LedgerPaymentRowModel: Identifiable {
 // MARK: - Card performance box
 
 /// 카드 실적: "실적 245,000 / 300,000원" + 진행 막대 + 남은 금액. 결제수단 카드와 상세 화면에서 함께 쓴다.
+/// 카드 안에 또 상자를 두지 않으려고 바탕색 없이 그린다.
 struct LedgerPerformanceBox: View {
     private let performance: CardPerformance
     private let phase: MonthPhase
@@ -419,8 +421,6 @@ struct LedgerPerformanceBox: View {
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
-        .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }

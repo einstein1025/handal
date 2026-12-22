@@ -65,7 +65,8 @@ for the files you own. Then read the actual code of everything you depend on bef
 
 - **Calendar tab** — full-height, edge-to-edge month grid on `Theme.calendarBackground` (no card,
   like the iPhone calendar); event titles visible inside day cells (chips; a long one-day title takes
-  up to two lines and pushes the chips below it down when the cell has room, then ends in "…";
+  up to two lines (filling both lanes) and pushes the chips below it down when the cell has room,
+  then ends in "…";
   multi-day bars), Korean public holidays, daily expense/income amounts; swipe to change
   month; tap a day → day sheet (events + transactions + quick add).
 - **Ledger tab (가계부)** — one long page for the displayed month: total spending hero,
@@ -394,7 +395,8 @@ Files:
   `FilledActionButtonStyle` (54 pt full-width CTA), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
   `GlyphCircleButton` (round icon button; `.raised` for header buttons on the gray canvas),
   `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
-  5 tones), `KeyFigureTile` (metric tile for search and fixed-expense totals; lay out with `Grid`), `PaymentCardFace` (card preview),
+  5 tones), `KeyFigureTile` (flat metric column for search and fixed-expense totals; lay out with `Grid`; no
+  background, because cards do not hold inner boxes), `PaymentCardFace` (card preview),
   `LegendSwatch` (chart legend), `DaySummaryHeader` (day title + 오늘 tag + summary line),
   `EmptyStateView(isCompact: true)` for empty sections in sheets/cards, `MonthSwitcher(bounds:)`.
 - `TransactionRow(..., showsDate:, showsCategoryName:)`, `CardHeader(title:subtitle:trailingText:actionTitle:action:)`.
@@ -482,6 +484,7 @@ Rules that make the pieces fit:
 - One place for the main action: every editor sheet has "취소" at the top left and one big
   `EditorSaveBar` at the bottom ("저장", or "일정 추가" / "카드 추가" / "카테고리 추가" for new ones); it
   sits right above the keyboard and hides while a field with a keyboard "완료" button is focused.
+  Content fades out just above the bar.
   View-only sheets close with ✕ / "닫기" at the top right.
 - Attach each `.confirmationDialog` to the button or row that opens it (iOS 26 shows it there), never
   to a whole list. Editors pass `isHidden: isClosing` to `.toastOverlay` so the toast is not shown

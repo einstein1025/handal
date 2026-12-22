@@ -423,6 +423,17 @@ struct EditorSaveBar: View {
             Theme.background
                 .ignoresSafeArea(edges: .bottom)
         }
+        .background(alignment: .top) {
+            // 내용이 버튼 뒤로 지나갈 때 뚝 잘리지 않고 부드럽게 사라지게 (날짜 창의 아래 버튼과 같다)
+            LinearGradient(
+                colors: [Theme.background.opacity(0), Theme.background],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 16)
+            .offset(y: -16)
+            .allowsHitTesting(false)
+        }
     }
 }
 

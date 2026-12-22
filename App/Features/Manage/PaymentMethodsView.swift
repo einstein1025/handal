@@ -128,7 +128,7 @@ struct PaymentMethodsView: View {
             Button {
                 sheet = ManageMethodSheet.create
             } label: {
-                ManageAddRowLabel("카드 추가")
+                ManageAddRowLabel("카드 추가", spacing: 14)
             }
             .disabled(editMode.isEditing)
         }
