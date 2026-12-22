@@ -33,8 +33,7 @@ struct LedgerHeroCard: View {
                 Text(heroTitle)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
                 AmountText(
                     isFuture ? ledger.pendingExpenseTotal : ledger.expenseTotal,
                     size: Theme.heroAmountSize,

@@ -363,8 +363,7 @@ private struct ManagePaymentMethodRow: View {
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(detailColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
                 if let performance, performance.hasTarget {
                     ProgressBar(
                         progress: performance.progress,

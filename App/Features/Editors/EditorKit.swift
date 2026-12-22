@@ -181,8 +181,7 @@ struct EditorAmountHeader: View {
                 Text(label)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .shrinksOnlyIfNeeded(0.85)
                 amountLine
                     .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount)))
                 helperLine
@@ -229,15 +228,13 @@ struct EditorAmountHeader: View {
             Text(warning)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.dangerText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .shrinksOnlyIfNeeded(0.75)
         } else {
             // 높이가 바뀌어 화면이 들썩이지 않게 빈 줄도 자리를 차지한다
             Text(unitsText)
                 .font(.footnote)
                 .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .shrinksOnlyIfNeeded(0.75)
         }
     }
 

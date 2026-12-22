@@ -100,8 +100,7 @@ struct CardHeader: View {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .shrinksOnlyIfNeeded(0.85)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
@@ -117,8 +116,7 @@ struct CardHeader: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
             }
             if let actionTitle, let action {

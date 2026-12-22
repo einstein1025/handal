@@ -386,8 +386,7 @@ struct PaymentMethodEditorView: View {
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(draft.monthlyTarget > 0 ? Theme.textPrimary : Theme.textTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -423,15 +422,13 @@ struct PaymentMethodEditorView: View {
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .shrinksOnlyIfNeeded(0.7)
                         .layoutPriority(1)
                     Spacer(minLength: 8)
                     Text(performanceMessage(performance))
                         .font(.footnote)
                         .foregroundStyle(performance.remainingToTarget == 0 ? Theme.successText : Theme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .shrinksOnlyIfNeeded(0.75)
                 }
             }
         }

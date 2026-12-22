@@ -41,8 +41,7 @@ struct DaySummaryHeader: View {
                     .font(.footnote.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(summaryColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
             }
         }

@@ -132,8 +132,7 @@ struct CategoryDetailView: View {
                     Text(displayName(category))
                         .font(.title3.weight(.bold))
                         .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .shrinksOnlyIfNeeded(0.7)
                     if category?.isArchived == true {
                         TagLabel("보관됨")
                     }
@@ -142,8 +141,7 @@ struct CategoryDetailView: View {
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
             }
             Spacer(minLength: 0)
         }

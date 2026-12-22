@@ -164,8 +164,7 @@ struct LedgerDetailTotals: View {
             Text(caption)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .shrinksOnlyIfNeeded(0.8)
             AmountText(
                 amount,
                 size: 26,
@@ -186,8 +185,7 @@ struct LedgerDetailTotals: View {
                         .font(.footnote.weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .shrinksOnlyIfNeeded(0.8)
                 }
             }
         }

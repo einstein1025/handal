@@ -87,8 +87,7 @@ struct ManageRowLabel: View {
             .font(.body)
             .monospacedDigit()
             .foregroundStyle(Theme.textSecondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .shrinksOnlyIfNeeded(0.7)
     }
 }
 

@@ -269,8 +269,7 @@ struct EventEditorView: View {
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
                         .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .shrinksOnlyIfNeeded(0.8)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.bottom, 12)
                 }

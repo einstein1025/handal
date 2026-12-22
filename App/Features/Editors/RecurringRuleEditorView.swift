@@ -369,8 +369,7 @@ struct RecurringRuleEditorView: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

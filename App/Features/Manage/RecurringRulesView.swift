@@ -376,8 +376,7 @@ private struct ManageRecurringOverview: View {
             Text(monthName + "에 남은 " + RecurringRule.groupName)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .shrinksOnlyIfNeeded(0.85)
                 .accessibilityAddTraits(.isHeader)
             Grid(horizontalSpacing: 16, verticalSpacing: 10) {
                 GridRow {
@@ -432,8 +431,7 @@ private struct ManageRecurringHeader: View {
             if let totalText {
                 Text(totalText)
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
                     .layoutPriority(1)
             }
         }

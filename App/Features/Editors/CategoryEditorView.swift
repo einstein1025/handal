@@ -164,8 +164,7 @@ struct CategoryEditorView: View {
             Text(trimmedName.isEmpty ? "새 카테고리" : trimmedName)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(trimmedName.isEmpty ? Theme.textTertiary : Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .shrinksOnlyIfNeeded(0.8)
             TagLabel(resolvedKind == .expense ? "지출 카테고리" : "수입 카테고리")
         }
         .frame(maxWidth: .infinity)

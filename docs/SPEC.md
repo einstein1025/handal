@@ -486,6 +486,9 @@ Rules that make the pieces fit:
   sits right above the keyboard and hides while a field with a keyboard "완료" button is focused.
   Content fades out just above the bar.
   View-only sheets close with ✕ / "닫기" at the top right.
+- One-line text that shares a row or card with other text uses `.shrinksOnlyIfNeeded(_:)`, not
+  `minimumScaleFactor` alone (SwiftUI draws it smaller even when there is room); amounts use `keepsSize`.
+  Exception: the first text of a `List` row, because the row separator lines up with it.
 - Attach each `.confirmationDialog` to the button or row that opens it (iOS 26 shows it there), never
   to a whole list. Editors pass `isHidden: isClosing` to `.toastOverlay` so the toast is not shown
   twice while the sheet slides down. Saving an unchanged edit just closes.
@@ -508,6 +511,7 @@ Rules that make the pieces fit:
   chips 국민카드, 신한카드, 삼성카드, 현대카드, 카카오뱅크, 토스뱅크, 아빠카드, 엄마카드; choose
   신용/체크; list of added) → "완료".
 - `SearchView`: `NavigationStack` + `.searchable` (prompt "내역이나 일정을 검색해요"), recent-free;
+  before typing it shows only example chips and one hint line, so nothing hides under the keyboard;
   results grouped 내역 / 일정 with rows; tap → editor sheet (nested `.sheet`).
 - `LockScreenView`: app icon-like symbol, "한달이 잠겨 있어요", button "<biometry>로 잠금 해제".
 - Screenshot mode (`App/Features/Shell/ShellScreenshotMode.swift`, **DEBUG only**): launch

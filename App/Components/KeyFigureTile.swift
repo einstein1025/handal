@@ -55,8 +55,7 @@ struct KeyFigureTile: View {
                 .font(.title3.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(valueColor)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .shrinksOnlyIfNeeded(0.6)
             if let caption, !caption.isEmpty {
                 Text(caption)
                     .font(.caption)
@@ -87,7 +86,7 @@ struct KeyFigureTile: View {
             }
         } else {
             titleText
-                .minimumScaleFactor(0.7)
+                .shrinksOnlyIfNeeded(0.7)
         }
     }
 

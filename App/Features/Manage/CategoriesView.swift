@@ -396,8 +396,7 @@ private struct ManageCategoryHeader: View {
             Spacer(minLength: 8)
             if let trailing {
                 Text(trailing)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
                     .layoutPriority(1)
             }
         }

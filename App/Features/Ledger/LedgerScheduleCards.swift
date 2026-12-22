@@ -360,8 +360,7 @@ struct LedgerRecurringCard: View {
                     Text(dayText(item))
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .shrinksOnlyIfNeeded(0.8)
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 4) {
