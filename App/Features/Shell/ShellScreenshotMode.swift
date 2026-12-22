@@ -24,13 +24,17 @@ enum ScreenshotMode {
         case search
         case expense
         case event
+        /// 저장해 둔 지출을 고치는 창
+        case expenseEdit
+        /// 새 일정을 쓰다가 창을 아래로 밀었을 때의 확인 창
+        case leave
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
-            case .onboarding, .calendar, .day, .event:
+            case .onboarding, .calendar, .day, .event, .leave:
                 return .calendar
-            case .ledger, .search, .expense:
+            case .ledger, .search, .expense, .expenseEdit:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories:
                 return .manage
@@ -47,8 +51,13 @@ enum ScreenshotMode {
                 return .search
             case .expense:
                 return .transaction(.create(kind: .expense, date: store.now))
-            case .event:
+            case .event, .leave:
                 return .event(.create(date: store.now))
+            case .expenseEdit:
+                let latest = store.data.transactions
+                    .filter { $0.kind == .expense && !$0.isInstallment && $0.recurringRuleID == nil }
+                    .max { $0.date < $1.date }
+                return latest.map { .transaction(.edit(id: $0.id)) }
             case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories:
                 return nil
             }
@@ -76,11 +85,56 @@ enum ScreenshotMode {
             router.present(sheet)
             // 시트가 다 올라올 때까지
             try? await Task.sleep(nanoseconds: 800_000_000)
+            if scene == .leave {
+                await typeAndPullDown()
+            }
         } else if page > 0 {
             try? await Task.sleep(nanoseconds: 900_000_000)
             await scrollMainContent(toPage: page)
         }
         try? Data((scene.rawValue + "-" + String(page)).utf8).write(to: readyURL, options: .atomic)
+    }
+
+    /// 떠 있는 입력 창에 글자를 넣고, 손으로 창을 아래로 민 것과 같은 신호를 보낸다.
+    @MainActor
+    private static func typeAndPullDown() async {
+        // 제목 칸에 저절로 커서가 들어갈 때까지 (최대 5초)
+        for _ in 0..<20 {
+            if let field = firstResponder() as? UIKeyInput {
+                field.insertText("친구랑 영화 보기")
+                break
+            }
+            try? await Task.sleep(nanoseconds: 250_000_000)
+        }
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        let sheet = appWindows().compactMap { $0.rootViewController?.presentedViewController }.first
+        if let presentation = sheet?.presentationController {
+            presentation.delegate?.presentationControllerDidAttemptToDismiss?(presentation)
+        }
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+    }
+
+    @MainActor
+    private static func firstResponder() -> UIView? {
+        func find(in view: UIView) -> UIView? {
+            if view.isFirstResponder { return view }
+            for child in view.subviews {
+                if let found = find(in: child) { return found }
+            }
+            return nil
+        }
+        for window in appWindows() {
+            if let found = find(in: window) { return found }
+        }
+        return nil
+    }
+
+    @MainActor
+    private static func appWindows() -> [UIWindow] {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .filter { !$0.isHidden && $0.alpha > 0 }
     }
 
     /// 목록은 내려야 아래쪽 줄이 만들어져 전체 길이가 늘어난다. 한 화면씩 내리며 길이를 다시 잰다.
@@ -184,11 +238,7 @@ enum ScreenshotMode {
             }
         }
 
-        let windows = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
-            .filter { !$0.isHidden && $0.alpha > 0 }
-        for window in windows {
+        for window in appWindows() {
             visit(window)
         }
 

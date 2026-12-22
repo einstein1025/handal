@@ -39,23 +39,12 @@ struct CategoryEditorView: View {
             content
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        if !isRecordMissing {
-                            Button(saveTitle) {
-                                save()
-                            }
-                            .fontWeight(.semibold)
-                            .disabled(!canSave)
-                        }
-                    }
-                }
                 .editorDiscardGuard(isDirty: isDirty) {
                     dismiss()
                 }
         }
         // 딥링크를 막았을 때의 안내처럼 이 시트가 떠 있는 동안 뜨는 토스트를 보이게
-        .toastOverlay()
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -91,7 +80,7 @@ struct CategoryEditorView: View {
     }
 
     private var saveTitle: String {
-        isEditMode ? "저장" : "추가"
+        isEditMode ? "저장" : "카테고리 추가"
     }
 
     private var trimmedName: String {
@@ -272,6 +261,20 @@ struct CategoryEditorView: View {
                         }
                         isConfirmingDelete = true
                     }
+                    .confirmationDialog(deleteTitle, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                        if isInUse {
+                            Button("보관하기") {
+                                deleteCategory()
+                            }
+                        } else {
+                            Button("삭제", role: .destructive) {
+                                deleteCategory()
+                            }
+                        }
+                        Button("취소", role: .cancel) {}
+                    } message: {
+                        Text(deleteMessage)
+                    }
                 }
             }
             Text(actionsFootnote)
@@ -279,20 +282,6 @@ struct CategoryEditorView: View {
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
-        }
-        .confirmationDialog(deleteTitle, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            if isInUse {
-                Button("보관하기") {
-                    deleteCategory()
-                }
-            } else {
-                Button("삭제", role: .destructive) {
-                    deleteCategory()
-                }
-            }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text(deleteMessage)
         }
     }
 
@@ -366,6 +355,12 @@ struct CategoryEditorView: View {
     private func save() {
         guard canSave, !isClosing else { return }
         isNameFocused = false
+        // 바꾼 것이 없으면 조용히 닫는다
+        if isEditMode && draft == baseline {
+            isClosing = true
+            dismiss()
+            return
+        }
         let category = buildCategory(isArchived: isArchived)
         isClosing = true
         store.save(category)

@@ -476,7 +476,16 @@ Rules that make the pieces fit:
 - Every view that presents its own `.sheet` / `.confirmationDialog` / `.alert` / `.fileImporter`
   on a tab screen adds `.shellClosesLocalSheets { … }` that resets those states.
 - Editors report unsaved changes through `editorDiscardGuard(isDirty:onCancel:)`, which calls
-  `router.setEditor(_:isDirty:)`; no editor talks to the router about this directly.
+  `router.setEditor(_:isDirty:)`; no editor talks to the router about this directly. The same guard
+  asks "작성 중인 내용이 있어요" both for "취소" and for pulling the sheet down
+  (`EditorDismissAttemptObserver`; `interactiveDismissDisabled` alone gives no feedback).
+- One place for the main action: every editor sheet has "취소" at the top left and one big
+  `EditorSaveBar` at the bottom ("저장", or "일정 추가" / "카드 추가" / "카테고리 추가" for new ones); it
+  sits right above the keyboard and hides while a field with a keyboard "완료" button is focused.
+  View-only sheets close with ✕ / "닫기" at the top right.
+- Attach each `.confirmationDialog` to the button or row that opens it (iOS 26 shows it there), never
+  to a whole list. Editors pass `isHidden: isClosing` to `.toastOverlay` so the toast is not shown
+  twice while the sheet slides down. Saving an unchanged edit just closes.
 - `AppStore.payOffInstallment` in the current month folds a newly crossed 80 % / 100 % budget
   alert into its undo toast (`takeBudgetAlert()`), so the undo button is never lost.
 
@@ -604,7 +613,7 @@ Empty month → friendly empty state with add button.
 ### 8.4 Editors — `App/Features/Editors/*` (owner W3)
 - `TransactionEditorView(mode: TransactionEditorMode)` — `NavigationStack` sheet,
   `.presentationDetents([.large])`. Top segmented 지출/수입 (create only). Amount header: label
-  ("얼마를 썼나요?" / "얼마가 들어왔나요?"), big amount (`+` prefix for income, red), quick add chips
+  ("얼마를 썼나요?" / "얼마가 들어왔나요?", with the date in front when it is not today), big amount (`+` prefix for income, red), quick add chips
   (+1천 +5천 +1만 +5만), custom `AmountKeypad` (1–9, 00, 0, ⌫; long-press ⌫ clears) shown while
   amount field focused; max 999,999,999. Title `TextField` ("내용" placeholder e.g. "스타벅스") with
   suggestion chips from `store.suggestions` (tap fills title, amount, category, payment).
@@ -619,7 +628,8 @@ Empty month → friendly empty state with add button.
   Memo. Save button pinned at bottom (full width, accent, disabled look until amount > 0).
   Edit mode: delete (confirmation), "복사해서 새로 기록", for installment "남은 할부 한 번에 갚기",
   for materialized recurring a note "고정 지출로 자동 기록됐어요" + "고정 지출 보기" (고정 수입으로 / 고정 수입 보기 for income).
-  Saving: haptic success, dismiss, toast "저장했어요".
+  Saving: haptic success, dismiss, toast "지출을 저장했어요" ("12월 20일 지출을 저장했어요" when it is not
+  today, "저장했어요" after an edit).
 - `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), 장소, one-row color
   strip (a new event starts with the least recently used color, `EventColorRotation`;
   blue events from older versions are recolored once at launch, by title, with an undo toast),

@@ -42,19 +42,6 @@ struct CategoriesView: View {
             CategoryEditorView(categoryID: target.categoryID, kind: target.kind)
                 .manageSheetChrome(store: store, router: router)
         }
-        .confirmationDialog(
-            "카테고리를 삭제할까요?",
-            isPresented: deleteDialogBinding,
-            titleVisibility: .visible,
-            presenting: deleteCandidate
-        ) { category in
-            Button("삭제", role: .destructive) {
-                delete(category)
-            }
-            Button("취소", role: .cancel) {}
-        } message: { _ in
-            Text("아직 기록에 쓰지 않은 카테고리라 바로 지울 수 있어요.")
-        }
         .alert(notice?.title ?? "", isPresented: noticeBinding, presenting: notice) { notice in
             noticeActions(for: notice)
         } message: { notice in
@@ -227,6 +214,19 @@ struct CategoriesView: View {
                 .tint(Theme.warning)
             }
         }
+        // 확인 창은 밀었던 그 줄에 붙인다
+        .confirmationDialog(
+            "카테고리를 삭제할까요?",
+            isPresented: deleteDialogBinding(for: category),
+            titleVisibility: .visible
+        ) {
+            Button("삭제", role: .destructive) {
+                delete(category)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("아직 기록에 쓰지 않은 카테고리라 바로 지울 수 있어요.")
+        }
     }
 
     // MARK: - Actions
@@ -299,11 +299,11 @@ struct CategoriesView: View {
 
     // MARK: - Dialog bindings
 
-    private var deleteDialogBinding: Binding<Bool> {
+    private func deleteDialogBinding(for category: LedgerCategory) -> Binding<Bool> {
         Binding(
-            get: { deleteCandidate != nil },
+            get: { deleteCandidate?.id == category.id },
             set: { isPresented in
-                if !isPresented {
+                if !isPresented && deleteCandidate?.id == category.id {
                     deleteCandidate = nil
                 }
             }

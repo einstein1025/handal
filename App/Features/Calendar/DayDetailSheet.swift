@@ -72,16 +72,6 @@ struct DayDetailSheet: View {
             onClose: { dismiss() }
         )
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .confirmationDialog(
-            "할부 전체를 삭제할까요?",
-            isPresented: installmentDialogShown,
-            titleVisibility: .visible,
-            presenting: installmentToDelete
-        ) { entry in
-            installmentDialogActions(entry)
-        } message: { entry in
-            Text(installmentMessage(for: entry))
-        }
     }
 
     @ViewBuilder
@@ -101,16 +91,6 @@ struct DayDetailSheet: View {
             .toastOverlay()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 actionBar
-            }
-            .confirmationDialog(
-                "반복 일정이에요",
-                isPresented: repeatingDialogShown,
-                titleVisibility: .visible,
-                presenting: repeatingEventToDelete
-            ) { occurrence in
-                repeatingDialogActions(occurrence)
-            } message: { _ in
-                Text("어떤 일정을 삭제할까요?")
             }
     }
 
@@ -281,6 +261,16 @@ struct DayDetailSheet: View {
             }
             .tint(Theme.danger)
         }
+        // 확인 창은 밀었던 그 줄에 붙인다
+        .confirmationDialog(
+            "반복 일정이에요",
+            isPresented: repeatingDialogShown(for: occurrence),
+            titleVisibility: .visible
+        ) {
+            repeatingDialogActions(occurrence)
+        } message: {
+            Text("어떤 일정을 삭제할까요?")
+        }
     }
 
     private func entryRow(_ entry: LedgerEntry) -> some View {
@@ -297,6 +287,15 @@ struct DayDetailSheet: View {
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
         .swipeActions(edge: .trailing, allowsFullSwipe: entry.origin != .installment) {
             entrySwipeActions(entry)
+        }
+        .confirmationDialog(
+            "할부 전체를 삭제할까요?",
+            isPresented: installmentDialogShown(for: entry),
+            titleVisibility: .visible
+        ) {
+            installmentDialogActions(entry)
+        } message: {
+            Text(installmentMessage(for: entry))
         }
     }
 
@@ -459,22 +458,22 @@ struct DayDetailSheet: View {
         return "할부 기록이 모든 회차에서 지워져요"
     }
 
-    private var repeatingDialogShown: Binding<Bool> {
+    private func repeatingDialogShown(for occurrence: EventOccurrence) -> Binding<Bool> {
         Binding(
-            get: { repeatingEventToDelete != nil },
+            get: { repeatingEventToDelete?.id == occurrence.id },
             set: { isShown in
-                if !isShown {
+                if !isShown && repeatingEventToDelete?.id == occurrence.id {
                     repeatingEventToDelete = nil
                 }
             }
         )
     }
 
-    private var installmentDialogShown: Binding<Bool> {
+    private func installmentDialogShown(for entry: LedgerEntry) -> Binding<Bool> {
         Binding(
-            get: { installmentToDelete != nil },
+            get: { installmentToDelete?.id == entry.id },
             set: { isShown in
-                if !isShown {
+                if !isShown && installmentToDelete?.id == entry.id {
                     installmentToDelete = nil
                 }
             }

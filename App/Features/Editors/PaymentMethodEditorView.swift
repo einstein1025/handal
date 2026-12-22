@@ -39,15 +39,6 @@ struct PaymentMethodEditorView: View {
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        if !isRecordMissing {
-                            Button(saveTitle) {
-                                save()
-                            }
-                            .fontWeight(.semibold)
-                            .disabled(!canSave)
-                        }
-                    }
                     // 숫자 키패드·메모에는 리턴으로 닫는 키가 없어서 키보드 위에 "완료"를 둔다
                     ToolbarItemGroup(placement: .keyboard) {
                         if focusedField == .digits || focusedField == .memo {
@@ -77,7 +68,7 @@ struct PaymentMethodEditorView: View {
                 }
         }
         // 딥링크를 막았을 때의 안내처럼 이 시트가 떠 있는 동안 뜨는 토스트를 보이게
-        .toastOverlay()
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -113,7 +104,7 @@ struct PaymentMethodEditorView: View {
     }
 
     private var saveTitle: String {
-        isEditMode ? "저장" : "추가"
+        isEditMode ? "저장" : "카드 추가"
     }
 
     private var canSave: Bool {
@@ -175,10 +166,16 @@ struct PaymentMethodEditorView: View {
             }
             .padding(.horizontal, Theme.screenPadding)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // 숫자·메모를 쓰는 동안에는 키보드 위에 "완료"가 있으므로 버튼을 두 겹으로 쌓지 않는다
+            if focusedField != .digits && focusedField != .memo {
+                EditorSaveBar(title: saveTitle, isEnabled: canSave, action: save)
+            }
+        }
     }
 
     // MARK: - Preview
@@ -497,6 +494,14 @@ struct PaymentMethodEditorView: View {
                         Haptics.warning()
                         isConfirmingDelete = true
                     }
+                    .confirmationDialog("이 카드를 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                        Button("카드 삭제", role: .destructive) {
+                            deleteMethod()
+                        }
+                        Button("취소", role: .cancel) {}
+                    } message: {
+                        Text("삭제한 뒤 바로 되돌릴 수 있어요")
+                    }
                 }
             }
             Text(actionsFootnote)
@@ -504,14 +509,6 @@ struct PaymentMethodEditorView: View {
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
-        }
-        .confirmationDialog("이 카드를 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("카드 삭제", role: .destructive) {
-                deleteMethod()
-            }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text("삭제한 뒤 바로 되돌릴 수 있어요")
         }
     }
 
@@ -575,6 +572,12 @@ struct PaymentMethodEditorView: View {
     private func save() {
         guard canSave, !isClosing else { return }
         focusedField = nil
+        // 바꾼 것이 없으면 조용히 닫는다
+        if isEditMode && draft == baseline {
+            isClosing = true
+            dismiss()
+            return
+        }
         let method = buildMethod()
         isClosing = true
         store.save(method)

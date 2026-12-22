@@ -255,7 +255,8 @@ enum CalQuickDate {
 /// `router.month` 와의 동기화:
 /// - 사용자가 넘기면 `scrollPosition` 이 바뀌고 → `router.goTo(month:)`.
 /// - 다른 곳(오늘 버튼, 달 고르기, 하루 상세의 ‹ ›, 가계부 탭, 딥링크)에서 `router.month` 가 바뀌면
-///   → 애니메이션 없이 그 페이지로 (`scrollPosition` 과 `scrollTo` 를 함께 써서 확실히 옮긴다).
+///   → 스크롤 애니메이션 없이 그 페이지로 (`scrollPosition` 과 `scrollTo` 를 함께 써서 확실히 옮긴다).
+///   대신 새 달이 옅게 피어나듯 나타나서 뚝 바뀌는 느낌이 없다.
 /// 두 방향 모두 값이 같으면 아무것도 하지 않으므로 서로를 계속 부르지 않고,
 /// 사용자가 넘기는 중에는 위치가 이미 같아서 스크롤을 건드리지 않는다.
 /// 처음 나타난 직후 잠깐은 스크롤 위치 변화를 무시한다 (첫 배치 중의 위치 보고로 달이 바뀌지 않게).
@@ -272,6 +273,8 @@ private struct CalMonthPager: View {
     @State private var position: Int?
     @State private var isSyncEnabled = false
     @State private var didSetUp = false
+    /// 버튼·달 고르기로 건너뛴 달이 피어나듯 나타나게 하는 투명도
+    @State private var jumpOpacity: Double = 1
 
     init(initialMonth: MonthKey, currentMonth: MonthKey) {
         let offset = currentMonth.months(to: initialMonth)
@@ -324,6 +327,7 @@ private struct CalMonthPager: View {
             // 가운데 기준: 앞·뒤 어느 쪽으로 넘겨도 절반을 넘겼을 때 달이 바뀐다 (살짝 끌기만 해도 바뀌지 않게).
             .scrollPosition(id: $position, anchor: .center)
             .scrollIndicators(.hidden)
+            .opacity(jumpOpacity)
             .onAppear {
                 setUp(proxy: proxy)
             }
@@ -379,7 +383,25 @@ private struct CalMonthPager: View {
         if router.tab == .calendar && router.sheet == nil {
             Haptics.selection()
         }
+        // 손으로 넘긴 경우에는 위치가 이미 그 달이다
+        let isJump = position != index(of: newMonth)
         align(to: newMonth, proxy: proxy, force: false)
+        if isJump && router.tab == .calendar {
+            fadeInAfterJump()
+        }
+    }
+
+    private func fadeInAfterJump() {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            jumpOpacity = 0
+        }
+        Task { @MainActor in
+            withAnimation(.easeOut(duration: 0.25)) {
+                jumpOpacity = 1
+            }
+        }
     }
 
     /// 그 달 페이지로 애니메이션 없이 옮긴다. 범위(±120개월)를 벗어나면 그 달을 새 기준으로 삼는다.

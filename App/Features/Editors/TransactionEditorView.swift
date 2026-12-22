@@ -47,7 +47,7 @@ struct TransactionEditorView: View {
                     AppSheetView(sheet: sheet)
                 }
         }
-        .toastOverlay(bottomPadding: 84)
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -65,6 +65,12 @@ struct TransactionEditorView: View {
 
     private var isDuplicateMode: Bool {
         if case .duplicate = mode { return true }
+        return false
+    }
+
+    /// 처음부터 새로 적는 중인지 (수정·복사가 아닌)
+    private var isCreateMode: Bool {
+        if case .create = mode { return true }
         return false
     }
 
@@ -203,7 +209,7 @@ struct TransactionEditorView: View {
 
     private var amountHeader: some View {
         EditorAmountHeader(
-            label: draft.kind == .expense ? "얼마를 썼나요?" : "얼마가 들어왔나요?",
+            label: EditorDefaults.amountQuestion(kind: draft.kind, day: selectedDay, today: store.today),
             amount: draft.amount,
             kind: draft.kind,
             isActive: isKeypadVisible,
@@ -520,14 +526,14 @@ struct TransactionEditorView: View {
                 Haptics.warning()
                 isConfirmingDelete = true
             }
-        }
-        .confirmationDialog("이 내역을 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("삭제", role: .destructive) {
-                deleteRecord()
+            .confirmationDialog("이 내역을 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                Button("삭제", role: .destructive) {
+                    deleteRecord()
+                }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text(deleteMessage)
             }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text(deleteMessage)
         }
     }
 
@@ -559,7 +565,8 @@ struct TransactionEditorView: View {
                 amount: $draft.amount,
                 maxAmount: EditorDefaults.maxAmount,
                 quickAmounts: draft.kind == .income ? EditorDefaults.incomeQuickAmounts : EditorDefaults.expenseQuickAmounts,
-                confirmTitle: "확인",
+                // 새로 적을 때는 이어서 내용·카테고리를 고르므로 "다음"
+                confirmTitle: isCreateMode ? "다음" : "확인",
                 onExceed: handleExceed,
                 onConfirm: hideKeypad
             )
@@ -722,10 +729,19 @@ struct TransactionEditorView: View {
             Haptics.warning()
             return
         }
+        // 바꾼 것이 없으면 조용히 닫는다
+        if isEditMode && draft == baseline {
+            isClosing = true
+            dismiss()
+            return
+        }
+        let message = isEditMode
+            ? "저장했어요"
+            : EditorDefaults.savedMessage(kind: draft.kind, day: selectedDay, today: store.today)
         let record = buildRecord()
         isClosing = true
         store.save(record)
-        store.showToast("저장했어요", systemImage: "checkmark.circle.fill")
+        store.showToast(message, systemImage: "checkmark.circle.fill")
         Haptics.success()
         dismiss()
     }

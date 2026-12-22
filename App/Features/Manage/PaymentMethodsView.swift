@@ -47,19 +47,6 @@ struct PaymentMethodsView: View {
             PaymentMethodEditorView(methodID: target.methodID)
                 .manageSheetChrome(store: store, router: router)
         }
-        .confirmationDialog(
-            "카드를 삭제할까요?",
-            isPresented: deleteDialogBinding,
-            titleVisibility: .visible,
-            presenting: deleteCandidate
-        ) { method in
-            Button("삭제", role: .destructive) {
-                delete(method)
-            }
-            Button("취소", role: .cancel) {}
-        } message: { _ in
-            Text("아직 기록에 쓰지 않은 카드라 바로 지울 수 있어요.")
-        }
         .alert(
             "기록에 쓴 카드는 지울 수 없어요",
             isPresented: inUseAlertBinding,
@@ -237,6 +224,19 @@ struct PaymentMethodsView: View {
                 }
             }
         }
+        // 확인 창은 밀었던 그 줄에 붙인다
+        .confirmationDialog(
+            "카드를 삭제할까요?",
+            isPresented: deleteDialogBinding(for: method),
+            titleVisibility: .visible
+        ) {
+            Button("삭제", role: .destructive) {
+                delete(method)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("아직 기록에 쓰지 않은 카드라 바로 지울 수 있어요.")
+        }
     }
 
     private func usage(for method: PaymentMethod) -> MonthLedger.PaymentMethodTotal? {
@@ -299,11 +299,11 @@ struct PaymentMethodsView: View {
 
     // MARK: - Dialog bindings
 
-    private var deleteDialogBinding: Binding<Bool> {
+    private func deleteDialogBinding(for method: PaymentMethod) -> Binding<Bool> {
         Binding(
-            get: { deleteCandidate != nil },
+            get: { deleteCandidate?.id == method.id },
             set: { isPresented in
-                if !isPresented {
+                if !isPresented && deleteCandidate?.id == method.id {
                     deleteCandidate = nil
                 }
             }

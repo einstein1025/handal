@@ -37,15 +37,6 @@ struct EventEditorView: View {
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        if !isRecordMissing {
-                            Button(saveTitle) {
-                                requestSave()
-                            }
-                            .fontWeight(.semibold)
-                            .disabled(!canSave)
-                        }
-                    }
                     // 여러 줄 메모는 리턴이 줄바꿈이라 키보드를 닫는 버튼을 따로 둔다
                     ToolbarItemGroup(placement: .keyboard) {
                         if focusedField == .note {
@@ -62,7 +53,7 @@ struct EventEditorView: View {
                 }
         }
         // 딥링크를 막았을 때의 안내처럼 이 시트가 떠 있는 동안 뜨는 토스트를 보이게
-        .toastOverlay()
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -114,7 +105,7 @@ struct EventEditorView: View {
     }
 
     private var saveTitle: String {
-        isEditMode ? "저장" : "추가"
+        isEditMode ? "저장" : "일정 추가"
     }
 
     private var canSave: Bool {
@@ -160,27 +151,29 @@ struct EventEditorView: View {
             }
             .padding(.horizontal, Theme.screenPadding)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
+            .background {
+                // 빈 곳을 누르면 키보드가 내려간다 (지출 입력 창과 같다)
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        focusedField = nil
+                    }
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background.ignoresSafeArea())
-        .task {
-            await focusTitleIfNeeded()
-        }
-        .confirmationDialog(
-            scopeDialogTitle,
-            isPresented: isChoosingScope,
-            titleVisibility: .visible,
-            presenting: scopeAction
-        ) { action in
-            ForEach(scopes(for: action), id: \.self) { scope in
-                Button(scope.title, role: buttonRole(for: action)) {
-                    perform(action, scope: scope)
+        // 저장 버튼은 모든 입력 창이 같은 자리(아래 큰 버튼)를 쓴다. 키보드가 올라오면 키보드 바로 위에 붙는다.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // 메모를 쓰는 동안에는 키보드 위에 "완료"가 있으므로 버튼을 두 겹으로 쌓지 않는다
+            if focusedField != .note {
+                askingScope(for: .save) {
+                    EditorSaveBar(title: saveTitle, isEnabled: canSave, action: requestSave)
                 }
             }
-            Button("취소", role: .cancel) {}
-        } message: { action in
-            Text(scopeDialogMessage(for: action))
+        }
+        .task {
+            await focusTitleIfNeeded()
         }
     }
 
@@ -602,8 +595,10 @@ struct EventEditorView: View {
 
     private var deleteCard: some View {
         Card(padding: 8, spacing: 0) {
-            EditorActionRow(title: "일정 삭제", systemImage: "trash", tint: Theme.danger) {
-                requestDelete()
+            askingScope(for: .delete) {
+                EditorActionRow(title: "일정 삭제", systemImage: "trash", tint: Theme.danger) {
+                    requestDelete()
+                }
             }
         }
         .confirmationDialog("이 일정을 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
@@ -625,19 +620,41 @@ struct EventEditorView: View {
 
     // MARK: - Scope dialog
 
-    private var isChoosingScope: Binding<Bool> {
+    /// 반복 일정의 적용 범위를 묻는 창을 그 일을 시작한 버튼(저장 버튼·삭제 줄)에 붙인다.
+    private func askingScope<Content: View>(
+        for action: EditorEventScopeAction,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        content()
+            .confirmationDialog(
+                scopeDialogTitle(for: action),
+                isPresented: isChoosingScope(for: action),
+                titleVisibility: .visible
+            ) {
+                ForEach(scopes(for: action), id: \.self) { scope in
+                    Button(scope.title, role: buttonRole(for: action)) {
+                        perform(action, scope: scope)
+                    }
+                }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text(scopeDialogMessage(for: action))
+            }
+    }
+
+    private func isChoosingScope(for action: EditorEventScopeAction) -> Binding<Bool> {
         Binding(
-            get: { scopeAction != nil },
+            get: { scopeAction == action },
             set: { newValue in
-                if !newValue {
+                if !newValue && scopeAction == action {
                     scopeAction = nil
                 }
             }
         )
     }
 
-    private var scopeDialogTitle: String {
-        scopeAction == .delete ? "반복 일정을 삭제할까요?" : "반복 일정을 바꿀까요?"
+    private func scopeDialogTitle(for action: EditorEventScopeAction) -> String {
+        action == .delete ? "반복 일정을 삭제할까요?" : "반복 일정을 바꿀까요?"
     }
 
     private func scopeDialogMessage(for action: EditorEventScopeAction) -> String {
@@ -837,6 +854,8 @@ struct EventEditorView: View {
 
     private func commitSave(scope: EventEditScope?) {
         let event = buildEvent()
+        let day = DayKey(date: event.start, calendar: store.calendar)
+        let message = isEditMode ? "저장했어요" : EditorDefaults.addedEventMessage(day: day, today: store.today)
         isClosing = true
         if let scope, let occurrenceStart {
             store.save(event, scope: scope, occurrenceStart: occurrenceStart)
@@ -844,7 +863,7 @@ struct EventEditorView: View {
             store.save(event)
         }
         Haptics.success()
-        store.showToast(isEditMode ? "저장했어요" : "일정을 추가했어요", systemImage: "checkmark.circle.fill")
+        store.showToast(message, systemImage: "checkmark.circle.fill")
         dismiss()
     }
 

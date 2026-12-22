@@ -45,7 +45,7 @@ struct RecurringRuleEditorView: View {
                     dismiss()
                 }
         }
-        .toastOverlay(bottomPadding: 84)
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -634,7 +634,7 @@ struct RecurringRuleEditorView: View {
                 amount: $draft.amount,
                 maxAmount: EditorDefaults.maxAmount,
                 quickAmounts: draft.kind == .income ? EditorDefaults.incomeQuickAmounts : [1_000, 10_000, 50_000, 100_000],
-                confirmTitle: "확인",
+                confirmTitle: isEditMode ? "확인" : "다음",
                 onExceed: handleExceed,
                 onConfirm: hideKeypad
             )
@@ -758,6 +758,12 @@ struct RecurringRuleEditorView: View {
                 shakeCount += 1
             }
             Haptics.warning()
+            return
+        }
+        // 바꾼 것이 없으면 조용히 닫는다
+        if isEditMode && draft == baseline {
+            isClosing = true
+            dismiss()
             return
         }
         let rule = buildRule()

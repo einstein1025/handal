@@ -36,20 +36,6 @@ struct LedgerInstallmentCard: View {
             .shellClosesLocalSheets {
                 payoffTarget = nil
             }
-            .confirmationDialog(
-                "남은 할부를 한 번에 갚을까요?",
-                isPresented: payoffBinding,
-                titleVisibility: .visible,
-                presenting: payoffTarget
-            ) { summary in
-                Button("한 번에 갚기") {
-                    store.payOffInstallment(summary.transactionID, in: month)
-                    Haptics.success()
-                }
-                Button("취소", role: .cancel) {}
-            } message: { summary in
-                Text(payoffMessage(summary))
-            }
         }
     }
 
@@ -57,11 +43,11 @@ struct LedgerInstallmentCard: View {
         summaries.reduce(0) { $0 + $1.monthAmount }
     }
 
-    private var payoffBinding: Binding<Bool> {
+    private func payoffBinding(for summary: InstallmentSummary) -> Binding<Bool> {
         Binding(
-            get: { payoffTarget != nil },
+            get: { payoffTarget?.id == summary.id },
             set: { isPresented in
-                if !isPresented { payoffTarget = nil }
+                if !isPresented && payoffTarget?.id == summary.id { payoffTarget = nil }
             }
         )
     }
@@ -138,6 +124,19 @@ struct LedgerInstallmentCard: View {
                     Label("한 번에 갚기 취소", systemImage: "arrow.uturn.backward")
                 }
             }
+        }
+        .confirmationDialog(
+            "남은 할부를 한 번에 갚을까요?",
+            isPresented: payoffBinding(for: summary),
+            titleVisibility: .visible
+        ) {
+            Button("한 번에 갚기") {
+                store.payOffInstallment(summary.transactionID, in: month)
+                Haptics.success()
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text(payoffMessage(summary))
         }
     }
 
@@ -255,19 +254,6 @@ struct LedgerRecurringCard: View {
         .shellClosesLocalSheets {
             skipTarget = nil
         }
-        .confirmationDialog(
-            skipDialogTitle,
-            isPresented: skipBinding,
-            titleVisibility: .visible,
-            presenting: skipTarget
-        ) { item in
-            Button("건너뛰기", role: .destructive) {
-                store.skipRecurring(item.ruleID, month: item.month)
-            }
-            Button("취소", role: .cancel) {}
-        } message: { item in
-            Text(verbatim: skipMessage(for: item))
-        }
     }
 
     private var skipDialogTitle: String {
@@ -281,11 +267,11 @@ struct LedgerRecurringCard: View {
         return head + " 내역이 삭제돼요. 다음 달은 그대로 기록돼요"
     }
 
-    private var skipBinding: Binding<Bool> {
+    private func skipBinding(for item: RecurringMonthItem) -> Binding<Bool> {
         Binding(
-            get: { skipTarget != nil },
+            get: { skipTarget?.id == item.id },
             set: { isPresented in
-                if !isPresented { skipTarget = nil }
+                if !isPresented && skipTarget?.id == item.id { skipTarget = nil }
             }
         )
     }
@@ -402,6 +388,18 @@ struct LedgerRecurringCard: View {
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contextMenu {
             menu(for: item)
+        }
+        .confirmationDialog(
+            skipDialogTitle,
+            isPresented: skipBinding(for: item),
+            titleVisibility: .visible
+        ) {
+            Button("건너뛰기", role: .destructive) {
+                store.skipRecurring(item.ruleID, month: item.month)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text(verbatim: skipMessage(for: item))
         }
     }
 

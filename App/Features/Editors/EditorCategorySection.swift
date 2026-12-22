@@ -194,7 +194,6 @@ private struct EditorCategoryManagerView: View {
     // 기본값을 명시해 두어야 private @State 가 memberwise init 에 끼어들지 않는다 (init 접근 수준이 private 로 내려가지 않게)
     @State private var route: EditorCategoryRoute? = nil
     @State private var pendingDeletion: LedgerCategory? = nil
-    @State private var isConfirmingDeletion = false
 
     var body: some View {
         NavigationStack {
@@ -219,19 +218,6 @@ private struct EditorCategoryManagerView: View {
                 .sheet(item: $route) { route in
                     destination(route)
                         .shellSecurityCurtain()
-                }
-                .confirmationDialog(
-                    deletionTitle,
-                    isPresented: $isConfirmingDeletion,
-                    titleVisibility: .visible,
-                    presenting: pendingDeletion
-                ) { category in
-                    Button(store.isCategoryInUse(category.id) ? "보관하기" : "삭제", role: .destructive) {
-                        store.deleteCategory(category.id)
-                    }
-                    Button("취소", role: .cancel) {}
-                } message: { category in
-                    Text(deletionMessage(for: category))
                 }
         }
         .toastOverlay()
@@ -331,11 +317,41 @@ private struct EditorCategoryManagerView: View {
                 .tint(Theme.danger)
             }
         }
+        .confirmationDialog(
+            deletionTitle(for: category),
+            isPresented: isConfirmingDeletion(of: category),
+            titleVisibility: .visible
+        ) {
+            // 보관은 언제든 되돌릴 수 있어 빨간 버튼으로 두지 않는다
+            if store.isCategoryInUse(category.id) {
+                Button("보관하기") {
+                    store.deleteCategory(category.id)
+                }
+            } else {
+                Button("삭제", role: .destructive) {
+                    store.deleteCategory(category.id)
+                }
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text(deletionMessage(for: category))
+        }
         .accessibilityHint("두 번 탭하면 수정해요")
     }
 
-    private var deletionTitle: String {
-        guard let category = pendingDeletion else { return "카테고리를 삭제할까요?" }
+    /// 확인 창은 밀었던 그 줄에 붙는다
+    private func isConfirmingDeletion(of category: LedgerCategory) -> Binding<Bool> {
+        Binding(
+            get: { pendingDeletion?.id == category.id },
+            set: { isShown in
+                if !isShown && pendingDeletion?.id == category.id {
+                    pendingDeletion = nil
+                }
+            }
+        )
+    }
+
+    private func deletionTitle(for category: LedgerCategory) -> String {
         if store.isCategoryInUse(category.id) {
             return "'" + category.name + "' 카테고리로 기록한 내역이 있어요"
         }
@@ -352,7 +368,6 @@ private struct EditorCategoryManagerView: View {
     private func requestDeletion(_ category: LedgerCategory) {
         Haptics.warning()
         pendingDeletion = category
-        isConfirmingDeletion = true
     }
 
     @ViewBuilder

@@ -141,21 +141,6 @@ struct LedgerEntryList: View {
         .shellClosesLocalSheets {
             deleteTarget = nil
         }
-        .confirmationDialog(
-            "이 내역을 삭제할까요?",
-            isPresented: deleteBinding,
-            titleVisibility: .visible,
-            presenting: deleteTarget
-        ) { entry in
-            Button("삭제", role: .destructive) {
-                if let id = entry.transactionID {
-                    store.deleteTransaction(id)
-                }
-            }
-            Button("취소", role: .cancel) {}
-        } message: { entry in
-            Text(deleteMessage(for: entry))
-        }
     }
 
     // MARK: Header
@@ -200,6 +185,21 @@ struct LedgerEntryList: View {
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contextMenu {
             menu(for: entry)
+        }
+        // 확인 창은 길게 눌렀던 그 줄에 붙인다 (긴 목록 전체에 붙이면 엉뚱한 자리에서 뜬다)
+        .confirmationDialog(
+            "이 내역을 삭제할까요?",
+            isPresented: deleteBinding(for: entry),
+            titleVisibility: .visible
+        ) {
+            Button("삭제", role: .destructive) {
+                if let id = entry.transactionID {
+                    store.deleteTransaction(id)
+                }
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text(deleteMessage(for: entry))
         }
     }
 
@@ -258,11 +258,11 @@ struct LedgerEntryList: View {
 
     // MARK: Delete
 
-    private var deleteBinding: Binding<Bool> {
+    private func deleteBinding(for entry: LedgerEntry) -> Binding<Bool> {
         Binding(
-            get: { deleteTarget != nil },
+            get: { deleteTarget?.id == entry.id },
             set: { isPresented in
-                if !isPresented { deleteTarget = nil }
+                if !isPresented && deleteTarget?.id == entry.id { deleteTarget = nil }
             }
         )
     }

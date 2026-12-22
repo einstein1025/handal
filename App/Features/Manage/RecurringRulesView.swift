@@ -9,8 +9,6 @@ struct RecurringRulesView: View {
     @Environment(AppRouter.self) private var router
 
     @State private var deleteCandidate: RecurringRule? = nil
-    /// 삭제 확인 창 제목에 쓰는 종류 (창이 닫히는 동안 제목이 바뀌지 않게 따로 둔다)
-    @State private var deleteKind: TransactionKind = .expense
 
     var body: some View {
         List {
@@ -38,16 +36,6 @@ struct RecurringRulesView: View {
         }
         .shellClosesLocalSheets {
             deleteCandidate = nil
-        }
-        .confirmationDialog(
-            deleteKind.fixedName + "을 삭제할까요?",
-            isPresented: deleteDialogBinding,
-            titleVisibility: .visible,
-            presenting: deleteCandidate
-        ) { rule in
-            deleteActions(for: rule)
-        } message: { rule in
-            Text(deleteMessage(for: rule))
         }
     }
 
@@ -220,6 +208,16 @@ struct RecurringRulesView: View {
         .contextMenu {
             ruleMenu(for: rule)
         }
+        // 확인 창은 밀거나 길게 눌렀던 그 줄에 붙인다
+        .confirmationDialog(
+            rule.kind.fixedName + "을 삭제할까요?",
+            isPresented: deleteDialogBinding(for: rule),
+            titleVisibility: .visible
+        ) {
+            deleteActions(for: rule)
+        } message: {
+            Text(deleteMessage(for: rule))
+        }
     }
 
     @ViewBuilder
@@ -303,7 +301,6 @@ struct RecurringRulesView: View {
 
     private func requestDelete(_ rule: RecurringRule) {
         Haptics.warning()
-        deleteKind = rule.kind
         deleteCandidate = rule
     }
 
@@ -317,7 +314,7 @@ struct RecurringRulesView: View {
             Button("기록된 내역도 삭제", role: .destructive) {
                 deleteRule(rule, removeRecorded: true)
             }
-            Button(rule.kind.fixedName + "만 삭제") {
+            Button(rule.kind.fixedName + "만 삭제", role: .destructive) {
                 deleteRule(rule, removeRecorded: false)
             }
         } else {
@@ -344,11 +341,11 @@ struct RecurringRulesView: View {
         }
     }
 
-    private var deleteDialogBinding: Binding<Bool> {
+    private func deleteDialogBinding(for rule: RecurringRule) -> Binding<Bool> {
         Binding(
-            get: { deleteCandidate != nil },
+            get: { deleteCandidate?.id == rule.id },
             set: { isPresented in
-                if !isPresented {
+                if !isPresented && deleteCandidate?.id == rule.id {
                     deleteCandidate = nil
                 }
             }

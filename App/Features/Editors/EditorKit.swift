@@ -37,6 +37,36 @@ enum EditorDefaults {
         return "+" + WonFormat.number(value)
     }
 
+    /// 금액 위의 물음: 오늘이면 "얼마를 썼나요?", 다른 날이면 날짜를 함께 묻는다.
+    /// 키패드가 날짜 줄을 가려서, 다른 날에 적고 있다는 걸 모른 채 저장하기 쉽기 때문이다.
+    static func amountQuestion(kind: TransactionKind, day: DayKey, today: DayKey) -> String {
+        if day == today {
+            return kind == .expense ? "얼마를 썼나요?" : "얼마가 들어왔나요?"
+        }
+        let date = dayPhrase(day, today: today) + "에 "
+        if day > today {
+            return date + (kind == .expense ? "얼마가 나가나요?" : "얼마가 들어오나요?")
+        }
+        return date + (kind == .expense ? "얼마를 썼나요?" : "얼마가 들어왔나요?")
+    }
+
+    /// 새 내역을 저장한 뒤의 안내: "지출을 저장했어요" / "12월 20일 지출을 저장했어요"
+    static func savedMessage(kind: TransactionKind, day: DayKey, today: DayKey) -> String {
+        let text = kind.displayName + "을 저장했어요"
+        return day == today ? text : dayPhrase(day, today: today) + " " + text
+    }
+
+    /// 새 일정을 넣은 뒤의 안내: "일정을 추가했어요" / "1월 3일에 일정을 추가했어요"
+    static func addedEventMessage(day: DayKey, today: DayKey) -> String {
+        let text = "일정을 추가했어요"
+        return day == today ? text : dayPhrase(day, today: today) + "에 " + text
+    }
+
+    /// "12월 20일" (다른 해면 "2027년 1월 3일")
+    private static func dayPhrase(_ day: DayKey, today: DayKey) -> String {
+        day.year == today.year ? DateText.monthDayLong(day) : DateText.fullDate(day)
+    }
+
     /// 앞뒤 공백 제거
     static func trimmed(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -520,7 +550,8 @@ extension View {
 // MARK: - Discard guard
 
 extension View {
-    /// 편집 화면의 "취소" 버튼 + 작성 중일 때 아래로 밀어 닫기 막기 + "변경사항 버리기" 확인.
+    /// 편집 화면의 "취소" 버튼 + 작성 중일 때 "변경사항 버리기" 확인.
+    /// 작성 중에는 "취소"를 누르든 창을 아래로 밀든 똑같이 묻는다 (아이폰 기본 캘린더와 같다).
     /// NavigationStack 안쪽 내용에 붙인다.
     func editorDiscardGuard(isDirty: Bool, onCancel: @escaping () -> Void) -> some View {
         modifier(EditorDiscardGuardModifier(isDirty: isDirty, onCancel: onCancel))
@@ -552,22 +583,35 @@ private struct EditorDiscardGuardModifier: ViewModifier {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("취소") {
                         if isDirty {
-                            Haptics.warning()
-                            isConfirming = true
+                            askToDiscard()
                         } else {
                             onCancel()
                         }
                     }
+                    // 확인 창은 누른 버튼에 붙인다 (iOS 26 부터는 붙인 자리에서 피어난다)
+                    .confirmationDialog("작성 중인 내용이 있어요", isPresented: $isConfirming, titleVisibility: .visible) {
+                        Button("변경사항 버리기", role: .destructive) {
+                            onCancel()
+                        }
+                        Button("계속 편집", role: .cancel) {}
+                    } message: {
+                        Text("지금 닫으면 바꾼 내용이 저장되지 않아요")
+                    }
                 }
             }
             .interactiveDismissDisabled(isDirty)
-            .confirmationDialog("작성 중인 내용이 있어요", isPresented: $isConfirming, titleVisibility: .visible) {
-                Button("변경사항 버리기", role: .destructive) {
-                    onCancel()
+            .background {
+                EditorDismissAttemptObserver {
+                    if isDirty {
+                        askToDiscard()
+                    }
                 }
-                Button("계속 편집", role: .cancel) {}
-            } message: {
-                Text("지금 닫으면 바꾼 내용이 저장되지 않아요")
             }
+    }
+
+    private func askToDiscard() {
+        guard !isConfirming else { return }
+        Haptics.warning()
+        isConfirming = true
     }
 }
