@@ -356,7 +356,7 @@ struct LedgerBudgetCard: View {
                     .lineLimit(1)
                 AmountText(
                     isOver ? status.overAmount : status.remaining,
-                    size: 26,
+                    size: 22,
                     weight: .bold,
                     color: isOver ? Theme.danger : nil,
                     minimumScale: 0.5

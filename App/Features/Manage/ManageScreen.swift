@@ -300,7 +300,7 @@ private struct ManageBudgetSummary: View {
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                AmountText(headlineAmount, size: 26, weight: .bold, color: headlineColor)
+                AmountText(headlineAmount, size: 22, weight: .bold, color: headlineColor)
                 Text(detailText)
                     .font(.footnote)
                     .foregroundStyle(detailColor)

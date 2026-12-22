@@ -168,7 +168,7 @@ struct LedgerDetailTotals: View {
                 .minimumScaleFactor(0.8)
             AmountText(
                 amount,
-                size: 30,
+                size: 26,
                 weight: .bold,
                 color: kind == .income && amount > 0 ? Theme.income : nil,
                 minimumScale: 0.5

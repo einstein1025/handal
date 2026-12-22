@@ -148,7 +148,8 @@ enum Theme {
     // MARK: Typography (SF Pro, Dynamic Type 대응 텍스트 스타일)
 
     /// 히어로 금액 크기 (AmountText(size:)에 넘긴다)
-    static let heroAmountSize: CGFloat = 32
+    /// 화면에서 가장 큰 금액이지만 너무 크지 않게 둔다 (32 → 28, 사용자 요청 2026-12-23)
+    static let heroAmountSize: CGFloat = 28
     /// 화면 큰 제목 (34 bold)
     static let largeTitleFont: Font = .largeTitle.weight(.bold)
     /// 카드 제목 (17 semibold)

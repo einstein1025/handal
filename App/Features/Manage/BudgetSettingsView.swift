@@ -285,7 +285,7 @@ private struct ManageDefaultBudgetHero: View {
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                 if amount > 0 {
-                    AmountText(amount, size: 30, weight: .bold)
+                    AmountText(amount, size: 26, weight: .bold)
                     Text(dailyHint)
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
