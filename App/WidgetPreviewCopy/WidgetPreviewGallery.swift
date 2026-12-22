@@ -158,7 +158,7 @@ struct WidgetPreviewGallery: View {
             VStack(spacing: 34) {
                 lockRow(Self.make(shownAt: Self.day(2026, 12, 16, 10, 20)))
                 lockRow(Self.make(shownAt: Self.day(2026, 12, 16, 11, 30), budget: 15_000_000, long: true, extra: 1_234_567))
-                lockRow(Self.make(budget: 293_908))
+                lockRow(Self.make(budget: 293_908), width: 153, height: 68, outlined: true)
                 lockRow(Self.make(shownAt: Self.day(2026, 12, 29, 9, 0), budget: 0))
                 lockRow(Self.make(only: "치과"))
             }
@@ -177,7 +177,7 @@ struct WidgetPreviewGallery: View {
         }
     }
 
-    private func lockRow(_ snapshot: WidgetSnapshot) -> some View {
+    private func lockRow(_ snapshot: WidgetSnapshot, width: CGFloat = 160, height: CGFloat = 72, outlined: Bool = false) -> some View {
         VStack(spacing: 8) {
             BudgetInlineView(snapshot: snapshot)
                 .font(.system(size: 17, weight: .semibold))
@@ -186,7 +186,8 @@ struct WidgetPreviewGallery: View {
                 BudgetCircularView(snapshot: snapshot, ink: WidgetInk(.vibrant))
                     .frame(width: 72, height: 72)
                 AgendaAccessoryView(snapshot: snapshot)
-                    .frame(width: 160, height: 72)
+                    .frame(width: width, height: height)
+                    .overlay { if outlined { Rectangle().stroke(Color.white.opacity(0.35), lineWidth: 0.5) } }
             }
         }
         .foregroundStyle(.white)
