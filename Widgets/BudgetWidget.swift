@@ -45,7 +45,7 @@ private struct BudgetWidgetView: View {
     private var content: some View {
         switch family {
         case .accessoryCircular:
-            BudgetCircularView(snapshot: snapshot)
+            BudgetCircularView(snapshot: snapshot, ink: WidgetInk(renderingMode))
         case .accessoryInline:
             BudgetInlineView(snapshot: snapshot)
         default:
@@ -198,10 +198,12 @@ private struct BudgetSmallView: View {
 
 // MARK: - Lock Screen circular
 
-/// 배터리처럼 남은 예산만큼 차 있는 원형 게이지.
+/// 배터리처럼 남은 예산만큼 차 있는 고리. 시스템 게이지보다 고리를 크게 그려 가운데 숫자를 키운다.
 /// 가운데 두 줄: "남음 / 34.8만", 넘었으면 "초과 / 5.8만" (금액 숨기기면 "남음 / 35%", "예산 / 초과").
+/// 예산이 없으면 고리 없이 "12월 지출 / 65.2만".
 private struct BudgetCircularView: View {
     let snapshot: WidgetSnapshot
+    let ink: WidgetInk
 
     private var status: BudgetStatus { snapshot.budget }
 
@@ -213,12 +215,6 @@ private struct BudgetCircularView: View {
         }
     }
 
-    private var remainingRatio: Double {
-        guard status.budget > 0 else { return 0 }
-        let ratio = Double(status.remaining) / Double(status.budget)
-        return min(max(ratio, 0), 1)
-    }
-
     private var centerCaption: String {
         if snapshot.isOverBudget {
             return snapshot.hidesAmounts ? "예산" : "초과"
@@ -228,60 +224,63 @@ private struct BudgetCircularView: View {
 
     private var centerValue: String {
         if snapshot.isOverBudget {
-            return snapshot.hidesAmounts ? "초과" : WonFormat.compact(status.overAmount)
+            return snapshot.hidesAmounts ? "초과" : shortAmount(status.overAmount)
         }
         if snapshot.hidesAmounts {
-            return WonFormat.percent(remainingRatio)
+            return WonFormat.percent(WidgetBudgetCopy.remainingRatio(status))
         }
-        return WonFormat.compact(status.remaining)
+        return shortAmount(status.remaining)
     }
 
-    private var spokenText: String {
-        if snapshot.hidesAmounts && !snapshot.isOverBudget {
-            return "남은 예산 " + WonFormat.percent(remainingRatio)
-        }
-        return WidgetBudgetCopy.longLine(snapshot)
+    /// "71.4만". 만 원이 안 되면 단위를 붙여 "8,000원", "0원" (숨기면 "•••••")
+    private func shortAmount(_ value: Won) -> String {
+        let text = snapshot.compactAmount(value)
+        return !snapshot.hidesAmounts && value.magnitude < 10_000 ? text + "원" : text
     }
 
     private var gauge: some View {
-        Gauge(value: remainingRatio, in: 0...1) {
-            Text("남은 예산")
-        } currentValueLabel: {
-            VStack(spacing: 0) {
-                Text(verbatim: centerCaption)
-                    .font(.system(size: 9, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text(verbatim: centerValue)
-                    // "71.4만"처럼 긴 금액이 테두리에 닿지 않는 크기
-                    .font(.system(size: 12, weight: .bold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+        ZStack {
+            AccessoryWidgetBackground()
+            RingGauge(
+                progress: WidgetBudgetCopy.remainingRatio(status),
+                tint: ink.accent,
+                lineWidth: 5.5,
+                trackColor: ink.primary.opacity(0.3)
+            ) {
+                centerLabel(caption: centerCaption, value: centerValue)
             }
+            .widgetAccentable()
         }
-        .gaugeStyle(.accessoryCircularCapacity)
-        .widgetAccentable()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenText)
+        .accessibilityLabel(WidgetBudgetCopy.longLine(snapshot))
+    }
+
+    /// 작은 이름 + 큰 숫자. 고리 안쪽(지름 약 60)에서 "71.4만"이 양옆으로 4pt 넘게 떨어지는 크기.
+    private func centerLabel(caption: String, value: String) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: caption)
+                .font(.system(size: 10, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(verbatim: value)
+                .font(.system(size: 16, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(ink.primary)
+        .padding(.horizontal, 1.5)
     }
 
     private var spendingBadge: some View {
         ZStack {
             AccessoryWidgetBackground()
-            VStack(spacing: 0) {
-                Text(verbatim: DateText.monthShort(snapshot.month))
-                    .font(.system(size: 11, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .widgetAccentable()
-                Text(verbatim: snapshot.compactAmount(status.spent))
-                    .font(.system(size: 15, weight: .bold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-            }
+            centerLabel(
+                caption: DateText.monthShort(snapshot.month) + " 지출",
+                value: shortAmount(status.spent)
+            )
             .padding(.horizontal, 6)
+            .widgetAccentable()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(WidgetBudgetCopy.longLine(snapshot))
