@@ -34,7 +34,7 @@ struct HandalApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootOrPreview()
                 .environment(store)
                 .environment(router)
                 .tint(Theme.accent)
