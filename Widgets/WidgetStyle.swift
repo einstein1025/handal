@@ -174,14 +174,21 @@ enum WidgetBudgetCopy {
         return Theme.accent
     }
 
-    /// 긴 한 줄: "남은 예산 347,700원" / "예산 58,000원 초과" / "12월 지출 652,300원" / 숨김: "예산 65% 썼어요"
+    /// 남은 예산의 비율 (0...1, 넘었으면 0)
+    static func remainingRatio(_ status: BudgetStatus) -> Double {
+        guard status.budget > 0 else { return 0 }
+        return min(max(Double(status.remaining) / Double(status.budget), 0), 1)
+    }
+
+    /// 긴 한 줄: "남은 예산 347,700원" / "예산 58,000원 초과" / "12월 지출 652,300원".
+    /// 숨김: "남은 예산 35%" / "예산을 넘었어요" (잠금 화면 원형도 남은 비율이라 같은 숫자가 나온다)
     static func longLine(_ snapshot: WidgetSnapshot) -> String {
         let status = snapshot.budget
         guard status.hasBudget else {
             return DateText.monthShort(snapshot.month) + " 지출 " + snapshot.amount(status.spent)
         }
         if snapshot.hidesAmounts {
-            return "예산 " + WonFormat.percent(status.progress) + " 썼어요"
+            return snapshot.isOverBudget ? "예산을 넘었어요" : "남은 예산 " + WonFormat.percent(remainingRatio(status))
         }
         if snapshot.isOverBudget {
             return "예산 " + WonFormat.full(status.overAmount) + " 초과"
@@ -189,7 +196,7 @@ enum WidgetBudgetCopy {
         return "남은 예산 " + WonFormat.full(status.remaining)
     }
 
-    /// 짧은 한 줄: "남은 예산 34.8만" / "예산 초과" / "지출 65.2만" / 숨김: "예산 65%"
+    /// 짧은 한 줄: "남은 예산 34.8만" / "예산 초과" / "지출 65.2만" / 숨김: "남음 35%"
     static func shortLine(_ snapshot: WidgetSnapshot) -> String {
         let status = snapshot.budget
         guard status.hasBudget else {
@@ -199,7 +206,7 @@ enum WidgetBudgetCopy {
             return "예산 초과"
         }
         if snapshot.hidesAmounts {
-            return "예산 " + WonFormat.percent(status.progress)
+            return "남음 " + WonFormat.percent(remainingRatio(status))
         }
         return "남은 예산 " + WonFormat.compact(status.remaining)
     }

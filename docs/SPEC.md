@@ -680,8 +680,10 @@ Empty month → friendly empty state with add button.
   1. `BudgetWidget` — `.systemSmall`: "남은 예산" + gray month tag, `RingGauge` (percent used in center;
      accent → orange ≥ 85 % → danger over), remaining amount (bold), "하루 12,400원" or status.
      No budget → this month's spending + "예산을 정해 보세요". URL `handal://ledger`.
-     Also `.accessoryCircular` (Gauge `.accessoryCircularCapacity`, center compact remaining) and
-     `.accessoryInline` ("남은 예산 347,700원").
+     Also `.accessoryCircular` (own `RingGauge` filling the whole circle over `AccessoryWidgetBackground`,
+     ring = share of budget left; center "남음" + compact remaining 16 pt bold, over → "초과 5.8만",
+     no budget → "12월 지출 65.2만" without ring) and `.accessoryInline` ("남은 예산 347,700원").
+     Hidden amounts on the Lock Screen always show the share left ("남은 예산 35%" / "남음 35%").
   2. `TodayWidget` — `.systemSmall`: weekday (accent) + big day number + holiday name; up to 3 of
      today's occurrences (color bar + title + time) or "오늘 일정이 없어요" + today's spending.
      URL `handal://day/<today>`.
@@ -694,7 +696,8 @@ Empty month → friendly empty state with add button.
      (today circle, Sunday/holiday red, Saturday blue, up to 3 color dots per day for events,
      compact expense (10 pt, primary; scheduled in secondary) under days when it fits — otherwise omit); bottom line: next event
      (`EventExpander.next`: today's events stay there all day, all-day ones included).
-  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: next event (time + title, same pick as above) and remaining budget.
+  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: color bar + next event title (17 pt) +
+     time (14 pt; same pick as above, today-only all-day → "오늘 하루 종일"), then the budget line (13 pt), no icons.
 - `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in
   Korean ("남은 예산", "이번 달 예산과 남은 금액을 보여줘요", …).
 
