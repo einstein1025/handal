@@ -55,7 +55,7 @@ struct RowPressButtonStyle: ButtonStyle {
 // MARK: - FilledActionButtonStyle
 
 /// 꽉 찬 큰 버튼 (하단 "저장", "완료", "시작하기"). 높이 54(글자가 커지면 같이 커진다), 모서리 16,
-/// 가로로 꽉 찬다. `.disabled(true)`면 옅게 보인다 (금액을 입력하기 전의 저장 버튼 등).
+/// 가로로 꽉 찬다. `.disabled(true)`면 회색으로 보인다 (금액을 입력하기 전의 저장 버튼 등).
 /// 위험한 동작은 `tint: Theme.danger`.
 ///
 ///     Button("저장") { save() }
@@ -86,20 +86,33 @@ private struct FilledActionButtonBody: View {
         RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous)
     }
 
+    /// 꽉 찬 버튼은 못 누를 때 회색 바탕 + 회색 글자. 통째로 옅게 하면 흰 글자가 묻혀 읽히지 않는다
+    private var textColor: Color {
+        guard isProminent else { return tint }
+        return isEnabled ? Theme.textOnAccent : Theme.textTertiary
+    }
+
+    /// 흰 화면과 회색 화면 어느 쪽에 놓여도 버튼 모양이 보이는 색
+    private var fillColor: Color {
+        guard isProminent else { return tint.opacity(0.12) }
+        return isEnabled ? tint : Theme.textTertiary.opacity(0.22)
+    }
+
     var body: some View {
         configuration.label
             .font(.headline)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .foregroundStyle(isProminent ? Theme.textOnAccent : tint)
+            .foregroundStyle(textColor)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(isProminent ? tint : tint.opacity(0.12), in: shape)
+            .background(fillColor, in: shape)
             .contentShape(shape)
-            .opacity(isEnabled ? 1 : 0.38)
+            .opacity(isEnabled || isProminent ? 1 : 0.38)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .brightness(configuration.isPressed ? -0.04 : 0)
             .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .animation(.snappy(duration: 0.2), value: isEnabled)
     }
 }

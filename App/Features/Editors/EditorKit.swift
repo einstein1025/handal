@@ -235,8 +235,8 @@ struct EditorAmountHeader: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.dangerText)
                 .shrinksOnlyIfNeeded(0.75)
-        } else {
-            // 높이가 바뀌어 화면이 들썩이지 않게 빈 줄도 자리를 차지한다
+        } else if isActive || amount >= 10_000 {
+            // 적는 동안에는 높이가 바뀌어 화면이 들썩이지 않게 빈 줄도 자리를 차지한다
             Text(unitsText)
                 .font(.footnote)
                 .foregroundStyle(Theme.textSecondary)

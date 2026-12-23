@@ -30,13 +30,15 @@ enum ScreenshotMode {
         case leave
         /// 새 고정 지출 창 (금액만 적는 단계)
         case recurringAdd
+        /// 새 지출 창에서 금액을 적고 "다음"을 누른 모습 (내용·카테고리를 고르는 단계)
+        case expenseNext
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave:
                 return .calendar
-            case .ledger, .search, .expense, .expenseEdit:
+            case .ledger, .search, .expense, .expenseEdit, .expenseNext:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
@@ -51,7 +53,7 @@ enum ScreenshotMode {
                 return .day(store.today)
             case .search:
                 return .search
-            case .expense:
+            case .expense, .expenseNext:
                 return .transaction(.create(kind: .expense, date: store.now))
             case .event, .leave:
                 return .event(.create(date: store.now))

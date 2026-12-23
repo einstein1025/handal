@@ -392,7 +392,7 @@ Files:
   `PaletteColor.glyph` (icon color on `softFill`), `PaletteColor.solidFill` / `onSolid` (card faces).
 - Extra components (adopt them — they are the polish):
   `RowPressButtonStyle` (tap highlight for rows inside cards), `SoftPressButtonStyle`,
-  `FilledActionButtonStyle` (54 pt full-width CTA), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
+  `FilledActionButtonStyle` (54 pt full-width CTA; gray fill + gray text when disabled), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
   `GlyphCircleButton` (round icon button; `.raised` for header buttons on the gray canvas),
   `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
   5 tones), `KeyFigureTile` (flat metric column for search and fixed-expense totals; lay out with `Grid`; no

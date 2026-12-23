@@ -614,6 +614,13 @@ struct TransactionEditorView: View {
             draft = new
             baseline = new
             isKeypadVisible = true
+            #if DEBUG
+            // 화면 캡처용: 금액을 적고 "다음"까지 누른 모습
+            if ScreenshotMode.scene == .expenseNext {
+                draft.amount = 12_000
+                isKeypadVisible = false
+            }
+            #endif
         case .edit(let id):
             guard let record = store.transaction(id) else {
                 isMissing = true
