@@ -28,6 +28,8 @@ private struct CalendarWidgetView: View {
 
     /// 이 높이 이상인 주(행)에만 하루 지출을 적는다 (숫자 + 점 + 금액 한 줄 + 여백)
     private static let minRowHeightForAmounts: CGFloat = 39
+    /// 주(행)가 이보다 낮으면 점과 금액을 날짜 쪽으로 조금 당긴다 (여섯 줄인 달, 작은 화면)
+    private static let tightRowHeight: CGFloat = 44
 
     private var ink: WidgetInk { WidgetInk(renderingMode) }
     private var status: BudgetStatus { snapshot.budget }
@@ -180,15 +182,16 @@ private struct CalendarWidgetView: View {
         let rowHeight = max(height, 0) / CGFloat(rowCount)
         let fits = rowHeight >= CalendarWidgetView.minRowHeightForAmounts
         let showsAmounts = fits && snapshot.showsCalendarAmounts && !snapshot.hidesAmounts
+        let isTight = rowHeight < CalendarWidgetView.tightRowHeight
         return VStack(spacing: 0) {
             ForEach(Array(snapshot.weeks.enumerated()), id: \.offset) { item in
-                weekRow(item.element, showsAmounts: showsAmounts)
+                weekRow(item.element, showsAmounts: showsAmounts, isTight: isTight)
                     .frame(height: rowHeight)
             }
         }
     }
 
-    private func weekRow(_ days: [DayKey?], showsAmounts: Bool) -> some View {
+    private func weekRow(_ days: [DayKey?], showsAmounts: Bool, isTight: Bool) -> some View {
         // 일정이 하나도 없는 주는 점 자리를 비우지 않고 금액을 날짜 바로 아래에 붙인다 (한 줄 안에서는 높이가 같다)
         let hasEvents = days.contains { day in
             guard let day else { return false }
@@ -196,24 +199,34 @@ private struct CalendarWidgetView: View {
         }
         return HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { column in
-                dayCell(column < days.count ? days[column] : nil, showsDots: hasEvents, showsAmounts: showsAmounts)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                dayCell(
+                    column < days.count ? days[column] : nil,
+                    showsDots: hasEvents,
+                    showsAmounts: showsAmounts,
+                    isTight: isTight
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
 
     @ViewBuilder
-    private func dayCell(_ day: DayKey?, showsDots: Bool, showsAmounts: Bool) -> some View {
+    private func dayCell(_ day: DayKey?, showsDots: Bool, showsAmounts: Bool, isTight: Bool) -> some View {
         if let day {
             Link(destination: HandalDeepLink.day(day).url) {
-                makeCell(day, showsDots: showsDots, showsAmounts: showsAmounts)
+                makeCell(day, showsDots: showsDots, showsAmounts: showsAmounts, isTight: isTight)
             }
         } else {
             Color.clear
         }
     }
 
-    private func makeCell(_ day: DayKey, showsDots: Bool, showsAmounts: Bool) -> WidgetCalendarDayCell {
+    private func makeCell(
+        _ day: DayKey,
+        showsDots: Bool,
+        showsAmounts: Bool,
+        isTight: Bool
+    ) -> WidgetCalendarDayCell {
         let amount: (text: String, isPending: Bool)? = showsAmounts ? dayAmount(on: day) : nil
         let dayEvents = snapshot.occurrencesByDay[day] ?? []
         let holidays = snapshot.holidaysByDay[day] ?? []
@@ -225,6 +238,7 @@ private struct CalendarWidgetView: View {
             eventColors: dayEvents.prefix(3).map { $0.color },
             hasMoreEvents: dayEvents.count > 3,
             showsDots: showsDots,
+            isTight: isTight,
             amountText: amount?.text,
             amountIsPending: amount?.isPending ?? false,
             ink: ink
@@ -307,20 +321,21 @@ private struct WidgetCalendarDayCell: View {
     let eventColors: [PaletteColor]
     let hasMoreEvents: Bool
     let showsDots: Bool
+    let isTight: Bool
     let amountText: String?
     let amountIsPending: Bool
     let ink: WidgetInk
 
     var body: some View {
-        // 여백 1 + 숫자 18 + 점 5 + 금액 11 = 35. 숫자 가운데에서 금액 가운데까지 19 라서
-        // 줄 높이가 39 이상이면 (minRowHeightForAmounts) 금액이 아랫줄 날짜보다 자기 날짜에 가깝다
+        // 여백 1 + 숫자 18 + 점 6 + 금액 12 = 37. 숫자 가운데에서 금액 가운데까지 21 이라서
+        // 줄이 낮으면 금액이 아랫줄 날짜에 더 가까워 보인다. 그때는 점과 금액을 1 남짓 당긴다
         VStack(spacing: 0) {
             dayNumber
             if showsDots {
                 dots
-                    .padding(.top, 1)
-                    // 오늘은 동그라미가 숫자 칸보다 1 크다
-                    .offset(y: isToday ? 1 : 0)
+                    .padding(.top, isTight ? 1 : 2)
+                    // 오늘 동그라미는 숫자 칸보다 1 커서, 당겼을 때 점이 닿지 않게 조금 내린다
+                    .offset(y: isTight && isToday ? 0.67 : 0)
             }
             if let amountText {
                 Text(verbatim: amountText)
@@ -330,7 +345,7 @@ private struct WidgetCalendarDayCell: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 1)
-                    .padding(.top, showsDots ? -1 : 0)
+                    .padding(.top, isTight && showsDots ? -0.33 : 0)
             }
         }
         .padding(.top, 1)
