@@ -331,32 +331,30 @@ struct LedgerCardShare: Identifiable {
 
 // MARK: - Card views
 
-/// 카드 그림. 결제수단이 아닌 칸은 회색 빈 카드에 숫자나 화살표를 적는다.
-private struct LedgerCardPicture: View {
+/// 카테고리 아이콘과 같은 크기의 옅은 둥근 네모 안에 작은 카드. 결제수단이 아닌 줄은 숫자나 화살표.
+private struct LedgerCardTile: View {
     let share: LedgerCardShare
 
     var body: some View {
-        switch share.role {
-        case .method(let method):
-            PaymentCardFace(method: method)
-        case .noMethod:
-            blank { Image(systemName: "questionmark") }
-        case .others(let count):
-            blank { Text(verbatim: "+" + String(count)) }
-        case .collapse:
-            blank { Image(systemName: "chevron.up") }
-        }
+        mark
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(Theme.textSecondary)
+            .frame(width: 40, height: 40)
+            .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    private func blank<Mark: View>(@ViewBuilder mark: () -> Mark) -> some View {
-        CardOutline()
-            .fill(Theme.elevated)
-            .aspectRatio(CardPrint.aspectRatio, contentMode: .fit)
-            .overlay {
-                mark()
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.textSecondary)
-            }
+    @ViewBuilder
+    private var mark: some View {
+        switch share.role {
+        case .method(let method):
+            PaymentMethodIcon(method: method, size: 28)
+        case .noMethod:
+            Image(systemName: "questionmark")
+        case .others(let count):
+            Text(verbatim: "+" + String(count))
+        case .collapse:
+            Image(systemName: "chevron.up")
+        }
     }
 }
 
@@ -370,9 +368,8 @@ private struct LedgerCardRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 14) {
-            LedgerCardPicture(share: share)
-                .frame(width: 25)
+        HStack(spacing: 12) {
+            LedgerCardTile(share: share)
             Text(share.name)
                 .font(.callout.weight(.medium))
                 .foregroundStyle(hasAmount ? Theme.textPrimary : Theme.textSecondary)
@@ -385,7 +382,7 @@ private struct LedgerCardRow: View {
             }
         }
         .padding(.vertical, 6)
-        .frame(minHeight: 52)
+        .frame(minHeight: 54)
         .contentShape(Rectangle())
     }
 }

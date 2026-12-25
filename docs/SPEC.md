@@ -312,7 +312,9 @@ Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
 
 ## 7. Design system — `Shared/Design` + `App/Components` (owner: F2)
 
-Direction (user decision 2026-12-25): **our own look**. Plain white canvas, warm brown text, yellow as
+Direction (user decision 2026-12-26): **blend 머니차곡 and 돈업 with the cleanness of iOS and Toss**, in our own colors.
+Shared by all four: small gray dates above the rows, every list row starts with a 40 pt rounded square, color only in the
+icon, descriptions in plain gray text. Plain white canvas, warm brown text, yellow as
 the lead color (never mostly blue). The yellow duck is only the mascot: it appears on the budget bar and nowhere else.
 "iOS / Toss" only means clean and easy to use. The ledger is laid straight on the white page without
 boxes (`.plainCards()`); settings and editors use soft gray cards. Nothing may look machine-made: no gradients,
@@ -401,7 +403,7 @@ Files:
   `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
   5 tones), `KeyFigureTile` (flat metric column for search and fixed-expense totals; lay out with `Grid`; no
   background, because cards do not hold inner boxes), `PaymentCardFace` (card preview),
-  `LegendSwatch` (chart legend), `DaySummaryHeader` (day title + 오늘 tag + summary line),
+  `LegendSwatch` (chart legend), `DaySummaryHeader` ("오늘" / "어제" / "23일 수요일", small gray),
   `EmptyStateView(isCompact: true)` for empty sections in sheets/cards, `MonthSwitcher(bounds:)`.
 - `TransactionRow(..., showsDate:, showsCategoryName:)`, `CardHeader(title:subtitle:trailingText:actionTitle:action:)`.
 
@@ -582,7 +584,7 @@ capsule when not on current month (shortens to "오늘", then an icon, on narrow
 Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card removed — user request 2026-12-07):
 Everything lies on the white page without boxes (section spacing 40, titles 20 bold).
 1. **지출** (`LedgerSpendingSection`): "12월 지출" + amount (28 bold) and "수입 +…원" (future month: 예정 지출 / 예정 수입).
-   Below it one row per payment method, biggest first: small card, name, amount (cards with a 실적 target are shown
+   Below it one row per payment method, biggest first: small card in a 40 pt gray rounded square, name, amount (cards with a 실적 target are shown
    even at 0원; more than 4 → 3 + "그 외 N곳", which opens in place). The amount comes first here, so the big card is
    only in the card window: tap a row → `AppSheet.paymentMethod(id:month:)`. Then up to 3 short lines, none when there is
    nothing to say: comparison vs last month through the same day ("지난달 이맘때보다 48,000원 덜 썼어요"; past month vs whole
@@ -619,10 +621,10 @@ Everything lies on the white page without boxes (section spacing 40, titles 20 b
    fall, below a valley when there is room), viewed month bold; Y axis hidden; months
    before the first record keep their axis label but get no point. Subtitle: average over completed
    months ("한 달에 평균 …원 썼어요", ≥ 2 months). Footnote explains "오늘까지" / dashed line.
-9. **내역**: filter chips with counts (전체 16 / 지출 / 수입; no count in the title). The date stands once at the left of the
-   first row of each day (big number + 요일/오늘/어제/내일) — no per-day total (user request 2026-12-07); at accessibility text
-   sizes it becomes a header line. `TransactionRow`s with a small card-colored mark before the payment name; long-press menu,
-   tap → editor. Pending rows at top under "예정" (with a count, no total, no tag on each row).
+9. **내역**: filter chips with counts (전체 16 / 지출 / 수입; no count in the title). Each day starts with a small gray date
+   ("오늘" / "어제" / "23일 수요일") — no per-day total (user request 2026-12-07). `TransactionRow`s: icon, title, plain gray
+   "카테고리 · 결제수단 · 할부 1/3 · 고정", amount; long-press menu,
+   tap → editor. Pending rows at top under "예정 N건" (no total, no tag on each row).
 Empty month → friendly empty state with add button.
 
 ### 8.4 Editors — `App/Features/Editors/*` (owner W3)

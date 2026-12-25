@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 가계부 한 줄: 카테고리 그림, 제목, 설명("카페 · ▮국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
-/// 결제수단 이름 앞의 작은 네모는 그 카드 그림의 대표 색이라 어느 카드인지 바로 보인다.
+/// 가계부 한 줄: 카테고리 그림, 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
+/// 색은 아이콘에만 쓰고 설명은 회색 글자로만 적는다.
 ///
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
 /// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(빨간색). 예정이면 옅은 색 + "예정" 태그.
@@ -74,7 +74,7 @@ struct TransactionRow: View {
                         PendingBadge()
                     }
                 }
-                if !leadText.isEmpty || paymentName != nil || !badgeText.isEmpty {
+                if !detailText.isEmpty || !badgeText.isEmpty {
                     subtitleLine
                 }
             }
@@ -103,25 +103,12 @@ struct TransactionRow: View {
     /// 카드 이름은 12자까지라 보통 두 줄 안에 다 들어간다. 그래도 넘치면 가운데가 줄어들어
     /// 끝의 "할부 4/6 · 고정"을 남긴다.
     private var subtitleLine: some View {
-        subtitleText
+        Text(TransactionRow.subtitle(detail: detailText, badge: badgeText))
             .font(.footnote)
             .foregroundStyle(entry.isPending ? Theme.textTertiary : Theme.textSecondary)
             .lineLimit(2)
             .truncationMode(badgeText.isEmpty ? .tail : .middle)
             .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// 결제수단 이름 앞에 카드 색 네모를 넣은 설명 글
-    private var subtitleText: Text {
-        guard let name = paymentName, let paymentMethod else {
-            return Text(TransactionRow.subtitle(detail: leadText, badge: badgeText))
-        }
-        let lead = TransactionRow.subtitle(detail: leadText, badge: "")
-        let tail = TransactionRow.subtitle(detail: name, badge: badgeText)
-        let mark = Text(Image(systemName: "rectangle.portrait.fill"))
-            .font(.caption2)
-            .foregroundColor(entry.isPending ? paymentMethod.markColor.opacity(0.55) : paymentMethod.markColor)
-        return Text(lead.isEmpty ? "" : lead + "\u{00A0}· ") + mark + Text("\u{00A0}" + tail)
     }
 
     /// 설명 한 줄 글자. "국민카드", "할부 4/6" 같은 조각 안에서는 줄을 바꾸지 않도록
@@ -158,14 +145,17 @@ struct TransactionRow: View {
         return name
     }
 
-    /// 설명 앞부분: 날짜 · 카테고리 (그 뒤에 결제수단이 온다)
-    private var leadText: String {
+    /// 설명 앞부분: 날짜 · 카테고리 · 결제수단
+    private var detailText: String {
         var pieces: [String] = []
         if showsDate {
             pieces.append(DateText.monthDay(entry.day))
         }
         if showsCategoryName, let name = categoryName, name != title {
             pieces.append(name)
+        }
+        if let paymentName {
+            pieces.append(paymentName)
         }
         return pieces.joined(separator: " · ")
     }

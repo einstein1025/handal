@@ -105,7 +105,7 @@ struct LedgerHistoryCard: View {
 // MARK: - Entry list
 
 /// 내역 목록: 맨 위 "예정" 묶음(가까운 날 먼저) + 날짜별 묶음(최신 날 먼저).
-/// 날짜는 왼쪽 칸에 크게 한 번만 적는다 (그 날의 첫 줄). 아주 큰 글자에서는 줄 위의 머리글로 바뀐다.
+/// 날짜는 그 날의 줄 위에 작은 회색 글씨로 한 번만 적는다 (머니차곡·돈업·토스처럼, 사용자 요청 2026-12-26).
 /// 누르면 편집, 길게 누르면 수정 · 복사해서 새로 기록 · 삭제(확인 후).
 /// 가계부 탭과 카테고리·결제수단 상세에서 함께 쓴다. 시트(카드 창) 안에서는 `onPresent` 로 그 시트 위에 편집 창을 띄운다.
 struct LedgerEntryList: View {
@@ -116,7 +116,6 @@ struct LedgerEntryList: View {
 
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var deleteTarget: LedgerEntry? = nil
 
     /// - Parameters:
@@ -150,31 +149,16 @@ struct LedgerEntryList: View {
         }
     }
 
-    private var usesDateColumn: Bool { !dynamicTypeSize.isAccessibilitySize }
-
     var body: some View {
         let sections = LedgerEntrySection.make(from: entries)
         LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(sections) { section in
-                if section.day == nil || !usesDateColumn {
-                    sectionHeader(section)
-                        .padding(.top, 10)
-                        .padding(.bottom, 2)
-                }
-                ForEach(Array(section.entries.enumerated()), id: \.element.id) { index, entry in
-                    if usesDateColumn {
-                        let isFirstOfDay = index == 0 || section.entries[index - 1].day != entry.day
-                        HStack(alignment: .top, spacing: 8) {
-                            LedgerDateColumn(day: entry.day, today: store.today, isPending: section.day == nil)
-                                .opacity(isFirstOfDay ? 1 : 0)
-                                .accessibilityHidden(!isFirstOfDay)
-                            row(entry, showsDate: false)
-                        }
-                        // 날이 바뀌는 곳은 조금 더 띄운다
-                        .padding(.top, isFirstOfDay ? 8 : 0)
-                    } else {
-                        row(entry, showsDate: section.day == nil)
-                    }
+                sectionHeader(section)
+                    .padding(.top, 16)
+                    .padding(.bottom, 2)
+                ForEach(section.entries) { entry in
+                    // "예정" 묶음은 여러 날이 섞여 있어 줄마다 날짜를 적는다
+                    row(entry, showsDate: section.day == nil)
                 }
             }
         }
@@ -191,17 +175,11 @@ struct LedgerEntryList: View {
             // 날짜별 합계 금액은 숫자가 많아 헷갈린다는 의견으로 뺐다 (사용자 요청 2026-12-07)
             DaySummaryHeader(day: day, today: store.today)
         } else {
-            HStack(spacing: 6) {
-                Text("예정")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                TagLabel(String(section.entries.count) + "건")
-                Spacer(minLength: 8)
-            }
-            .padding(.top, 8)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            Text("예정 " + String(section.entries.count) + "건")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -321,43 +299,6 @@ struct LedgerEntryList: View {
         }
         let title = LedgerCopy.title(entry.title, category: store.category(entry.categoryID), kind: entry.kind)
         return title + " " + WonFormat.full(entry.amount) + " 내역이 삭제돼요. 삭제한 뒤 바로 되돌릴 수 있어요"
-    }
-}
-
-// MARK: - Date column
-
-/// 내역 왼쪽의 날짜: 큰 숫자 + "오늘"/"어제"/"내일" 또는 요일
-private struct LedgerDateColumn: View {
-    let day: DayKey
-    let today: DayKey
-    let isPending: Bool
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(verbatim: String(day.day))
-                .font(.title2.weight(.bold))
-                .monospacedDigit()
-                .foregroundStyle(isPending ? Theme.textSecondary : Theme.textPrimary)
-            Text(label)
-                .font(.caption.weight(day == today ? .bold : .medium))
-                .foregroundStyle(day == today ? Theme.accentText : Theme.textSecondary)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(width: 40)
-        .padding(.top, 9)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(DateText.monthDayLong(day) + " " + label)
-        .accessibilityAddTraits(.isHeader)
-    }
-
-    private var label: String {
-        switch today.days(to: day) {
-        case 0: return "오늘"
-        case -1: return "어제"
-        case 1: return "내일"
-        default: return DateText.weekdayName(day.weekday())
-        }
     }
 }
 

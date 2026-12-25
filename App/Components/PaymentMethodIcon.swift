@@ -2,20 +2,16 @@ import SwiftUI
 
 /// 결제수단 아이콘: 카드 앞면을 그대로 줄인 작은 세로 카드. 결제수단이 없으면 회색 빈 카드.
 ///
-///     PaymentMethodIcon(method: method)                         // 높이 28pt 카드
-///     PaymentMethodIcon(method: method, size: 44, framed: true) // 목록 줄 (정사각형 자리 44pt 가운데에 카드)
+///     PaymentMethodIcon(method: method)            // 높이 28pt 카드
+///     PaymentMethodIcon(method: method, size: 48)
 struct PaymentMethodIcon: View {
     private let method: PaymentMethod?
     private let size: CGFloat
-    private let framed: Bool
 
-    /// - Parameters:
-    ///   - size: 카드의 세로 길이
-    ///   - framed: 카테고리 아이콘과 나란히 놓이게 가로도 size 만큼 자리를 차지할지
-    init(method: PaymentMethod?, size: CGFloat = 28, framed: Bool = false) {
+    /// - Parameter size: 카드의 세로 길이
+    init(method: PaymentMethod?, size: CGFloat = 28) {
         self.method = method
         self.size = size
-        self.framed = framed
     }
 
     private var cardWidth: CGFloat { (size * CardPrint.aspectRatio).rounded() }
@@ -23,7 +19,6 @@ struct PaymentMethodIcon: View {
     var body: some View {
         card
             .frame(width: cardWidth, height: size)
-            .frame(width: framed ? size : cardWidth, height: size)
             .accessibilityHidden(true)
     }
 
