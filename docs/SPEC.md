@@ -489,7 +489,7 @@ Rules that make the pieces fit:
 - Amount step: while the keypad is up, the 지출·수입 and 고정 지출·수입 editors show only the amount
   on one plain `Theme.card` page; every other card is hidden, so the keypad never covers anything.
   "다음" (off at 0원) slides the keypad away and the cards rise in (`EditorAmountStep`). Tapping the
-  amount (pencil) goes back.
+  amount (pencil) goes back. The "1만 2,000원" reading line shows only while typing.
 - One-line text that shares a row or card with other text uses `.shrinksOnlyIfNeeded(_:)`, not
   `minimumScaleFactor` alone (SwiftUI draws it smaller even when there is room); amounts use `keepsSize`.
   Exception: the first text of a `List` row, because the row separator lines up with it.

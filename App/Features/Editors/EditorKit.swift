@@ -235,7 +235,8 @@ struct EditorAmountHeader: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.dangerText)
                 .shrinksOnlyIfNeeded(0.75)
-        } else if isActive || amount >= 10_000 {
+        } else if isActive {
+            // "1만 2,000원" 줄은 자릿수를 확인하는 적는 동안에만 보인다 (다 적은 화면에서는 같은 금액이 두 번이 된다).
             // 적는 동안에는 높이가 바뀌어 화면이 들썩이지 않게 빈 줄도 자리를 차지한다
             Text(unitsText)
                 .font(.footnote)
