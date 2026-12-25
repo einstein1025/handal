@@ -150,7 +150,7 @@ struct LedgerCategoryCard: View {
         let rowLabel: String = name + ", " + WonFormat.percent(total.share) + ", " + WonFormat.full(total.amount)
         return NavigationLink(value: destination) {
             HStack(spacing: 12) {
-                CategoryIcon(category: category, kind: .expense, size: 44)
+                CategoryIcon(category: category, kind: .expense, size: 40)
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(name)

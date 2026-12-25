@@ -97,7 +97,7 @@ enum AppSheet: Identifiable, Hashable {
     case event(EventEditorMode)
     case recurring(RecurringEditorMode)
     case day(DayKey)
-    /// 지갑에서 카드를 눌렀을 때의 카드 창
+    /// 가계부에서 카드를 눌렀을 때의 카드 창
     case paymentMethod(id: UUID, month: MonthKey)
     case search
 

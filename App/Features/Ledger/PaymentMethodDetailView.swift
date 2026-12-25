@@ -1,16 +1,18 @@
 import SwiftUI
 
-/// 카드 창: 지갑에서 카드를 누르면 올라오는 창 (✕ 로 닫는다).
-/// 큰 카드(그 달에 쓴 돈) → 달 넘기기 → 지출에서 차지하는 비율·지난달 비교·실적·최근 6개월 → 카드 그림 고르기 → 날짜별 내역.
+/// 카드 창: 가계부에서 카드를 누르면 올라오는 창 (✕ 로 닫는다).
+/// 카드 + 그 달에 쓴 돈·실적 → (꾸미기를 누르면) 무늬와 색 → 달 넘기기 → 비율·지난달 비교·최근 6개월 → 날짜별 내역.
 struct PaymentMethodDetailView: View {
     private let methodID: UUID
 
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var month: MonthKey
     @State private var showsMonthPicker = false
     @State private var showsEditor = false
+    @State private var showsStyle = false
     @State private var nestedSheet: AppSheet?
 
     /// - Parameters:
@@ -47,6 +49,14 @@ struct PaymentMethodDetailView: View {
             PaymentMethodEditorView(methodID: methodID)
                 .shellSecurityCurtain()
         }
+        #if DEBUG
+        .onAppear {
+            // 화면 캡처용: "꾸미기"를 누른 모습
+            if ScreenshotMode.scene == .cardStyle {
+                showsStyle = true
+            }
+        }
+        #endif
     }
 
     /// 편집 화면에서 결제수단을 지웠으면 빈 창에 남지 않는다 (되돌리기 토스트는 그대로 뜬다)
@@ -106,9 +116,13 @@ struct PaymentMethodDetailView: View {
     private func content(method: PaymentMethod?) -> some View {
         let entries = store.entries(paymentMethodID: methodID, month: month)
         return VStack(alignment: .leading, spacing: 28) {
-            VStack(spacing: 10) {
+            VStack(spacing: 14) {
                 if let method {
-                    bigCard(method: method, entries: entries)
+                    overview(method: method, entries: entries)
+                    if showsStyle && !method.isCash {
+                        stylePicker(method: method)
+                            .transition(.opacity)
+                    }
                 } else {
                     EmptyStateView(
                         symbol: "creditcard",
@@ -123,9 +137,6 @@ struct PaymentMethodDetailView: View {
             }
             if let method {
                 figures(method: method, entries: entries)
-                if !method.isCash {
-                    artSection(method: method)
-                }
             }
             LedgerDetailEntriesCard(
                 entries: entries,
@@ -136,7 +147,7 @@ struct PaymentMethodDetailView: View {
             )
         }
         .padding(.horizontal, 20)
-        .padding(.top, 4)
+        .padding(.top, 8)
         .padding(.bottom, 32)
         .animation(Theme.snappy, value: month)
         .plainCards()
@@ -146,31 +157,73 @@ struct PaymentMethodDetailView: View {
         MonthPhase(month: month, today: store.today)
     }
 
-    /// 큰 카드 앞면에 그 달 금액을 적는다. 카드 그림을 바꾸면 여기서 바로 바뀐다.
-    private func bigCard(method: PaymentMethod, entries: [LedgerEntry]) -> some View {
+    /// 왼쪽에 카드, 오른쪽에 그 달 금액과 실적. 아주 큰 글자에서는 위아래로 놓는다.
+    private func overview(method: PaymentMethod, entries: [LedgerEntry]) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
+        return layout {
+            VStack(spacing: 10) {
+                PaymentCardFace(method: method)
+                    .frame(width: 124)
+                if !method.isCash {
+                    styleButton
+                }
+            }
+            VStack(alignment: .leading, spacing: 18) {
+                totals(method: method, entries: entries)
+                if let performance = cardPerformance(for: method) {
+                    LedgerPerformanceBox(performance: performance, phase: phase)
+                }
+            }
+            .padding(.top, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func totals(method: PaymentMethod, entries: [LedgerEntry]) -> some View {
         let amount = phase == .future ? LedgerCopy.pendingTotal(of: entries) : LedgerCopy.actualTotal(of: entries)
-        return PaymentCardFace(method: method, amountLabel: totalsCaption, amount: amount)
-            .frame(maxWidth: 380)
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, 8)
-            .animation(Theme.smooth, value: method.shownArt)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(totalsCaption)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.textSecondary)
+                .shrinksOnlyIfNeeded(0.8)
+            AmountText(amount, size: 24, weight: .bold, minimumScale: 0.5)
+            Text(kindLine(method))
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(Theme.textSecondary)
+                .shrinksOnlyIfNeeded(0.8)
+                .padding(.top, 2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "신용카드 · 끝 1234 · 보관됨"
+    private func kindLine(_ method: PaymentMethod) -> String {
+        var parts = [method.kind.displayName]
+        let digits = String(method.lastDigits.filter { $0.isNumber }.suffix(4))
+        if method.kind.isCard && !digits.isEmpty {
+            parts.append("끝 " + digits)
+        }
+        if method.isArchived {
+            parts.append("보관됨")
+        }
+        return parts.joined(separator: " · ")
     }
 
     @ViewBuilder
     private func figures(method: PaymentMethod, entries: [LedgerEntry]) -> some View {
         let actual = LedgerCopy.actualTotal(of: entries)
         let pending = LedgerCopy.pendingTotal(of: entries)
-        let performance = cardPerformance(for: method)
         let bars = LedgerMiniTrendBar.bars(endingAt: month, count: 6) { key in
             trendAmount(in: key)
         }
         let hasTrend = bars.contains { $0.amount > 0 }
         let lines = noteLines(actual: actual, pending: pending)
-        if performance != nil || !lines.isEmpty || hasTrend {
+        if !lines.isEmpty || hasTrend {
             VStack(alignment: .leading, spacing: 20) {
-                if let performance {
-                    LedgerPerformanceBox(performance: performance, phase: phase)
-                }
                 if !lines.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
@@ -221,15 +274,37 @@ struct PaymentMethodDetailView: View {
         return lines
     }
 
-    // MARK: - Card picture
+    // MARK: - Card style
 
-    private func artSection(method: PaymentMethod) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            CardHeader(title: "카드 그림")
-            CardArtPicker(selection: artBinding(method), palette: method.color, inset: 20)
-                // 화면 끝까지 넘길 수 있게
-                .padding(.horizontal, -20)
+    private var styleButton: some View {
+        Button {
+            withAnimation(Theme.snappy) {
+                showsStyle.toggle()
+            }
+        } label: {
+            Text(showsStyle ? "다 꾸몄어요" : "꾸미기")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: 124, height: 32)
+                .background(Theme.elevated, in: Capsule())
+                .contentShape(Rectangle())
         }
+        .buttonStyle(SoftPressButtonStyle())
+        .accessibilityHint("카드의 무늬와 색을 바꿔요")
+    }
+
+    /// 고르면 바로 저장되고 위의 카드가 바뀐다
+    private func stylePicker(method: PaymentMethod) -> some View {
+        CardStylePicker(
+            art: artBinding(method),
+            color: colorBinding(method),
+            name: method.name,
+            inset: 20
+        )
+        // 무늬 줄은 화면 끝까지 넘길 수 있게
+        .padding(.horizontal, -20)
     }
 
     private func artBinding(_ method: PaymentMethod) -> Binding<CardArt> {
@@ -238,9 +313,18 @@ struct PaymentMethodDetailView: View {
             set: { newValue in
                 guard var updated = store.paymentMethod(methodID), updated.shownArt != newValue else { return }
                 updated.art = newValue
-                withAnimation(Theme.smooth) {
-                    store.save(updated)
-                }
+                store.save(updated)
+            }
+        )
+    }
+
+    private func colorBinding(_ method: PaymentMethod) -> Binding<PaletteColor> {
+        Binding(
+            get: { store.paymentMethod(methodID)?.color ?? method.color },
+            set: { newValue in
+                guard var updated = store.paymentMethod(methodID), updated.color != newValue else { return }
+                updated.color = newValue
+                store.save(updated)
             }
         )
     }

@@ -51,7 +51,8 @@ jobs:
       - name: Archive (unsigned)
         run: |
           set -o pipefail
-          xcodebuild archive \
+          LOG="$RUNNER_TEMP/archive.log"
+          if ! xcodebuild archive \
             -project Handal.xcodeproj \
             -scheme Handal \
             -configuration Release \
@@ -62,7 +63,10 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" 2>&1 | tee "$LOG"; then
+            python3 .github/scripts/show_errors.py "$LOG" "$GITHUB_WORKSPACE"
+            exit 1
+          fi
 
       - name: Check app and widget
         run: |

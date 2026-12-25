@@ -8,7 +8,7 @@ struct Toast: Identifiable, Equatable {
     let systemImage: String?
     /// 있으면 "되돌리기" 버튼을 보여준다.
     let undo: (() -> Void)?
-    /// 있으면 오리가 든 영수증으로 보여 준다 (새 지출·수입을 저장했을 때)
+    /// 있으면 영수증으로 보여 준다 (새 지출·수입을 저장했을 때)
     let receipt: ToastReceipt?
 
     init(id: UUID = UUID(), message: String, systemImage: String? = nil, undo: (() -> Void)? = nil, receipt: ToastReceipt? = nil) {

@@ -1,51 +1,56 @@
 import Foundation
 
-/// 카드 앞면 그림. 지갑 속 카드, 카드 창, 결제수단 고르기에서 같은 그림으로 카드를 알아본다.
-/// 그림 파일과 색은 `CardArt+Style.swift` 에 있다.
+/// 카드 앞면에 찍는 무늬. 색은 카드 색(`PaletteColor`)이 정하고, 무늬는 이것이 정한다.
+/// 그리는 방법은 `CardPrint.swift` 에 있다.
 enum CardArt: String, Codable, CaseIterable, Hashable, Sendable {
-    /// 노을
-    case sunset
-    /// 달밤
-    case moon
-    /// 벚꽃
-    case blossom
-    /// 바다
-    case sea
-    /// 들판
-    case meadow
-    /// 오로라
-    case aurora
-    /// 눈마을
-    case snow
+    /// 반의반 원 타일 네 장
+    case tiles
+    /// 큰 동그라미와 작은 동그라미
+    case circles
+    /// 겹겹이 놓인 둥근 띠
+    case arcs
+    /// 비스듬한 줄
+    case stripes
+    /// 체크
+    case check
+    /// 꽃
+    case flower
+    /// 물결
+    case waves
+    /// 카드 이름 첫 글자를 크게
+    case letter
     /// 지폐 (현금에만 쓰고 고를 수는 없다)
     case cash
-    /// 그림 없이 카드 색 한 가지
+    /// 무늬 없이 카드 색 한 가지
     case plain
 
-    /// 카드에 고를 수 있는 그림 (단색 제외)
-    static let pictures: [CardArt] = [.sunset, .moon, .blossom, .sea, .meadow, .aurora, .snow]
+    /// 카드에 고를 수 있는 무늬
+    static let choices: [CardArt] = [.tiles, .circles, .arcs, .stripes, .check, .flower, .waves, .letter, .plain]
 
-    /// 그림을 고르지 않은 카드는 카드 색과 어울리는 그림으로 보여 준다
+    /// 자동으로 나눠 주는 무늬 (글자·단색은 직접 고를 때만)
+    static let automatic: [CardArt] = [.tiles, .arcs, .flower, .circles, .check, .waves, .stripes]
+
+    /// 무늬를 고르지 않은 카드는 카드 색과 어울리는 무늬로 보여 준다
     static func standard(for color: PaletteColor) -> CardArt {
         switch color {
-        case .blue, .gray: return .snow
-        case .indigo: return .moon
-        case .purple: return .aurora
-        case .pink: return .blossom
-        case .red, .orange, .yellow, .brown: return .sunset
-        case .green: return .meadow
-        case .mint, .teal, .cyan: return .sea
+        case .orange, .indigo: return .tiles
+        case .blue, .purple: return .arcs
+        case .pink, .red: return .flower
+        case .yellow, .teal: return .circles
+        case .green, .gray: return .check
+        case .cyan, .brown: return .waves
+        case .mint: return .stripes
         }
     }
 
-    /// 새 카드에 처음 줄 그림: 색과 어울리는 그림을 이미 다른 카드가 쓰면 아직 안 쓴 그림을 준다
+    /// 새 카드에 처음 줄 무늬: 색과 어울리는 무늬를 이미 다른 카드가 쓰면 아직 안 쓴 무늬를 준다
     static func suggested(for color: PaletteColor, used: Set<CardArt>) -> CardArt {
         let matching = standard(for: color)
         guard used.contains(matching) else { return matching }
-        return pictures.first { !used.contains($0) } ?? matching
+        return automatic.first { !used.contains($0) } ?? matching
     }
 
-    /// 그림이 없는 카드에 서로 다른 그림을 나눠 준다. 이미 고른 그림은 바꾸지 않는다.
+    /// 무늬가 없는 카드에 서로 다른 무늬를 나눠 준다. 이미 고른 무늬는 바꾸지 않는다.
     /// - Returns: 바뀐 카드가 있으면 true
     @discardableResult
     static func fillMissing(in methods: inout [PaymentMethod]) -> Bool {
@@ -63,7 +68,7 @@ enum CardArt: String, Codable, CaseIterable, Hashable, Sendable {
 }
 
 extension PaymentMethod {
-    /// 화면에 보여 줄 그림: 현금은 늘 지폐, 카드는 고른 그림 (없으면 색에 맞춘 그림)
+    /// 화면에 보여 줄 무늬: 현금은 늘 지폐, 카드는 고른 무늬 (없으면 색에 맞춘 무늬)
     var shownArt: CardArt {
         if isCash { return .cash }
         guard let art, art != .cash else { return CardArt.standard(for: color) }

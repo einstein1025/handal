@@ -14,7 +14,7 @@ struct LedgerMonthPage: View {
     /// - Parameters:
     ///   - month: 보여 줄 달
     ///   - historyFilter: 내역 필터 (달을 바꿔도 유지)
-    ///   - onEditBudget: 지갑 앞주머니(남은 예산)를 눌렀을 때
+    ///   - onEditBudget: 예산 "수정"을 눌렀을 때
     ///   - onNavigate: 카드 안 링크로 상세 화면을 밀어 넣을 때 (고정 지출·수입 "관리" 등)
     init(
         month: MonthKey,
@@ -34,12 +34,11 @@ struct LedgerMonthPage: View {
         let insights = store.insights(for: month)
 
         VStack(spacing: Theme.sectionSpacing) {
-            LedgerWalletSection(
-                ledger: ledger,
-                insights: insights,
+            LedgerSpendingSection(ledger: ledger, insights: insights)
+            LedgerBudgetSection(
                 status: status,
                 isMonthOverride: store.settings.hasOverride(for: month),
-                onEditBudget: { onEditBudget(month) }
+                onEdit: { onEditBudget(month) }
             )
             if ledger.isEmpty {
                 emptyMonthCard(phase: ledger.phase)
@@ -53,7 +52,7 @@ struct LedgerMonthPage: View {
 
     // MARK: - Cards
 
-    /// 결제수단(지갑)은 소비 흐름보다 먼저 보여 준다 (사용자 요청 2026-12-07). 인사이트 카드는 뺐다.
+    /// 결제수단 카드와 예산은 소비 흐름보다 먼저 보여 준다 (사용자 요청 2026-12-07, 2026-12-26). 인사이트 카드는 뺐다.
     @ViewBuilder
     private func analysisCards(ledger: MonthLedger, status: BudgetStatus) -> some View {
         if ledger.phase != .future {

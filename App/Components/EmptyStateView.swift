@@ -45,11 +45,7 @@ struct EmptyStateView: View {
         VStack(spacing: isCompact ? 6 : 10) {
             Group {
                 if showsDuck {
-                    Image("DuckStand")
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(height: isCompact ? 84 : 112)
+                    StandingDuck(height: isCompact ? 84 : 112, greets: true)
                 } else {
                     Image(systemName: symbol)
                         .symbolRenderingMode(.monochrome)

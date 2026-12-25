@@ -123,7 +123,7 @@ struct CalMonthPage: View {
     }
 }
 
-extension CalendarMonthGrid {
+extension CalMonthPage {
     /// 이 달의 일정 + 바로 앞뒤 날의 일정. 달이 바뀌는 곳에서도 같은 일정이 이어지는지 보기 위해서다 (칸은 그 달만 그린다).
     private func occurrencesWithNeighbors() -> [DayKey: [EventOccurrence]] {
         var result = store.occurrencesByDay(in: month)

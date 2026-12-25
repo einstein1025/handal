@@ -55,10 +55,14 @@ jobs:
             exit 1
           fi
           echo "iOS SDK $SDK / Simulator: $UDID"
-          xcodebuild \
+          LOG="$RUNNER_TEMP/test.log"
+          if ! xcodebuild \
             -project Handal.xcodeproj \
             -scheme Handal \
             -destination "id=$UDID" \
             -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO \
-            test
+            test 2>&1 | tee "$LOG"; then
+            python3 .github/scripts/show_errors.py "$LOG" "$GITHUB_WORKSPACE"
+            exit 1
+          fi

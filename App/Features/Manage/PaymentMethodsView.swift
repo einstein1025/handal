@@ -355,8 +355,7 @@ private struct ManagePaymentMethodRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            PaymentMethodIcon(method: method, size: 40, framed: true)
-                .saturation(method.isArchived ? 0.2 : 1)
+            PaymentMethodIcon(method: method, size: 48)
             VStack(alignment: .leading, spacing: 4) {
                 titleLine
                 Text(detailLine)

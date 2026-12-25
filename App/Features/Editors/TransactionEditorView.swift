@@ -768,7 +768,7 @@ struct TransactionEditorView: View {
         dismiss()
     }
 
-    /// 새로 적은 내역은 오리가 든 영수증으로 확인해 준다
+    /// 새로 적은 내역은 영수증으로 확인해 준다
     private func receipt(for record: TransactionRecord) -> ToastReceipt {
         let title = record.title.isEmpty
             ? (store.category(record.categoryID)?.name ?? record.kind.displayName)

@@ -32,17 +32,19 @@ enum ScreenshotMode {
         case recurringAdd
         /// 새 지출 창에서 금액을 적고 "다음"을 누른 모습 (내용·카테고리를 고르는 단계)
         case expenseNext
-        /// 지갑에서 카드를 눌렀을 때의 카드 창
+        /// 가계부에서 카드를 눌렀을 때의 카드 창
         case card
-        /// 새 지출을 저장한 직후 (오리가 든 영수증)
+        /// 새 지출을 저장한 직후 (영수증 알림)
         case saved
+        /// 카드 창에서 "꾸미기"를 누른 모습 (무늬와 색 고르기)
+        case cardStyle
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave:
                 return .calendar
-            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved:
+            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
@@ -68,7 +70,7 @@ enum ScreenshotMode {
                     .filter { $0.kind == .expense && !$0.isInstallment && $0.recurringRuleID == nil }
                     .max { $0.date < $1.date }
                 return latest.map { .transaction(.edit(id: $0.id)) }
-            case .card:
+            case .card, .cardStyle:
                 return store.activeCards.first.map { .paymentMethod(id: $0.id, month: store.currentMonth) }
             case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .saved:
                 return nil
@@ -107,8 +109,8 @@ enum ScreenshotMode {
             try? await Task.sleep(nanoseconds: 900_000_000)
             await scrollMainContent(toPage: page)
         } else if scene == .ledger || scene == .saved {
-            // 지갑의 카드와 오리가 다 올라올 때까지
-            try? await Task.sleep(nanoseconds: 1_300_000_000)
+            // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지
+            try? await Task.sleep(nanoseconds: 1_900_000_000)
         }
         if scene == .saved {
             store.showToast(

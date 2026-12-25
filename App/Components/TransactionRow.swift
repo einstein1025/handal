@@ -59,7 +59,7 @@ struct TransactionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CategoryIcon(category: category, kind: entry.kind, size: 44)
+            CategoryIcon(category: category, kind: entry.kind, size: 40)
                 .opacity(entry.isPending ? 0.55 : 1)
 
             VStack(alignment: .leading, spacing: 3) {
@@ -118,7 +118,7 @@ struct TransactionRow: View {
         }
         let lead = TransactionRow.subtitle(detail: leadText, badge: "")
         let tail = TransactionRow.subtitle(detail: name, badge: badgeText)
-        let mark = Text(Image(systemName: "rectangle.fill"))
+        let mark = Text(Image(systemName: "rectangle.portrait.fill"))
             .font(.caption2)
             .foregroundColor(entry.isPending ? paymentMethod.markColor.opacity(0.55) : paymentMethod.markColor)
         return Text(lead.isEmpty ? "" : lead + "\u{00A0}· ") + mark + Text("\u{00A0}" + tail)

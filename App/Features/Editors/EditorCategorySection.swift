@@ -77,15 +77,8 @@ struct EditorCategorySection: View {
             toggle(category.id)
         } label: {
             VStack(spacing: 6) {
-                CategoryIcon(category: category, kind: kind, size: 48)
+                CategoryIcon(category: category, kind: kind, size: 48, style: isSelected ? .solid : .soft)
                     .symbolEffect(.bounce, value: bounceCounts[category.id] ?? 0)
-                    .overlay {
-                        if isSelected {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .strokeBorder(Theme.accentStrong, lineWidth: 2.5)
-                                .padding(-4)
-                        }
-                    }
                 Text(category.name)
                     .font(.caption.weight(isSelected ? .bold : .medium))
                     .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textSecondary)
@@ -120,7 +113,7 @@ struct EditorCategorySection: View {
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 48, height: 48)
                     .background {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        Circle()
                             .strokeBorder(Theme.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                     }
                 Text("추가")

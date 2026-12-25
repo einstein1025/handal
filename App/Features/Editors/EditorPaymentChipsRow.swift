@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 편집 화면의 결제수단 고르기: 두 줄로 놓인 작은 그림 카드 + 맨 끝 "카드 추가".
+/// 편집 화면의 결제수단 고르기: 두 줄로 놓인 카드(작은 카드 그림 + 이름) + 맨 끝 "카드 추가".
 ///
 /// - 카드(`Card(padding: 0)`) 안에 가로로 꽉 차게 넣는다. 좌우 여백(카드 안쪽 여백과 같은 20pt)은 스스로 준다.
 /// - 고른 카드를 다시 누르면 선택이 풀린다 (결제수단 없이 기록).
@@ -15,7 +15,7 @@ struct EditorPaymentChipsRow: View {
 
     @State private var isAddingMethod = false
 
-    @ScaledMetric(relativeTo: .subheadline) private var cardHeight: CGFloat = 58
+    @ScaledMetric(relativeTo: .subheadline) private var cardHeight: CGFloat = 62
 
     /// - Parameters:
     ///   - selection: 고른 결제수단 ID
@@ -28,19 +28,17 @@ struct EditorPaymentChipsRow: View {
     /// 아주 큰 글자에서는 이름이 잘리지 않게 한 줄에 하나씩
     private var columns: [GridItem] {
         let count = dynamicTypeSize.isAccessibilitySize ? 1 : 2
-        return Array(repeating: GridItem(.flexible(), spacing: 12), count: count)
+        return Array(repeating: GridItem(.flexible(), spacing: 10), count: count)
     }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
+        LazyVGrid(columns: columns, spacing: 10) {
             ForEach(methods) { method in
                 cell(method)
             }
             addCell
         }
         .padding(.horizontal, Theme.cardPadding)
-        // 고른 카드의 테두리가 바깥으로 4pt 나온다
-        .padding(.vertical, 4)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $isAddingMethod) {
             PaymentMethodEditorView(methodID: nil, onSaved: { newID in
@@ -76,37 +74,33 @@ struct EditorPaymentChipsRow: View {
 
     private func cell(_ method: PaymentMethod) -> some View {
         let isSelected = selection == method.id
-        let art = method.shownArt
-        let ink = CardArtView.ink(for: art, palette: method.color)
         return Button {
             toggle(method.id)
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 11) {
+                PaymentCardFace(method: method)
+                    .frame(width: 27)
                 Text(title(of: method))
-                    .font(.subheadline.weight(.bold))
-                    .shrinksOnlyIfNeeded(0.75)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.body.weight(.bold))
+                    Image(systemName: "checkmark")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Theme.accentText)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .foregroundStyle(ink)
-            .shadow(color: Color.black.opacity(art == .plain ? 0 : 0.35), radius: 2, x: 0, y: 1)
-            .padding(.horizontal, 13)
+            .padding(.horizontal, 12)
             .frame(maxWidth: .infinity)
             .frame(height: cardHeight)
-            .background { CardArtView(method: method) }
-            .clipShape(shape)
-            .overlay {
-                shape.strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
-            }
+            .background(isSelected ? Theme.accentSoft : Theme.elevated, in: shape)
             .overlay {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 19, style: .continuous)
-                        .strokeBorder(Theme.accentStrong, lineWidth: 2.5)
-                        .padding(-4)
+                    shape.strokeBorder(Theme.accentStrong, lineWidth: 2)
                 }
             }
             .contentShape(shape)

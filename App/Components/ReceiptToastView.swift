@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 새 지출·수입을 저장했을 때 잠깐 올라오는 영수증. 오리가 뒤에서 고개를 내밀고 들고 있다.
+/// 새 지출·수입을 저장했을 때 잠깐 올라오는 영수증.
 /// `Toast.receipt` 가 있으면 `ToastView` 대신 이것을 보여 준다 (띄우고 닫는 방법은 토스트와 같다).
 ///
 ///     store.showToast("지출을 저장했어요", receipt: ToastReceipt(title: "편의점", amount: 4_500, kind: .expense))
@@ -14,29 +14,12 @@ struct ReceiptToastView: View {
     }
 
     // 종이는 어두운 모드에서도 종이색이라 글자색을 따로 정한다
-    private let paper = Color.dynamic(light: "#FFFFFF", dark: "#FBF4E4")
-    private let ink = Color(hex: "#2D2619")
-    private let faint = Color(hex: "#75694F")
+    private let paper = Color.dynamic(light: "#FFFFFF", dark: "#F6F4EE")
+    private let ink = Color(hex: "#1E1C19")
+    private let faint = Color(hex: "#6A6761")
 
     var body: some View {
         paperView
-            .background(alignment: .topTrailing) {
-                Image("DuckHead")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: 76)
-                    .offset(x: -26, y: -58)
-                    .accessibilityHidden(true)
-            }
-            .overlay(alignment: .topTrailing) {
-                HStack(spacing: 32) {
-                    hand
-                    hand
-                }
-                .offset(x: -26, y: -7)
-                .accessibilityHidden(true)
-            }
             .frame(maxWidth: 320)
             .padding(.horizontal, 28)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -87,15 +70,8 @@ struct ReceiptToastView: View {
         .background {
             ReceiptPaperShape()
                 .fill(paper)
-                .shadow(color: Color.black.opacity(0.2), radius: 14, x: 0, y: 6)
+                .shadow(color: Color.black.opacity(0.14), radius: 10, x: 0, y: 4)
         }
-    }
-
-    private var hand: some View {
-        Ellipse()
-            .fill(Color(hex: "#FFD963"))
-            .frame(width: 20, height: 15)
-            .shadow(color: Color.black.opacity(0.2), radius: 1, x: 0, y: 1)
     }
 
     private var spokenText: String {

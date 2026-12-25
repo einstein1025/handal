@@ -656,7 +656,7 @@ private struct CalBudgetHint {
 
 // MARK: - Action button style
 
-/// 하단 추가 버튼: 주 버튼은 꽉 찬 노랑, 나머지는 옅은 크림색
+/// 하단 추가 버튼: 주 버튼은 꽉 찬 노랑, 나머지는 옅은 회색
 private struct CalSheetActionStyle: ButtonStyle {
     let isProminent: Bool
 

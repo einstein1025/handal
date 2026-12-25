@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 @testable import Handal
 
@@ -12,35 +14,35 @@ final class CardArtTests: XCTestCase {
         """
         let method = try JSONDecoder().decode(PaymentMethod.self, from: Data(json.utf8))
         XCTAssertNil(method.art)
-        XCTAssertEqual(method.shownArt, .sunset)
+        XCTAssertEqual(method.shownArt, .tiles)
     }
 
     func testUnknownPictureDoesNotLoseTheCard() throws {
         let json = """
-        {"id": "11111111-1111-1111-1111-111111111111", "name": "신한카드", "kind": "debit", "color": "blue", "art": "galaxy"}
+        {"id": "11111111-1111-1111-1111-111111111111", "name": "신한카드", "kind": "debit", "color": "blue", "art": "sunset"}
         """
         let method = try JSONDecoder().decode(PaymentMethod.self, from: Data(json.utf8))
         XCTAssertEqual(method.name, "신한카드")
         XCTAssertNil(method.art)
-        XCTAssertEqual(method.shownArt, .snow)
+        XCTAssertEqual(method.shownArt, .arcs)
     }
 
     func testPictureSurvivesSaving() throws {
-        let data = try JSONEncoder().encode(card("카드", .blue, art: .aurora))
-        XCTAssertEqual(try JSONDecoder().decode(PaymentMethod.self, from: data).art, .aurora)
+        let data = try JSONEncoder().encode(card("카드", .blue, art: .check))
+        XCTAssertEqual(try JSONDecoder().decode(PaymentMethod.self, from: data).art, .check)
     }
 
     func testCashAlwaysShowsBills() {
-        let cash = PaymentMethod(name: "현금", kind: .cash, color: .green, art: .moon)
+        let cash = PaymentMethod(name: "현금", kind: .cash, color: .green, art: .letter)
         XCTAssertEqual(cash.shownArt, .cash)
-        // 카드가 지폐 그림을 갖고 있으면 색에 맞춘 그림으로 바꿔 보여 준다
-        XCTAssertEqual(card("카드", .pink, art: .cash).shownArt, .blossom)
+        // 카드가 지폐 무늬를 갖고 있으면 색에 맞춘 무늬로 바꿔 보여 준다
+        XCTAssertEqual(card("카드", .pink, art: .cash).shownArt, .flower)
     }
 
     func testSuggestedPictureAvoidsUsedOnes() {
-        XCTAssertEqual(CardArt.suggested(for: .blue, used: []), .snow)
-        XCTAssertEqual(CardArt.suggested(for: .blue, used: [.snow]), .sunset)
-        XCTAssertEqual(CardArt.suggested(for: .blue, used: Set(CardArt.pictures)), .snow)
+        XCTAssertEqual(CardArt.suggested(for: .blue, used: []), .arcs)
+        XCTAssertEqual(CardArt.suggested(for: .blue, used: [.arcs]), .tiles)
+        XCTAssertEqual(CardArt.suggested(for: .blue, used: Set(CardArt.automatic)), .arcs)
     }
 
     func testFillMissingGivesDifferentPicturesAndKeepsChosenOnes() {
@@ -52,27 +54,28 @@ final class CardArtTests: XCTestCase {
         ]
         XCTAssertTrue(CardArt.fillMissing(in: &methods))
         XCTAssertNil(methods[0].art)
-        XCTAssertEqual(methods[2].art, .snow)
+        XCTAssertEqual(methods[2].art, .arcs)
         XCTAssertEqual(methods[3].art, .plain)
-        XCTAssertEqual(methods[1].art, .sunset)
+        XCTAssertEqual(methods[1].art, .tiles)
         // 다시 불러도 바뀌지 않는다
         XCTAssertFalse(CardArt.fillMissing(in: &methods))
     }
 
-    func testEveryPictureHasAnImageFile() {
-        for art in CardArt.allCases where art != .plain {
-            let name = art.assetName ?? ""
-            XCTAssertNotNil(UIImage(named: name), "그림이 없어요: \(art.rawValue)")
+    func testEveryPatternHasShapesInsideTheCard() {
+        let card = CGRect(origin: .zero, size: CardPrint.size)
+        for art in CardArt.allCases where art != .plain && art != .letter {
+            let layers = CardPrint.layers(for: art)
+            XCTAssertFalse(layers.isEmpty, art.rawValue)
+            for layer in layers {
+                XCTAssertTrue(layer.path.boundingRect.intersects(card), art.rawValue)
+            }
         }
-        for name in CategoryIcon.pictures.values {
-            XCTAssertNotNil(UIImage(named: name), "그림이 없어요: \(name)")
-        }
-        XCTAssertNotNil(UIImage(named: "DuckHead"))
-        XCTAssertNotNil(UIImage(named: "DuckStand"))
     }
 
-    func testCategoryPicturesAreNotShared() {
-        let names = Array(CategoryIcon.pictures.values)
-        XCTAssertEqual(names.count, Set(names).count)
+    func testDuckPicturesExistAndMatchInSize() {
+        let standing = UIImage(named: "DuckStand")
+        let smile = UIImage(named: "DuckStandSmile")
+        XCTAssertNotNil(standing)
+        XCTAssertEqual(standing?.size, smile?.size)
     }
 }

@@ -3,7 +3,7 @@ import Charts
 
 // MARK: - Flow chart
 
-/// 4. 소비 흐름: 이번 달 누적 지출(노란 실선 + 노란 면), 지난달(회색 점선), 예산 기준선, 오늘 점 위에 선 오리.
+/// 3. 소비 흐름: 이번 달 누적 지출(노란 실선 + 옅은 노란 면), 지난달(회색 점선), 예산 기준선, 오늘 점.
 struct LedgerFlowChartCard: View {
     private let ledger: MonthLedger
     private let previous: MonthLedger
@@ -51,20 +51,6 @@ struct LedgerFlowChartCard: View {
                 PointMark(x: .value("날짜", today.day), y: .value("금액", today.amount))
                     .foregroundStyle(Theme.accentStrong)
                     .symbolSize(60)
-                    .annotation(
-                        position: .top,
-                        alignment: .center,
-                        spacing: 0,
-                        overflowResolution: AnnotationOverflowResolution(x: .fit(to: .plot), y: .disabled)
-                    ) {
-                        // 오늘까지 쓴 만큼 올라간 자리에 오리가 선다 (yMax 가 오리 키만큼 여유를 둔다)
-                        Image("DuckStand")
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .frame(height: LedgerFlowModel.duckHeight)
-                            .accessibilityHidden(true)
-                    }
             }
         }
         .chartXScale(domain: 1...model.daysInMonth)
@@ -98,7 +84,7 @@ struct LedgerFlowChartCard: View {
             }
         }
         .chartLegend(.hidden)
-        .frame(height: 208)
+        .frame(height: 190)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("소비 흐름 차트")
         .accessibilityValue(model.accessibilitySummary)
@@ -125,7 +111,7 @@ struct LedgerFlowChartCard: View {
                 x: .value("날짜", point.day),
                 y: .value("금액", point.amount)
             )
-            .foregroundStyle(areaFill)
+            .foregroundStyle(Theme.accentStrong.opacity(0.16))
             .interpolationMethod(.monotone)
         }
         ForEach(model.thisSeries) { point in
@@ -138,14 +124,6 @@ struct LedgerFlowChartCard: View {
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .interpolationMethod(.monotone)
         }
-    }
-
-    private var areaFill: LinearGradient {
-        LinearGradient(
-            colors: [Theme.accentStrong.opacity(0.42), Theme.accentStrong.opacity(0.06)],
-            startPoint: .top,
-            endPoint: .bottom
-        )
     }
 
     /// 한 줄에 안 들어가면(큰 글자) 세로로 쌓는다
@@ -181,9 +159,6 @@ private struct LedgerFlowPoint: Identifiable {
 
 /// 소비 흐름 차트에 필요한 값을 한 번에 계산해 둔다.
 private struct LedgerFlowModel {
-    /// 오늘 점 위에 서는 오리의 키
-    static let duckHeight: CGFloat = 58
-
     let thisSeries: [LedgerFlowPoint]
     let lastSeries: [LedgerFlowPoint]
     let todayPoint: LedgerFlowPoint?
@@ -212,8 +187,8 @@ private struct LedgerFlowModel {
         let thisMax = current.last?.amount ?? 0
         let lastMax = last.last?.amount ?? 0
         let peak = max(thisMax, max(lastMax, safeBudget))
-        // 맨 위 선이 차트 끝에 붙지 않게 12% 여유. 오늘 점 위에는 오리가 설 자리(차트 높이의 1/3)를 남긴다.
-        let padded = max(Double(peak) * 1.12, isCurrent ? Double(thisMax) * 1.55 : 0)
+        // 맨 위 선이 차트 끝에 붙지 않게 12% 여유
+        let padded = Double(peak) * 1.12
 
         var ticks: [Int] = [1, 8, 15, 22]
         if days - 22 >= 4 {

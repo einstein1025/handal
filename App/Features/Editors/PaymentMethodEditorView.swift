@@ -180,21 +180,37 @@ struct PaymentMethodEditorView: View {
 
     // MARK: - Preview
 
+    /// 왼쪽에 카드, 오른쪽에 이름·종류·끝 4자리. 아래에서 고치는 대로 바로 바뀐다.
     private var preview: some View {
-        PaymentCardFace(
-            name: EditorDefaults.trimmed(draft.name),
-            kind: isCash ? .cash : draft.kind,
-            color: draft.color,
-            art: draft.art,
-            lastDigits: isCash ? "" : draft.lastDigits,
-            isArchived: originalMethod?.isArchived ?? false
-        )
-        .frame(maxWidth: 300)
-        .frame(maxWidth: .infinity)
+        let name = EditorDefaults.trimmed(draft.name)
+        let kind: PaymentKind = isCash ? .cash : draft.kind
+        return HStack(spacing: 20) {
+            PaymentCardFace(
+                name: name,
+                kind: kind,
+                color: draft.color,
+                art: draft.art,
+                isArchived: originalMethod?.isArchived ?? false
+            )
+            .frame(width: 108)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name.isEmpty ? "새 카드" : name)
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(name.isEmpty ? Theme.textTertiary : Theme.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                if !isCash {
+                    Text(draft.lastDigits.isEmpty ? kind.displayName : kind.displayName + " · 끝 " + draft.lastDigits)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.textSecondary)
+                        .shrinksOnlyIfNeeded(0.8)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
         .padding(.vertical, 12)
-        .animation(Theme.snappy, value: draft.color)
-        .animation(Theme.snappy, value: draft.art)
-        .animation(Theme.snappy, value: draft.kind)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(previewAccessibilityText)
     }
@@ -207,7 +223,7 @@ struct PaymentMethodEditorView: View {
             parts.append(draft.kind.displayName)
         }
         if !isCash {
-            parts.append(draft.art == .plain ? draft.color.displayName : draft.art.displayName + " 그림")
+            parts.append(draft.color.displayName + " " + draft.art.displayName + " 무늬")
         }
         return parts.joined(separator: ", ")
     }
@@ -311,17 +327,18 @@ struct PaymentMethodEditorView: View {
             : "할부를 기록할 수 있고, 다음 달에 한꺼번에 결제되는 카드예요"
     }
 
-    // MARK: - Picture
+    // MARK: - Style
 
-    /// 카드 그림 고르기. 맨 끝의 "단색"을 고르면 아래에서 색을 고른다.
     private var artCard: some View {
         Card(spacing: 12) {
-            CardHeader(title: "카드 그림")
-            CardArtPicker(selection: $draft.art.animation(Theme.snappy), palette: draft.color, inset: Theme.cardPadding)
-                .padding(.horizontal, -Theme.cardPadding)
-            if draft.art == .plain {
-                ColorSwatchPicker(selection: $draft.color)
-            }
+            CardHeader(title: "카드 꾸미기")
+            CardStylePicker(
+                art: $draft.art,
+                color: $draft.color,
+                name: EditorDefaults.trimmed(draft.name),
+                inset: Theme.cardPadding
+            )
+            .padding(.horizontal, -Theme.cardPadding)
         }
     }
 
@@ -558,7 +575,7 @@ struct PaymentMethodEditorView: View {
         return PaletteColor.allCases.first { !used.contains($0) } ?? .blue
     }
 
-    /// 다른 카드가 이미 쓰는 그림
+    /// 다른 카드가 이미 쓰는 무늬
     private var usedArts: Set<CardArt> {
         Set(store.activePaymentMethods.filter { !$0.isCash && $0.id != methodID }.map { $0.shownArt })
     }
@@ -640,7 +657,7 @@ private struct EditorMethodDraft: Equatable {
     var name: String = ""
     var kind: PaymentKind = .credit
     var color: PaletteColor = .blue
-    var art: CardArt = .snow
+    var art: CardArt = .tiles
     var lastDigits: String = ""
     /// 0 = 목표 없음
     var monthlyTarget: Won = 0

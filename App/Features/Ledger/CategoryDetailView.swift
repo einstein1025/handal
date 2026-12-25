@@ -127,7 +127,7 @@ struct CategoryDetailView: View {
 
     private func identityRow(category: LedgerCategory?, actual: Won) -> some View {
         HStack(spacing: 12) {
-            CategoryIcon(category: category, kind: kind, size: 48, outline: .roundedSquare)
+            CategoryIcon(category: category, kind: kind, size: 48)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(displayName(category))

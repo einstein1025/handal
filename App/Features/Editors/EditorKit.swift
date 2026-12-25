@@ -301,7 +301,7 @@ enum EditorAmountStep {
         AnyTransition.offset(y: 28).combined(with: .opacity)
     }
 
-    /// 금액 단계와 그다음 단계 모두 흰 바탕 (카드는 크림색이라 바탕이 같아도 구분된다)
+    /// 금액 단계와 그다음 단계 모두 흰 바탕 (카드는 옅은 회색이라 구분된다)
     static let background: Color = Theme.background
 }
 
