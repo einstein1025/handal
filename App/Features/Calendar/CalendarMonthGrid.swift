@@ -8,7 +8,7 @@ enum CalGridStyle {
     /// 달력과 탭 바 사이 여백
     static let bottomInset: CGFloat = 8
     /// 일정 칩과 칸 사이 여백
-    static let chipInset: CGFloat = 2
+    static let chipInset: CGFloat = 1.5
     /// 첫 칸·마지막 칸의 칩이 화면 끝에 붙어 보이지 않게 두는 여백
     static let chipEdgeInset: CGFloat = 4
     /// 칩 안에서 제목 앞뒤 여백
@@ -22,7 +22,9 @@ enum CalGridStyle {
 
 // MARK: - CalMonthPage
 
-/// 달력 한 페이지(한 달): 4~6주 격자를 화면 폭과 남은 높이에 꽉 채운다.
+/// 달력 한 페이지(한 달): 4~6주를 화면 폭과 남은 높이에 꽉 채운다.
+/// 줄 없는 흰 바탕에 날짜 → 일정 → 금액을 위에서부터 붙여 쌓는다 (배치는 투두메이트, 일정 색은
+/// 아이폰 캘린더처럼 옅은 바탕에 진한 글자. 사용자 요청 2026-12-26).
 /// `isLive` 가 false 면(보이는 달의 바로 옆이 아닌 페이지) 날짜 숫자만 그려 무거운 계산을 건너뛴다.
 struct CalMonthPage: View {
     let month: MonthKey
@@ -34,13 +36,13 @@ struct CalMonthPage: View {
     @Environment(AppStore.self) private var store
 
     // 격자는 상위에서 Dynamic Type 을 xLarge 까지로 묶는다.
-    @ScaledMetric(relativeTo: .footnote) private var numberFontSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .footnote) private var circleSize: CGFloat = 24
-    @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 16
-    @ScaledMetric(relativeTo: .caption2) private var chipFontSize: CGFloat = 10.5
-    @ScaledMetric(relativeTo: .caption2) private var holidayFontSize: CGFloat = 10
+    @ScaledMetric(relativeTo: .footnote) private var numberFontSize: CGFloat = 14
+    @ScaledMetric(relativeTo: .footnote) private var badgeHeight: CGFloat = 21
+    @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 17
+    @ScaledMetric(relativeTo: .caption2) private var chipFontSize: CGFloat = 11
+    @ScaledMetric(relativeTo: .caption2) private var holidayFontSize: CGFloat = 10.5
     @ScaledMetric(relativeTo: .caption2) private var amountFontSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption2) private var amountLineHeight: CGFloat = 13.5
+    @ScaledMetric(relativeTo: .caption2) private var amountLineHeight: CGFloat = 14
 
     init(
         month: MonthKey,
@@ -80,7 +82,7 @@ struct CalMonthPage: View {
     private var metrics: CalGridMetrics {
         CalGridMetrics(
             numberFontSize: numberFontSize,
-            circleSize: circleSize,
+            badgeHeight: badgeHeight,
             laneHeight: laneHeight,
             laneSpacing: 2,
             chipFontSize: chipFontSize,
@@ -141,18 +143,18 @@ extension CalMonthPage {
 /// 칸 안의 세로 배치 치수
 private struct CalGridMetrics {
     var numberFontSize: CGFloat
-    var circleSize: CGFloat
+    var badgeHeight: CGFloat
     var laneHeight: CGFloat
     var laneSpacing: CGFloat
     var chipFontSize: CGFloat
     var holidayFontSize: CGFloat
     var amountFontSize: CGFloat
     var amountLineHeight: CGFloat
-    var topPadding: CGFloat = 4
+    var topPadding: CGFloat = 5
     var bottomPadding: CGFloat = 3
 
-    /// 날짜 숫자 원 아래, 첫 줄(lane)이 시작하는 위치
-    var topBlock: CGFloat { topPadding + circleSize + 2 }
+    /// 날짜 숫자 아래, 첫 줄(lane)이 시작하는 위치
+    var topBlock: CGFloat { topPadding + badgeHeight + 4 }
 
     var laneStride: CGFloat { laneHeight + laneSpacing }
 
@@ -230,8 +232,7 @@ private struct CalLanePiece: Identifiable {
     var showsTitle: Bool
     var roundsLeading: Bool
     var roundsTrailing: Bool
-    /// 바로 아래 비어 있는 줄을 더 쓸 수 있는 개수 (하루짜리 일정 칩만, 0...1).
-    /// 제목이 한 줄에 다 안 들어갈 때만 칩이 실제로 길어진다 (CalChipView).
+    /// 바로 아래 비어 있는 줄을 더 쓰는 개수 (제목이 한 줄에 다 안 들어가는 하루짜리 일정 칩만, 0...1).
     var extraLanes: Int = 0
 }
 
@@ -253,6 +254,8 @@ private struct CalRowPlan {
 private struct CalRowResolved {
     /// 칸(열)마다 보여 줄 금액 줄 수 (항상 7개)
     var cellAmountLines: [Int]
+    /// 칸(열)마다 금액이 시작하는 높이: 마지막 일정 바로 아래 (항상 7개)
+    var amountTops: [CGFloat]
     var plan: CalRowPlan
 }
 
@@ -559,10 +562,10 @@ private enum CalLayoutBuilder {
     }
 
     /// 행 높이에 맞춰 칸마다 금액 줄 수와 일정 줄 수를 정하고 그릴 조각을 만든다.
-    /// - 금액은 칸 맨 아래에 붙고(지출이 맨 아랫줄), 일정 줄은 그 위 남는 높이만큼만 쓴다 (서로 겹치지 않는다).
+    /// - 금액은 마지막 일정 바로 아래에 붙고, 일정 줄은 금액 자리를 뺀 높이만큼만 쓴다 (서로 겹치지 않는다).
+    ///   칸 아래가 비어서 줄을 긋지 않아도 주가 나뉘어 보인다.
     /// - 금액이 없는 칸은 그 자리까지 일정을 더 보여 준다.
     /// - 작은 화면에서는 일정이 있는 칸만 금액 줄을 하나씩 줄여(수입 먼저) 일정이 최소 한 줄은 보이게 한다.
-    ///   지출은 늘 맨 아랫줄이라 칸마다 줄 수가 달라도 같은 주의 지출 금액은 한 줄로 가지런하다.
     static func resolve(week: CalWeekLayout, metrics: CalGridMetrics, cellWidth: CGFloat, rowHeight: CGFloat) -> CalRowResolved {
         let occupied = occupiedColumns(of: week.items)
         var cellLines = Array(repeating: 0, count: 7)
@@ -588,12 +591,34 @@ private enum CalLayoutBuilder {
                 - CalGridStyle.chipTextLeading - CalGridStyle.chipTextTrailing
             return textWidth(piece.item.title, fontSize: metrics.chipFontSize) > width
         }
-        return CalRowResolved(cellAmountLines: cellLines, plan: rowPlan)
+        let filled = filledLanes(in: rowPlan)
+        let amountTops = (0..<7).map { column -> CGFloat in
+            let below = metrics.topBlock + CGFloat(filled[column]) * metrics.laneStride
+            return min(below, rowHeight - metrics.amountBlock(lines: cellLines[column]))
+        }
+        return CalRowResolved(cellAmountLines: cellLines, amountTops: amountTops, plan: rowPlan)
+    }
+
+    /// 칸마다 일정과 "+N"이 차지한 줄 수
+    private static func filledLanes(in plan: CalRowPlan) -> [Int] {
+        var result = Array(repeating: 0, count: 7)
+        for piece in plan.pieces {
+            for column in piece.startColumn...piece.endColumn where column >= 0 && column < 7 {
+                result[column] = max(result[column], piece.lane + piece.extraLanes + 1)
+            }
+        }
+        for mark in plan.overflow where mark.column >= 0 && mark.column < 7 {
+            result[mark.column] = max(result[mark.column], mark.lane + 1)
+        }
+        for column in plan.dotColumns where column >= 0 && column < 7 {
+            result[column] = 1
+        }
+        return result
     }
 
     /// 칩 제목을 한 줄로 썼을 때의 너비 (CalChipView 와 같은 글꼴)
     private static func textWidth(_ title: String, fontSize: CGFloat) -> CGFloat {
-        let font = UIFont.systemFont(ofSize: fontSize, weight: .medium)
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .semibold)
         return (title as NSString).size(withAttributes: [.font: font]).width
     }
 
@@ -672,7 +697,7 @@ private enum CalLayoutBuilder {
             pieces.append(contentsOf: visiblePieces(of: item, limit: limit))
         }
         makeRoomForLongTitles(&pieces, overflow: overflow, capacity: fullCapacity, isTooLong: isTooLong)
-        growSingleDayChips(&pieces, overflow: overflow, capacity: fullCapacity)
+        growSingleDayChips(&pieces, overflow: overflow, capacity: fullCapacity, isTooLong: isTooLong)
         return CalRowPlan(pieces: pieces, overflow: overflow, dotColumns: dots)
     }
 
@@ -724,13 +749,14 @@ private enum CalLayoutBuilder {
         }
     }
 
-    /// 하루짜리 일정 칩 바로 아래 줄이 그 칸에서 비어 있으면 그 줄까지 쓸 수 있게 표시한다.
+    /// 제목이 한 줄에 다 안 들어가는 하루짜리 일정 칩은, 바로 아래 줄이 그 칸에서 비어 있으면 그 줄까지 쓴다.
     /// 이미 빈 자리만 쓰므로 줄 배정·여러 날 막대·"+N"·금액 줄은 그대로다.
     /// - "+N" 칸: 표시 줄이 차 있어서 그 위 칩은 늘지 않는다. "+1" 대신 올린 칩은 마지막 줄이라 늘지 않는다.
     private static func growSingleDayChips(
         _ pieces: inout [CalLanePiece],
         overflow: [CalOverflowMark],
-        capacity: [Int]
+        capacity: [Int],
+        isTooLong: (CalLanePiece) -> Bool
     ) {
         var taken: [Set<Int>] = Array(repeating: [], count: 7)
         for piece in pieces {
@@ -744,7 +770,7 @@ private enum CalLayoutBuilder {
         let order = pieces.indices.sorted { pieces[$0].lane < pieces[$1].lane }
         for index in order {
             let piece = pieces[index]
-            guard isSingleDayChip(piece), piece.extraLanes == 0 else { continue }
+            guard isSingleDayChip(piece), piece.extraLanes == 0, isTooLong(piece) else { continue }
             let column = piece.startColumn
             guard column >= 0, column < 7, column < capacity.count else { continue }
             var extra = 0
@@ -820,9 +846,6 @@ private struct CalMonthGridBody: View {
                         onSelect: onSelect,
                         onAdd: onAdd
                     )
-                    .overlay(alignment: .top) {
-                        InsetHairline()
-                    }
                 }
             }
         } else {
@@ -852,7 +875,7 @@ private struct CalWeekRowView: View {
     var body: some View {
         let resolved = CalLayoutBuilder.resolve(week: week, metrics: metrics, cellWidth: cellWidth, rowHeight: rowHeight)
         return ZStack(alignment: .topLeading) {
-            cells(amountLines: resolved.cellAmountLines)
+            cells(resolved)
             lanes(plan: resolved.plan)
         }
         .frame(width: rowWidth, height: rowHeight, alignment: .topLeading)
@@ -860,14 +883,15 @@ private struct CalWeekRowView: View {
 
     private var rowWidth: CGFloat { cellWidth * 7 }
 
-    private func cells(amountLines: [Int]) -> some View {
+    private func cells(_ resolved: CalRowResolved) -> some View {
         HStack(spacing: 0) {
             ForEach(week.days, id: \.column) { info in
                 CalDayButton(
                     info: info,
                     today: today,
                     selectedDay: selectedDay,
-                    amountLines: lineCount(at: info.column, in: amountLines),
+                    amountLines: value(at: info.column, in: resolved.cellAmountLines) ?? 0,
+                    amountTop: value(at: info.column, in: resolved.amountTops) ?? 0,
                     metrics: metrics,
                     width: cellWidth,
                     height: rowHeight,
@@ -912,9 +936,8 @@ private struct CalWeekRowView: View {
         return CGRect(x: x, y: y, width: max(width, 0), height: height)
     }
 
-    private func lineCount(at column: Int, in list: [Int]) -> Int {
-        guard column >= 0, column < list.count else { return 0 }
-        return list[column]
+    private func value<Value>(at column: Int, in list: [Value]) -> Value? {
+        list.indices.contains(column) ? list[column] : nil
     }
 
     private func rect(for mark: CalOverflowMark) -> CGRect {
@@ -969,7 +992,7 @@ private struct CalPieceView: View {
     }
 }
 
-/// 옅은 색 일정 칩.
+/// 옅은 색 일정 칩 (아이폰 캘린더처럼 옅은 바탕에 같은 색의 진한 글자).
 /// - 보통: 한 줄. 넘치면 끝을 "…"로 줄인다 (글자 중간에서 끊기지 않게).
 /// - 하루짜리 일정이고 그 칸에 줄이 남으면(maxLines > 1): 제목이 한 줄에 들어가면 평소와 같고,
 ///   안 들어가면 아이폰 기본 캘린더처럼 두 줄까지 보여 준다. 그래도 넘치면 끝을 "…"로 줄인다.
@@ -1011,7 +1034,7 @@ private struct CalChipView: View {
 
     private func chipBody(_ title: String, lines: Int, height: CGFloat) -> some View {
         Text(title)
-            .font(.system(size: fontSize, weight: .medium))
+            .font(.system(size: fontSize, weight: .semibold))
             .foregroundStyle(palette.onSoft)
             .lineLimit(lines)
             .truncationMode(.tail)
@@ -1042,7 +1065,7 @@ private struct CalChipView: View {
     private var label: some View {
         if let title {
             Text(title)
-                .font(.system(size: fontSize, weight: .medium))
+                .font(.system(size: fontSize, weight: .semibold))
                 .foregroundStyle(palette.onSoft)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -1082,6 +1105,7 @@ private struct CalDayButton: View {
     let today: DayKey
     let selectedDay: DayKey
     let amountLines: Int
+    let amountTop: CGFloat
     let metrics: CalGridMetrics
     let width: CGFloat
     let height: CGFloat
@@ -1111,6 +1135,7 @@ private struct CalDayButton: View {
                 isToday: day == today,
                 isSelected: isSelected,
                 amountLines: amountLines,
+                amountTop: amountTop,
                 metrics: metrics,
                 width: width,
                 height: height
@@ -1156,26 +1181,27 @@ private struct CalDayButton: View {
     }
 }
 
-/// 날짜 칸의 모습: 위쪽 날짜 숫자(원), 아래쪽 하루 금액
+/// 날짜 칸의 모습: 맨 위에 날짜 숫자, 마지막 일정 바로 아래에 하루 금액
 private struct CalDayCellView: View {
     let info: CalDayInfo
     let day: DayKey
     let isToday: Bool
     let isSelected: Bool
     let amountLines: Int
+    /// 금액이 시작하는 높이
+    let amountTop: CGFloat
     let metrics: CalGridMetrics
     let width: CGFloat
     let height: CGFloat
 
     var body: some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .top) {
             numberBadge
                 .padding(.top, metrics.topPadding)
-            Spacer(minLength: 0)
             amountStack
-                .padding(.bottom, metrics.bottomPadding)
+                .padding(.top, amountTop)
         }
-        .frame(width: width, height: height)
+        .frame(width: width, height: height, alignment: .top)
     }
 
     private var numberBadge: some View {
@@ -1185,9 +1211,9 @@ private struct CalDayCellView: View {
             .foregroundStyle(numberColor)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .frame(width: metrics.circleSize, height: metrics.circleSize)
+            .frame(width: metrics.badgeHeight * 1.45, height: metrics.badgeHeight)
             .background {
-                Circle().fill(circleFill)
+                Capsule().fill(badgeFill)
             }
             .animation(Theme.quick, value: isSelected)
     }
@@ -1196,16 +1222,15 @@ private struct CalDayCellView: View {
         isToday || isSelected ? .bold : .semibold
     }
 
-    /// 오늘: 노란 원 + 짙은 숫자. 고른 날: 옅은 노란 원 + 갈색 숫자 (옅은 원만으로는 흰 바탕 위에서 잘 안 보인다).
+    /// 오늘: 노란 알약 + 짙은 숫자. 고른 날: 회색 알약.
     private var numberColor: Color {
         if isToday { return Theme.textOnAccent }
-        if isSelected { return Theme.accentText }
         return Theme.dayNumberColor(weekday: info.weekday, isHoliday: !info.holidayNames.isEmpty)
     }
 
-    private var circleFill: Color {
+    private var badgeFill: Color {
         if isToday { return Theme.today }
-        if isSelected { return Theme.accentSoft }
+        if isSelected { return Theme.track }
         return Color.clear
     }
 
@@ -1222,11 +1247,11 @@ private struct CalDayCellView: View {
                     .frame(width: width, height: metrics.amountLineHeight)
             }
         }
-        .frame(height: CGFloat(amountLines) * metrics.amountLineHeight, alignment: .bottom)
+        .frame(height: CGFloat(amountLines) * metrics.amountLineHeight, alignment: .top)
     }
 
-    /// 지출은 항상 맨 아래 줄 (같은 주의 지출 금액이 한 줄로 가지런하다), 수입은 그 위.
-    /// 한 줄만 들어가면 지출을 먼저 보여 준다. 예정(오늘 이후)이면 옅은 색.
+    /// 수입, 그 아래 지출. 한 줄만 들어가면 지출을 먼저 보여 준다.
+    /// 일정보다 앞서 보이지 않게 지출은 회색, 수입은 빨강.
     private var displayedAmounts: [CalAmountLine] {
         guard amountLines > 0 else { return [] }
         var lines: [CalAmountLine] = []
@@ -1235,14 +1260,14 @@ private struct CalDayCellView: View {
             lines.append(CalAmountLine(
                 id: "income",
                 text: WonFormat.compactSigned(info.income, kind: .income),
-                color: info.isPending ? Theme.textSecondary : Theme.income
+                color: Theme.income
             ))
         }
         if hasExpense {
             lines.append(CalAmountLine(
                 id: "expense",
                 text: WonFormat.compactSigned(info.expense, kind: .expense),
-                color: info.isPending ? Theme.textSecondary : Theme.textPrimary
+                color: Theme.textSecondary
             ))
         }
         return Array(lines.suffix(amountLines))

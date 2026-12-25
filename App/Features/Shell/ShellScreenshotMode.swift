@@ -38,11 +38,13 @@ enum ScreenshotMode {
         case saved
         /// 카드 창에서 "꾸미기"를 누른 모습 (무늬와 색 고르기)
         case cardStyle
+        /// 일정도 내역도 없는 날의 하루 상세
+        case emptyDay
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
-            case .onboarding, .calendar, .day, .event, .leave:
+            case .onboarding, .calendar, .day, .event, .leave, .emptyDay:
                 return .calendar
             case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle:
                 return .ledger
@@ -57,6 +59,11 @@ enum ScreenshotMode {
             switch self {
             case .day:
                 return .day(store.today)
+            case .emptyDay:
+                let day = (1...60).lazy.map { store.today.adding(days: $0) }.first {
+                    store.occurrences(on: $0).isEmpty && store.entries(on: $0).isEmpty
+                }
+                return day.map { .day($0) }
             case .search:
                 return .search
             case .expense, .expenseNext:

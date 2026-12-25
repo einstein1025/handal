@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// 비어 있을 때 보여 주는 안내: 옅은 노란 원 안의 아이콘(또는 오리) + 제목 + 설명 + (선택) 버튼.
+/// 비어 있을 때 보여 주는 안내: 옅은 노란 원 안의 아이콘 + 제목 + 설명 + (선택) 버튼.
 /// 다음에 무엇을 하면 되는지 알려 주는 문장을 넣는다. 문장은 줄바꿈되며 잘리지 않는다.
 ///
 /// - 기본: 화면·큰 카드 전체를 채우는 크기 (아이콘 64, 위아래 여백 32).
-/// - `isCompact: true`: 시트·카드 안의 한 구역용 (아이콘 44, 위아래 여백 20). 하루 상세의 "일정이 없어요" 등.
+/// - `isCompact: true`: 시트·카드 안의 한 구역용 (아이콘 44, 위아래 여백 20).
 ///
 ///     EmptyStateView(symbol: "tray",
 ///                    title: "아직 기록이 없어요",
@@ -17,7 +17,6 @@ struct EmptyStateView: View {
     private let title: String
     private let message: String?
     private let isCompact: Bool
-    private let showsDuck: Bool
     private let actionTitle: String?
     private let action: (() -> Void)?
 
@@ -26,7 +25,6 @@ struct EmptyStateView: View {
         title: String,
         message: String? = nil,
         isCompact: Bool = false,
-        showsDuck: Bool = false,
         actionTitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
@@ -34,7 +32,6 @@ struct EmptyStateView: View {
         self.title = title
         self.message = message
         self.isCompact = isCompact
-        self.showsDuck = showsDuck
         self.actionTitle = actionTitle
         self.action = action
     }
@@ -43,18 +40,12 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(spacing: isCompact ? 6 : 10) {
-            Group {
-                if showsDuck {
-                    StandingDuck(height: isCompact ? 84 : 112, greets: true)
-                } else {
-                    Image(systemName: symbol)
-                        .symbolRenderingMode(.monochrome)
-                        .font(.system(size: isCompact ? 19 : 26, weight: .semibold))
-                        .foregroundStyle(Theme.accentText)
-                        .frame(width: iconSize, height: iconSize)
-                        .background(Theme.accentSoft, in: Circle())
-                }
-            }
+            Image(systemName: symbol)
+                .symbolRenderingMode(.monochrome)
+                .font(.system(size: isCompact ? 19 : 26, weight: .semibold))
+                .foregroundStyle(Theme.accentText)
+                .frame(width: iconSize, height: iconSize)
+                .background(Theme.accentSoft, in: Circle())
             .padding(.bottom, isCompact ? 4 : 6)
             .accessibilityHidden(true)
 

@@ -1,26 +1,21 @@
 import SwiftUI
 
 /// 우리 앱의 마스코트 오리. 가끔 눈을 깜빡이고, 누르면 웃으며 폴짝 뛴다.
-/// 화면마다 넣지 않고 가계부의 예산 막대와 아무것도 없는 날, 두 곳에만 둔다 (사용자 요청 2026-12-26).
+/// 마스코트일 뿐이라 가계부의 예산 막대 한 곳에만 둔다. 다른 화면에 더 넣지 않는다 (사용자 요청 2026-12-26).
 /// "동작 줄이기"를 켜 두면 움직이지 않는다.
 ///
 ///     StandingDuck(height: 58)
-///     StandingDuck(height: 84, greets: true)   // 나타나면서 한 번 폴짝
 struct StandingDuck: View {
     private let height: CGFloat
-    private let greets: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isBlinking = false
     @State private var isSmiling = false
     @State private var hops = 0
 
-    /// - Parameters:
-    ///   - height: 오리의 키
-    ///   - greets: 나타날 때 한 번 폴짝 뛰며 인사할지
-    init(height: CGFloat, greets: Bool = false) {
+    /// - Parameter height: 오리의 키
+    init(height: CGFloat) {
         self.height = height
-        self.greets = greets
     }
 
     /// 그림(360 × 725)의 비율대로 구한 폭
@@ -90,11 +85,6 @@ struct StandingDuck: View {
     /// 화면에 있는 동안 몇 초에 한 번씩 눈을 깜빡인다
     private func live() async {
         guard !reduceMotion else { return }
-        if greets {
-            try? await Task.sleep(nanoseconds: 450_000_000)
-            guard !Task.isCancelled else { return }
-            hop()
-        }
         while !Task.isCancelled {
             try? await Task.sleep(nanoseconds: UInt64.random(in: 2_600_000_000...5_200_000_000))
             guard !Task.isCancelled else { return }

@@ -3,12 +3,12 @@ import SwiftUI
 // MARK: - DayDetailSheet
 
 /// 하루 상세 시트.
-/// - 머리글: "12월 4일 금요일" + 오늘/내일/D-n·공휴일 태그 + "지출 21,000원 · 수입 0원", ‹ › 로 날짜 이동(머리글을 좌우로 밀어도 된다).
-///   오늘이고 예산이 있으면 내역 아래에 "남은 예산으로 하루 12,400원씩 쓸 수 있어요"를 덧붙인다
-///   (머리글에 두면 작은 화면의 중간 높이 시트에서 목록 자리가 줄어든다).
+/// - 머리글: "12월 4일 금요일" + 오늘/내일/D-n·공휴일 태그, ‹ › 로 날짜 이동(머리글을 좌우로 밀어도 된다).
+/// - "일정 +" "지출 +" "수입 +" 알약 아래에 그 날의 줄을 모은다. 알약을 누르면 이 날짜 + 지금 시각으로 추가한다
+///   (투두메이트처럼, 사용자 요청 2026-12-26). 한 묶음에 내역이 둘 이상이면 알약 오른쪽에 합계를 적는다.
+/// - 아무것도 없는 날에도 알약 세 개는 같은 자리에 있다. 오늘이고 예산이 있으면 맨 아래에 "남은 예산으로 하루 12,400원씩 쓸 수 있어요".
 /// - 일정(EventRow) → 일정 편집, 내역(TransactionRow) → 내역 편집 / 아직 기록 전인 반복 항목은 반복 설정.
 /// - 밀어서 삭제(되돌리기 토스트), 반복 일정은 범위를 묻고, 할부는 전체 삭제를 한 번 더 확인한다.
-/// - 아래 고정 버튼: 일정 추가 / 수입 입력 / 지출 입력 (이 날짜 + 지금 시각).
 struct DayDetailSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
@@ -65,7 +65,6 @@ struct DayDetailSheet: View {
             day: shownDay,
             today: store.today,
             holidays: store.holidays(on: shownDay),
-            total: store.dayTotal(on: shownDay),
             countsDown: stepsBackward,
             calendar: store.calendar,
             onStep: { delta in step(by: delta) },
@@ -89,9 +88,6 @@ struct DayDetailSheet: View {
     private var listArea: some View {
         dayList(occurrences: store.occurrences(on: shownDay), entries: store.entries(on: shownDay))
             .toastOverlay()
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                actionBar
-            }
     }
 
     @ViewBuilder
@@ -108,34 +104,31 @@ struct DayDetailSheet: View {
         Button("취소", role: .cancel) {}
     }
 
-    /// 흰 바탕에 구역 제목과 줄을 그대로 펼친다. 일정은 일정 색 카드, 내역은 상자 없는 줄.
     private func dayList(occurrences: [EventOccurrence], entries: [LedgerEntry]) -> some View {
-        List {
-            if occurrences.isEmpty && entries.isEmpty {
-                emptyDayRow
-                    .modifier(CalPlainListRow())
-            } else {
-                sectionHeader("일정", count: occurrences.count)
-                    .modifier(CalPlainListRow())
-                if occurrences.isEmpty {
-                    quietRow("아직 일정이 없어요")
-                }
-                ForEach(occurrences) { occurrence in
-                    eventRow(occurrence)
-                }
-                sectionHeader("내역", count: entries.count)
-                    .padding(.top, 14)
-                    .modifier(CalPlainListRow())
-                if entries.isEmpty {
-                    quietRow(isFuture ? "예정된 내역이 없어요" : "기록한 내역이 없어요")
-                }
-                ForEach(entries) { entry in
-                    entryRow(entry)
-                }
+        let expenses = entries.filter { $0.kind == .expense }
+        let incomes = entries.filter { $0.kind == .income }
+        return List {
+            groupHeader(.event)
+                .modifier(CalPlainListRow())
+            ForEach(occurrences) { occurrence in
+                eventRow(occurrence)
+            }
+            groupHeader(.expense, entries: expenses)
+                .padding(.top, 16)
+                .modifier(CalPlainListRow())
+            ForEach(expenses) { entry in
+                entryRow(entry)
+            }
+            groupHeader(.income, entries: incomes)
+                .padding(.top, 16)
+                .modifier(CalPlainListRow())
+            ForEach(incomes) { entry in
+                entryRow(entry)
             }
             if let hint = budgetHint {
                 budgetFooter(hint)
-                    .padding(.top, 12)
+                    .padding(.top, 20)
+                    .padding(.bottom, 12)
                     .modifier(CalPlainListRow())
             }
         }
@@ -145,23 +138,20 @@ struct DayDetailSheet: View {
         .background(Theme.background)
     }
 
-    /// 일정도 내역도 없는 날: 오리와 한 칸짜리 안내 (오늘이면 아래에 예산 안내)
-    private var emptyDayRow: some View {
-        EmptyStateView(
-            symbol: "sparkles",
-            title: "이 날은 아직 비어 있어요",
-            message: "아래 버튼으로 일정이나 지출을 바로 추가해 보세요",
-            isCompact: true,
-            showsDuck: true
-        )
-    }
-
-    private func quietRow(_ text: String) -> some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(Theme.textTertiary)
-            .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
-            .modifier(CalPlainListRow())
+    /// "지출 +" 알약. 내역이 둘 이상이면 오른쪽에 합계
+    private func groupHeader(_ kind: QuickAddKind, entries: [LedgerEntry] = []) -> some View {
+        HStack(spacing: 8) {
+            CalAddPill(kind: kind) { add(kind) }
+            Spacer(minLength: 0)
+            if entries.count > 1 {
+                Text("모두 " + WonFormat.full(entries.reduce(0) { $0 + $1.amount }))
+                    .font(.subheadline.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.textSecondary)
+                    .shrinksOnlyIfNeeded(0.7)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     /// 목록 맨 아래의 예산 안내: "남은 예산으로 하루 12,400원씩 쓸 수 있어요" (여러 줄 가능, 잘리지 않는다)
@@ -179,24 +169,6 @@ struct DayDetailSheet: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func sectionHeader(_ title: String, count: Int) -> some View {
-        HStack(spacing: 6) {
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(Theme.textPrimary)
-            if count > 0 {
-                Text(String(count))
-                    .font(.headline)
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textTertiary)
-            }
-        }
-        .padding(.top, 8)
-        .padding(.bottom, 6)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-
     // MARK: Rows
 
     private func eventRow(_ occurrence: EventOccurrence) -> some View {
@@ -204,10 +176,8 @@ struct DayDetailSheet: View {
             nestedSheet = AppRouter.editorSheet(for: occurrence)
         } label: {
             EventRow(occurrence: occurrence, day: shownDay)
-                .padding(.horizontal, 14)
-                .background(occurrence.color.softFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .modifier(CalPlainListRow(horizontal: 16, vertical: 3))
+        .modifier(CalPlainListRow())
         .swipeActions(edge: .trailing, allowsFullSwipe: !occurrence.isRepeating) {
             Button(role: occurrence.isRepeating ? nil : ButtonRole.destructive) {
                 delete(occurrence)
@@ -285,56 +255,7 @@ struct DayDetailSheet: View {
         }
     }
 
-    // MARK: Action bar
-
-    private var actionBar: some View {
-        HStack(spacing: 8) {
-            actionButton(.event, title: "일정 추가", isProminent: false)
-            actionButton(.income, title: "수입 입력", isProminent: false)
-            actionButton(.expense, title: "지출 입력", isProminent: true)
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
-        .background(Theme.background)
-        .background(alignment: .top) {
-            // 목록이 버튼 뒤로 지나갈 때 부드럽게 사라지게
-            LinearGradient(
-                colors: [Theme.background.opacity(0), Theme.background],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 16)
-            .offset(y: -16)
-            .allowsHitTesting(false)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    }
-
-    private func actionButton(_ kind: QuickAddKind, title: String, isProminent: Bool) -> some View {
-        Button {
-            add(kind)
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: kind.systemImage)
-                    .font(.subheadline.weight(.semibold))
-                    .accessibilityHidden(true)
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity, minHeight: 50)
-        }
-        .buttonStyle(CalSheetActionStyle(isProminent: isProminent))
-        .accessibilityLabel(title)
-    }
-
     // MARK: Actions
-
-    private var isFuture: Bool {
-        shownDay > store.today
-    }
 
     /// 오늘을 보고 있고 이번 달 예산이 있으면 남은 예산 안내 한 줄
     private var budgetHint: CalBudgetHint? {
@@ -437,14 +358,11 @@ struct DayDetailSheet: View {
 
 /// 상자와 구분선이 없는 목록 줄
 private struct CalPlainListRow: ViewModifier {
-    var horizontal: CGFloat = 20
-    var vertical: CGFloat = 0
-
     func body(content: Content) -> some View {
         content
             .listRowSeparator(.hidden)
             .listRowBackground(Theme.background)
-            .listRowInsets(EdgeInsets(top: vertical, leading: horizontal, bottom: vertical, trailing: horizontal))
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
     }
 }
 
@@ -454,7 +372,6 @@ private struct CalDaySheetHeader: View {
     let day: DayKey
     let today: DayKey
     let holidays: [Holiday]
-    let total: MonthLedger.DayTotal
     /// 전날로 움직였으면 숫자가 아래로 굴러간다
     let countsDown: Bool
     let calendar: Calendar
@@ -467,11 +384,10 @@ private struct CalDaySheetHeader: View {
             if !holidays.isEmpty || showsYear {
                 tagRow
             }
-            summaryRow
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
-        .padding(.bottom, 4)
+        .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .simultaneousGesture(daySwipe)
@@ -541,86 +457,6 @@ private struct CalDaySheetHeader: View {
         }
     }
 
-    private var summaryRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) {
-                figureList
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                figureList
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var figureList: some View {
-        ForEach(figures) { figure in
-            HStack(spacing: 4) {
-                Text(figure.label)
-                    .foregroundStyle(Theme.textSecondary)
-                Text(figure.amount)
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-                    .foregroundStyle(figure.color)
-                    .contentTransition(.numericText(value: Double(figure.value)))
-                    .layoutPriority(1)
-            }
-            .font(.subheadline)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-        }
-    }
-
-    /// 지난날·오늘: 지출 · 수입. 다가오는 날: 예정 금액이 있으면 예정 지출 · 예정 수입.
-    /// 예정 금액은 달력 머리글·내역 줄과 같이 옅은 색(secondary)으로 보여 준다.
-    private var figures: [CalSummaryFigure] {
-        var list: [CalSummaryFigure] = []
-        if day > today {
-            if total.pendingExpense > 0 {
-                list.append(CalSummaryFigure(
-                    id: "pendingExpense",
-                    label: "예정 지출",
-                    amount: WonFormat.full(total.pendingExpense),
-                    value: total.pendingExpense,
-                    color: Theme.textSecondary
-                ))
-            }
-            if total.pendingIncome > 0 {
-                list.append(CalSummaryFigure(
-                    id: "pendingIncome",
-                    label: "예정 수입",
-                    amount: WonFormat.signed(total.pendingIncome, kind: .income),
-                    value: total.pendingIncome,
-                    color: Theme.textSecondary
-                ))
-            }
-            if !list.isEmpty {
-                return list
-            }
-        }
-        // 0원인 쪽은 적지 않는다. 둘 다 없을 때만 "지출 0원"
-        let hasIncome = total.income > 0
-        if total.expense > 0 || !hasIncome {
-            list.append(CalSummaryFigure(
-                id: "expense",
-                label: "지출",
-                amount: WonFormat.full(total.expense),
-                value: total.expense,
-                color: Theme.textPrimary
-            ))
-        }
-        if hasIncome {
-            list.append(CalSummaryFigure(
-                id: "income",
-                label: "수입",
-                amount: WonFormat.signed(total.income, kind: .income),
-                value: total.income,
-                color: Theme.income
-            ))
-        }
-        return list
-    }
-
     /// 머리글을 좌우로 밀면 전날 / 다음 날 (세로로 밀면 시트 크기 조절에 맡긴다)
     private var daySwipe: some Gesture {
         DragGesture(minimumDistance: 20)
@@ -638,15 +474,6 @@ private struct CalRelativeTag {
     var palette: PaletteColor
 }
 
-private struct CalSummaryFigure: Identifiable {
-    var id: String
-    var label: String
-    var amount: String
-    /// 숫자 전환 애니메이션용 원래 금액
-    var value: Won
-    var color: Color
-}
-
 /// 오늘의 예산 안내 한 줄
 private struct CalBudgetHint {
     var text: String
@@ -654,23 +481,40 @@ private struct CalBudgetHint {
     var tint: Color
 }
 
-// MARK: - Action button style
+// MARK: - Add pill
 
-/// 하단 추가 버튼: 주 버튼은 꽉 찬 노랑, 나머지는 옅은 회색
-private struct CalSheetActionStyle: ButtonStyle {
-    let isProminent: Bool
+/// "일정 +": 묶음의 이름이면서 누르면 그 날에 바로 추가하는 알약
+private struct CalAddPill: View {
+    let kind: QuickAddKind
+    let action: () -> Void
 
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous)
-        return configuration.label
-            .foregroundStyle(isProminent ? Theme.textOnAccent : Theme.textPrimary)
-            .padding(.horizontal, 6)
-            .background {
-                shape.fill(isProminent ? Theme.accent : Theme.elevated)
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                Text(kind.title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(kind == .income ? Theme.income : Theme.textPrimary)
+                    .lineLimit(1)
+                    .fixedSize()
+                Image(systemName: "plus")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .frame(width: 22, height: 22)
+                    .background(Theme.background, in: Circle())
             }
-            .contentShape(shape)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .brightness(configuration.isPressed ? -0.03 : 0)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .padding(.leading, 13)
+            .padding(.trailing, 6)
+            .frame(minHeight: 34)
+            .background(Theme.elevated, in: Capsule())
+            // 보이는 것보다 넉넉하게 눌리게
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SoftPressButtonStyle(scale: 0.95))
+        .accessibilityLabel(spokenName)
+    }
+
+    private var spokenName: String {
+        kind == .event ? "일정 추가" : kind.title + " 입력"
     }
 }

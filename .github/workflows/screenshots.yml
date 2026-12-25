@@ -190,7 +190,7 @@ jobs:
             xcrun simctl ui "$UDID" appearance "$MODE"
             capture "$MODE" NO "$SCENES"
             # 창이 뜨고 닫히는 모습은 앱의 기본인 밝은 화면으로만 본다
-            if [ "$MODE" = light ]; then capture light NO "expenseNext expenseEdit leave recurringAdd saved cardStyle"; fi
+            if [ "$MODE" = light ]; then capture light NO "expenseNext expenseEdit leave recurringAdd saved cardStyle emptyDay"; fi
           done
 
           # 긴 제목으로 바꾼 예시 데이터: 글자가 잘리거나 겹치지 않는지 본다.

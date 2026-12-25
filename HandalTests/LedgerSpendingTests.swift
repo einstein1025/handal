@@ -24,12 +24,6 @@ final class LedgerSpendingTests: XCTestCase {
         XCTAssertEqual(opened.last?.id, folded.last?.id)
     }
 
-    func testAmountsInOneRowShareOneSize() {
-        XCTAssertEqual(LedgerCardShare.amountSize(largest: 385_300, columns: 4), 15)
-        XCTAssertEqual(LedgerCardShare.amountSize(largest: 1_385_300, columns: 4), 13.5)
-        XCTAssertEqual(LedgerCardShare.amountSize(largest: 385_300, columns: 2), 17)
-    }
-
     func testBudgetNoteDoesNotRepeatTheAmountAbove() {
         XCTAssertNil(LedgerBudgetNote.line(for: status(budget: 0, spent: 5_000)))
         // 넘은 달: 넘은 금액은 바로 위에 있으니 조언만

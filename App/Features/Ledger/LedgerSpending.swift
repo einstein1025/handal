@@ -2,9 +2,10 @@ import SwiftUI
 
 // MARK: - Section
 
-/// 1. 이번 달에 쓴 돈: "12월 지출" 금액과 수입, 바로 아래에 결제수단별 카드(카드 그림 + 이름 + 금액), 짧은 안내 몇 줄.
+/// 1. 이번 달에 쓴 돈: "12월 지출" 금액과 수입, 바로 아래에 결제수단별 줄(작은 카드 + 이름 + 금액), 짧은 안내 몇 줄.
 ///
-/// - 카드는 많이 쓴 순으로 한 줄에 넷까지. 다섯 곳이 넘으면 세 곳 + "그 외 N곳" (누르면 그 자리에서 펼친다).
+/// - 많이 쓴 순으로 넷까지. 다섯 곳이 넘으면 세 곳 + "그 외 N곳" (누르면 그 자리에서 펼친다).
+/// - 첫 화면에서는 얼마 썼는지가 먼저라 카드 그림은 작게 두고, 큰 카드는 카드 창에서 보여 준다 (2026-12-26).
 /// - 실적 목표가 있는 카드는 안 썼어도 나온다. 카드를 누르면 카드 창(`AppSheet.paymentMethod`).
 /// - 예산은 여기에 넣지 않고 `LedgerBudgetSection` 에 따로 둔다 (사용자 요청 2026-12-26).
 struct LedgerSpendingSection: View {
@@ -13,14 +14,10 @@ struct LedgerSpendingSection: View {
 
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsAllCards = false
-    @State private var hasAppeared = false
 
-    /// 접었을 때 보여 주는 칸 수이자 한 줄에 놓는 카드 수
-    private let columnCount = 4
-    private let columnSpacing: CGFloat = 12
+    /// 접었을 때 보여 주는 줄 수
+    private let rowLimit = 4
 
     /// - Parameters:
     ///   - ledger: 그 달 가계부
@@ -37,8 +34,8 @@ struct LedgerSpendingSection: View {
             summary
             let shares = self.shares
             if !shares.isEmpty {
-                cards(shares)
-                    .padding(.top, 20)
+                rows(shares)
+                    .padding(.top, 12)
             }
             let lines = notes
             if !lines.isEmpty {
@@ -47,13 +44,10 @@ struct LedgerSpendingSection: View {
                         line.withSymbolColumn(20)
                     }
                 }
-                .padding(.top, 20)
+                .padding(.top, 14)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear {
-            hasAppeared = true
-        }
     }
 
     // MARK: Summary
@@ -117,53 +111,14 @@ struct LedgerSpendingSection: View {
 
     // MARK: Cards
 
-    @ViewBuilder
-    private func cards(_ shares: [LedgerCardShare]) -> some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            // 아주 큰 글자: 카드를 작게 하고 이름과 금액이 가로를 다 쓰게 한 줄에 하나씩
-            VStack(spacing: 14) {
-                ForEach(shares) { share in
-                    button(share) {
-                        LedgerCardRow(share: share, cardWidth: 34, amountSize: 17)
-                    }
-                }
-            }
-        } else if shares.count == 1, let only = shares.first {
-            button(only) {
-                LedgerCardRow(share: only, cardWidth: 72, amountSize: 20)
-            }
-        } else {
-            grid(shares)
-        }
-    }
-
-    private func grid(_ shares: [LedgerCardShare]) -> some View {
-        let columns = min(columnCount, shares.count)
-        let amountSize = LedgerCardShare.amountSize(largest: shares.map(\.amount).max() ?? 0, columns: columns)
-        return VStack(alignment: .leading, spacing: 20) {
-            ForEach(Array(stride(from: 0, to: shares.count, by: columns)), id: \.self) { start in
-                HStack(alignment: .top, spacing: columnSpacing) {
-                    ForEach(start..<(start + columns), id: \.self) { index in
-                        if index < shares.count {
-                            button(shares[index]) {
-                                LedgerCardTile(share: shares[index], amountSize: amountSize)
-                            }
-                            .offset(y: hasAppeared ? 0 : 26)
-                            .opacity(hasAppeared ? 1 : 0)
-                            .animation(appearAnimation(index: index), value: hasAppeared)
-                        } else {
-                            Color.clear.frame(height: 1)
-                        }
-                    }
+    private func rows(_ shares: [LedgerCardShare]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(shares) { share in
+                button(share) {
+                    LedgerCardRow(share: share)
                 }
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    }
-
-    /// 처음 보일 때 카드가 왼쪽부터 차례로 올라온다
-    private func appearAnimation(index: Int) -> Animation? {
-        reduceMotion ? nil : Animation.spring(response: 0.42, dampingFraction: 0.8).delay(Double(index) * 0.05)
     }
 
     @ViewBuilder
@@ -176,7 +131,7 @@ struct LedgerSpendingSection: View {
             } label: {
                 label()
             }
-            .buttonStyle(SoftPressButtonStyle(scale: 0.95))
+            .buttonStyle(SoftPressButtonStyle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(share.spokenText)
             .accessibilityHint("두 번 탭하면 카드 창을 열어요")
@@ -193,7 +148,7 @@ struct LedgerSpendingSection: View {
             } label: {
                 label()
             }
-            .buttonStyle(SoftPressButtonStyle(scale: 0.95))
+            .buttonStyle(SoftPressButtonStyle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(share.spokenText)
             .accessibilityAddTraits(.isButton)
@@ -208,7 +163,7 @@ struct LedgerSpendingSection: View {
                 LedgerCardShare(id: method.id.uuidString, role: .method(method), name: LedgerCopy.methodName(method), amount: 0, share: 0)
             }
         }
-        return LedgerCardShare.fitting(list, limit: columnCount, showsAll: showsAllCards)
+        return LedgerCardShare.fitting(list, limit: rowLimit, showsAll: showsAllCards)
     }
 
     /// 이 달에 쓴 결제수단 (많이 쓴 순) + 실적 목표가 있는데 아직 안 쓴 카드.
@@ -360,15 +315,6 @@ struct LedgerCardShare: Identifiable {
         return Array(shown) + [others]
     }
 
-    /// 카드 아래 금액의 글자 크기. 한 줄의 금액이 서로 다른 크기로 줄지 않게 가장 큰 금액에 맞춰 함께 정한다.
-    static func amountSize(largest: Won, columns: Int) -> CGFloat {
-        if columns <= 3 {
-            return largest >= 10_000_000 ? 15 : 17
-        }
-        if largest >= 1_000_000 { return 13.5 }
-        return largest >= 100_000 ? 15 : 16
-    }
-
     var spokenText: String {
         if case .collapse = role { return "카드 접기" }
         var parts = [name]
@@ -408,45 +354,15 @@ private struct LedgerCardPicture: View {
             .aspectRatio(CardPrint.aspectRatio, contentMode: .fit)
             .overlay {
                 mark()
-                    .font(.headline)
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
             }
     }
 }
 
-/// 세로 카드 아래에 이름과 금액
-private struct LedgerCardTile: View {
-    let share: LedgerCardShare
-    let amountSize: CGFloat
-
-    private var hasAmount: Bool {
-        if case .collapse = share.role { return false }
-        return true
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            LedgerCardPicture(share: share)
-                .frame(maxWidth: 118, alignment: .leading)
-                .padding(.bottom, 8)
-            Text(share.name)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(Theme.textSecondary)
-                .shrinksOnlyIfNeeded(0.8)
-            if hasAmount {
-                AmountText(share.amount, size: amountSize, weight: .bold, minimumScale: 0.6)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
-/// 카드 옆에 이름과 금액 (카드가 하나뿐이거나 글자가 아주 클 때)
+/// 작은 카드, 이름, 오른쪽 끝에 금액
 private struct LedgerCardRow: View {
     let share: LedgerCardShare
-    let cardWidth: CGFloat
-    let amountSize: CGFloat
 
     private var hasAmount: Bool {
         if case .collapse = share.role { return false }
@@ -454,20 +370,22 @@ private struct LedgerCardRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 14) {
             LedgerCardPicture(share: share)
-                .frame(width: cardWidth)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(share.name)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(2)
-                if hasAmount {
-                    AmountText(share.amount, size: amountSize, weight: .bold, minimumScale: 0.5)
-                }
+                .frame(width: 25)
+            Text(share.name)
+                .font(.callout.weight(.medium))
+                .foregroundStyle(hasAmount ? Theme.textPrimary : Theme.textSecondary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if hasAmount {
+                AmountText(share.amount, size: 17, weight: .semibold)
+                    .layoutPriority(1)
             }
-            Spacer(minLength: 0)
         }
+        .padding(.vertical, 6)
+        .frame(minHeight: 52)
         .contentShape(Rectangle())
     }
 }
