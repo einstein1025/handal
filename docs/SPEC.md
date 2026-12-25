@@ -358,7 +358,7 @@ Files:
   - `Card` container (+ `CardHeader` title/subtitle/trailing action "전체보기 ›").
   - `AmountText` (amount, kind, size/weight, pending style, numeric transition, single line,
     `minimumScaleFactor`).
-  - `CategoryIcon` (symbol in tinted circle/rounded square, sizes), `PaymentMethodIcon` (mini
+  - `CategoryIcon` (clear symbol in the category color on a pale rounded square, never a colored circle — user request 2026-12-26), `PaymentMethodIcon` (mini
     card-shaped colored rectangle with kind glyph; cash = banknote).
   - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
     — icon, title (fallback category name, then "지출"/"수입"), subtitle

@@ -84,7 +84,7 @@ struct ShellOnboardingWelcomePage: View {
 
     private func featureRow(_ feature: ShellWelcomeFeature) -> some View {
         HStack(alignment: .center, spacing: 14) {
-            CategoryIcon(symbol: feature.symbol, color: feature.color, size: 46, outline: .roundedSquare)
+            CategoryIcon(symbol: feature.symbol, color: feature.color, size: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(feature.title)
                     .font(.headline)
