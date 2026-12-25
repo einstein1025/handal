@@ -31,13 +31,15 @@ struct CalendarWidgetView: View {
 
     private var ink: WidgetInk { WidgetInk(renderingMode) }
     private var status: BudgetStatus { snapshot.budget }
+    /// 여섯 줄인 달은 위아래 여백을 줄여 날짜 줄을 넓힌다 (금액이 아랫줄 날짜에 붙어 보이지 않게)
+    private var isSixWeeks: Bool { snapshot.weeks.count > 5 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-                .padding(.bottom, 10)
+                .padding(.bottom, isSixWeeks ? 6 : 10)
             weekdayRow
-                .padding(.bottom, 4)
+                .padding(.bottom, isSixWeeks ? 2 : 4)
             grid
             footer
         }
@@ -245,13 +247,13 @@ struct CalendarWidgetView: View {
     // MARK: Footer
 
     private var footer: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: isSixWeeks ? 6 : 8) {
             Rectangle()
                 .fill(ink.hairline)
                 .frame(height: 1)
             nextEventLine
         }
-        .padding(.top, 6)
+        .padding(.top, isSixWeeks ? 4 : 6)
     }
 
     @ViewBuilder
@@ -310,13 +312,15 @@ struct WidgetCalendarDayCell: View {
     let ink: WidgetInk
 
     var body: some View {
-        // 여백 1 + 숫자 18 + 점 6 + 금액 12 = 37. 줄 높이는 39 이상이라 (minRowHeightForAmounts)
-        // 금액이 아랫줄 날짜보다 자기 날짜에 가깝다
+        // 여백 1 + 숫자 18 + 점 5 + 금액 11 = 35. 숫자 가운데에서 금액 가운데까지 19 라서
+        // 줄 높이가 39 이상이면 (minRowHeightForAmounts) 금액이 아랫줄 날짜보다 자기 날짜에 가깝다
         VStack(spacing: 0) {
             dayNumber
             if showsDots {
                 dots
-                    .padding(.top, 2)
+                    .padding(.top, 1)
+                    // 오늘은 동그라미가 숫자 칸보다 1 크다
+                    .offset(y: isToday ? 1 : 0)
             }
             if let amountText {
                 Text(verbatim: amountText)
@@ -326,6 +330,7 @@ struct WidgetCalendarDayCell: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 1)
+                    .padding(.top, showsDots ? -1 : 0)
             }
         }
         .padding(.top, 1)
