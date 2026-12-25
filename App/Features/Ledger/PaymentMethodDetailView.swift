@@ -94,7 +94,7 @@ struct PaymentMethodDetailView: View {
                 }
                 .buttonStyle(SoftPressButtonStyle())
             }
-            GlyphCircleButton("xmark", label: "닫기", style: .raised, diameter: 32) {
+            GlyphCircleButton("xmark", label: "닫기", diameter: 32) {
                 dismiss()
             }
         }

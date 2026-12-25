@@ -4,19 +4,15 @@ import SwiftUI
 /// 잠금 화면, 앱 전환기 가림막, 온보딩 첫 화면, 설정 맨 아래에 쓴다. 장식이므로 VoiceOver 에서 숨긴다.
 /// 그림은 docs/make_app_icon.py 가 앱 아이콘과 함께 만든다.
 ///
-///     ShellBrandMark(size: 96, showsHalo: true)
+///     ShellBrandMark(size: 96)
 struct ShellBrandMark: View {
     private let size: CGFloat
-    private let showsHalo: Bool
 
     @Environment(\.colorScheme) private var colorScheme
 
-    /// - Parameters:
-    ///   - size: 타일 한 변 길이
-    ///   - showsHalo: 타일 뒤의 옅은 파란 빛 (레이아웃 크기에는 들어가지 않는다)
-    init(size: CGFloat = 96, showsHalo: Bool = false) {
+    /// - Parameter size: 타일 한 변 길이
+    init(size: CGFloat = 96) {
         self.size = size
-        self.showsHalo = showsHalo
     }
 
     private var isDark: Bool { colorScheme == .dark }
@@ -26,25 +22,11 @@ struct ShellBrandMark: View {
     }
 
     var body: some View {
-        ZStack {
-            if showsHalo {
-                halo
-            }
-            tile
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+        tile
+            .accessibilityHidden(true)
     }
 
     // MARK: - Layers
-
-    private var halo: some View {
-        Circle()
-            .fill(Theme.accent.opacity(isDark ? 0.22 : 0.14))
-            .frame(width: size * 1.7, height: size * 1.7)
-            .blur(radius: size * 0.28)
-            .allowsHitTesting(false)
-    }
 
     private var tile: some View {
         ZStack {
@@ -81,7 +63,7 @@ struct ShellBrandMark: View {
 
 #Preview {
     HStack(spacing: 32) {
-        ShellBrandMark(size: 96, showsHalo: true)
+        ShellBrandMark(size: 96)
         ShellBrandMark(size: 64)
     }
     .padding(40)

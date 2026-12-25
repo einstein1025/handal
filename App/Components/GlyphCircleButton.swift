@@ -5,18 +5,16 @@ import SwiftUI
 ///
 /// | 스타일 | 바탕 | 쓰는 곳 |
 /// |---|---|---|
-/// | `.filled` | 회색 원 (`Theme.elevated`) | 카드·시트 위 |
-/// | `.raised` | 흰 원 (`Theme.card`) | 회색 바탕(`Theme.background`) 위 — 달력·가계부 머리글 |
+/// | `.filled` | 회색 원 (`Theme.elevated`) | 달력·가계부 머리글, 카드·시트 위 |
 /// | `.tinted` | 옅은 파랑 원 + 파란 아이콘 | 강조하고 싶은 동작 |
 /// | `.plain` | 원 없음 | 내비게이션 바처럼 아이콘만 |
 /// | `.floating` | 떠 있는 표면 (iOS 26 Liquid Glass) | 스크롤 내용 위에 떠 있는 버튼 |
 ///
-///     GlyphCircleButton("magnifyingglass", label: "검색", style: .raised) { router.present(.search) }
+///     GlyphCircleButton("magnifyingglass", label: "검색") { router.present(.search) }
 ///     GlyphCircleButton("xmark", label: "닫기") { dismiss() }
 struct GlyphCircleButton: View {
     enum Style {
         case filled
-        case raised
         case tinted
         case plain
         case floating
@@ -82,7 +80,7 @@ struct GlyphCircleButton: View {
         switch style {
         case .tinted:
             return Theme.accentText
-        case .filled, .raised, .plain, .floating:
+        case .filled, .plain, .floating:
             return Theme.textPrimary
         }
     }
@@ -91,8 +89,6 @@ struct GlyphCircleButton: View {
         switch style {
         case .filled:
             return Theme.elevated
-        case .raised:
-            return Theme.card
         case .tinted:
             return Theme.accentSoft
         case .plain, .floating:

@@ -19,13 +19,16 @@ struct ManageScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                summarySection
-                ledgerSection
-                displaySection
-                ManageNotificationSection(notificationsDenied: $notificationsDenied)
-                ManageSecuritySection()
-                ManageDataSection()
-                infoSection
+                Group {
+                    summarySection
+                    ledgerSection
+                    displaySection
+                    ManageNotificationSection(notificationsDenied: $notificationsDenied)
+                    ManageSecuritySection()
+                    ManageDataSection()
+                    infoSection
+                }
+                .listRowBackground(Theme.card)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)

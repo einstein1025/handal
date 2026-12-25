@@ -38,7 +38,7 @@ struct ShellOnboardingWelcomePage: View {
 
     private var hero: some View {
         VStack(spacing: 0) {
-            ShellBrandMark(size: 100, showsHalo: true)
+            ShellBrandMark(size: 100)
                 .scaleEffect(hasAppeared ? 1 : 0.82)
                 .opacity(hasAppeared ? 1 : 0)
                 .padding(.top, 28)

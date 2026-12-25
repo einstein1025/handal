@@ -17,16 +17,19 @@ struct PaymentMethodsView: View {
 
     var body: some View {
         List {
-            if store.activeCards.isEmpty {
-                emptySection
+            Group {
+                if store.activeCards.isEmpty {
+                    emptySection
+                }
+                cardSection(kind: .credit)
+                cardSection(kind: .debit)
+                if !store.activeCards.isEmpty {
+                    addSection
+                }
+                cashSection
+                archivedSection
             }
-            cardSection(kind: .credit)
-            cardSection(kind: .debit)
-            if !store.activeCards.isEmpty {
-                addSection
-            }
-            cashSection
-            archivedSection
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)

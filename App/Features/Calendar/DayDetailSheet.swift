@@ -410,14 +410,14 @@ private struct CalDaySheetHeader: View {
             }
             Spacer(minLength: 4)
             HStack(spacing: -4) {
-                GlyphCircleButton("chevron.left", label: "전날", style: .raised, diameter: 32) {
+                GlyphCircleButton("chevron.left", label: "전날", diameter: 32) {
                     onStep(-1)
                 }
-                GlyphCircleButton("chevron.right", label: "다음 날", style: .raised, diameter: 32) {
+                GlyphCircleButton("chevron.right", label: "다음 날", diameter: 32) {
                     onStep(1)
                 }
             }
-            GlyphCircleButton("xmark", label: "닫기", style: .raised, diameter: 32) {
+            GlyphCircleButton("xmark", label: "닫기", diameter: 32) {
                 onClose()
             }
         }

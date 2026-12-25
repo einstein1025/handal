@@ -12,16 +12,19 @@ struct RecurringRulesView: View {
 
     var body: some View {
         List {
-            if store.data.recurringRules.isEmpty {
-                emptySection
-                addSection
-            } else {
-                if hasActiveRules {
-                    overviewSection
+            Group {
+                if store.data.recurringRules.isEmpty {
+                    emptySection
+                    addSection
+                } else {
+                    if hasActiveRules {
+                        overviewSection
+                    }
+                    ruleSection(kind: .expense)
+                    ruleSection(kind: .income)
                 }
-                ruleSection(kind: .expense)
-                ruleSection(kind: .income)
             }
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)

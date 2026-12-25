@@ -399,7 +399,7 @@ Files:
 - Extra components (adopt them — they are the polish):
   `RowPressButtonStyle` (tap highlight for rows inside cards), `SoftPressButtonStyle`,
   `FilledActionButtonStyle` (54 pt full-width CTA; gray fill + gray text when disabled), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
-  `GlyphCircleButton` (round icon button; `.raised` for header buttons on the gray canvas),
+  `GlyphCircleButton` (round icon button, one gray circle everywhere),
   `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
   5 tones), `KeyFigureTile` (flat metric column for search and fixed-expense totals; lay out with `Grid`; no
   background, because cards do not hold inner boxes), `PaymentCardFace` (card preview),
@@ -667,6 +667,7 @@ Empty month → friendly empty state with add button.
 - `AmountKeypad` (private or `AmountKeypad` public type in editors folder).
 
 ### 8.5 Manage — `App/Features/Manage/*` (owner W4)
+All lists here are inset grouped on the white page with `Theme.card` rows (pale gray boxes, like the editors).
 `ManageScreen`: `NavigationStack`, `List` `.insetGrouped`, large title "설정". Rows use
 `SettingsIcon`. Sections:
 - 예산: "매달 예산" (default, value trailing) → `BudgetSettingsView` (default amount, this month override

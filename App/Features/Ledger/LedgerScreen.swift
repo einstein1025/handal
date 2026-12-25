@@ -125,7 +125,7 @@ struct LedgerScreen: View {
                 jumpButton(jump)
                     .transition(.opacity)
             }
-            GlyphCircleButton("magnifyingglass", label: "검색", style: .raised) {
+            GlyphCircleButton("magnifyingglass", label: "검색") {
                 router.present(.search)
             }
             HeaderAddButton { kind in
@@ -147,7 +147,7 @@ struct LedgerScreen: View {
                 goToCurrentMonth()
             }
         case .icon:
-            GlyphCircleButton("arrow.uturn.backward", label: "이번 달로", style: .raised) {
+            GlyphCircleButton("arrow.uturn.backward", label: "이번 달로") {
                 goToCurrentMonth()
             }
         }

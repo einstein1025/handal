@@ -20,8 +20,11 @@ struct CategoriesView: View {
     var body: some View {
         List {
             pickerSection
-            activeSection
-            archivedSection
+            Group {
+                activeSection
+                archivedSection
+            }
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)

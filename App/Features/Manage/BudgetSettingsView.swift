@@ -14,9 +14,12 @@ struct BudgetSettingsView: View {
 
     var body: some View {
         List {
-            defaultSection
-            thisMonthSection
-            upcomingSection
+            Group {
+                defaultSection
+                thisMonthSection
+                upcomingSection
+            }
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)

@@ -26,10 +26,7 @@ struct LedgerInstallmentCard: View {
                     trailingText: String(summaries.count) + "건"
                 )
                 .padding(.bottom, 8)
-                ForEach(Array(summaries.enumerated()), id: \.element.id) { index, summary in
-                    if index > 0 {
-                        InsetHairline(leadingInset: Theme.rowTextInset)
-                    }
+                ForEach(summaries, id: \.id) { summary in
                     row(summary)
                 }
             }
@@ -240,11 +237,7 @@ struct LedgerRecurringCard: View {
                     .padding(.top, 14)
                     .padding(.bottom, 6)
             }
-            // 할부·결제수단 카드처럼 줄 사이에 글자 시작에 맞춘 구분선 (아이콘 36 + 간격 12)
-            ForEach(Array(visible.enumerated()), id: \.element.id) { index, item in
-                if index > 0 {
-                    InsetHairline(leadingInset: 48)
-                }
+            ForEach(visible, id: \.id) { item in
                 row(item)
             }
             if items.count > rowLimit {
