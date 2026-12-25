@@ -26,7 +26,7 @@ struct CalendarWidgetView: View {
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
-    /// 이 높이 이상인 주(행)에만 하루 지출을 적는다 (숫자 원 20 + 점 4 + 금액 한 줄 + 여백)
+    /// 이 높이 이상인 주(행)에만 하루 지출을 적는다 (숫자 + 점 + 금액 한 줄 + 여백)
     private static let minRowHeightForAmounts: CGFloat = 39
 
     private var ink: WidgetInk { WidgetInk(renderingMode) }
@@ -187,26 +187,31 @@ struct CalendarWidgetView: View {
     }
 
     private func weekRow(_ days: [DayKey?], showsAmounts: Bool) -> some View {
-        HStack(spacing: 0) {
+        // 일정이 하나도 없는 주는 점 자리를 비우지 않고 금액을 날짜 바로 아래에 붙인다 (한 줄 안에서는 높이가 같다)
+        let hasEvents = days.contains { day in
+            guard let day else { return false }
+            return !(snapshot.occurrencesByDay[day] ?? []).isEmpty
+        }
+        return HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { column in
-                dayCell(column < days.count ? days[column] : nil, showsAmounts: showsAmounts)
+                dayCell(column < days.count ? days[column] : nil, showsDots: hasEvents, showsAmounts: showsAmounts)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
     }
 
     @ViewBuilder
-    private func dayCell(_ day: DayKey?, showsAmounts: Bool) -> some View {
+    private func dayCell(_ day: DayKey?, showsDots: Bool, showsAmounts: Bool) -> some View {
         if let day {
             Link(destination: HandalDeepLink.day(day).url) {
-                makeCell(day, showsAmounts: showsAmounts)
+                makeCell(day, showsDots: showsDots, showsAmounts: showsAmounts)
             }
         } else {
             Color.clear
         }
     }
 
-    private func makeCell(_ day: DayKey, showsAmounts: Bool) -> WidgetCalendarDayCell {
+    private func makeCell(_ day: DayKey, showsDots: Bool, showsAmounts: Bool) -> WidgetCalendarDayCell {
         let amount: (text: String, isPending: Bool)? = showsAmounts ? dayAmount(on: day) : nil
         let dayEvents = snapshot.occurrencesByDay[day] ?? []
         let holidays = snapshot.holidaysByDay[day] ?? []
@@ -217,6 +222,7 @@ struct CalendarWidgetView: View {
             isHoliday: !holidays.isEmpty,
             eventColors: dayEvents.prefix(3).map { $0.color },
             hasMoreEvents: dayEvents.count > 3,
+            showsDots: showsDots,
             amountText: amount?.text,
             amountIsPending: amount?.isPending ?? false,
             ink: ink
@@ -298,15 +304,20 @@ struct WidgetCalendarDayCell: View {
     let isHoliday: Bool
     let eventColors: [PaletteColor]
     let hasMoreEvents: Bool
+    let showsDots: Bool
     let amountText: String?
     let amountIsPending: Bool
     let ink: WidgetInk
 
     var body: some View {
-        // 여백 1 + 숫자 20 + 점 4 + 금액 12 + 사이 1×2 = 39 (minRowHeightForAmounts)
-        VStack(spacing: 1) {
+        // 여백 1 + 숫자 18 + 점 6 + 금액 12 = 37. 줄 높이는 39 이상이라 (minRowHeightForAmounts)
+        // 금액이 아랫줄 날짜보다 자기 날짜에 가깝다
+        VStack(spacing: 0) {
             dayNumber
-            dots
+            if showsDots {
+                dots
+                    .padding(.top, 2)
+            }
             if let amountText {
                 Text(verbatim: amountText)
                     .font(.system(size: 10, weight: .medium))
@@ -330,9 +341,10 @@ struct WidgetCalendarDayCell: View {
             .foregroundStyle(numberColor)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .frame(width: 20, height: 20)
+            .frame(width: 20, height: 18)
             .background {
                 todayMark
+                    .frame(width: 20, height: 20)
             }
     }
 
