@@ -5,7 +5,7 @@ import SwiftUI
 /// VoiceOver: 비율("65%")을 값으로 읽는다. 무엇의 비율인지는 감싸는 쪽에서
 /// `.accessibilityLabel("예산 사용률")`로 알려 준다 (가운데에 같은 % 글자를 넣었다면 라벨로 덮어 중복을 피한다).
 ///
-///     RingGauge(progress: 0.65, tint: Theme.accent) {
+///     RingGauge(progress: 0.65, tint: Theme.accentStrong) {
 ///         Text("65%").font(.headline).monospacedDigit()
 ///     }
 ///     .frame(width: 88, height: 88)
@@ -18,7 +18,7 @@ struct RingGauge<Center: View>: View {
 
     init(
         progress: Double,
-        tint: Color = Theme.accent,
+        tint: Color = Theme.accentStrong,
         lineWidth: CGFloat = 10,
         trackColor: Color = Theme.track,
         @ViewBuilder center: () -> Center
@@ -56,7 +56,7 @@ struct RingGauge<Center: View>: View {
 
 extension RingGauge where Center == EmptyView {
     /// 가운데가 빈 링
-    init(progress: Double, tint: Color = Theme.accent, lineWidth: CGFloat = 10, trackColor: Color = Theme.track) {
+    init(progress: Double, tint: Color = Theme.accentStrong, lineWidth: CGFloat = 10, trackColor: Color = Theme.track) {
         self.init(progress: progress, tint: tint, lineWidth: lineWidth, trackColor: trackColor) {
             EmptyView()
         }

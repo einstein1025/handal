@@ -31,7 +31,7 @@ struct PaymentMethodsView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .environment(\.editMode, $editMode)
         .navigationTitle("결제수단")
         .navigationBarTitleDisplayMode(.inline)
@@ -213,7 +213,7 @@ struct PaymentMethodsView: View {
                     } label: {
                         Label("꺼내기", systemImage: "tray.and.arrow.up")
                     }
-                    .tint(Theme.accent)
+                    .tint(Theme.accentDeep)
                 } else {
                     Button {
                         archive(method)
@@ -367,7 +367,7 @@ private struct ManagePaymentMethodRow: View {
                 if let performance, performance.hasTarget {
                     ProgressBar(
                         progress: performance.progress,
-                        tint: performance.isAchieved ? Theme.success : Theme.accent,
+                        tint: performance.isAchieved ? Theme.success : Theme.accentStrong,
                         height: 4
                     )
                     .padding(.top, 2)

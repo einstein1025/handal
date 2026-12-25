@@ -77,12 +77,12 @@ struct EditorCategorySection: View {
             toggle(category.id)
         } label: {
             VStack(spacing: 6) {
-                CategoryIcon(category: category, kind: kind, size: 46, style: isSelected ? .solid : .soft)
+                CategoryIcon(category: category, kind: kind, size: 48)
                     .symbolEffect(.bounce, value: bounceCounts[category.id] ?? 0)
                     .overlay {
                         if isSelected {
-                            Circle()
-                                .strokeBorder(category.color.color.opacity(0.35), lineWidth: 3)
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(Theme.accentStrong, lineWidth: 2.5)
                                 .padding(-4)
                         }
                     }
@@ -118,9 +118,9 @@ struct EditorCategorySection: View {
                 Image(systemName: "plus")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 46, height: 46)
+                    .frame(width: 48, height: 48)
                     .background {
-                        Circle()
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .strokeBorder(Theme.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                     }
                 Text("추가")
@@ -252,10 +252,10 @@ private struct EditorCategoryManagerView: View {
                 } label: {
                     Label {
                         Text("새 카테고리 추가")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     } icon: {
                         Image(systemName: "plus.circle.fill")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                 }
                 .listRowBackground(Theme.card)
@@ -307,7 +307,7 @@ private struct EditorCategoryManagerView: View {
                 } label: {
                     Label("꺼내기", systemImage: "tray.and.arrow.up")
                 }
-                .tint(Theme.accent)
+                .tint(Theme.accentDeep)
             } else {
                 Button {
                     requestDeletion(category)

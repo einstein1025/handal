@@ -77,7 +77,7 @@ struct AmountInputSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Theme.card)
+        .presentationBackground(Theme.background)
     }
 
     // MARK: Parts

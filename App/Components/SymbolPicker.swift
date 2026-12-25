@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 카테고리 아이콘 고르기: 한 줄에 6개씩 SF Symbol 격자.
-/// 선택된 칸은 tint 로 꽉 차고 아이콘이 `glyphColor`(기본 흰색)로 바뀐다.
+/// 카테고리 아이콘 고르기: 한 줄에 6개씩 격자. 그림이 있는 아이콘(`CategoryIcon.pictures`)은 그림으로 보여 준다.
+/// 그림은 옅은 tint 바탕 + 테두리로 고른 표시를 하고, 나머지 선택된 칸은 tint 로 꽉 차고 아이콘이 `glyphColor`(기본 흰색)로 바뀐다.
 /// 지금 고른 심볼이 목록에 없으면(예전 데이터) 맨 앞에 함께 보여 준다.
 /// VoiceOver 는 아이콘마다 한국어 이름("커피", "버스")을 읽는다.
 ///
@@ -17,7 +17,7 @@ struct SymbolPicker: View {
 
     init(
         selection: Binding<String>,
-        tint: Color = Theme.accent,
+        tint: Color = Theme.accentDeep,
         glyphColor: Color = .white,
         symbols: [String] = SymbolPicker.defaultSymbols
     ) {
@@ -181,20 +181,44 @@ struct SymbolPicker: View {
                 selection = symbol
             }
         } label: {
-            Image(systemName: symbol)
-                .symbolRenderingMode(.monochrome)
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(isSelected ? glyphColor : Theme.textSecondary)
+            glyph(symbol, isSelected: isSelected)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
                 .background(
-                    isSelected ? tint : Theme.elevated,
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    cellFill(symbol, isSelected: isSelected),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                 )
+                .overlay {
+                    if isSelected && CategoryIcon.pictures[symbol] != nil {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(tint, lineWidth: 2.5)
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Self.spokenNames[symbol] ?? "아이콘")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func glyph(_ symbol: String, isSelected: Bool) -> some View {
+        if let picture = CategoryIcon.pictures[symbol] {
+            Image(picture)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 34, height: 34)
+        } else {
+            Image(systemName: symbol)
+                .symbolRenderingMode(.monochrome)
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(isSelected ? glyphColor : Theme.textSecondary)
+        }
+    }
+
+    private func cellFill(_ symbol: String, isSelected: Bool) -> Color {
+        guard isSelected else { return Theme.elevated }
+        return CategoryIcon.pictures[symbol] == nil ? tint : tint.opacity(0.18)
     }
 }

@@ -37,7 +37,7 @@ struct HandalApp: App {
             RootView()
                 .environment(store)
                 .environment(router)
-                .tint(Theme.accent)
+                .tint(Theme.accentText)
                 .onOpenURL { url in
                     handleDeepLink(url)
                 }

@@ -35,10 +35,11 @@ final class ScreenshotModeTests: XCTestCase {
         XCTAssertEqual(ScreenshotMode.Scene.search.sheet(store: store), .search)
         XCTAssertNil(ScreenshotMode.Scene.manage.sheet(store: store))
         XCTAssertNotNil(ScreenshotMode.Scene.expenseEdit.sheet(store: store))
+        XCTAssertNotNil(ScreenshotMode.Scene.card.sheet(store: store))
         // 캡처 작업(screenshots.yml)이 쓰는 이름
         let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
                      "recurring", "categories", "search", "expense", "event", "expenseEdit", "leave", "recurringAdd",
-                     "expenseNext"]
+                     "expenseNext", "card", "saved"]
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
         // 캡처 작업이 찍기 전에 기다리는 신호 파일 이름
         XCTAssertEqual(ScreenshotMode.readyFileName, "handal-screenshot-ready")

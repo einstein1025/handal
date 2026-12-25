@@ -185,18 +185,18 @@ jobs:
           wait_ready calendar-0 || { echo "::error::앱이 켜지지 않았어요"; exit 1; }
 
           # 장면:더 내려 찍을 쪽수 (App/Features/Shell/ShellScreenshotMode.swift 의 이름과 같아야 해요)
-          SCENES="calendar day ledger:9 search expense event manage:5 budget:2 payments:2 recurring:2 categories:3 onboarding"
+          SCENES="calendar day ledger:9 card:2 search expense event manage:5 budget:2 payments:2 recurring:2 categories:3 onboarding"
           for MODE in light dark; do
             xcrun simctl ui "$UDID" appearance "$MODE"
             capture "$MODE" NO "$SCENES"
             # 창이 뜨고 닫히는 모습은 앱의 기본인 밝은 화면으로만 본다
-            if [ "$MODE" = light ]; then capture light NO "expenseNext expenseEdit leave recurringAdd"; fi
+            if [ "$MODE" = light ]; then capture light NO "expenseNext expenseEdit leave recurringAdd saved"; fi
           done
 
           # 긴 제목으로 바꾼 예시 데이터: 글자가 잘리거나 겹치지 않는지 본다.
           # 이때만 앱 설정이 "밝게"라서, 아이폰은 어두운 모드로 두고 찍어 앱 설정이 먼저인지도 함께 본다
           xcrun simctl ui "$UDID" appearance dark
-          capture long YES "calendar day ledger:9 recurring:1 payments:1"
+          capture long YES "calendar day ledger:9 card recurring:1 payments:1 expenseNext"
           xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
           find "$RAW" -name '*.png' | sort
 
@@ -216,7 +216,7 @@ jobs:
           import datetime, os, sys
           root = sys.argv[1]
           titles = [
-              ("calendar", "캘린더"), ("day", "날짜 상세"), ("ledger", "가계부"), ("search", "검색"),
+              ("calendar", "캘린더"), ("day", "날짜 상세"), ("ledger", "가계부"), ("card", "카드 창"), ("saved", "저장한 뒤"), ("search", "검색"),
               ("expense", "지출 기록"), ("expenseNext", "지출 기록 다음 단계"), ("expenseEdit", "내역 수정"), ("event", "일정 추가"), ("leave", "쓰던 창 닫기"), ("manage", "설정"), ("budget", "예산 설정"),
               ("payments", "결제수단"), ("recurring", "고정 지출·수입"), ("recurringAdd", "고정 지출 추가"), ("categories", "카테고리"),
               ("onboarding", "첫 실행 안내"),

@@ -26,7 +26,7 @@ struct CategoriesView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .environment(\.editMode, $editMode)
         .navigationTitle("카테고리")
         .navigationBarTitleDisplayMode(.inline)
@@ -204,7 +204,7 @@ struct CategoriesView: View {
                 } label: {
                     Label("꺼내기", systemImage: "tray.and.arrow.up")
                 }
-                .tint(Theme.accent)
+                .tint(Theme.accentDeep)
             } else {
                 Button {
                     archive(category)

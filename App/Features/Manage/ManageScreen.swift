@@ -30,7 +30,7 @@ struct ManageScreen: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .tint(Theme.accent)
+            .tint(Theme.accentText)
             .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: ManageRoute.self) { route in
@@ -176,9 +176,11 @@ struct ManageScreen: View {
             Toggle(isOn: settingBinding(\.showAmountsInCalendar)) {
                 ManageRowLabel("달력에 금액 표시", symbol: "textformat.123", palette: .green)
             }
+            .tint(Theme.accentStrong)
             Toggle(isOn: settingBinding(\.showHolidays)) {
                 ManageRowLabel("공휴일 표시", symbol: "flag.fill", palette: .orange)
             }
+            .tint(Theme.accentStrong)
         } header: {
             Text("화면")
         } footer: {
@@ -332,7 +334,7 @@ private struct ManageBudgetSummary: View {
     private var ringTint: Color {
         if status.progress >= 1 { return Theme.danger }
         if status.progress >= 0.85 { return Theme.warning }
-        return Theme.accent
+        return Theme.accentStrong
     }
 
     private var captionText: String {
@@ -378,7 +380,7 @@ private struct ManageBudgetPrompt: View {
         HStack(spacing: 14) {
             Image(systemName: "chart.pie.fill")
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: 52, height: 52)
                 .background(Theme.accentSoft, in: Circle())
                 .accessibilityHidden(true)

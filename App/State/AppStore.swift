@@ -152,6 +152,11 @@ final class AppStore {
             version &+= 1
             shouldPersist = true
         }
+        // 그림이 생기기 전에 만든 카드에 서로 다른 그림을 한 번 나눠 준다
+        if case .loaded = status, CardArt.fillMissing(in: &data.paymentMethods) {
+            version &+= 1
+            shouldPersist = true
+        }
         if shouldPersist {
             persist()
         }
@@ -1080,6 +1085,7 @@ final class AppStore {
     func importBackup(from url: URL) throws {
         var imported = try fileStore.importBackup(from: url)
         imported.settings.hasCompletedOnboarding = true
+        CardArt.fillMissing(in: &imported.paymentMethods)
         let previous = data
         isLocked = false
         commit(imported)
@@ -1126,13 +1132,13 @@ final class AppStore {
     // MARK: - Toast
 
     /// 토스트를 띄운다. 약 3.5초(되돌리기가 있으면 4.5초) 뒤 사라진다. 이전 토스트는 바로 바뀐다.
-    func showToast(_ message: String, systemImage: String? = nil, undo: (() -> Void)? = nil) {
+    func showToast(_ message: String, systemImage: String? = nil, undo: (() -> Void)? = nil, receipt: ToastReceipt? = nil) {
         // 방금 띄운 예산 경고는 "저장했어요" 같은 일반 토스트로 덮지 않는다
         if undo == nil, let until = priorityToastUntil, Date() < until {
             return
         }
         priorityToastUntil = nil
-        presentToast(Toast(message: message, systemImage: systemImage, undo: undo), seconds: undo == nil ? 3.5 : 4.5)
+        presentToast(Toast(message: message, systemImage: systemImage, undo: undo, receipt: receipt), seconds: undo == nil ? 3.5 : 4.5)
     }
 
     /// 토스트 닫기 (id 를 주면 그 토스트일 때만)

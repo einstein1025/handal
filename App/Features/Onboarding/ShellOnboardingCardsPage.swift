@@ -129,7 +129,7 @@ struct ShellOnboardingCardsPage: View {
         Button {
             toggleKind(of: draft)
         } label: {
-            PaymentCardFace(name: draft.name, kind: draft.kind, color: draft.color)
+            PaymentCardFace(name: draft.name, kind: draft.kind, color: draft.color, art: draft.art)
                 .frame(width: 168)
         }
         .buttonStyle(SoftPressButtonStyle())
@@ -146,12 +146,12 @@ struct ShellOnboardingCardsPage: View {
         } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Theme.card)
+                .foregroundStyle(Theme.background)
                 .frame(width: 24, height: 24)
                 .background(Theme.textPrimary, in: Circle())
                 .overlay {
                     Circle()
-                        .strokeBorder(Theme.card, lineWidth: 2)
+                        .strokeBorder(Theme.background, lineWidth: 2)
                 }
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -302,7 +302,7 @@ struct ShellOnboardingCardsPage: View {
         .padding(.bottom, 8)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
-        .background(Theme.card)
+        .background(Theme.background)
     }
 
     private var finishTitle: String {
@@ -351,7 +351,8 @@ struct ShellOnboardingCardsPage: View {
     }
 
     private func add(name: String, color: PaletteColor) {
-        let draft = ShellCardDraft(name: name, kind: newCardKind, color: color)
+        let art = CardArt.suggested(for: color, used: Set(drafts.map { $0.art }))
+        let draft = ShellCardDraft(name: name, kind: newCardKind, color: color, art: art)
         withAnimation(Theme.snappy) {
             drafts.append(draft)
         }

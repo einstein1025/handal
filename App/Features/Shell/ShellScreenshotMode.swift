@@ -32,13 +32,17 @@ enum ScreenshotMode {
         case recurringAdd
         /// 새 지출 창에서 금액을 적고 "다음"을 누른 모습 (내용·카테고리를 고르는 단계)
         case expenseNext
+        /// 지갑에서 카드를 눌렀을 때의 카드 창
+        case card
+        /// 새 지출을 저장한 직후 (오리가 든 영수증)
+        case saved
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave:
                 return .calendar
-            case .ledger, .search, .expense, .expenseEdit, .expenseNext:
+            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
@@ -64,7 +68,9 @@ enum ScreenshotMode {
                     .filter { $0.kind == .expense && !$0.isInstallment && $0.recurringRuleID == nil }
                     .max { $0.date < $1.date }
                 return latest.map { .transaction(.edit(id: $0.id)) }
-            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories:
+            case .card:
+                return store.activeCards.first.map { .paymentMethod(id: $0.id, month: store.currentMonth) }
+            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .saved:
                 return nil
             }
         }
@@ -94,9 +100,21 @@ enum ScreenshotMode {
             if scene == .leave {
                 await typeAndPullDown()
             }
+            if page > 0 {
+                await scrollMainContent(toPage: page)
+            }
         } else if page > 0 {
             try? await Task.sleep(nanoseconds: 900_000_000)
             await scrollMainContent(toPage: page)
+        } else if scene == .ledger || scene == .saved {
+            // 지갑의 카드와 오리가 다 올라올 때까지
+            try? await Task.sleep(nanoseconds: 1_300_000_000)
+        }
+        if scene == .saved {
+            store.showToast(
+                "지출을 저장했어요",
+                receipt: ToastReceipt(title: "스타벅스", amount: 6_100, kind: .expense)
+            )
         }
         try? Data((scene.rawValue + "-" + String(page)).utf8).write(to: readyURL, options: .atomic)
     }
@@ -245,7 +263,16 @@ enum ScreenshotMode {
         }
 
         for window in appWindows() {
-            visit(window)
+            // 창(시트)이 떠 있으면 그 창 안의 목록을 내린다
+            var top = window.rootViewController
+            while let next = top?.presentedViewController {
+                top = next
+            }
+            if let top, top !== window.rootViewController {
+                visit(top.view)
+            } else {
+                visit(window)
+            }
         }
 
         guard let scroll = best else { return nil }

@@ -189,7 +189,7 @@ struct TransactionEditorView: View {
                 }
             }
         }
-        .background(EditorAmountStep.background(isActive: isKeypadVisible).ignoresSafeArea())
+        .background(EditorAmountStep.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomBar
         }
@@ -453,7 +453,7 @@ struct TransactionEditorView: View {
             .labelsHidden()
             .datePickerStyle(.compact)
             .environment(\.locale, Locale(identifier: "ko_KR"))
-            .tint(Theme.accent)
+            .tint(Theme.accentText)
             .fixedSize()
     }
 
@@ -759,9 +759,21 @@ struct TransactionEditorView: View {
         let record = buildRecord()
         isClosing = true
         store.save(record)
-        store.showToast(message, systemImage: "checkmark.circle.fill")
+        store.showToast(
+            message,
+            systemImage: "checkmark.circle.fill",
+            receipt: isEditMode ? nil : receipt(for: record)
+        )
         Haptics.success()
         dismiss()
+    }
+
+    /// 새로 적은 내역은 오리가 든 영수증으로 확인해 준다
+    private func receipt(for record: TransactionRecord) -> ToastReceipt {
+        let title = record.title.isEmpty
+            ? (store.category(record.categoryID)?.name ?? record.kind.displayName)
+            : record.title
+        return ToastReceipt(title: title, amount: record.amount, kind: record.kind)
     }
 
     // MARK: - Building

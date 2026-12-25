@@ -93,7 +93,7 @@ struct RootView: View {
     private var onboardingBackdrop: some View {
         if !store.settings.hasCompletedOnboarding {
             // 온보딩 화면과 같은 바탕색
-            Theme.card
+            Theme.background
                 .ignoresSafeArea()
         }
     }

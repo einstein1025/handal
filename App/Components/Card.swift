@@ -2,7 +2,8 @@ import SwiftUI
 
 // MARK: - Card
 
-/// 흰 카드 (다크 모드 #1C1C1E). 모서리 22(continuous), 안쪽 여백 20, 그림자 없음.
+/// 옅은 크림색 카드. 모서리 22(continuous), 안쪽 여백 20, 그림자 없음.
+/// 가계부처럼 흰 바탕에 그대로 펼치는 화면에서는 `.plainCards()` 를 붙이면 바탕과 여백 없이 내용만 그리고 제목이 커진다.
 /// 안의 뷰들은 왼쪽 정렬로 세로로 쌓이고 가로로 꽉 찬다.
 ///
 ///     Card {
@@ -17,6 +18,8 @@ struct Card<Content: View>: View {
     private let spacing: CGFloat
     private let background: Color
     private let content: Content
+
+    @Environment(\.cardIsPlain) private var isPlain
 
     /// - Parameters:
     ///   - padding: 안쪽 여백 (기본 20)
@@ -38,9 +41,35 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) {
             content
         }
-        .padding(padding)
+        .padding(isPlain ? 0 : padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(background, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .background {
+            if !isPlain {
+                RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+                    .fill(background)
+            }
+        }
+    }
+}
+
+// MARK: - Plain cards
+
+private struct CardIsPlainKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// true 면 `Card` 가 바탕과 여백을 그리지 않는다
+    var cardIsPlain: Bool {
+        get { self[CardIsPlainKey.self] }
+        set { self[CardIsPlainKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// 안의 `Card` 를 상자 없이 흰 바탕에 바로 놓는다 (가계부, 카테고리 상세, 카드 창)
+    func plainCards() -> some View {
+        environment(\.cardIsPlain, true)
     }
 }
 
@@ -91,6 +120,8 @@ struct CardHeader: View {
         self.init(title: title, subtitle: subtitle, trailingText: trailingText, actionTitle: actionTitle, action: action)
     }
 
+    @Environment(\.cardIsPlain) private var isPlain
+
     /// 링크의 보이지 않는 위아래 터치 여백 (글자 높이 + 2 × 12 ≈ 44pt)
     private let linkTouchPadding: CGFloat = 12
 
@@ -98,7 +129,7 @@ struct CardHeader: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.headline)
+                    .font(isPlain ? Font.title3.weight(.bold) : Font.headline)
                     .foregroundStyle(Theme.textPrimary)
                     .shrinksOnlyIfNeeded(0.85)
                     .accessibilityAddTraits(.isHeader)

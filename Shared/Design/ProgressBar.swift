@@ -8,7 +8,7 @@ import SwiftUI
 /// - VoiceOver: 값("65%")만 읽으므로 감싸는 쪽에서 `.accessibilityLabel("예산 사용률")`을 붙인다.
 ///
 ///     ProgressBar(progress: status.progress,
-///                 tint: status.progress > 1 ? Theme.danger : Theme.accent)
+///                 tint: status.progress > 1 ? Theme.danger : Theme.accentStrong)
 ///         .accessibilityLabel("예산 사용률")
 struct ProgressBar: View {
     private let progress: Double
@@ -18,7 +18,7 @@ struct ProgressBar: View {
 
     init(
         progress: Double,
-        tint: Color = Theme.accent,
+        tint: Color = Theme.accentStrong,
         height: CGFloat = 8,
         trackColor: Color = Theme.track
     ) {
@@ -72,7 +72,7 @@ struct RoundStepsBar: View {
     /// - Parameters:
     ///   - total: 전체 칸 수 (회차 수)
     ///   - completed: 채울 칸 수 (이번 달 회차까지 포함하려면 그 회차 번호)
-    init(total: Int, completed: Int, tint: Color = Theme.accent, height: CGFloat = 6) {
+    init(total: Int, completed: Int, tint: Color = Theme.accentStrong, height: CGFloat = 6) {
         self.total = total
         self.completed = completed
         self.tint = tint

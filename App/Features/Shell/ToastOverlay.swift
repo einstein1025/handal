@@ -56,18 +56,27 @@ private struct ShellToastHost: View {
     }
 
     private func toastCard(_ toast: Toast) -> some View {
-        ToastView(
-            message: toast.message,
-            systemImage: toast.systemImage,
-            onUndo: undoAction(for: toast)
-        )
-        .offset(y: dragOffset)
-        .gesture(dismissGesture(for: toast))
-        .onTapGesture {
-            // 되돌리기가 있는 토스트는 실수로 닫히지 않게 둔다.
-            if !toast.hasUndo {
-                store.dismissToast(id: toast.id)
+        toastContent(toast)
+            .offset(y: dragOffset)
+            .gesture(dismissGesture(for: toast))
+            .onTapGesture {
+                // 되돌리기가 있는 토스트는 실수로 닫히지 않게 둔다.
+                if !toast.hasUndo {
+                    store.dismissToast(id: toast.id)
+                }
             }
+    }
+
+    @ViewBuilder
+    private func toastContent(_ toast: Toast) -> some View {
+        if let receipt = toast.receipt, !toast.hasUndo {
+            ReceiptToastView(message: toast.message, receipt: receipt)
+        } else {
+            ToastView(
+                message: toast.message,
+                systemImage: toast.systemImage,
+                onUndo: undoAction(for: toast)
+            )
         }
     }
 

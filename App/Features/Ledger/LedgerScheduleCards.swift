@@ -68,7 +68,7 @@ struct LedgerInstallmentCard: View {
             router.present(.transaction(.edit(id: summary.transactionID)))
         } label: {
             HStack(alignment: .top, spacing: 12) {
-                CategoryIcon(category: category, kind: .expense, size: 40)
+                CategoryIcon(category: category, kind: .expense, size: 44)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(title)
@@ -280,7 +280,7 @@ struct LedgerRecurringCard: View {
 
     /// 나가는 돈은 파란색, 들어오는 돈은 빨간색 (사용자 요청 2026-12-07).
     /// 막대, 범례, 줄 금액이 같은 색이라 무엇이 들어오는지 한눈에 보인다. 수입의 빨강은 앱 전체가 같다.
-    static let outColor: Color = Theme.accent
+    static let outColor: Color = Theme.outgoing
     static let inColor: Color = Theme.danger
     /// 작은 글자용 (대비가 더 높은 빨강)
     static let inTextColor: Color = Theme.income
@@ -348,7 +348,7 @@ struct LedgerRecurringCard: View {
             open(item)
         } label: {
             HStack(spacing: 12) {
-                CategoryIcon(category: category, kind: item.kind, size: 36)
+                CategoryIcon(category: category, kind: item.kind, size: 44)
                     .opacity(isInactive ? 0.5 : 1)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)

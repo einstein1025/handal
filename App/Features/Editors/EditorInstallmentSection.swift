@@ -169,7 +169,7 @@ struct EditorInstallmentSection: View {
             Text(verbatim: String(months) + "개월")
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(minWidth: 64, minHeight: 44)
@@ -209,7 +209,7 @@ struct EditorInstallmentSection: View {
                 Text(fee > 0 ? WonFormat.full(fee) : "입력하기")
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(fee > 0 ? Theme.textPrimary : Theme.accent)
+                    .foregroundStyle(fee > 0 ? Theme.textPrimary : Theme.accentText)
                     .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
                 Image(systemName: "chevron.right")
@@ -367,7 +367,7 @@ private struct EditorInstallmentPreview: View {
                 .foregroundStyle(Theme.textSecondary)
                 .shrinksOnlyIfNeeded(0.8)
             if portion.month == currentMonth {
-                TagLabel("이번 달", palette: .blue)
+                TagLabel("이번 달", palette: .yellow)
             }
             Spacer(minLength: 8)
             Text(WonFormat.full(portion.amount))

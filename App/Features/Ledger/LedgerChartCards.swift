@@ -3,7 +3,7 @@ import Charts
 
 // MARK: - Flow chart
 
-/// 4. 소비 흐름: 이번 달 누적 지출(파란 실선 + 옅은 면), 지난달(회색 점선), 예산 기준선, 오늘 점.
+/// 4. 소비 흐름: 이번 달 누적 지출(노란 실선 + 노란 면), 지난달(회색 점선), 예산 기준선, 오늘 점 위에 선 오리.
 struct LedgerFlowChartCard: View {
     private let ledger: MonthLedger
     private let previous: MonthLedger
@@ -46,11 +46,25 @@ struct LedgerFlowChartCard: View {
             }
             if let today = model.todayPoint {
                 PointMark(x: .value("날짜", today.day), y: .value("금액", today.amount))
-                    .foregroundStyle(Theme.card)
+                    .foregroundStyle(Theme.background)
                     .symbolSize(140)
                 PointMark(x: .value("날짜", today.day), y: .value("금액", today.amount))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentStrong)
                     .symbolSize(60)
+                    .annotation(
+                        position: .top,
+                        alignment: .center,
+                        spacing: 0,
+                        overflowResolution: AnnotationOverflowResolution(x: .fit(to: .plot), y: .disabled)
+                    ) {
+                        // 오늘까지 쓴 만큼 올라간 자리에 오리가 선다 (yMax 가 오리 키만큼 여유를 둔다)
+                        Image("DuckStand")
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(height: LedgerFlowModel.duckHeight)
+                            .accessibilityHidden(true)
+                    }
             }
         }
         .chartXScale(domain: 1...model.daysInMonth)
@@ -84,7 +98,7 @@ struct LedgerFlowChartCard: View {
             }
         }
         .chartLegend(.hidden)
-        .frame(height: 184)
+        .frame(height: 208)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("소비 흐름 차트")
         .accessibilityValue(model.accessibilitySummary)
@@ -120,7 +134,7 @@ struct LedgerFlowChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "this")
             )
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentStrong)
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .interpolationMethod(.monotone)
         }
@@ -128,7 +142,7 @@ struct LedgerFlowChartCard: View {
 
     private var areaFill: LinearGradient {
         LinearGradient(
-            colors: [Theme.accent.opacity(0.20), Theme.accent.opacity(0.02)],
+            colors: [Theme.accentStrong.opacity(0.42), Theme.accentStrong.opacity(0.06)],
             startPoint: .top,
             endPoint: .bottom
         )
@@ -150,7 +164,7 @@ struct LedgerFlowChartCard: View {
     /// 예산 점선은 세로축에 "예산 100만"이라고 적혀 있어서 여기에 넣지 않는다
     @ViewBuilder
     private func legendItems(_ model: LedgerFlowModel) -> some View {
-        LegendSwatch(model.thisLabel, color: Theme.accent, marker: .line)
+        LegendSwatch(model.thisLabel, color: Theme.accentStrong, marker: .line)
         if !model.lastSeries.isEmpty {
             LegendSwatch(model.lastLabel, color: Theme.textTertiary, marker: .dashed)
         }
@@ -167,6 +181,9 @@ private struct LedgerFlowPoint: Identifiable {
 
 /// 소비 흐름 차트에 필요한 값을 한 번에 계산해 둔다.
 private struct LedgerFlowModel {
+    /// 오늘 점 위에 서는 오리의 키
+    static let duckHeight: CGFloat = 58
+
     let thisSeries: [LedgerFlowPoint]
     let lastSeries: [LedgerFlowPoint]
     let todayPoint: LedgerFlowPoint?
@@ -195,8 +212,8 @@ private struct LedgerFlowModel {
         let thisMax = current.last?.amount ?? 0
         let lastMax = last.last?.amount ?? 0
         let peak = max(thisMax, max(lastMax, safeBudget))
-        // 맨 위 선이 차트 끝에 붙지 않게 12% 여유
-        let padded = Double(peak) * 1.12
+        // 맨 위 선이 차트 끝에 붙지 않게 12% 여유. 오늘 점 위에는 오리가 설 자리(차트 높이의 1/3)를 남긴다.
+        let padded = max(Double(peak) * 1.12, isCurrent ? Double(thisMax) * 1.55 : 0)
 
         var ticks: [Int] = [1, 8, 15, 22]
         if days - 22 >= 4 {
@@ -363,7 +380,7 @@ struct LedgerTrendChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "recorded")
             )
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentStrong)
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .interpolationMethod(.monotone)
         }
@@ -378,7 +395,7 @@ struct LedgerTrendChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "scheduled")
             )
-            .foregroundStyle(Theme.accent.opacity(0.45))
+            .foregroundStyle(Theme.accentStrong.opacity(0.45))
             .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
             .interpolationMethod(.monotone)
         }
@@ -392,13 +409,13 @@ struct LedgerTrendChartCard: View {
                 x: .value("월", point.label),
                 y: .value("금액", point.amount)
             )
-            .foregroundStyle(Theme.card)
+            .foregroundStyle(Theme.background)
             .symbolSize(point.isFocused ? 150 : 90)
             PointMark(
                 x: .value("월", point.label),
                 y: .value("금액", point.amount)
             )
-            .foregroundStyle(point.isScheduled ? Theme.accent.opacity(0.45) : Theme.accent)
+            .foregroundStyle(point.isScheduled ? Theme.accentStrong.opacity(0.45) : Theme.accentStrong)
             .symbolSize(point.isFocused ? 70 : 34)
             .annotation(position: point.labelPlacement.annotationPosition, spacing: 4) {
                 LedgerTrendValueLabel(point: point)
@@ -419,7 +436,7 @@ private struct LedgerTrendValueLabel: View {
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 3)
-            .background(Theme.card.opacity(0.85), in: Capsule())
+            .background(Theme.background.opacity(0.85), in: Capsule())
             // 한 달 칸(375pt 화면에서 약 50pt)에 들어가게. 전체 금액은 VoiceOver 가 읽는다.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

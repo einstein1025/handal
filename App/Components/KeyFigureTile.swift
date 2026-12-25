@@ -37,7 +37,7 @@ struct KeyFigureTile: View {
         value: String,
         caption: String? = nil,
         symbol: String? = nil,
-        tint: Color = Theme.accent,
+        tint: Color = Theme.accentText,
         valueColor: Color = Theme.textPrimary
     ) {
         self.title = title

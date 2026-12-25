@@ -26,7 +26,7 @@ struct RecurringRulesView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .navigationTitle(RecurringRule.groupName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -203,7 +203,7 @@ struct RecurringRulesView: View {
             } label: {
                 Label(pauseTitle(for: rule), systemImage: rule.isActive ? "pause.fill" : "play.fill")
             }
-            .tint(rule.isActive ? Theme.warning : Theme.accent)
+            .tint(rule.isActive ? Theme.warning : Theme.accentDeep)
         }
         .contextMenu {
             ruleMenu(for: rule)

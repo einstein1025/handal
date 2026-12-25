@@ -119,11 +119,11 @@ struct ManageAddRowLabel: View {
             Image(systemName: "plus.circle.fill")
                 .symbolRenderingMode(.monochrome)
                 .font(.title3)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             Text(title)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
         }

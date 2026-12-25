@@ -278,7 +278,7 @@ struct EventEditorView: View {
             .padding(.vertical, 6)
             .datePickerStyle(.compact)
             .environment(\.locale, Locale(identifier: "ko_KR"))
-            .tint(Theme.accent)
+            .tint(Theme.accentText)
         }
     }
 
@@ -459,7 +459,7 @@ struct EventEditorView: View {
                 trailing()
                     .pickerStyle(.menu)
                     .labelsHidden()
-                    .tint(Theme.accent)
+                    .tint(Theme.accentText)
             }
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .padding(.vertical, 10)
@@ -524,7 +524,7 @@ struct EventEditorView: View {
                 .labelsHidden()
                 .datePickerStyle(.compact)
                 .environment(\.locale, Locale(identifier: "ko_KR"))
-                .tint(Theme.accent)
+                .tint(Theme.accentText)
         }
         .padding(.bottom, 4)
     }

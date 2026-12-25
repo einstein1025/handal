@@ -9,7 +9,7 @@ import SwiftUI
 /// `tint:` 버전은 tint 색을 글자에 그대로 쓰므로 진한 색(danger 등)에만 쓴다.
 ///
 ///     TagLabel("보관됨")                        // 회색
-///     TagLabel("오늘", palette: .blue)          // 옅은 파랑 + 진한 파란 글자
+///     TagLabel("오늘", palette: .yellow)        // 옅은 노랑 + 진한 글자
 ///     TagLabel("신용", palette: method.color)   // 그 색의 옅은 배경
 ///     TagLabel("고정", systemImage: "repeat")   // 작은 아이콘이 붙은 태그
 struct TagLabel: View {

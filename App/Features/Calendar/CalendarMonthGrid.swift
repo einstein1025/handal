@@ -114,12 +114,25 @@ struct CalMonthPage: View {
             rows: rows,
             weekdayOrder: order,
             today: today,
-            occurrencesByDay: store.occurrencesByDay(in: month),
+            occurrencesByDay: occurrencesWithNeighbors(),
             holidaysByDay: store.holidaysByDay(in: month),
             dailyTotals: totals,
             showsAmounts: showsAmounts,
             calendar: calendar
         )
+    }
+}
+
+extension CalendarMonthGrid {
+    /// 이 달의 일정 + 바로 앞뒤 날의 일정. 달이 바뀌는 곳에서도 같은 일정이 이어지는지 보기 위해서다 (칸은 그 달만 그린다).
+    private func occurrencesWithNeighbors() -> [DayKey: [EventOccurrence]] {
+        var result = store.occurrencesByDay(in: month)
+        let first = DayKey(year: month.year, month: month.month, day: 1)
+        let last = DayKey(year: month.year, month: month.month, day: month.numberOfDays(calendar: store.calendar))
+        for day in [first.adding(days: -1, calendar: store.calendar), last.adding(days: 1, calendar: store.calendar)] {
+            result[day] = store.occurrences(on: day)
+        }
+        return result
     }
 }
 
@@ -256,6 +269,8 @@ private struct CalSpanDraft {
     var lastDay: DayKey
     var continuesFromPrevious: Bool
     var continuesToNext: Bool
+    /// 다음 날의 같은 일정과 이을 때 비교하는 값 (공휴일은 nil)
+    var joinKey: CalSpanJoining.Key? = nil
 }
 
 // MARK: - Layout builder
@@ -293,7 +308,7 @@ private enum CalLayoutBuilder {
                 )
                 days.append(info)
             }
-            let items = laneItems(for: days, calendar: calendar)
+            let items = laneItems(for: days, occurrencesByDay: occurrencesByDay, calendar: calendar)
             result.append(CalWeekLayout(id: rowIndex, days: days, items: items))
         }
         return result
@@ -396,7 +411,12 @@ private enum CalLayoutBuilder {
     /// 한 주의 일정·공휴일에 줄(lane)을 배정한다.
     /// 순서: 공휴일 → 여러 날 일정(먼저 시작, 더 긴 것 먼저) → 하루 일정(날짜 안 정렬 순서).
     /// 같은 일정은 주 안에서 한 줄을 유지하고, 각자 들어갈 수 있는 가장 위 줄을 차지한다.
-    private static func laneItems(for days: [CalDayInfo], calendar: Calendar) -> [CalLaneItem] {
+    /// 이름과 색이 같은 일정이 다음 날에도 있으면 한 띠로 잇는다 (CalSpanJoining).
+    private static func laneItems(
+        for days: [CalDayInfo],
+        occurrencesByDay: [DayKey: [EventOccurrence]],
+        calendar: Calendar
+    ) -> [CalLaneItem] {
         var drafts: [CalSpanDraft] = []
         var draftIndexByID: [String: Int] = [:]
         var order = 0
@@ -439,13 +459,16 @@ private enum CalLayoutBuilder {
                         order: order,
                         lastDay: last,
                         continuesFromPrevious: first < day,
-                        continuesToNext: last > day
+                        continuesToNext: last > day,
+                        joinKey: CalSpanJoining.Key(occurrence)
                     ))
                     draftIndexByID[occurrence.id] = drafts.count - 1
                     order += 1
                 }
             }
         }
+
+        drafts = joined(drafts, days: days, occurrencesByDay: occurrencesByDay, calendar: calendar)
 
         let sorted = drafts.sorted { lhs, rhs in
             if lhs.isHoliday != rhs.isHoliday { return lhs.isHoliday }
@@ -484,6 +507,48 @@ private enum CalLayoutBuilder {
             ))
         }
         return items
+    }
+
+    /// 이어진 날의 같은 일정을 한 띠로 합치고, 앞뒤 주(달)에도 같은 일정이 있으면 그쪽 끝을 이어 붙인다.
+    private static func joined(
+        _ drafts: [CalSpanDraft],
+        days: [CalDayInfo],
+        occurrencesByDay: [DayKey: [EventOccurrence]],
+        calendar: Calendar
+    ) -> [CalSpanDraft] {
+        let spans = drafts.map {
+            CalSpanJoining.Span(key: $0.joinKey, startColumn: $0.startColumn, endColumn: $0.endColumn)
+        }
+
+        /// 그 칸의 앞날·다음 날이 이 줄 밖이고, 거기에도 같은 일정이 있는지
+        func continues(_ key: CalSpanJoining.Key, from column: Int, by offset: Int) -> Bool {
+            let next = column + offset
+            if days.indices.contains(next), days[next].day != nil { return false }
+            guard days.indices.contains(column), let day = days[column].day else { return false }
+            let neighbor = occurrencesByDay[day.adding(days: offset, calendar: calendar)] ?? []
+            return neighbor.contains { CalSpanJoining.Key($0) == key }
+        }
+
+        return CalSpanJoining.groups(spans).map { group in
+            var draft = drafts[group[0]]
+            for index in group.dropFirst() {
+                draft.endColumn = drafts[index].endColumn
+                draft.lastDay = drafts[index].lastDay
+                draft.continuesToNext = drafts[index].continuesToNext
+                draft.isMultiDay = true
+            }
+            if let key = draft.joinKey {
+                if !draft.continuesFromPrevious, continues(key, from: draft.startColumn, by: -1) {
+                    draft.continuesFromPrevious = true
+                    draft.isMultiDay = true
+                }
+                if !draft.continuesToNext, continues(key, from: draft.endColumn, by: 1) {
+                    draft.continuesToNext = true
+                    draft.isMultiDay = true
+                }
+            }
+            return draft
+        }
     }
 
     private static func isFree(_ lane: [Bool], from start: Int, to end: Int) -> Bool {
@@ -1131,10 +1196,10 @@ private struct CalDayCellView: View {
         isToday || isSelected ? .bold : .semibold
     }
 
-    /// 오늘: 파란 원 + 흰 숫자. 고른 날: 옅은 파란 원 + 진한 파란 숫자 (옅은 원만으로는 흰 바탕 위에서 잘 안 보인다).
+    /// 오늘: 노란 원 + 짙은 숫자. 고른 날: 옅은 노란 원 + 갈색 숫자 (옅은 원만으로는 흰 바탕 위에서 잘 안 보인다).
     private var numberColor: Color {
         if isToday { return Theme.textOnAccent }
-        if isSelected { return PaletteColor.blue.onSoft }
+        if isSelected { return Theme.accentText }
         return Theme.dayNumberColor(weekday: info.weekday, isHoliday: !info.holidayNames.isEmpty)
     }
 
@@ -1240,7 +1305,7 @@ private struct CalDayPeekCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             if day == today {
-                TagLabel("오늘", palette: .blue)
+                TagLabel("오늘", palette: .yellow)
             }
             Spacer(minLength: 0)
         }

@@ -155,7 +155,7 @@ struct RecurringRuleEditorView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        .background(EditorAmountStep.background(isActive: isKeypadVisible).ignoresSafeArea())
+        .background(EditorAmountStep.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomBar
         }

@@ -26,7 +26,7 @@ struct CategoryDetailView: View {
         let category = store.category(categoryID)
         let entries = store.entries(categoryID: categoryID, kind: kind, month: month)
         ScrollView {
-            VStack(spacing: Theme.cardSpacing) {
+            VStack(spacing: 28) {
                 LedgerDetailMonthBar(month: $month, currentMonth: store.currentMonth) {
                     showsMonthPicker = true
                 }
@@ -37,9 +37,10 @@ struct CategoryDetailView: View {
                     emptyMessage: "위의 ‹ › 를 눌러 다른 달을 볼 수 있어요"
                 )
             }
-            .padding(.horizontal, Theme.screenPadding)
+            .padding(.horizontal, 20)
             .padding(.bottom, 32)
             .animation(Theme.snappy, value: month)
+            .plainCards()
         }
         .background(Theme.background)
         .navigationTitle(displayName(category))

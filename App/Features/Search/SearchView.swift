@@ -333,7 +333,7 @@ struct SearchView: View {
         return Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -452,7 +452,7 @@ private struct ShellSearchDateBadge: View {
             Text(verbatim: String(day.day))
                 .font(.headline)
                 .monospacedDigit()
-                .foregroundStyle(isToday ? Theme.accent : Theme.dayNumberColor(weekday: weekday, isHoliday: isHoliday))
+                .foregroundStyle(isToday ? Theme.accentText : Theme.dayNumberColor(weekday: weekday, isHoliday: isHoliday))
             Text(verbatim: DateText.weekdaySymbol(weekday))
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(Theme.textSecondary)

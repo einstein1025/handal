@@ -65,9 +65,9 @@ struct RowPressButtonStyle: ButtonStyle {
 ///     Button("나중에 할게요") { skip() }
 ///         .buttonStyle(FilledActionButtonStyle(isProminent: false))
 struct FilledActionButtonStyle: ButtonStyle {
-    /// 버튼 색
-    var tint: Color = Theme.accent
-    /// true: 색으로 꽉 찬 버튼 + 흰 글자. false: 옅은 색 배경 + 색 글자 (보조 버튼)
+    /// 버튼 색. nil 이면 대표 색(노랑 바탕 + 짙은 글자)
+    var tint: Color? = nil
+    /// true: 색으로 꽉 찬 버튼. false: 옅은 색 배경 + 색 글자 (보조 버튼)
     var isProminent: Bool = true
 
     func makeBody(configuration: Configuration) -> some View {
@@ -77,7 +77,7 @@ struct FilledActionButtonStyle: ButtonStyle {
 
 private struct FilledActionButtonBody: View {
     let configuration: ButtonStyleConfiguration
-    let tint: Color
+    let tint: Color?
     let isProminent: Bool
 
     @Environment(\.isEnabled) private var isEnabled
@@ -88,14 +88,15 @@ private struct FilledActionButtonBody: View {
 
     /// 꽉 찬 버튼은 못 누를 때 회색 바탕 + 회색 글자. 통째로 옅게 하면 흰 글자가 묻혀 읽히지 않는다
     private var textColor: Color {
-        guard isProminent else { return tint }
-        return isEnabled ? Theme.textOnAccent : Theme.textTertiary
+        guard isProminent else { return tint ?? Theme.textPrimary }
+        guard isEnabled else { return Theme.textTertiary }
+        return tint == nil ? Theme.textOnAccent : Theme.textOnDeep
     }
 
     /// 흰 화면과 회색 화면 어느 쪽에 놓여도 버튼 모양이 보이는 색
     private var fillColor: Color {
-        guard isProminent else { return tint.opacity(0.12) }
-        return isEnabled ? tint : Theme.textTertiary.opacity(0.22)
+        guard isProminent else { return tint?.opacity(0.12) ?? Theme.elevated }
+        return isEnabled ? (tint ?? Theme.accent) : Theme.textTertiary.opacity(0.22)
     }
 
     var body: some View {

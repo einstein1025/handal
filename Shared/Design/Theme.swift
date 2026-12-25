@@ -5,20 +5,30 @@ import UIKit
 
 /// 한달 디자인 토큰.
 ///
-/// 방향: iOS 기본 감성 + 토스처럼 깔끔하게.
-/// - 연회색 바탕 위에 흰 카드(모서리 22, continuous), 강조색은 파란색 하나.
+/// 방향: 흰 바탕 위의 노란 오리와 지갑. 깔끔하고 쓰기 편하되 우리만의 색을 쓴다 (사용자 요청 2026-12-26).
+/// - 화면 바탕은 흰색, 묶음이 필요한 곳(설정·입력 창)만 옅은 크림색 카드. 대표 색은 오리의 노란색.
+/// - 노란색은 면(버튼, 오늘 동그라미)에만 쓰고 그 위 글자는 짙은 갈색이다. 흰 바탕의 글자·아이콘에는 노란색이
+///   흐려서 `accentText`(갈색)를, 그래프 선·진행 막대·스위치에는 조금 진한 `accentStrong`을 쓴다.
 /// - 큰 숫자는 굵고 숫자 폭 고정(`monospacedDigit`), 여백은 넉넉하게, 그림자는 떠 있는 요소에만 아주 옅게.
 /// - 모든 색은 라이트/다크 모드에 맞춰 자동으로 바뀐다. 화면에서는 이 토큰(또는 시스템 시맨틱 색)만 쓰고
-///   검정·흰색 글자를 직접 쓰지 않는다. (꽉 찬 강조색 위의 흰 글자는 예외)
+///   검정·흰색 글자를 직접 쓰지 않는다. (그림 카드 위의 흰 글자는 예외)
 /// - 앱과 위젯이 함께 컴파일한다. `UIApplication.shared` 사용 금지.
 enum Theme {
 
     // MARK: Brand & status
 
-    /// 강조색: 버튼, 선택 상태, 토요일, 오늘 표시
-    static let accent: Color = .dynamic(light: "#3182F6", dark: "#4B91F7")
-    /// 강조색을 옅게 깐 불투명 배경 (선택된 칩, 배지, 빈 화면 아이콘 원)
-    static let accentSoft: Color = .dynamic(light: "#E8F3FF", dark: "#1B2B44")
+    /// 대표 색 (오리의 노랑): 큰 버튼, 고른 칩, 오늘 동그라미처럼 꽉 찬 면. 위 글자는 `textOnAccent`
+    static let accent: Color = .dynamic(light: "#FFD04A", dark: "#FFD35C")
+    /// 그래프 선·진행 막대·스위치·고른 테두리에 쓰는 조금 진한 노랑
+    static let accentStrong: Color = .dynamic(light: "#F2AE1C", dark: "#FFC640")
+    /// 흰 바탕 위의 글자·아이콘·누르는 글자에 쓰는 색 (흰 바탕 위 약 5.9:1)
+    static let accentText: Color = .dynamic(light: "#8A5B00", dark: "#FFD35C")
+    /// 흰 아이콘이 올라가는 진한 면 (줄을 옆으로 밀면 나오는 버튼)
+    static let accentDeep: Color = .dynamic(light: "#B27A0C", dark: "#B27A0C")
+    /// 대표 색을 옅게 깐 불투명 배경 (고른 날짜, 배지, 빈 화면 아이콘 원)
+    static let accentSoft: Color = .dynamic(light: "#FFF4D1", dark: "#3A311A")
+    /// 정해진 날 나가는 돈 (고정 지출). 들어오는 돈의 빨강과 짝이라 파랑을 그대로 쓴다 (사용자 요청 2026-12-07)
+    static let outgoing: Color = .dynamic(light: "#4A68D8", dark: "#8EA4FF")
     /// 수입 금액 색. 들어오는 돈은 어느 화면에서나 빨간색이다 (고정 지출·수입 카드와 같은 색).
     /// 작은 글자로도 쓰므로 대비가 충분한 `dangerText` 와 같은 색을 쓴다.
     static let income: Color = dangerText
@@ -47,22 +57,22 @@ enum Theme {
 
     // MARK: Surfaces
 
-    /// 화면 바탕 (grouped canvas)
-    static let background: Color = .dynamic(light: "#F2F4F6", dark: "#000000")
-    /// 달력 화면 바탕. 아이폰 기본 캘린더처럼 카드 없이 화면 끝까지 펼친다 (밝게: 흰색, 어둡게: 검정)
-    static let calendarBackground: Color = .dynamic(light: "#FFFFFF", dark: "#000000")
-    /// 카드 바탕
-    static let card: Color = .dynamic(light: "#FFFFFF", dark: "#1C1C1E")
+    /// 화면 바탕 (흰색)
+    static let background: Color = .dynamic(light: "#FFFFFF", dark: "#12110E")
+    /// 달력 화면 바탕. 아이폰 기본 캘린더처럼 카드 없이 화면 끝까지 펼친다
+    static let calendarBackground: Color = background
+    /// 묶음 카드 바탕 (설정·입력 창). 흰 바탕에서 살짝 구분되는 크림색
+    static let card: Color = .dynamic(light: "#FBF8F1", dark: "#1F1D18")
     /// 카드 안의 한 단계 올라온 면 (칩, 세그먼트 배경, 타일, 입력칸)
-    static let elevated: Color = .dynamic(light: "#F2F4F6", dark: "#2C2C2E")
-    /// 진행 막대·링의 바탕 트랙 (카드 위에서 잘 보이는 회색)
-    static let track: Color = .dynamic(light: "#E9ECEF", dark: "#3A3A3C")
+    static let elevated: Color = .dynamic(light: "#F4EEE0", dark: "#2D2A23")
+    /// 진행 막대·링의 바탕 트랙 (흰 바탕과 카드 위에서 모두 보이는 모래색)
+    static let track: Color = .dynamic(light: "#EEE6D5", dark: "#3B372D")
     /// 구분선 (hairline)
-    static let separator: Color = .dynamic(light: "#E5E8EB", dark: "#38383A")
+    static let separator: Color = .dynamic(light: "#EBE4D5", dark: "#38342B")
     /// 세그먼트 컨트롤의 선택된 알약
-    static let segmentPill: Color = .dynamic(light: "#FFFFFF", dark: "#545458")
+    static let segmentPill: Color = .dynamic(light: "#FFFFFF", dark: "#57513F")
     /// 위젯 바탕 (`.containerBackground(for: .widget) { Theme.widgetBackground }`)
-    static let widgetBackground: Color = .dynamic(light: "#FFFFFF", dark: "#1C1C1E")
+    static let widgetBackground: Color = .dynamic(light: "#FFFFFF", dark: "#1F1D18")
     /// 떠 있는 표면(머티리얼)의 머리카락 테두리
     static let floatingStroke: Color = .dynamic(
         light: UIColor(white: 0, alpha: 0.06),
@@ -80,18 +90,20 @@ enum Theme {
 
     // MARK: Text
 
-    static let textPrimary: Color = .dynamic(light: "#191F28", dark: "#F2F3F5")
-    static let textSecondary: Color = .dynamic(light: "#6B7684", dark: "#A0A6B1")
+    static let textPrimary: Color = .dynamic(light: "#2D2619", dark: "#F6F2E8")
+    static let textSecondary: Color = .dynamic(light: "#716650", dark: "#B5AC98")
     /// 아주 옅은 글자 (자리표시·비활성·보조 기호). 회색 면(`elevated`) 위 작은 글자에는 쓰지 말고
     /// `textSecondary`를 쓴다 (라이트 모드에서 2.8:1 밖에 안 된다).
-    static let textTertiary: Color = .dynamic(light: "#8B95A1", dark: "#6E7480")
+    static let textTertiary: Color = .dynamic(light: "#978B74", dark: "#867D6B")
     /// 꽉 찬 강조색 위의 글자
-    static let textOnAccent: Color = .white
+    static let textOnAccent: Color = Color(hex: "#2D2619")
+    /// 빨강·초록처럼 진한 색 면 위의 글자
+    static let textOnDeep: Color = .white
 
     // MARK: Calendar
 
     static let sunday: Color = danger
-    static let saturday: Color = accent
+    static let saturday: Color = .dynamic(light: "#4A68D8", dark: "#8EA4FF")
     static let holiday: Color = danger
     static let today: Color = accent
 
@@ -139,9 +151,11 @@ enum Theme {
     static let cardSpacing: CGFloat = 12
     /// 목록 한 줄 최소 높이
     static let rowHeight: CGFloat = 60
-    /// TransactionRow 의 글자가 시작하는 위치 (아이콘 40 + 간격 12).
+    /// 흰 바탕에 상자 없이 펼치는 화면(가계부)에서 구역 사이 간격
+    static let sectionSpacing: CGFloat = 40
+    /// TransactionRow 의 글자가 시작하는 위치 (아이콘 44 + 간격 12).
     /// 행 사이 구분선을 글자 시작에 맞출 때: `InsetHairline(leadingInset: Theme.rowTextInset)`
-    static let rowTextInset: CGFloat = 52
+    static let rowTextInset: CGFloat = 56
     /// 위젯 안쪽 여백 (시스템 기본 여백을 쓰지 않을 때)
     static let widgetPadding: CGFloat = 16
 

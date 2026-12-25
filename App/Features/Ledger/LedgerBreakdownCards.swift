@@ -150,7 +150,7 @@ struct LedgerCategoryCard: View {
         let rowLabel: String = name + ", " + WonFormat.percent(total.share) + ", " + WonFormat.full(total.amount)
         return NavigationLink(value: destination) {
             HStack(spacing: 12) {
-                CategoryIcon(category: category, kind: .expense, size: 36)
+                CategoryIcon(category: category, kind: .expense, size: 44)
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(name)
@@ -161,7 +161,6 @@ struct LedgerCategoryCard: View {
                         Spacer(minLength: 8)
                         AmountText(total.amount, size: 17, weight: .semibold, keepsSize: true)
                             .layoutPriority(1)
-                        // 결제수단 카드의 줄과 같은 자리
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Theme.textTertiary)
@@ -212,8 +211,7 @@ private struct LedgerCategorySlice: Identifiable {
 
 // MARK: - Share bar
 
-/// 지출 비율 막대 + 오른쪽 끝의 퍼센트. 카테고리와 결제수단 줄이 같은 모양으로 쓴다.
-/// 퍼센트 칸의 폭이 늘 같아서 막대 길이를 줄끼리 비교할 수 있다.
+/// 지출 비율 막대 + 오른쪽 끝의 퍼센트. 퍼센트 칸의 폭이 늘 같아서 막대 길이를 줄끼리 비교할 수 있다.
 private struct LedgerShareBar: View {
     let share: Double
     let tint: Color
@@ -238,141 +236,9 @@ private struct LedgerShareBar: View {
     }
 }
 
-// MARK: - Payment methods
-
-/// 3. 결제수단: 수단별 지출, 지출 비율 막대, 카드 실적 목표가 있으면 실적 진행. 누르면 결제수단 상세.
-struct LedgerPaymentCard: View {
-    private let ledger: MonthLedger
-
-    @Environment(AppStore.self) private var store
-
-    init(ledger: MonthLedger) {
-        self.ledger = ledger
-    }
-
-    var body: some View {
-        let rows = makeRows()
-        if !rows.isEmpty {
-            Card(spacing: 6) {
-                CardHeader(title: "결제수단", subtitle: ledger.phase == .future ? "미리 잡힌 지출 기준이에요" : nil)
-                    .padding(.bottom, 8)
-                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    if index > 0 {
-                        InsetHairline(leadingInset: Theme.rowTextInset)
-                    }
-                    rowView(row)
-                }
-            }
-        }
-    }
-
-    private func makeRows() -> [LedgerPaymentRowModel] {
-        let totals = ledger.phase == .future
-            ? ledger.paymentMethodTotals(includePending: true)
-            : ledger.expenseByPaymentMethod
-        var rows: [LedgerPaymentRowModel] = []
-        var seen = Set<UUID>()
-        for total in totals {
-            let method = store.paymentMethod(total.paymentMethodID)
-            if let id = total.paymentMethodID {
-                seen.insert(id)
-            }
-            rows.append(LedgerPaymentRowModel(
-                id: total.id,
-                method: method,
-                amount: total.amount,
-                share: total.share,
-                performance: performance(for: method)
-            ))
-        }
-        // 실적 목표가 있는 카드는 이번 달에 안 썼어도 보여 준다 (실적 채우기 확인용)
-        for method in store.activeCards where (method.monthlyTarget ?? 0) > 0 && !seen.contains(method.id) {
-            rows.append(LedgerPaymentRowModel(
-                id: method.id.uuidString,
-                method: method,
-                amount: 0,
-                share: 0,
-                performance: performance(for: method)
-            ))
-        }
-        return rows
-    }
-
-    private func performance(for method: PaymentMethod?) -> CardPerformance? {
-        guard let method, method.kind.isCard, (method.monthlyTarget ?? 0) > 0 else { return nil }
-        return store.cardPerformance(for: method, in: ledger.month)
-    }
-
-    @ViewBuilder
-    private func rowView(_ row: LedgerPaymentRowModel) -> some View {
-        if let methodID = row.method?.id {
-            NavigationLink(value: LedgerDestination.paymentMethod(methodID: methodID, month: ledger.month)) {
-                rowContent(row, showsChevron: true)
-            }
-            .buttonStyle(RowPressButtonStyle())
-        } else {
-            rowContent(row, showsChevron: false)
-        }
-    }
-
-    private func rowContent(_ row: LedgerPaymentRowModel, showsChevron: Bool) -> some View {
-        let name = LedgerCopy.methodName(row.method)
-        let palette = row.method?.color ?? .gray
-        return HStack(alignment: .top, spacing: 12) {
-            PaymentMethodIcon(method: row.method, size: 40, framed: true)
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(name)
-                        .font(.callout.weight(.medium))
-                        .foregroundStyle(Theme.textPrimary)
-                        .shrinksOnlyIfNeeded(0.85)
-                        .truncationMode(.tail)
-                    if let tag = kindTag(for: row.method) {
-                        TagLabel(tag)
-                    }
-                    Spacer(minLength: 8)
-                    AmountText(row.amount, size: 17, weight: .semibold, color: row.amount > 0 ? nil : Theme.textTertiary, keepsSize: true)
-                        .layoutPriority(1)
-                    if showsChevron {
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                }
-                // 이번 달에 안 쓴 카드(실적 확인용으로만 보이는 줄)는 0% 막대를 그리지 않는다
-                if row.amount > 0 {
-                    LedgerShareBar(share: row.share, tint: palette.color)
-                }
-                if let performance = row.performance {
-                    LedgerPerformanceBox(performance: performance, phase: ledger.phase)
-                        .padding(.top, 6)
-                }
-            }
-        }
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// "신용" / "체크" / "보관됨" (현금은 이름으로 충분해서 생략)
-    private func kindTag(for method: PaymentMethod?) -> String? {
-        guard let method else { return nil }
-        if method.isArchived { return "보관됨" }
-        return method.kind.isCard ? method.kind.shortName : nil
-    }
-}
-
-private struct LedgerPaymentRowModel: Identifiable {
-    let id: String
-    let method: PaymentMethod?
-    let amount: Won
-    let share: Double
-    let performance: CardPerformance?
-}
-
 // MARK: - Card performance box
 
-/// 카드 실적: "실적 245,000 / 300,000원" + 진행 막대 + 남은 금액. 결제수단 카드와 상세 화면에서 함께 쓴다.
+/// 카드 실적: "실적 245,000 / 300,000원" + 진행 막대 + 남은 금액. 카드 창에서 쓴다.
 /// 카드 안에 또 상자를 두지 않으려고 바탕색 없이 그린다.
 struct LedgerPerformanceBox: View {
     private let performance: CardPerformance
@@ -409,7 +275,7 @@ struct LedgerPerformanceBox: View {
             }
             ProgressBar(
                 progress: performance.progress,
-                tint: performance.isAchieved ? Theme.success : Theme.accent,
+                tint: performance.isAchieved ? Theme.success : Theme.accentStrong,
                 height: 6
             )
             Text(caption)

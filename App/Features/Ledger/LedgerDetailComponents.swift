@@ -42,12 +42,25 @@ struct LedgerDetailMonthBar: View {
 struct LedgerDetailEntriesCard: View {
     private let entries: [LedgerEntry]
     private let showsCategoryName: Bool
+    private let showsPaymentName: Bool
     private let emptyMessage: String
+    private let onPresent: ((AppSheet) -> Void)?
 
-    init(entries: [LedgerEntry], showsCategoryName: Bool, emptyMessage: String) {
+    /// - Parameters:
+    ///   - showsPaymentName: 설명에 결제수단 이름을 넣을지 (카드 창에서는 뻔해서 뺀다)
+    ///   - onPresent: 시트 안에서 쓸 때 편집 창을 띄우는 방법 (nil 이면 탭 위에 띄운다)
+    init(
+        entries: [LedgerEntry],
+        showsCategoryName: Bool,
+        showsPaymentName: Bool = true,
+        emptyMessage: String,
+        onPresent: ((AppSheet) -> Void)? = nil
+    ) {
         self.entries = entries
         self.showsCategoryName = showsCategoryName
+        self.showsPaymentName = showsPaymentName
         self.emptyMessage = emptyMessage
+        self.onPresent = onPresent
     }
 
     var body: some View {
@@ -56,7 +69,12 @@ struct LedgerDetailEntriesCard: View {
             if entries.isEmpty {
                 EmptyStateView(symbol: "tray", title: "이 달엔 내역이 없어요", message: emptyMessage, isCompact: true)
             } else {
-                LedgerEntryList(entries: entries, showsCategoryName: showsCategoryName)
+                LedgerEntryList(
+                    entries: entries,
+                    showsCategoryName: showsCategoryName,
+                    showsPaymentName: showsPaymentName,
+                    onPresent: onPresent
+                )
             }
         }
     }

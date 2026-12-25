@@ -279,7 +279,7 @@ struct EditorBlinkingCaret: View {
         TimelineView(.periodic(from: Date(), by: 0.5)) { context in
             let phase = Int(context.date.timeIntervalSinceReferenceDate * 2) % 2
             Capsule()
-                .fill(Theme.accent)
+                .fill(Theme.accentStrong)
                 .frame(width: 3, height: height)
                 .opacity(phase == 0 ? 1 : 0.12)
                 .animation(.easeInOut(duration: 0.18), value: phase)
@@ -301,16 +301,14 @@ enum EditorAmountStep {
         AnyTransition.offset(y: 28).combined(with: .opacity)
     }
 
-    /// 금액 단계는 숫자판까지 한 장의 흰 화면, 그다음은 카드가 놓이는 회색 바탕
-    static func background(isActive: Bool) -> Color {
-        isActive ? Theme.card : Theme.background
-    }
+    /// 금액 단계와 그다음 단계 모두 흰 바탕 (카드는 크림색이라 바탕이 같아도 구분된다)
+    static let background: Color = Theme.background
 }
 
 // MARK: - EditorKeypadPanel
 
 /// 화면 아래에서 올라오는 금액 입력판: 빠른 입력 칩 + AmountKeypad + 확인 버튼.
-/// 바탕은 화면과 같은 색이라 떠 있는 판처럼 보이지 않는다 (`Theme.card` 바탕 위에 둔다).
+/// 바탕은 화면과 같은 색이라 떠 있는 판처럼 보이지 않는다 (`Theme.background` 바탕 위에 둔다).
 struct EditorKeypadPanel: View {
     @Binding private var amount: Won
     private let maxAmount: Won
@@ -357,7 +355,7 @@ struct EditorKeypadPanel: View {
         .padding(.horizontal, Theme.screenPadding)
         .padding(.bottom, 8)
         .background {
-            Theme.card
+            Theme.background
                 .ignoresSafeArea(edges: .bottom)
         }
         .sensoryFeedback(.warning, trigger: warningCount)
@@ -480,7 +478,7 @@ struct EditorToggleRow: View {
                 }
             }
         }
-        .tint(Theme.accent)
+        .tint(Theme.accentStrong)
         .padding(.vertical, 10)
         .frame(minHeight: 52)
     }
@@ -495,7 +493,7 @@ struct EditorActionRow: View {
     private let tint: Color
     private let action: () -> Void
 
-    init(title: String, systemImage: String, tint: Color = Theme.accent, action: @escaping () -> Void) {
+    init(title: String, systemImage: String, tint: Color = Theme.accentText, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
         self.tint = tint

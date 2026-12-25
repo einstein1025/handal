@@ -81,7 +81,7 @@ struct GlyphCircleButton: View {
     private var foreground: Color {
         switch style {
         case .tinted:
-            return Theme.accent
+            return Theme.accentText
         case .filled, .raised, .plain, .floating:
             return Theme.textPrimary
         }

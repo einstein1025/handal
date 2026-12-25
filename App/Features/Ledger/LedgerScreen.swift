@@ -209,8 +209,6 @@ struct LedgerScreen: View {
         switch destination {
         case .category(let categoryID, let kind, let month):
             CategoryDetailView(categoryID: categoryID, kind: kind, month: month)
-        case .paymentMethod(let methodID, let month):
-            PaymentMethodDetailView(methodID: methodID, month: month)
         case .recurringRules:
             // 관리 탭으로 건너가지 않고 가계부 안에서 바로 연다
             RecurringRulesView()
@@ -271,7 +269,6 @@ private enum LedgerJumpStyle {
 /// 가계부 탭에서 밀어 넣는 상세 화면
 enum LedgerDestination: Hashable {
     case category(categoryID: UUID?, kind: TransactionKind, month: MonthKey)
-    case paymentMethod(methodID: UUID, month: MonthKey)
     /// 반복 내역 관리 (관리 탭의 화면을 그대로 쓴다)
     case recurringRules
 }

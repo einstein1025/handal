@@ -33,7 +33,7 @@ struct DaySummaryHeader: View {
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
             if let today, today == day {
-                TagLabel("오늘", palette: .blue)
+                TagLabel("오늘", palette: .yellow)
             }
             Spacer(minLength: 8)
             if let summary, !summary.isEmpty {

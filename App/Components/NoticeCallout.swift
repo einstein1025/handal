@@ -103,7 +103,7 @@ struct NoticeCallout: View {
     private var iconColor: Color {
         switch tone {
         case .neutral: return Theme.textSecondary
-        case .accent: return Theme.accent
+        case .accent: return Theme.accentText
         case .success: return Theme.success
         case .warning: return Theme.warning
         case .danger: return Theme.danger
@@ -112,7 +112,7 @@ struct NoticeCallout: View {
 
     private var linkColor: Color {
         switch tone {
-        case .neutral, .accent: return Theme.accent
+        case .neutral, .accent: return Theme.accentText
         case .success: return Theme.successText
         case .warning: return Theme.warningText
         case .danger: return Theme.dangerText
