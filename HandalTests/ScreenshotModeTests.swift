@@ -16,6 +16,9 @@ final class ScreenshotModeTests: XCTestCase {
         XCTAssertTrue(store.settings.hasCompletedOnboarding)
         XCTAssertFalse(store.data.transactions.isEmpty)
         XCTAssertFalse(store.sharesDataWithWidgets)
+        // 밝은·어두운 사진을 둘 다 찍으려면 시뮬레이터 설정을 따라야 한다. 긴 제목 사진은 앱 설정(밝게)이 먼저다
+        XCTAssertEqual(store.settings.appearance, .system)
+        XCTAssertEqual(AppStore.screenshot(now: now, showsOnboarding: false, longTitles: true).settings.appearance, .light)
     }
 
     func testOnboardingSceneShowsFirstRunGuide() {
@@ -31,9 +34,13 @@ final class ScreenshotModeTests: XCTestCase {
         XCTAssertEqual(ScreenshotMode.Scene.day.sheet(store: store), .day(TestDates.day(2026, 12, 4)))
         XCTAssertEqual(ScreenshotMode.Scene.search.sheet(store: store), .search)
         XCTAssertNil(ScreenshotMode.Scene.manage.sheet(store: store))
+        XCTAssertNotNil(ScreenshotMode.Scene.expenseEdit.sheet(store: store))
+        XCTAssertNotNil(ScreenshotMode.Scene.card.sheet(store: store))
+        XCTAssertNotNil(ScreenshotMode.Scene.emptyDay.sheet(store: store))
         // 캡처 작업(screenshots.yml)이 쓰는 이름
         let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
-                     "recurring", "categories", "search", "expense", "event"]
+                     "recurring", "categories", "search", "expense", "event", "expenseEdit", "leave", "recurringAdd",
+                     "expenseNext", "card", "saved", "cardStyle", "emptyDay"]
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
         // 캡처 작업이 찍기 전에 기다리는 신호 파일 이름
         XCTAssertEqual(ScreenshotMode.readyFileName, "handal-screenshot-ready")

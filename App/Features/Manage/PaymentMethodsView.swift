@@ -17,21 +17,24 @@ struct PaymentMethodsView: View {
 
     var body: some View {
         List {
-            if store.activeCards.isEmpty {
-                emptySection
+            Group {
+                if store.activeCards.isEmpty {
+                    emptySection
+                }
+                cardSection(kind: .credit)
+                cardSection(kind: .debit)
+                if !store.activeCards.isEmpty {
+                    addSection
+                }
+                cashSection
+                archivedSection
             }
-            cardSection(kind: .credit)
-            cardSection(kind: .debit)
-            if !store.activeCards.isEmpty {
-                addSection
-            }
-            cashSection
-            archivedSection
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .environment(\.editMode, $editMode)
         .navigationTitle("결제수단")
         .navigationBarTitleDisplayMode(.inline)
@@ -46,19 +49,6 @@ struct PaymentMethodsView: View {
         .sheet(item: $sheet) { target in
             PaymentMethodEditorView(methodID: target.methodID)
                 .manageSheetChrome(store: store, router: router)
-        }
-        .confirmationDialog(
-            "카드를 삭제할까요?",
-            isPresented: deleteDialogBinding,
-            titleVisibility: .visible,
-            presenting: deleteCandidate
-        ) { method in
-            Button("삭제", role: .destructive) {
-                delete(method)
-            }
-            Button("취소", role: .cancel) {}
-        } message: { _ in
-            Text("아직 기록에 쓰지 않은 카드라 바로 지울 수 있어요.")
         }
         .alert(
             "기록에 쓴 카드는 지울 수 없어요",
@@ -141,7 +131,7 @@ struct PaymentMethodsView: View {
             Button {
                 sheet = ManageMethodSheet.create
             } label: {
-                ManageAddRowLabel("카드 추가")
+                ManageAddRowLabel("카드 추가", spacing: 14)
             }
             .disabled(editMode.isEditing)
         }
@@ -226,7 +216,7 @@ struct PaymentMethodsView: View {
                     } label: {
                         Label("꺼내기", systemImage: "tray.and.arrow.up")
                     }
-                    .tint(Theme.accent)
+                    .tint(Theme.accentDeep)
                 } else {
                     Button {
                         archive(method)
@@ -236,6 +226,19 @@ struct PaymentMethodsView: View {
                     .tint(Theme.warning)
                 }
             }
+        }
+        // 확인 창은 밀었던 그 줄에 붙인다
+        .confirmationDialog(
+            "카드를 삭제할까요?",
+            isPresented: deleteDialogBinding(for: method),
+            titleVisibility: .visible
+        ) {
+            Button("삭제", role: .destructive) {
+                delete(method)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("아직 기록에 쓰지 않은 카드라 바로 지울 수 있어요.")
         }
     }
 
@@ -299,11 +302,11 @@ struct PaymentMethodsView: View {
 
     // MARK: - Dialog bindings
 
-    private var deleteDialogBinding: Binding<Bool> {
+    private func deleteDialogBinding(for method: PaymentMethod) -> Binding<Bool> {
         Binding(
-            get: { deleteCandidate != nil },
+            get: { deleteCandidate?.id == method.id },
             set: { isPresented in
-                if !isPresented {
+                if !isPresented && deleteCandidate?.id == method.id {
                     deleteCandidate = nil
                 }
             }
@@ -355,20 +358,18 @@ private struct ManagePaymentMethodRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            PaymentMethodIcon(method: method, size: 40, framed: true)
-                .saturation(method.isArchived ? 0.2 : 1)
+            PaymentMethodIcon(method: method, size: 48)
             VStack(alignment: .leading, spacing: 4) {
                 titleLine
                 Text(detailLine)
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(detailColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
                 if let performance, performance.hasTarget {
                     ProgressBar(
                         progress: performance.progress,
-                        tint: performance.isAchieved ? Theme.success : Theme.accent,
+                        tint: performance.isAchieved ? Theme.success : Theme.accentStrong,
                         height: 4
                     )
                     .padding(.top, 2)

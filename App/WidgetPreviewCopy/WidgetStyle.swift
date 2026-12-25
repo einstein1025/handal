@@ -19,7 +19,7 @@ struct WidgetInk {
     var tertiary: Color { isFullColor ? Theme.textTertiary : Color.primary.opacity(0.45) }
     var track: Color { isFullColor ? Theme.track : Color.primary.opacity(0.2) }
     var hairline: Color { isFullColor ? Theme.separator : Color.primary.opacity(0.18) }
-    var accent: Color { isFullColor ? Theme.accent : Color.primary }
+    var accent: Color { isFullColor ? Theme.accentText : Color.primary }
     var softFill: Color { isFullColor ? Theme.accentSoft : Color.primary.opacity(0.14) }
     /// 눌러도 되는 것처럼 보이지 않는 회색 바탕 (달 표시 등)
     var neutralFill: Color { isFullColor ? Theme.elevated : Color.primary.opacity(0.14) }
@@ -171,7 +171,7 @@ enum WidgetBudgetCopy {
         if status.hasBudget && status.progress >= 0.85 {
             return Theme.warning
         }
-        return Theme.accent
+        return Theme.accentStrong
     }
 
     /// 남은 예산의 비율 (0...1, 넘었으면 0)

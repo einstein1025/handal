@@ -70,7 +70,6 @@ struct AmountInputSheet: View {
                 quickAmounts: quickAmounts,
                 confirmTitle: confirmTitle,
                 isConfirmEnabled: canConfirm,
-                showsBackground: false,
                 onExceed: handleExceed,
                 onConfirm: confirm
             )
@@ -78,7 +77,7 @@ struct AmountInputSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Theme.card)
+        .presentationBackground(Theme.background)
     }
 
     // MARK: Parts

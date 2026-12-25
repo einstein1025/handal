@@ -97,6 +97,8 @@ enum AppSheet: Identifiable, Hashable {
     case event(EventEditorMode)
     case recurring(RecurringEditorMode)
     case day(DayKey)
+    /// 가계부에서 카드를 눌렀을 때의 카드 창
+    case paymentMethod(id: UUID, month: MonthKey)
     case search
 
     var id: String {
@@ -105,6 +107,7 @@ enum AppSheet: Identifiable, Hashable {
         case .event(let mode): return "event-\(mode)"
         case .recurring(let mode): return "recurring-\(mode)"
         case .day(let day): return "day-\(day.description)"
+        case .paymentMethod(let id, let month): return "payment-\(id.uuidString)-\(month.description)"
         case .search: return "search"
         }
     }

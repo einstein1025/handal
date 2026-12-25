@@ -234,6 +234,51 @@ final class EventExpanderTests: XCTestCase {
         XCTAssertNil(EventExpander.next(events: [ended, farAway], after: now))
     }
 
+    /// 잠금 화면 위젯은 첫날과 마지막 날이 모두 오늘인 하루 종일 일정만 "오늘 하루 종일"로 적는다.
+    func testAllDayEventCoversOnlyItsOwnDays() {
+        let now = TestDates.date(2026, 12, 25, 9)
+        let today = TestDates.day(2026, 12, 25)
+        let birthday = TestFactory.event("엄마 생신", start: TestDates.date(2026, 12, 25, 0), end: TestDates.date(2026, 12, 25, 0), allDay: true)
+        let trip = TestFactory.event("제주 여행", start: TestDates.date(2026, 12, 25, 0), end: TestDates.date(2026, 12, 27, 0), allDay: true)
+
+        let oneDay = EventExpander.next(events: [birthday], after: now)
+        XCTAssertNotNil(oneDay)
+        XCTAssertEqual(oneDay.map { EventExpander.firstDay(of: $0) }, today)
+        XCTAssertEqual(oneDay.map { EventExpander.lastDay(of: $0) }, today)
+
+        let severalDays = EventExpander.next(events: [trip], after: now)
+        XCTAssertNotNil(severalDays)
+        XCTAssertEqual(severalDays.map { EventExpander.firstDay(of: $0) }, today)
+        XCTAssertEqual(severalDays.map { EventExpander.lastDay(of: $0) }, TestDates.day(2026, 12, 27))
+    }
+
+    /// 잠금 화면 일정 위젯은 다음 일정 아래에 그다음 일정도 보여 준다.
+    func testNextListKeepsNextFirstAndNeverRepeatsAnEvent() {
+        let now = TestDates.date(2026, 12, 10, 15)
+        let trip = TestFactory.event("제주 여행", start: TestDates.date(2026, 12, 9, 0), end: TestDates.date(2026, 12, 12, 0), allDay: true)
+        let evening = TestFactory.event("저녁 약속", start: TestDates.date(2026, 12, 10, 19), end: TestDates.date(2026, 12, 10, 21))
+        let overnight = TestFactory.event("야간 근무", start: TestDates.date(2026, 12, 10, 22), end: TestDates.date(2026, 12, 11, 6))
+        let tomorrow = TestFactory.event("치과", start: TestDates.date(2026, 12, 11, 10), end: TestDates.date(2026, 12, 11, 11))
+        let farAway = TestFactory.event("여행", start: TestDates.date(2027, 2, 1, 10), end: TestDates.date(2027, 2, 1, 11))
+        let events = [farAway, tomorrow, trip, overnight, evening]
+
+        let all = EventExpander.nextList(events: events, after: now, limit: 10)
+        XCTAssertEqual(all.map { $0.title }, ["저녁 약속", "야간 근무", "제주 여행", "치과"])
+        XCTAssertEqual(EventExpander.nextList(events: events, after: now, limit: 2).map { $0.title }, ["저녁 약속", "야간 근무"])
+        XCTAssertEqual(all.first, EventExpander.next(events: events, after: now))
+
+        XCTAssertEqual(EventExpander.nextList(events: [tomorrow, farAway], after: now, limit: 2).map { $0.title }, ["치과"])
+        XCTAssertTrue(EventExpander.nextList(events: [farAway], after: now, limit: 2).isEmpty)
+        XCTAssertTrue(EventExpander.nextList(events: events, after: now, limit: 0).isEmpty)
+    }
+
+    func testNextListShowsEachRepeatOfTheSameEvent() {
+        let now = TestDates.date(2026, 12, 10, 15)
+        let daily = TestFactory.event("운동", start: TestDates.date(2026, 12, 1, 7), end: TestDates.date(2026, 12, 1, 8), repeatRule: .daily)
+        let list = EventExpander.nextList(events: [daily], after: now, limit: 2)
+        XCTAssertEqual(list.map { DayKey(date: $0.start).day }, [11, 12])
+    }
+
     func testOccurrenceLookupByStart() {
         let event = TestFactory.event("스터디", start: TestDates.date(2026, 12, 1, 20), end: TestDates.date(2026, 12, 1, 22), repeatRule: .weekly)
         let found = EventExpander.occurrence(of: event, startingAt: TestDates.date(2026, 12, 15, 20))

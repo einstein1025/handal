@@ -9,26 +9,27 @@ struct RecurringRulesView: View {
     @Environment(AppRouter.self) private var router
 
     @State private var deleteCandidate: RecurringRule? = nil
-    /// 삭제 확인 창 제목에 쓰는 종류 (창이 닫히는 동안 제목이 바뀌지 않게 따로 둔다)
-    @State private var deleteKind: TransactionKind = .expense
 
     var body: some View {
         List {
-            if store.data.recurringRules.isEmpty {
-                emptySection
-                addSection
-            } else {
-                if hasActiveRules {
-                    overviewSection
+            Group {
+                if store.data.recurringRules.isEmpty {
+                    emptySection
+                    addSection
+                } else {
+                    if hasActiveRules {
+                        overviewSection
+                    }
+                    ruleSection(kind: .expense)
+                    ruleSection(kind: .income)
                 }
-                ruleSection(kind: .expense)
-                ruleSection(kind: .income)
             }
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .navigationTitle(RecurringRule.groupName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -38,16 +39,6 @@ struct RecurringRulesView: View {
         }
         .shellClosesLocalSheets {
             deleteCandidate = nil
-        }
-        .confirmationDialog(
-            deleteKind.fixedName + "을 삭제할까요?",
-            isPresented: deleteDialogBinding,
-            titleVisibility: .visible,
-            presenting: deleteCandidate
-        ) { rule in
-            deleteActions(for: rule)
-        } message: { rule in
-            Text(deleteMessage(for: rule))
         }
     }
 
@@ -215,10 +206,20 @@ struct RecurringRulesView: View {
             } label: {
                 Label(pauseTitle(for: rule), systemImage: rule.isActive ? "pause.fill" : "play.fill")
             }
-            .tint(rule.isActive ? Theme.warning : Theme.accent)
+            .tint(rule.isActive ? Theme.warning : Theme.accentDeep)
         }
         .contextMenu {
             ruleMenu(for: rule)
+        }
+        // 확인 창은 밀거나 길게 눌렀던 그 줄에 붙인다
+        .confirmationDialog(
+            rule.kind.fixedName + "을 삭제할까요?",
+            isPresented: deleteDialogBinding(for: rule),
+            titleVisibility: .visible
+        ) {
+            deleteActions(for: rule)
+        } message: {
+            Text(deleteMessage(for: rule))
         }
     }
 
@@ -303,7 +304,6 @@ struct RecurringRulesView: View {
 
     private func requestDelete(_ rule: RecurringRule) {
         Haptics.warning()
-        deleteKind = rule.kind
         deleteCandidate = rule
     }
 
@@ -317,7 +317,7 @@ struct RecurringRulesView: View {
             Button("기록된 내역도 삭제", role: .destructive) {
                 deleteRule(rule, removeRecorded: true)
             }
-            Button(rule.kind.fixedName + "만 삭제") {
+            Button(rule.kind.fixedName + "만 삭제", role: .destructive) {
                 deleteRule(rule, removeRecorded: false)
             }
         } else {
@@ -344,11 +344,11 @@ struct RecurringRulesView: View {
         }
     }
 
-    private var deleteDialogBinding: Binding<Bool> {
+    private func deleteDialogBinding(for rule: RecurringRule) -> Binding<Bool> {
         Binding(
-            get: { deleteCandidate != nil },
+            get: { deleteCandidate?.id == rule.id },
             set: { isPresented in
-                if !isPresented {
+                if !isPresented && deleteCandidate?.id == rule.id {
                     deleteCandidate = nil
                 }
             }
@@ -379,41 +379,36 @@ private struct ManageRecurringOverview: View {
             Text(monthName + "에 남은 " + RecurringRule.groupName)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .shrinksOnlyIfNeeded(0.85)
                 .accessibilityAddTraits(.isHeader)
-            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            Grid(horizontalSpacing: 16, verticalSpacing: 10) {
                 GridRow {
-                    expenseTile
-                    incomeTile
+                    KeyFigureTile(
+                        title: "나갈 돈",
+                        value: WonFormat.full(expense.amount),
+                        caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요")
+                    )
+                    KeyFigureTile(
+                        title: "들어올 돈",
+                        value: WonFormat.full(income.amount),
+                        caption: caption(for: income, emptyText: "고정 수입이 없어요", doneText: "이번 달은 다 들어왔어요"),
+                        valueColor: income.amount > 0 ? Theme.income : Theme.textPrimary
+                    )
                 }
             }
             if let nextSentence {
-                NoticeCallout(nextSentence, systemImage: "clock.fill", tone: .neutral)
+                InsetHairline()
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "clock")
+                        .accessibilityHidden(true)
+                    Text(nextSentence)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.subheadline)
+                .foregroundStyle(Theme.textSecondary)
             }
         }
         .padding(.vertical, 6)
-    }
-
-    private var expenseTile: some View {
-        KeyFigureTile(
-            title: "나갈 돈",
-            value: WonFormat.full(expense.amount),
-            caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요"),
-            symbol: "arrow.up.right",
-            tint: Theme.textSecondary
-        )
-    }
-
-    private var incomeTile: some View {
-        KeyFigureTile(
-            title: "들어올 돈",
-            value: WonFormat.full(income.amount),
-            caption: caption(for: income, emptyText: "고정 수입이 없어요", doneText: "이번 달은 다 들어왔어요"),
-            symbol: "arrow.down.left",
-            tint: Theme.income,
-            valueColor: income.amount > 0 ? Theme.income : Theme.textPrimary
-        )
     }
 
     private func caption(for figure: Figure, emptyText: String, doneText: String) -> String {
@@ -439,8 +434,7 @@ private struct ManageRecurringHeader: View {
             if let totalText {
                 Text(totalText)
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
                     .layoutPriority(1)
             }
         }
@@ -511,7 +505,8 @@ private struct ManageRecurringRuleRow: View {
                 showsSign: rule.kind == .income,
                 size: 16,
                 weight: .semibold,
-                color: amountColor
+                color: amountColor,
+                keepsSize: true
             )
             .layoutPriority(1)
         }

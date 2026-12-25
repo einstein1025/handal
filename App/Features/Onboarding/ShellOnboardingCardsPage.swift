@@ -79,7 +79,7 @@ struct ShellOnboardingCardsPage: View {
     private var shelf: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                HStack(alignment: .top, spacing: 16) {
                     if drafts.isEmpty {
                         placeholderCard
                             .transition(.opacity)
@@ -106,15 +106,15 @@ struct ShellOnboardingCardsPage: View {
     }
 
     private var placeholderCard: some View {
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
+        RoundedRectangle(cornerRadius: 9, style: .continuous)
             .strokeBorder(Theme.track, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
-            .frame(width: 168, height: 168 / 1.586)
+            .frame(width: 100, height: 158)
             .overlay {
                 VStack(spacing: 6) {
                     Image(systemName: "creditcard")
                         .font(.title3)
                         .accessibilityHidden(true)
-                    Text("카드를 고르면\n여기에 보여요")
+                    Text("카드를\n고르면\n여기에\n보여요")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.6)
@@ -129,8 +129,19 @@ struct ShellOnboardingCardsPage: View {
         Button {
             toggleKind(of: draft)
         } label: {
-            PaymentCardFace(name: draft.name, kind: draft.kind, color: draft.color)
-                .frame(width: 168)
+            VStack(alignment: .leading, spacing: 1) {
+                PaymentCardFace(name: draft.name, kind: draft.kind, color: draft.color, art: draft.art)
+                    .padding(.bottom, 8)
+                Text(draft.name)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .shrinksOnlyIfNeeded(0.75)
+                Text(draft.kind.displayName)
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+            }
+            .frame(width: 100)
         }
         .buttonStyle(SoftPressButtonStyle())
         .accessibilityLabel(draft.name + ", " + draft.kind.displayName)
@@ -146,12 +157,12 @@ struct ShellOnboardingCardsPage: View {
         } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(Theme.card)
+                .foregroundStyle(Theme.background)
                 .frame(width: 24, height: 24)
                 .background(Theme.textPrimary, in: Circle())
                 .overlay {
                     Circle()
-                        .strokeBorder(Theme.card, lineWidth: 2)
+                        .strokeBorder(Theme.background, lineWidth: 2)
                 }
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -302,7 +313,7 @@ struct ShellOnboardingCardsPage: View {
         .padding(.bottom, 8)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
-        .background(Theme.card)
+        .background(Theme.background)
     }
 
     private var finishTitle: String {
@@ -351,7 +362,8 @@ struct ShellOnboardingCardsPage: View {
     }
 
     private func add(name: String, color: PaletteColor) {
-        let draft = ShellCardDraft(name: name, kind: newCardKind, color: color)
+        let art = CardArt.suggested(for: color, used: Set(drafts.map { $0.art }))
+        let draft = ShellCardDraft(name: name, kind: newCardKind, color: color, art: art)
         withAnimation(Theme.snappy) {
             drafts.append(draft)
         }

@@ -81,8 +81,7 @@ struct MonthPickerSheet: View {
             Text("어느 달로 갈까요?")
                 .font(.title3.weight(.bold))
                 .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .shrinksOnlyIfNeeded(0.8)
             Spacer(minLength: 8)
             JumpToTodayButton("이번 달", isActive: !isShowingCurrentMonth) {
                 month = currentMonth

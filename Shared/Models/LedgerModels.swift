@@ -11,6 +11,8 @@ struct PaymentMethod: Identifiable, Hashable, Sendable {
     var name: String
     var kind: PaymentKind
     var color: PaletteColor = .blue
+    /// 카드 앞면 그림. 화면에는 `shownArt` 를 쓴다 (nil 이면 색에 맞춘 그림).
+    var art: CardArt? = nil
     /// 카드 끝 4자리 (선택). 없으면 빈 문자열.
     var lastDigits: String = ""
     /// 전월 실적 목표 금액 (카드만, 선택)
@@ -26,7 +28,7 @@ struct PaymentMethod: Identifiable, Hashable, Sendable {
 
 extension PaymentMethod: Codable {
     enum CodingKeys: String, CodingKey {
-        case id, name, kind, color, lastDigits, monthlyTarget, memo, isArchived, sortOrder, createdAt
+        case id, name, kind, color, art, lastDigits, monthlyTarget, memo, isArchived, sortOrder, createdAt
     }
 
     init(from decoder: Decoder) throws {
@@ -35,6 +37,7 @@ extension PaymentMethod: Codable {
         name = c.value(.name, default: "")
         kind = c.value(.kind, default: PaymentKind.credit)
         color = c.value(.color, default: PaletteColor.blue)
+        art = c.value(.art, default: nil)
         lastDigits = c.value(.lastDigits, default: "")
         monthlyTarget = c.value(.monthlyTarget, default: nil)
         memo = c.value(.memo, default: "")

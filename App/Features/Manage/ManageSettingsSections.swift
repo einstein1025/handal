@@ -23,19 +23,23 @@ struct ManageNotificationSection: View {
             Toggle(isOn: masterBinding) {
                 ManageRowLabel("알림 받기", symbol: "bell.fill", palette: .red)
             }
+            .tint(Theme.accentStrong)
             if store.settings.notificationsEnabled {
                 Toggle(isOn: eventAlertBinding) {
                     ManageRowLabel("일정 알림", symbol: "calendar.badge.clock", palette: .orange)
                 }
+                .tint(Theme.accentStrong)
                 if store.settings.eventAlertsEnabled {
                     eventDefaultAlertPicker
                 }
                 Toggle(isOn: recurringReminderBinding) {
                     ManageRowLabel(RecurringRule.groupName + " 알림", symbol: "clock.fill", palette: .purple)
                 }
+                .tint(Theme.accentStrong)
                 Toggle(isOn: budgetAlertBinding) {
                     ManageRowLabel("예산 알림", symbol: "chart.pie.fill", palette: .blue)
                 }
+                .tint(Theme.accentStrong)
             }
             // 켠 스위치가 손가락 아래에서 밀려나지 않게 안내는 맨 아래에 둔다
             if showsDeniedNotice {
@@ -232,6 +236,7 @@ struct ManageSecuritySection: View {
             Toggle(isOn: hideAmountsBinding) {
                 ManageRowLabel("위젯에서 금액 숨기기", symbol: "eye.slash.fill", palette: .indigo)
             }
+            .tint(Theme.accentStrong)
         } header: {
             Text("보안")
         } footer: {
@@ -243,6 +248,7 @@ struct ManageSecuritySection: View {
         Toggle(isOn: lockBinding) {
             ManageRowLabel(biometryName + " 잠금", symbol: biometrySymbol, palette: .green)
         }
+        .tint(Theme.accentStrong)
         // 기기에 암호가 없으면 켤 수 없다 (이미 켜져 있으면 끌 수는 있게 둔다)
         .disabled(!canAuthenticate && !store.settings.appLockEnabled)
         .onAppear {

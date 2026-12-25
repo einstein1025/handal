@@ -38,7 +38,7 @@ struct ShellOnboardingWelcomePage: View {
 
     private var hero: some View {
         VStack(spacing: 0) {
-            ShellBrandMark(size: 100, showsHalo: true)
+            ShellBrandMark(size: 100)
                 .scaleEffect(hasAppeared ? 1 : 0.82)
                 .opacity(hasAppeared ? 1 : 0)
                 .padding(.top, 28)
@@ -46,7 +46,7 @@ struct ShellOnboardingWelcomePage: View {
 
             Text("한달에 오신 걸 환영해요")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 8)
@@ -84,7 +84,7 @@ struct ShellOnboardingWelcomePage: View {
 
     private func featureRow(_ feature: ShellWelcomeFeature) -> some View {
         HStack(alignment: .center, spacing: 14) {
-            CategoryIcon(symbol: feature.symbol, color: feature.color, size: 46, outline: .roundedSquare)
+            CategoryIcon(symbol: feature.symbol, color: feature.color, size: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(feature.title)
                     .font(.headline)
@@ -135,7 +135,7 @@ struct ShellOnboardingWelcomePage: View {
             } label: {
                 Text("예시 데이터로 둘러볼게요")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
@@ -148,7 +148,7 @@ struct ShellOnboardingWelcomePage: View {
         .padding(.bottom, 8)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
-        .background(Theme.card)
+        .background(Theme.background)
     }
 
     // MARK: - Entrance

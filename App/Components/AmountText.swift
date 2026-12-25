@@ -38,7 +38,7 @@ struct AmountText: View {
     ///   - amount: 금액 (원)
     ///   - kind: 지출/수입. 색과 부호에 쓴다. nil 이면 기본 글자색, 부호 없음.
     ///   - showsSign: 부호("-" / "+")를 붙일지
-    ///   - size: 기본 Dynamic Type 에서의 글자 크기 (히어로 32, 목록 16)
+    ///   - size: 기본 Dynamic Type 에서의 글자 크기 (히어로 28, 목록 16)
     ///   - weight: 굵기
     ///   - isPending: 예정 금액이면 옅은 색
     ///   - color: 색을 직접 정할 때

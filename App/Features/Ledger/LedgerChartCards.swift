@@ -3,7 +3,7 @@ import Charts
 
 // MARK: - Flow chart
 
-/// 4. 소비 흐름: 이번 달 누적 지출(파란 실선 + 옅은 면), 지난달(회색 점선), 예산 기준선, 오늘 점.
+/// 3. 소비 흐름: 이번 달 누적 지출(노란 실선 + 옅은 노란 면), 지난달(회색 점선), 예산 기준선, 오늘 점.
 struct LedgerFlowChartCard: View {
     private let ledger: MonthLedger
     private let previous: MonthLedger
@@ -46,10 +46,10 @@ struct LedgerFlowChartCard: View {
             }
             if let today = model.todayPoint {
                 PointMark(x: .value("날짜", today.day), y: .value("금액", today.amount))
-                    .foregroundStyle(Theme.card)
+                    .foregroundStyle(Theme.background)
                     .symbolSize(140)
                 PointMark(x: .value("날짜", today.day), y: .value("금액", today.amount))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentStrong)
                     .symbolSize(60)
             }
         }
@@ -84,7 +84,7 @@ struct LedgerFlowChartCard: View {
             }
         }
         .chartLegend(.hidden)
-        .frame(height: 184)
+        .frame(height: 190)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("소비 흐름 차트")
         .accessibilityValue(model.accessibilitySummary)
@@ -111,7 +111,7 @@ struct LedgerFlowChartCard: View {
                 x: .value("날짜", point.day),
                 y: .value("금액", point.amount)
             )
-            .foregroundStyle(areaFill)
+            .foregroundStyle(Theme.accentStrong.opacity(0.16))
             .interpolationMethod(.monotone)
         }
         ForEach(model.thisSeries) { point in
@@ -120,18 +120,10 @@ struct LedgerFlowChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "this")
             )
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentStrong)
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .interpolationMethod(.monotone)
         }
-    }
-
-    private var areaFill: LinearGradient {
-        LinearGradient(
-            colors: [Theme.accent.opacity(0.20), Theme.accent.opacity(0.02)],
-            startPoint: .top,
-            endPoint: .bottom
-        )
     }
 
     /// 한 줄에 안 들어가면(큰 글자) 세로로 쌓는다
@@ -150,7 +142,7 @@ struct LedgerFlowChartCard: View {
     /// 예산 점선은 세로축에 "예산 100만"이라고 적혀 있어서 여기에 넣지 않는다
     @ViewBuilder
     private func legendItems(_ model: LedgerFlowModel) -> some View {
-        LegendSwatch(model.thisLabel, color: Theme.accent, marker: .line)
+        LegendSwatch(model.thisLabel, color: Theme.accentStrong, marker: .line)
         if !model.lastSeries.isEmpty {
             LegendSwatch(model.lastLabel, color: Theme.textTertiary, marker: .dashed)
         }
@@ -363,7 +355,7 @@ struct LedgerTrendChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "recorded")
             )
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentStrong)
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .interpolationMethod(.monotone)
         }
@@ -378,7 +370,7 @@ struct LedgerTrendChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "scheduled")
             )
-            .foregroundStyle(Theme.accent.opacity(0.45))
+            .foregroundStyle(Theme.accentStrong.opacity(0.45))
             .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
             .interpolationMethod(.monotone)
         }
@@ -392,13 +384,13 @@ struct LedgerTrendChartCard: View {
                 x: .value("월", point.label),
                 y: .value("금액", point.amount)
             )
-            .foregroundStyle(Theme.card)
+            .foregroundStyle(Theme.background)
             .symbolSize(point.isFocused ? 150 : 90)
             PointMark(
                 x: .value("월", point.label),
                 y: .value("금액", point.amount)
             )
-            .foregroundStyle(point.isScheduled ? Theme.accent.opacity(0.45) : Theme.accent)
+            .foregroundStyle(point.isScheduled ? Theme.accentStrong.opacity(0.45) : Theme.accentStrong)
             .symbolSize(point.isFocused ? 70 : 34)
             .annotation(position: point.labelPlacement.annotationPosition, spacing: 4) {
                 LedgerTrendValueLabel(point: point)
@@ -419,7 +411,7 @@ private struct LedgerTrendValueLabel: View {
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 3)
-            .background(Theme.card.opacity(0.85), in: Capsule())
+            .background(Theme.background.opacity(0.85), in: Capsule())
             // 한 달 칸(375pt 화면에서 약 50pt)에 들어가게. 전체 금액은 VoiceOver 가 읽는다.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

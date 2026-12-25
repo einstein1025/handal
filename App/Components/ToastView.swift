@@ -57,7 +57,7 @@ struct ToastView: View {
                 Button(action: onUndo) {
                     Text("되돌리기")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .lineLimit(1)
                         .padding(.leading, 6)
                         .frame(minHeight: 44)
@@ -91,10 +91,10 @@ struct ToastView: View {
 
     private var iconColor: Color {
         if let tint { return tint }
-        guard let systemImage else { return Theme.accent }
+        guard let systemImage else { return Theme.accentText }
         if systemImage.hasPrefix("checkmark") { return Theme.success }
         if systemImage.contains("exclamationmark") { return Theme.warning }
         if systemImage.contains("trash") { return Theme.textSecondary }
-        return Theme.accent
+        return Theme.accentText
     }
 }

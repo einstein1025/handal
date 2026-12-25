@@ -26,7 +26,7 @@ struct CategoryDetailView: View {
         let category = store.category(categoryID)
         let entries = store.entries(categoryID: categoryID, kind: kind, month: month)
         ScrollView {
-            VStack(spacing: Theme.cardSpacing) {
+            VStack(spacing: 28) {
                 LedgerDetailMonthBar(month: $month, currentMonth: store.currentMonth) {
                     showsMonthPicker = true
                 }
@@ -37,9 +37,10 @@ struct CategoryDetailView: View {
                     emptyMessage: "위의 ‹ › 를 눌러 다른 달을 볼 수 있어요"
                 )
             }
-            .padding(.horizontal, Theme.screenPadding)
+            .padding(.horizontal, 20)
             .padding(.bottom, 32)
             .animation(Theme.snappy, value: month)
+            .plainCards()
         }
         .background(Theme.background)
         .navigationTitle(displayName(category))
@@ -126,14 +127,13 @@ struct CategoryDetailView: View {
 
     private func identityRow(category: LedgerCategory?, actual: Won) -> some View {
         HStack(spacing: 12) {
-            CategoryIcon(category: category, kind: kind, size: 48, outline: .roundedSquare)
+            CategoryIcon(category: category, kind: kind, size: 48)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(displayName(category))
                         .font(.title3.weight(.bold))
                         .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .shrinksOnlyIfNeeded(0.7)
                     if category?.isArchived == true {
                         TagLabel("보관됨")
                     }
@@ -142,8 +142,7 @@ struct CategoryDetailView: View {
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
             }
             Spacer(minLength: 0)
         }

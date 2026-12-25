@@ -220,6 +220,14 @@ enum SampleData {
                 color: .yellow, location: "더채플앳청담", createdAt: createdAt
             ),
         ]
+        // 날마다 따로 적은 같은 일정: 달력에서는 한 띠로 이어진다
+        for offset in 5...7 {
+            data.events.append(CalendarEvent(
+                title: "기말고사",
+                start: at(offsetDay(offset), 10), end: at(offsetDay(offset), 12),
+                color: .indigo, location: "공학관", createdAt: createdAt
+            ))
+        }
 
         // 설정
         data.settings.defaultMonthlyBudget = 1_000_000

@@ -6,7 +6,7 @@ import SwiftUI
 ///     Label {
 ///         Text("매달 예산")
 ///     } icon: {
-///         SettingsIcon(symbol: "wonsign.circle.fill", color: Theme.accent)
+///         SettingsIcon(symbol: "wonsign.circle.fill", color: Theme.accentText)
 ///     }
 ///     SettingsIcon(symbol: "creditcard.fill", palette: .orange)   // 팔레트 색: 글자색까지 알아서
 struct SettingsIcon: View {

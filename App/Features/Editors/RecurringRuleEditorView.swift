@@ -45,7 +45,7 @@ struct RecurringRuleEditorView: View {
                     dismiss()
                 }
         }
-        .toastOverlay(bottomPadding: 84)
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -136,18 +136,10 @@ struct RecurringRuleEditorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.cardSpacing) {
                 amountHeader
-                titleCard
-                EditorCategorySection(kind: draft.kind, selection: $draft.categoryID, onInteract: hideKeypad)
-                if draft.kind == .expense {
-                    paymentCard
-                }
-                dayCard
-                periodCard
-                scheduleNotices
-                optionsCard
-                if isEditMode {
-                    footnote("이미 기록된 내역은 바뀌지 않아요. 바꾼 내용은 다음 기록부터 적용돼요")
-                    deleteCard
+                    .padding(.top, isKeypadVisible ? EditorAmountStep.topPadding : 0)
+                if !isKeypadVisible {
+                    fields
+                        .transition(EditorAmountStep.fieldsTransition)
                 }
             }
             .padding(.horizontal, Theme.screenPadding)
@@ -157,19 +149,38 @@ struct RecurringRuleEditorView: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        hideKeypad()
                         focusedField = nil
                     }
             }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        .background(Theme.background.ignoresSafeArea())
+        .background(EditorAmountStep.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomBar
         }
         .onChange(of: focusedField) { _, newValue in
             if newValue != nil {
                 hideKeypad()
+            }
+        }
+    }
+
+    /// 금액 다음에 적는 것들
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: Theme.cardSpacing) {
+            titleCard
+            EditorCategorySection(kind: draft.kind, selection: $draft.categoryID, onInteract: hideKeypad)
+            if draft.kind == .expense {
+                paymentCard
+            }
+            dayCard
+            periodCard
+            scheduleNotices
+            optionsCard
+            if isEditMode {
+                footnote("이미 기록된 내역은 바뀌지 않아요. 바꾼 내용은 다음 기록부터 적용돼요")
+                deleteCard
             }
         }
     }
@@ -184,7 +195,8 @@ struct RecurringRuleEditorView: View {
             isActive: isKeypadVisible,
             shakeCount: shakeCount,
             warning: showsLimitWarning ? EditorDefaults.limitMessage : nil,
-            detail: amountDetail
+            // 새로 적을 때는 날짜를 아직 고르기 전이라 금액만 보여 준다
+            detail: isKeypadVisible && !isEditMode ? nil : amountDetail
         ) {
             showKeypad()
         }
@@ -369,8 +381,7 @@ struct RecurringRuleEditorView: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -634,11 +645,12 @@ struct RecurringRuleEditorView: View {
                 amount: $draft.amount,
                 maxAmount: EditorDefaults.maxAmount,
                 quickAmounts: draft.kind == .income ? EditorDefaults.incomeQuickAmounts : [1_000, 10_000, 50_000, 100_000],
-                confirmTitle: "확인",
+                confirmTitle: isEditMode ? "확인" : "다음",
+                isConfirmEnabled: draft.amount > 0,
                 onExceed: handleExceed,
                 onConfirm: hideKeypad
             )
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(.move(edge: .bottom))
         } else if draft.amount > 0 {
             EditorSaveBar(title: isEditMode ? "저장" : draft.kind.fixedName + " 추가", isEnabled: true, action: save)
                 .transition(.opacity)
@@ -758,6 +770,12 @@ struct RecurringRuleEditorView: View {
                 shakeCount += 1
             }
             Haptics.warning()
+            return
+        }
+        // 바꾼 것이 없으면 조용히 닫는다
+        if isEditMode && draft == baseline {
+            isClosing = true
+            dismiss()
             return
         }
         let rule = buildRule()

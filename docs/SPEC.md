@@ -63,7 +63,10 @@ for the files you own. Then read the actual code of everything you depend on bef
 
 ## 1. Feature summary
 
-- **Calendar tab** — full-height month grid; event titles visible inside day cells (chips,
+- **Calendar tab** — full-height, edge-to-edge month grid on `Theme.calendarBackground` (no card,
+  like the iPhone calendar); event titles visible inside day cells (chips; a long one-day title takes
+  up to two lines (filling both lanes) and pushes the chips below it down when the cell has room,
+  then ends in "…";
   multi-day bars), Korean public holidays, daily expense/income amounts; swipe to change
   month; tap a day → day sheet (events + transactions + quick add).
 - **Ledger tab (가계부)** — one long page for the displayed month: total spending hero,
@@ -274,8 +277,9 @@ Single source of truth. Holds `private(set) var data: AppData`, `private(set) va
   "이번 달 예산을 넘었어요") and remember the level in `settings.budgetAlertMarks`.
 
 ### `Toast` (`App/State/Toast.swift`)
-`struct Toast: Identifiable, Equatable { let id: UUID; let message: String; let systemImage: String?; let undo: (() -> Void)? }`
-(`==` compares id).
+`struct Toast: Identifiable, Equatable { let id: UUID; let message: String; let systemImage: String?; let undo: (() -> Void)?; let receipt: ToastReceipt? }`
+(`==` compares id). With a `receipt` (a newly saved expense/income) the toast is a paper receipt
+(`ReceiptToastView`).
 
 ### `AppRouter` (`@MainActor @Observable final class`)
 `var tab: AppTab`, `var month: MonthKey` (displayed month, **shared** by Calendar and Ledger),
@@ -308,20 +312,25 @@ Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
 
 ## 7. Design system — `Shared/Design` + `App/Components` (owner: F2)
 
-Direction: **iOS-native first, Toss-clean**. Grouped gray canvas, white rounded cards, one
-accent blue, big confident numbers, generous spacing, no heavy shadows, no gradients except
-very subtle chart area fills. Must look great in light **and** dark mode and at the default
-Dynamic Type size on a 375 pt-wide iPhone SE/mini as well as Pro Max.
+Direction (user decision 2026-12-26): **blend 머니차곡 and 돈업 with the cleanness of iOS and Toss**, in our own colors.
+Shared by all four: small gray dates above the rows, every list row starts with a 40 pt rounded square, color only in the
+icon, descriptions in plain gray text. Plain white canvas, warm brown text, yellow as
+the lead color (never mostly blue). The yellow duck is only the mascot: it appears on the budget bar and nowhere else.
+"iOS / Toss" only means clean and easy to use. The ledger is laid straight on the white page without
+boxes (`.plainCards()`); settings and editors use soft gray cards. Nothing may look machine-made: no gradients,
+glows, cream tones, landscape pictures or 3D category pictures (user request 2026-12-26). No boxes inside cards. The calendar
+grid shows only events, expenses and income (no stickers or characters).
 
 Tokens (`Theme`):
-- accent `#3182F6` (dark `#4B91F7`); income = red (`dangerText`,
-  `#D42536` / `#FF6B76`, everywhere — 2026-12-22); expense = primary text; danger `#F04452`
-  (dark `#FF6B76`); warning = systemOrange; success `#03B26C` (dark `#2FD18A`).
-- background: light `#F2F4F6`, dark `#000000`; card: light `#FFFFFF`, dark `#1C1C1E`;
-  elevated/secondary fill: light `#F2F4F6`, dark `#2C2C2E`; separator light `#E5E8EB`, dark `#38383A`.
-- text primary light `#191F28` / dark `#F2F3F5`; secondary `#6B7684` / `#A0A6B1`; tertiary
-  `#8B95A1` / `#6E7480`.
-- sunday red (danger), saturday blue (accent).
+- accent (fill only, dark text on it) `#FFD04A` / `#FFD35C`; `accentStrong` `#F2AE1C` (lines, bars, rings);
+  `accentText` `#8A5B00` / `#FFD35C`; `accentDeep` `#B27A0C` (white text on it); `accentSoft` `#FFF4D1` / `#3A311A`.
+- `outgoing` `#4A68D8` / `#8EA4FF` (fixed expenses); income = red (`dangerText`, everywhere — 2026-12-22);
+  expense = primary text; danger `#F04452`; warning = systemOrange; success `#03B26C`.
+- background `#FFFFFF` / `#111110`; card `#F7F7F5` / `#1C1C1A`; elevated `#F0F0ED` / `#2A2A28`; track `#E8E8E4` / `#393936`;
+  separator `#E7E7E3` / `#353532`; text `#1E1C19` / `#F4F4F1`, secondary `#6A6761` / `#ADABA4`.
+- sunday red (danger), saturday `#4A68D8` / `#8EA4FF`.
+- Payment cards are flat printed portrait cards drawn in code (`CardPrint` patterns + colors, picked in `CardStylePicker`).
+  Category icons are plain symbols. The only pictures are the duck (`Duck/`) and `BrandMark`. The app only; widgets do not use them.
 - Radius: card 22, inner 14, chip capsule. Spacing scale 4/8/12/16/20/24/32. Card padding 20.
 - Typography: system SF Pro. Hero amount 32 bold (`.monospacedDigit()`), card title 17 semibold,
   body 15–16, caption 12–13. Use `.rounded` design only for small numeric badges if at all.
@@ -351,7 +360,7 @@ Files:
   - `Card` container (+ `CardHeader` title/subtitle/trailing action "전체보기 ›").
   - `AmountText` (amount, kind, size/weight, pending style, numeric transition, single line,
     `minimumScaleFactor`).
-  - `CategoryIcon` (symbol in tinted circle/rounded square, sizes), `PaymentMethodIcon` (mini
+  - `CategoryIcon` (clear symbol in the category color on a pale rounded square, never a colored circle — user request 2026-12-26), `PaymentMethodIcon` (mini
     card-shaped colored rectangle with kind glyph; cash = banknote).
   - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
     — icon, title (fallback category name, then "지출"/"수입"), subtitle
@@ -389,11 +398,12 @@ Files:
   `PaletteColor.glyph` (icon color on `softFill`), `PaletteColor.solidFill` / `onSolid` (card faces).
 - Extra components (adopt them — they are the polish):
   `RowPressButtonStyle` (tap highlight for rows inside cards), `SoftPressButtonStyle`,
-  `FilledActionButtonStyle` (54 pt full-width CTA), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
-  `GlyphCircleButton` (round icon button; `.raised` for header buttons on the gray canvas),
+  `FilledActionButtonStyle` (54 pt full-width CTA; gray fill + gray text when disabled), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
+  `GlyphCircleButton` (round icon button, one gray circle everywhere),
   `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
-  5 tones), `KeyFigureTile` (metric tile for search and fixed-expense totals; lay out with `Grid`), `PaymentCardFace` (card preview),
-  `LegendSwatch` (chart legend), `DaySummaryHeader` (day title + 오늘 tag + summary line),
+  5 tones), `KeyFigureTile` (flat metric column for search and fixed-expense totals; lay out with `Grid`; no
+  background, because cards do not hold inner boxes), `PaymentCardFace` (card preview),
+  `LegendSwatch` (chart legend), `DaySummaryHeader` ("오늘" / "어제" / "23일 수요일", small gray),
   `EmptyStateView(isCompact: true)` for empty sections in sheets/cards, `MonthSwitcher(bounds:)`.
 - `TransactionRow(..., showsDate:, showsCategoryName:)`, `CardHeader(title:subtitle:trailingText:actionTitle:action:)`.
 
@@ -401,7 +411,9 @@ Files:
 
 ## 8. Screens (owners: WF2 agents)
 
-General: every screen sits on `Theme.background`; cards use `Card`. Navigation titles use
+General: every screen sits on `Theme.background` (the calendar tab: `Theme.calendarBackground`);
+cards use `Card`, and do not nest another filled box inside a card just for text (user request
+2026-12-23: clean UI). Navigation titles use
 inline or custom large headers as specified. Sheets: `.presentationDragIndicator(.visible)`,
 rounded corners default. All lists support swipe actions where items are editable.
 
@@ -472,7 +484,24 @@ Rules that make the pieces fit:
 - Every view that presents its own `.sheet` / `.confirmationDialog` / `.alert` / `.fileImporter`
   on a tab screen adds `.shellClosesLocalSheets { … }` that resets those states.
 - Editors report unsaved changes through `editorDiscardGuard(isDirty:onCancel:)`, which calls
-  `router.setEditor(_:isDirty:)`; no editor talks to the router about this directly.
+  `router.setEditor(_:isDirty:)`; no editor talks to the router about this directly. The same guard
+  asks "작성 중인 내용이 있어요" both for "취소" and for pulling the sheet down
+  (`EditorDismissAttemptObserver`; `interactiveDismissDisabled` alone gives no feedback).
+- One place for the main action: every editor sheet has "취소" at the top left and one big
+  `EditorSaveBar` at the bottom ("저장", or "일정 추가" / "카드 추가" / "카테고리 추가" for new ones); it
+  sits right above the keyboard and hides while a field with a keyboard "완료" button is focused.
+  Content fades out just above the bar.
+  View-only sheets close with ✕ / "닫기" at the top right.
+- Amount step: while the keypad is up, the 지출·수입 and 고정 지출·수입 editors show only the amount
+  on one plain `Theme.card` page; every other card is hidden, so the keypad never covers anything.
+  "다음" (off at 0원) slides the keypad away and the cards rise in (`EditorAmountStep`). Tapping the
+  amount (pencil) goes back. The "1만 2,000원" reading line shows only while typing.
+- One-line text that shares a row or card with other text uses `.shrinksOnlyIfNeeded(_:)`, not
+  `minimumScaleFactor` alone (SwiftUI draws it smaller even when there is room); amounts use `keepsSize`.
+  Exception: the first text of a `List` row, because the row separator lines up with it.
+- Attach each `.confirmationDialog` to the button or row that opens it (iOS 26 shows it there), never
+  to a whole list. Editors pass `isHidden: isClosing` to `.toastOverlay` so the toast is not shown
+  twice while the sheet slides down. Saving an unchanged edit just closes.
 - `AppStore.payOffInstallment` in the current month folds a newly crossed 80 % / 100 % budget
   alert into its undo toast (`takeBudgetAlert()`), so the undo button is never lost.
 
@@ -492,6 +521,7 @@ Rules that make the pieces fit:
   chips 국민카드, 신한카드, 삼성카드, 현대카드, 카카오뱅크, 토스뱅크, 아빠카드, 엄마카드; choose
   신용/체크; list of added) → "완료".
 - `SearchView`: `NavigationStack` + `.searchable` (prompt "내역이나 일정을 검색해요"), recent-free;
+  before typing it shows only example chips and one hint line, so nothing hides under the keyboard;
   results grouped 내역 / 일정 with rows; tap → editor sheet (nested `.sheet`).
 - `LockScreenView`: app icon-like symbol, "한달이 잠겨 있어요", button "<biometry>로 잠금 해제".
 - Screenshot mode (`App/Features/Shell/ShellScreenshotMode.swift`, **DEBUG only**): launch
@@ -506,8 +536,8 @@ Rules that make the pieces fit:
 
 ### 8.2 Calendar — `App/Features/Calendar/*` (owner W1)
 - Custom header: big "12월" (34 bold) + "2026" (secondary) — tap → `MonthPickerSheet`.
-  Trailing: search button (opens `.search` sheet), "오늘" capsule (enabled look when not on
-  current month / day). Weekday row 일…토 (Sunday red, Saturday blue; honors
+  Trailing: search button (opens `.search` sheet), "오늘" capsule (only when not on
+  the current month / day). Weekday row 일…토 (Sunday red, Saturday blue; honors
   `settings.weekStartsOnMonday`).
 - Month pager: horizontal paging `ScrollView` + `LazyHStack` inside a `GeometryReader`; each page
   is framed to the measured slot size (not `containerRelativeFrame`, whose vertical size followed
@@ -517,31 +547,34 @@ Rules that make the pieces fit:
   always sits under the weekday row; the card's bottom inset is padding outside the pager so the
   scroll view never touches the safe area. Sync with `router.month` both ways. Selection haptic on
   change.
+- Look (user requests 2026-12-26): layout like TodoMate, event colors like the iPhone calendar — white page, no lines
+  between weeks; number, events and amounts are stacked from the top of each cell, so the empty space below
+  separates the weeks. No icons, stickers or duck in the calendar: only 일정·지출·수입.
 - Grid fills all remaining height (GeometryReader): rows = 5 or 6 for that month; only days of
-  the month are drawn (leading/trailing blanks empty). Hairline separators between rows.
-- Day cell: day number (13 pt semibold) in a 24 pt circle — today = filled accent + white;
-  selected = soft accent fill; holiday/Sunday red, Saturday blue. Holiday name (9–10 pt, red,
-  1 line, clipped) under the number when space allows. Event chips (height 16, 10.5 pt medium,
-  `PaletteColor.softFill`/`.onSoft`), as many as fit the cell height minus the amount line,
-  overflow "+N". Multi-day occurrences render as continuous bars across the week row: lane
+  the month are drawn (leading/trailing blanks empty).
+- Day cell: day number (14 pt semibold) in a 21 pt high capsule — today = yellow + dark number;
+  selected = gray (`Theme.track`); holiday/Sunday red, Saturday blue. Holiday name (10.5 pt, red,
+  1 line) under the number when space allows. Event chips (height 17, 11 pt semibold,
+  `PaletteColor.softFill`/`.onSoft`; never solid colors — "너무 진해"), as many as fit the cell height minus the amount
+  lines, overflow "+N". Multi-day occurrences render as continuous bars across the week row: lane
   assignment per week so the same event keeps the same vertical lane; title only on the first
-  visible segment of each week; rounded only at real ends. Chips that start in the first column or
-  end in the last keep 6 pt from the card edge. Chip titles: one line, clipped
-  without "…" (`fixedSize` + `clipped`). Exception: a single-day chip (not a holiday, not part of
-  a multi-day bar) may use the lane directly below when that lane is free in the same cell and
-  within its capacity; its title then wraps to 2 lines with tail "…" (the chip only grows when the
-  title doesn't fit one line). Lanes, bars, "+N" and amounts never move. Bottom: daily expense (compact, 11 pt, primary) and income
-  ("+50만", red) when `settings.showAmountsInCalendar`; pending amounts in secondary.
+  visible segment of each week; rounded only at real ends. Chip titles end in "…" when too long. A single-day chip
+  (not a holiday, not part of a multi-day bar) whose title does not fit one line wraps to 2 lines when the lane
+  directly below is free in the same cell. `CalLayoutBuilder.textWidth` measures with the chip font: change both together.
+  Right under the last event: income ("+50만", red), then expense (compact, 11 pt, gray) when
+  `settings.showAmountsInCalendar`.
+- Events with the same title and color on consecutive days are joined into one bar, like a multi-day event in
+  the iPhone calendar, also across weeks and months (`CalSpanJoining`; drawing only, user request 2026-12-25).
 - Tap day → `router.selectedDay = day` and present `.day(day)`. Long-press → context menu
   (일정 추가 / 지출 입력 / 수입 입력).
 - Add menu in the header (`HeaderAddButton` — not a floating button, so it never covers
   date cells) → `router.quickAdd`.
 - `DayDetailSheet(day: DayKey)`: detents `.medium, .large`. Header "12월 4일 금요일" with the
-  오늘/내일/D-n tag beside the date, holiday names under it. Summary line "지출 21,000원 · 수입 +500,000원"
-  (+ 예정); a side that is 0 is left out, "지출 0원" only when both are. Sections: 일정
-  (`EventRow`s; tap → event editor), 내역 (`TransactionRow`s; tap → transaction editor / recurring
-  editor for virtual rows; swipe delete with confirmation where needed). Empty states.
-  Bottom bar: 일정 추가 / 수입 입력 / 지출 입력. Editors open via nested `.sheet`.
+  오늘/내일/D-n tag beside the date, holiday names under it. Three groups, each under a pill that is both its name
+  and its add button (`CalAddPill`, like TodoMate): "일정 +" (`EventRow`s; tap → event editor), "지출 +" and "수입 +"
+  (`TransactionRow`s; tap → transaction editor / recurring editor for virtual rows; swipe delete with confirmation
+  where needed). With two or more entries the group total is written beside the pill ("모두 21,000원"). The pills stay
+  on an empty day; no boxes, no duck, no bottom bar. Editors open via nested `.sheet`.
 
 ### 8.3 Ledger — `App/Features/Ledger/*` (owner W2)
 `LedgerScreen`: `NavigationStack`, `ScrollView` of cards (spacing 12, horizontal padding 16),
@@ -549,29 +582,25 @@ custom top bar with `MonthTitleButton` (tap → picker), ‹ ›, search and `He
 edge fades so cards don't end in a hard cut. Horizontal swipe on the page also changes month. "이번 달"
 capsule when not on current month (shortens to "오늘", then an icon, on narrow phones).
 Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card removed — user request 2026-12-07):
-1. **Hero**: "12월 지출" + big amount (numeric transition), then right under it a small box with
-   spending per payment method, biggest first ("아빠카드 412,000원" / "내카드 230,000원"; up to 4 rows,
-   more → 3 + "그 외 N곳"; future month = scheduled amounts), then comparison vs last month through
-   the same day ("지난달 이맘때보다 48,000원 덜 썼어요" green / "더 썼어요" danger; past month: vs whole
-   last month; future month: "다음 달에 이미 잡힌 지출이에요" with pending total; no line at all when the month before has no records — user request 2026-12-08). Divider, then
-   income row "수입 +500,000원" and pending income line ("10일에 알바비 420,000원이 들어올 예정이에요").
-2. **Budget**: "예산 1,000,000원" + % used; `ProgressBar` (spent + faint scheduled part, legend
-   "쓴 돈 / 예정" without amounts; no pace marker — removed 2026-12-22); remaining (big);
-   status line by `PaceState` ("하루 12,400원씩 쓰면 딱 맞아요" / "벌써 예산의 82%를 썼어요. 남은 날은
-   하루 9,800원 안으로 써 볼까요?" — or, when only scheduled expenses make it tight, "예정 지출까지
-   더하면 예산의 95%예요. …" / "예산을 32,000원 넘었어요"). Never state a month-end projection
-   ("이 속도면 월말에 …") anywhere — budget card, budget screen, widgets (user decision 2026-12-05). The scheduled amount is stated only once, in the hero.
-   No budget → CTA "예산 정하기" (inline sheet with amount input; saves `setBudget`/default).
-3. **결제수단**: rows per method (icon, name + kind tag, amount 17pt, share bar); credit/debit with
-   `monthlyTarget` show 실적 progress ("실적 245,000 / 300,000원"). Tap →
-   `PaymentMethodDetailView(methodID:month:)`.
-4. **소비 흐름**: Swift Charts — cumulative expense this month (solid accent line + very light area),
+Everything lies on the white page without boxes (section spacing 40, titles 20 bold).
+1. **지출** (`LedgerSpendingSection`): "12월 지출" + amount (28 bold) and "수입 +…원" (future month: 예정 지출 / 예정 수입).
+   Below it one row per payment method, biggest first: small card in a 40 pt gray rounded square, name, amount (cards with a 실적 target are shown
+   even at 0원; more than 4 → 3 + "그 외 N곳", which opens in place). The amount comes first here, so the big card is
+   only in the card window: tap a row → `AppSheet.paymentMethod(id:month:)`. Then up to 3 short lines, none when there is
+   nothing to say: comparison vs last month through the same day ("지난달 이맘때보다 48,000원 덜 썼어요"; past month vs whole
+   month; no line without records the month before — 2026-12-08), 예정 지출, 예정 수입
+   ("10일에 알바비 420,000원이 들어올 예정이에요").
+2. **예산** (`LedgerBudgetSection`, apart from the cards — user request 2026-12-26): the budget amount → budget sheet, a bar
+   as long as what was spent with the duck walking to its end, 남은 예산, and one status line (`LedgerBudgetNote`; never
+   repeats the amount above it, never a month-end projection — user decision 2026-12-05). No budget → "이번 달 예산 정하기".
+   This is the only place with the duck.
+4. **소비 흐름**: Swift Charts — cumulative expense this month (yellow line over a flat pale yellow area),
    last month (dashed gray), budget (red dashed `RuleMark`), today point. Y axis compact labels
    (만 단위) at nice steps (`LedgerFlowAxis.ticks`); the budget amount is written on the Y axis in the
    same red ("예산 100만") and a regular tick too close to it is dropped. Legend: 이번 달 / 지난달
    (no 예산 entry, the axis already says it).
 5. **카테고리**: donut (`SectorMark`, innerRadius ratio 0.62; center total 15pt) + top 3 rows, "더 보기"
-   for the rest (icon, name, amount 17pt, thin bar with the % at its right end, same as 결제수단) → `CategoryDetailView(categoryID:month:)` list.
+   for the rest (icon, name, amount 17pt, thin bar with the % at its right end) → `CategoryDetailView(categoryID:month:)` list.
 6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress in the category
    color (a round that is still 예정 stays empty), "남은 금액
    239,332원 · 2027년 2월에 끝나요"; context menu "남은 할부 한 번에 갚기".
@@ -592,21 +621,23 @@ Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card
    fall, below a valley when there is room), viewed month bold; Y axis hidden; months
    before the first record keep their axis label but get no point. Subtitle: average over completed
    months ("한 달에 평균 …원 썼어요", ≥ 2 months). Footnote explains "오늘까지" / dashed line.
-9. **내역**: filter chips with counts (전체 16 / 지출 / 수입; no count in the title), list grouped by day (header "4일 금요일" only — no per-day
-   total, user request 2026-12-07), `TransactionRow`s, swipe (삭제 / 복사), tap → editor. Pending rows
-   at top under "예정" (with a count, no total, no tag on each row).
+9. **내역**: filter chips with counts (전체 16 / 지출 / 수입; no count in the title). Each day starts with a small gray date
+   ("오늘" / "어제" / "23일 수요일") — no per-day total (user request 2026-12-07). `TransactionRow`s: icon, title, plain gray
+   "카테고리 · 결제수단 · 할부 1/3 · 고정", amount; long-press menu,
+   tap → editor. Pending rows at top under "예정 N건" (no total, no tag on each row).
 Empty month → friendly empty state with add button.
 
 ### 8.4 Editors — `App/Features/Editors/*` (owner W3)
 - `TransactionEditorView(mode: TransactionEditorMode)` — `NavigationStack` sheet,
   `.presentationDetents([.large])`. Top segmented 지출/수입 (create only). Amount header: label
-  ("얼마를 썼나요?" / "얼마가 들어왔나요?"), big amount (`+` prefix for income, red), quick add chips
+  ("얼마를 썼나요?" / "얼마가 들어왔나요?", with the date in front when it is not today), big amount (`+` prefix for income, red), quick add chips
   (+1천 +5천 +1만 +5만), custom `AmountKeypad` (1–9, 00, 0, ⌫; long-press ⌫ clears) shown while
   amount field focused; max 999,999,999. Title `TextField` ("내용" placeholder e.g. "스타벅스") with
-  suggestion chips from `store.suggestions` (tap fills title, amount, category, payment).
+  suggestion chips from `store.suggestions` (names only, one per name;
+  tap fills title, latest category and payment, never the amount).
   Category grid (4 columns, `CategoryIcon` + name, names never truncated — 1 line,
-  `minimumScaleFactor(0.8)`), "편집" link → category management. Payment chips (expense only,
-  horizontal scroll, `PaymentMethodIcon` + name; "+ 카드 추가" chip opens `PaymentMethodEditorView`).
+  `minimumScaleFactor(0.8)`), "편집" link → category management. Payment picture cards (expense only,
+  `PaymentCardFace` + name; "카드 추가" opens `PaymentMethodEditorView`).
   Installment section only for credit cards: chips 일시불 / 2 / 3 / 4 / 5 / 6 / 10 / 12 / 직접(stepper
   2–36), 무이자 toggle (default on), fee field when off; live schedule preview (first 3 rounds +
   "…" + last, with months, and "끝전은 1회차에 더해요"). Date (compact `DatePicker`, date only).
@@ -615,24 +646,28 @@ Empty month → friendly empty state with add button.
   Memo. Save button pinned at bottom (full width, accent, disabled look until amount > 0).
   Edit mode: delete (confirmation), "복사해서 새로 기록", for installment "남은 할부 한 번에 갚기",
   for materialized recurring a note "고정 지출로 자동 기록됐어요" + "고정 지출 보기" (고정 수입으로 / 고정 수입 보기 for income).
-  Saving: haptic success, dismiss, toast "저장했어요".
-- `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), color swatches,
+  Saving: haptic success, dismiss, toast "지출을 저장했어요" ("12월 20일 지출을 저장했어요" when it is not
+  today, "저장했어요" after an edit).
+- `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), 장소, one-row color
+  strip (a new event starts with the least recently used color, `EventColorRotation`;
+  blue events from older versions are recolored once at launch, by title, with an undo toast),
   하루 종일 toggle, start/end `DatePicker`s (end auto-adjusts to keep duration; end ≥ start),
-  반복 (menu) + 반복 종료 (optional date), 알림 (options per all-day), 장소, 메모. Edit of a repeating
+  반복 (menu) + 반복 종료 (optional date), 알림 (options per all-day), 메모. Edit of a repeating
   occurrence: confirmation "이 일정만 / 이후 모든 일정 / 모든 일정" on save and delete.
 - `RecurringRuleEditorView(mode: RecurringEditorMode)` — kind (create only), title, amount,
   category, payment (expense), day of month picker (1–31, footnote "31일은 짧은 달엔 말일로"),
   시작 월 (이번 달 / 다음 달 / pick), 종료 월 optional, 하루 전 알림, 사용 중 toggle; footer "이미 기록된
   내역은 바뀌지 않아요". Delete: dialog "기록된 내역도 삭제 / 고정 지출만 삭제" (고정 수입 for income).
 - `PaymentMethodEditorView(methodID: UUID?)` — name (max 12 chars, counter), kind segmented
-  신용/체크 (cash not creatable), color swatches, 끝 4자리 (optional), 실적 목표 (optional amount),
-  memo; live card preview at top (rounded rect in color with name + kind + •••• 1234). Archive /
+  신용/체크 (cash not creatable), card picture (`CardArtPicker`: 7 pictures or 단색 with color swatches; cash is always the bill picture), 끝 4자리 (optional), 실적 목표 (optional amount),
+  memo; live card preview at top (`PaymentCardFace`). Archive /
   delete (only if unused) in edit mode.
 - `CategoryEditorView(categoryID: UUID?, kind: TransactionKind)` — name (max 6 chars), symbol
   picker, color; delete/archive.
 - `AmountKeypad` (private or `AmountKeypad` public type in editors folder).
 
 ### 8.5 Manage — `App/Features/Manage/*` (owner W4)
+All lists here are inset grouped on the white page with `Theme.card` rows (pale gray boxes, like the editors).
 `ManageScreen`: `NavigationStack`, `List` `.insetGrouped`, large title "설정". Rows use
 `SettingsIcon`. Sections:
 - 예산: "매달 예산" (default, value trailing) → `BudgetSettingsView` (default amount, this month override
@@ -643,7 +678,8 @@ Empty month → friendly empty state with add button.
   Naming (user decision 2026-12-05): the feature is "고정 지출·수입" (`RecurringRule.groupName`); one item is
   "고정 지출" / "고정 수입" (`TransactionKind.fixedName`). Never "반복 내역" — "반복" is for calendar events.
 - 카테고리: → `CategoriesView` (segmented 지출/수입, reorder, add).
-- 화면: 한 주 시작 (일요일/월요일), 달력에 금액 표시, 공휴일 표시.
+- 화면: 화면 모드 (밝게 / 어둡게 / 아이폰 설정대로; default 밝게, user request 2026-12-23; applied to the
+  app windows by `ShellAppearance`, widgets always follow the iPhone), 한 주 시작 (일요일/월요일), 달력에 금액 표시, 공휴일 표시.
 - 알림: 알림 받기 (master `notificationsEnabled`; off hides the rows below and stops every
   notification without changing them) → 일정 알림 (`eventAlertsEnabled`; when on, the 새 일정 기본
   알림 picker), 고정 지출·수입 알림 (day before, 8 pm), 예산 알림. Use `settings.sendsEventAlerts`,
@@ -657,8 +693,9 @@ Empty month → friendly empty state with add button.
 - 정보: 버전 (CFBundleShortVersionString).
 
 ### 8.6 Ledger details — owner W2
-`PaymentMethodDetailView(methodID:month:)`, `CategoryDetailView(categoryID:month:)` — header card
-(total, count, 실적 for cards), month switcher, entries list grouped by day.
+`CategoryDetailView(categoryID:kind:month:)` (pushed) — month switcher, total, comparison, 6 months, entries.
+`PaymentMethodDetailView(methodID:month:)` — the card window (sheet, ✕): big card with the month's amount, month switcher,
+실적, share of the month, comparison, 6 months, card picture picker (saves at once), entries. Editors open on top of it.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -696,8 +733,11 @@ Empty month → friendly empty state with add button.
      (today circle, Sunday/holiday red, Saturday blue, up to 3 color dots per day for events,
      compact expense (10 pt, primary; scheduled in secondary) under days when it fits — otherwise omit); bottom line: next event
      (`EventExpander.next`: today's events stay there all day, all-day ones included).
-  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: color bar + next event title (17 pt) +
-     time (14 pt; same pick as above, today-only all-day → "오늘 하루 종일"), then the budget line (13 pt), no icons.
+  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: the next event (same pick as above) and the
+     following one, both drawn exactly alike as in Apple's Calendar widgets: one bar per event, title,
+     then time below ("오늘 오후 8:00", today-only all-day → "오늘 하루 종일"). Two events: 14 / 12 pt
+     (four lines fit the 68 pt height of 375×667 screens). Only one event: 17 / 14 pt. No icons.
+     No budget here: the circular and inline widgets show it, and side by side the same amount appeared twice.
 - `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in
   Korean ("남은 예산", "이번 달 예산과 남은 금액을 보여줘요", …).
 

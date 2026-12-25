@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// 가계부 한 줄: 카테고리 아이콘, 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
+/// 가계부 한 줄: 카테고리 그림, 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
+/// 색은 아이콘에만 쓰고 설명은 회색 글자로만 적는다.
 ///
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
 /// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(빨간색). 예정이면 옅은 색 + "예정" 태그.
@@ -21,6 +22,7 @@ struct TransactionRow: View {
     private let paymentMethod: PaymentMethod?
     private let showsDate: Bool
     private let showsCategoryName: Bool
+    private let showsPaymentName: Bool
     private let showsPendingBadge: Bool
     /// 할부 구매 건 전체를 보여 줄 때의 개월 수 ("3개월 할부"). 회차 줄이면 nil.
     private let purchaseInstallmentMonths: Int?
@@ -31,6 +33,7 @@ struct TransactionRow: View {
     ///   - paymentMethod: 결제수단 (이름을 설명에 넣는다). nil 이면 빼고 보여 준다
     ///   - showsDate: 설명 앞에 날짜("12.8")를 붙일지 (검색 결과처럼 여러 날이 섞인 목록)
     ///   - showsCategoryName: 설명에 카테고리 이름을 넣을지 (아이콘은 항상 보인다)
+    ///   - showsPaymentName: 설명에 결제수단 이름을 넣을지 (카드 창처럼 뻔한 곳에서는 false)
     ///   - showsPendingBadge: 예정이면 "예정" 태그를 붙일지 ("예정" 묶음 안에서는 false)
     ///   - purchaseInstallmentMonths: 검색 결과처럼 할부 구매 금액 전체를 보여 줄 때 개월 수.
     ///     금액이 가계부의 한 달 몫보다 커 보여도 헷갈리지 않게 "3개월 할부"를 붙인다
@@ -40,6 +43,7 @@ struct TransactionRow: View {
         paymentMethod: PaymentMethod?,
         showsDate: Bool = false,
         showsCategoryName: Bool = true,
+        showsPaymentName: Bool = true,
         showsPendingBadge: Bool = true,
         purchaseInstallmentMonths: Int? = nil
     ) {
@@ -48,6 +52,7 @@ struct TransactionRow: View {
         self.paymentMethod = paymentMethod
         self.showsDate = showsDate
         self.showsCategoryName = showsCategoryName
+        self.showsPaymentName = showsPaymentName
         self.showsPendingBadge = showsPendingBadge
         self.purchaseInstallmentMonths = purchaseInstallmentMonths
     }
@@ -134,13 +139,13 @@ struct TransactionRow: View {
     }
 
     private var paymentName: String? {
-        guard let name = paymentMethod?.name.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
+        guard showsPaymentName, let name = paymentMethod?.name.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
             return nil
         }
         return name
     }
 
-    /// 설명 앞부분 (줄어들 수 있는 부분): 날짜 · 카테고리 · 결제수단
+    /// 설명 앞부분: 날짜 · 카테고리 · 결제수단
     private var detailText: String {
         var pieces: [String] = []
         if showsDate {
@@ -149,8 +154,8 @@ struct TransactionRow: View {
         if showsCategoryName, let name = categoryName, name != title {
             pieces.append(name)
         }
-        if let name = paymentName {
-            pieces.append(name)
+        if let paymentName {
+            pieces.append(paymentName)
         }
         return pieces.joined(separator: " · ")
     }

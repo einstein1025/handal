@@ -9,20 +9,24 @@ extension View {
     /// - 토스트가 없을 때는 아무것도 그리지 않아 아래 화면의 터치를 막지 않는다.
     /// - 아래로 밀면 닫히고, 되돌리기가 없는 토스트는 눌러도 닫힌다. 자동으로 닫는 것은 저장소가 한다.
     ///
+    /// - 저장하고 닫히는 중인 창은 `isHidden: true` 로 감춘다. 내려가는 창과 그 뒤 화면에 같은 토스트가
+    ///   두 번 보이지 않게 하기 위해서다.
+    ///
     ///     DayDetailContent(...)
     ///         .toastOverlay()
-    func toastOverlay(bottomPadding: CGFloat = 12) -> some View {
-        modifier(ShellToastOverlayModifier(bottomPadding: bottomPadding))
+    func toastOverlay(bottomPadding: CGFloat = 12, isHidden: Bool = false) -> some View {
+        modifier(ShellToastOverlayModifier(bottomPadding: bottomPadding, isHidden: isHidden))
     }
 }
 
 private struct ShellToastOverlayModifier: ViewModifier {
     let bottomPadding: CGFloat
+    let isHidden: Bool
 
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .bottom) {
-                ShellToastHost(bottomPadding: bottomPadding)
+                ShellToastHost(bottomPadding: bottomPadding, isHidden: isHidden)
             }
     }
 }
@@ -31,13 +35,14 @@ private struct ShellToastHost: View {
     @Environment(AppStore.self) private var store
 
     let bottomPadding: CGFloat
+    let isHidden: Bool
 
     /// 아래로 미는 동안의 이동 거리
     @State private var dragOffset: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            if let toast = store.toast {
+            if !isHidden, let toast = store.toast {
                 toastCard(toast)
                     .id(toast.id)
                     .transition(ToastView.transition)
@@ -51,18 +56,27 @@ private struct ShellToastHost: View {
     }
 
     private func toastCard(_ toast: Toast) -> some View {
-        ToastView(
-            message: toast.message,
-            systemImage: toast.systemImage,
-            onUndo: undoAction(for: toast)
-        )
-        .offset(y: dragOffset)
-        .gesture(dismissGesture(for: toast))
-        .onTapGesture {
-            // 되돌리기가 있는 토스트는 실수로 닫히지 않게 둔다.
-            if !toast.hasUndo {
-                store.dismissToast(id: toast.id)
+        toastContent(toast)
+            .offset(y: dragOffset)
+            .gesture(dismissGesture(for: toast))
+            .onTapGesture {
+                // 되돌리기가 있는 토스트는 실수로 닫히지 않게 둔다.
+                if !toast.hasUndo {
+                    store.dismissToast(id: toast.id)
+                }
             }
+    }
+
+    @ViewBuilder
+    private func toastContent(_ toast: Toast) -> some View {
+        if let receipt = toast.receipt, !toast.hasUndo {
+            ReceiptToastView(message: toast.message, receipt: receipt)
+        } else {
+            ToastView(
+                message: toast.message,
+                systemImage: toast.systemImage,
+                onUndo: undoAction(for: toast)
+            )
         }
     }
 

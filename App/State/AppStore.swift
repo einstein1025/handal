@@ -109,6 +109,9 @@ final class AppStore {
         }
         data.settings.hasCompletedOnboarding = !showsOnboarding
         data.settings.appLockEnabled = false
+        // 시뮬레이터의 밝은·어두운 모드를 그대로 찍는다. 긴 제목 사진만 앱 설정을 "밝게"로 두고 어두운 모드에서
+        // 찍어서, 앱에서 고른 화면 모드가 아이폰 설정보다 먼저인지도 함께 확인한다.
+        data.settings.appearance = longTitles ? .light : .system
         return AppStore(previewData: data, now: now)
     }
     #endif
@@ -141,11 +144,28 @@ final class AppStore {
             version &+= 1
             shouldPersist = true
         }
+        // 제대로 읽은 파일만 고친다 (못 읽었을 때는 data 가 임시로 만든 빈 데이터다)
+        var recoloredEvents: Set<UUID> = []
+        if case .loaded = status, !data.settings.hasSpreadEventColors {
+            recoloredEvents = EventColorRotation.spreadBlue(in: &data.events)
+            data.settings.hasSpreadEventColors = true
+            version &+= 1
+            shouldPersist = true
+        }
+        // 그림이 생기기 전에 만든 카드에 서로 다른 그림을 한 번 나눠 준다
+        if case .loaded = status, CardArt.fillMissing(in: &data.paymentMethods) {
+            version &+= 1
+            shouldPersist = true
+        }
         if shouldPersist {
             persist()
         }
         if let launchMessage {
             showToast(launchMessage, systemImage: "exclamationmark.triangle.fill")
+        } else if !recoloredEvents.isEmpty {
+            showToast("파란 일정에 색을 나눠 드렸어요", systemImage: "paintpalette.fill", undo: { [weak self, recoloredEvents] in
+                self?.restoreBlue(recoloredEvents)
+            })
         }
         if sideEffectsEnabled {
             WidgetRefresher.shared.reload()
@@ -392,31 +412,25 @@ final class AppStore {
         return cardPerformance(for: method, in: month)
     }
 
-    /// 편집 화면 추천: 최근 자주 쓴 (내용, 금액, 카테고리, 결제수단) 조합.
+    /// 편집 화면 추천: 최근 자주 쓴 내용(이름)과 그때 고른 카테고리·결제수단. 금액은 담지 않는다.
     /// 보관하거나 지운 카테고리·결제수단은 비워서 돌려준다.
     func suggestions(kind: TransactionKind, matching query: String = "", limit: Int = 8) -> [TransactionTemplate] {
-        guard limit > 0 else { return [] }
-        let raw = SuggestionEngine.suggestions(
+        SuggestionEngine.suggestions(
             kind: kind,
             matching: query,
             transactions: data.transactions,
-            limit: limit * 2,
+            limit: limit,
             now: now
-        )
-        var seen = Set<String>()
-        var result: [TransactionTemplate] = []
-        for var template in raw {
+        ).map { item in
+            var template = item
             if let id = template.categoryID, category(id)?.isArchived ?? true {
                 template.categoryID = nil
             }
             if let id = template.paymentMethodID, paymentMethod(id)?.isArchived ?? true {
                 template.paymentMethodID = nil
             }
-            guard seen.insert(template.id).inserted else { continue }
-            result.append(template)
-            if result.count >= limit { break }
+            return template
         }
-        return result
     }
 
     /// 내역·일정 검색 (각각 최신순, 최대 200개)
@@ -1071,6 +1085,7 @@ final class AppStore {
     func importBackup(from url: URL) throws {
         var imported = try fileStore.importBackup(from: url)
         imported.settings.hasCompletedOnboarding = true
+        CardArt.fillMissing(in: &imported.paymentMethods)
         let previous = data
         isLocked = false
         commit(imported)
@@ -1084,6 +1099,7 @@ final class AppStore {
         let previous = data
         var sample = SampleData.make(now: now, calendar: calendar)
         let current = data.settings
+        sample.settings.appearance = current.appearance
         sample.settings.weekStartsOnMonday = current.weekStartsOnMonday
         sample.settings.showAmountsInCalendar = current.showAmountsInCalendar
         sample.settings.showHolidays = current.showHolidays
@@ -1116,13 +1132,13 @@ final class AppStore {
     // MARK: - Toast
 
     /// 토스트를 띄운다. 약 3.5초(되돌리기가 있으면 4.5초) 뒤 사라진다. 이전 토스트는 바로 바뀐다.
-    func showToast(_ message: String, systemImage: String? = nil, undo: (() -> Void)? = nil) {
+    func showToast(_ message: String, systemImage: String? = nil, undo: (() -> Void)? = nil, receipt: ToastReceipt? = nil) {
         // 방금 띄운 예산 경고는 "저장했어요" 같은 일반 토스트로 덮지 않는다
         if undo == nil, let until = priorityToastUntil, Date() < until {
             return
         }
         priorityToastUntil = nil
-        presentToast(Toast(message: message, systemImage: systemImage, undo: undo), seconds: undo == nil ? 3.5 : 4.5)
+        presentToast(Toast(message: message, systemImage: systemImage, undo: undo, receipt: receipt), seconds: undo == nil ? 3.5 : 4.5)
     }
 
     /// 토스트 닫기 (id 를 주면 그 토스트일 때만)
@@ -1280,6 +1296,16 @@ final class AppStore {
         copy.transactions[index].installment?.paidOffMonth = month
         copy.transactions[index].updatedAt = Date()
         commit(copy)
+    }
+
+    /// 처음 켤 때 나눠 준 일정 색을 다시 파란색으로 되돌린다.
+    private func restoreBlue(_ ids: Set<UUID>) {
+        var copy = data
+        for index in copy.events.indices where ids.contains(copy.events[index].id) {
+            copy.events[index].color = .blue
+        }
+        commit(copy)
+        showToast("일정 색을 되돌렸어요", systemImage: "arrow.uturn.backward")
     }
 
     private func restoreEvent(_ original: CalendarEvent) {

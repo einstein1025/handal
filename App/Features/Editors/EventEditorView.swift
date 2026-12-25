@@ -2,7 +2,8 @@ import SwiftUI
 
 /// 일정 추가·수정 화면.
 ///
-/// - 제목(바로 입력), 장소, 하루 종일, 시작/종료(끝은 길이를 지키며 따라 움직인다), 반복 + 반복 종료일, 알림, 색, 메모.
+/// - 제목(바로 입력), 장소, 색(새 일정은 돌아가며 다른 색으로 시작), 하루 종일, 시작/종료(끝은 길이를 지키며 따라
+///   움직인다), 반복 + 반복 종료일, 알림, 메모.
 /// - 반복 일정의 한 회차를 고치거나 지우면 "이 일정만 / 이후 모든 일정 / 모든 일정"을 묻는다.
 struct EventEditorView: View {
     @Environment(AppStore.self) private var store
@@ -36,15 +37,6 @@ struct EventEditorView: View {
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        if !isRecordMissing {
-                            Button(saveTitle) {
-                                requestSave()
-                            }
-                            .fontWeight(.semibold)
-                            .disabled(!canSave)
-                        }
-                    }
                     // 여러 줄 메모는 리턴이 줄바꿈이라 키보드를 닫는 버튼을 따로 둔다
                     ToolbarItemGroup(placement: .keyboard) {
                         if focusedField == .note {
@@ -61,7 +53,7 @@ struct EventEditorView: View {
                 }
         }
         // 딥링크를 막았을 때의 안내처럼 이 시트가 떠 있는 동안 뜨는 토스트를 보이게
-        .toastOverlay()
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -113,7 +105,7 @@ struct EventEditorView: View {
     }
 
     private var saveTitle: String {
-        isEditMode ? "저장" : "추가"
+        isEditMode ? "저장" : "일정 추가"
     }
 
     private var canSave: Bool {
@@ -152,7 +144,6 @@ struct EventEditorView: View {
                 titleCard
                 timeCard
                 repeatCard
-                colorCard
                 noteCard
                 if isEditMode {
                     deleteCard
@@ -160,27 +151,29 @@ struct EventEditorView: View {
             }
             .padding(.horizontal, Theme.screenPadding)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
+            .background {
+                // 빈 곳을 누르면 키보드가 내려간다 (지출 입력 창과 같다)
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        focusedField = nil
+                    }
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background.ignoresSafeArea())
-        .task {
-            await focusTitleIfNeeded()
-        }
-        .confirmationDialog(
-            scopeDialogTitle,
-            isPresented: isChoosingScope,
-            titleVisibility: .visible,
-            presenting: scopeAction
-        ) { action in
-            ForEach(scopes(for: action), id: \.self) { scope in
-                Button(scope.title, role: buttonRole(for: action)) {
-                    perform(action, scope: scope)
+        // 저장 버튼은 모든 입력 창이 같은 자리(아래 큰 버튼)를 쓴다. 키보드가 올라오면 키보드 바로 위에 붙는다.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // 메모를 쓰는 동안에는 키보드 위에 "완료"가 있으므로 버튼을 두 겹으로 쌓지 않는다
+            if focusedField != .note {
+                askingScope(for: .save) {
+                    EditorSaveBar(title: saveTitle, isEnabled: canSave, action: requestSave)
                 }
             }
-            Button("취소", role: .cancel) {}
-        } message: { action in
-            Text(scopeDialogMessage(for: action))
+        }
+        .task {
+            await focusTitleIfNeeded()
         }
     }
 
@@ -250,6 +243,11 @@ struct EventEditorView: View {
                 }
                 .padding(.vertical, 8)
                 .frame(minHeight: 52)
+                InsetHairline(leadingInset: leadingGlyphWidth + 12)
+                // 색은 제목 바로 아래에 둔다. 예전에는 맨 아래 카드라 키보드에 가려 있는 줄 몰랐다 (사용자 의견 2026-12-23)
+                ColorSwatchPicker(selection: $draft.color, layout: .strip(inset: Theme.cardPadding))
+                    .padding(.horizontal, -Theme.cardPadding)
+                    .padding(.vertical, 6)
             }
             .padding(.horizontal, Theme.cardPadding)
             .padding(.vertical, 4)
@@ -271,8 +269,7 @@ struct EventEditorView: View {
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
                         .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .shrinksOnlyIfNeeded(0.8)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.bottom, 12)
                 }
@@ -281,7 +278,7 @@ struct EventEditorView: View {
             .padding(.vertical, 6)
             .datePickerStyle(.compact)
             .environment(\.locale, Locale(identifier: "ko_KR"))
-            .tint(Theme.accent)
+            .tint(Theme.accentText)
         }
     }
 
@@ -462,7 +459,7 @@ struct EventEditorView: View {
                 trailing()
                     .pickerStyle(.menu)
                     .labelsHidden()
-                    .tint(Theme.accent)
+                    .tint(Theme.accentText)
             }
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .padding(.vertical, 10)
@@ -527,7 +524,7 @@ struct EventEditorView: View {
                 .labelsHidden()
                 .datePickerStyle(.compact)
                 .environment(\.locale, Locale(identifier: "ko_KR"))
-                .tint(Theme.accent)
+                .tint(Theme.accentText)
         }
         .padding(.bottom, 4)
     }
@@ -582,47 +579,7 @@ struct EventEditorView: View {
         return "알림 시간이 이미 지났어요"
     }
 
-    // MARK: - Color & note
-
-    private var colorCard: some View {
-        Card(spacing: 14) {
-            HStack(spacing: 12) {
-                Text("색상")
-                    .font(Theme.cardTitleFont)
-                    .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                Spacer(minLength: 8)
-                colorPreviewChip
-            }
-            ColorSwatchPicker(selection: $draft.color)
-        }
-    }
-
-    /// 캘린더 칸에 보일 모습 미리보기
-    private var colorPreviewChip: some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                .fill(draft.color.color)
-                .frame(width: 3, height: 14)
-            Text(previewTitle)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(draft.color.onSoft)
-                .lineLimit(1)
-                .truncationMode(.tail)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(draft.color.softFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .frame(maxWidth: 170, alignment: .trailing)
-        .animation(Theme.quick, value: draft.color)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("미리보기, " + draft.color.displayName)
-    }
-
-    private var previewTitle: String {
-        let title = EditorDefaults.trimmed(draft.title)
-        return title.isEmpty ? "새 일정" : title
-    }
+    // MARK: - Note
 
     private var noteCard: some View {
         Card(spacing: 8) {
@@ -637,8 +594,10 @@ struct EventEditorView: View {
 
     private var deleteCard: some View {
         Card(padding: 8, spacing: 0) {
-            EditorActionRow(title: "일정 삭제", systemImage: "trash", tint: Theme.danger) {
-                requestDelete()
+            askingScope(for: .delete) {
+                EditorActionRow(title: "일정 삭제", systemImage: "trash", tint: Theme.danger) {
+                    requestDelete()
+                }
             }
         }
         .confirmationDialog("이 일정을 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
@@ -660,19 +619,41 @@ struct EventEditorView: View {
 
     // MARK: - Scope dialog
 
-    private var isChoosingScope: Binding<Bool> {
+    /// 반복 일정의 적용 범위를 묻는 창을 그 일을 시작한 버튼(저장 버튼·삭제 줄)에 붙인다.
+    private func askingScope<Content: View>(
+        for action: EditorEventScopeAction,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        content()
+            .confirmationDialog(
+                scopeDialogTitle(for: action),
+                isPresented: isChoosingScope(for: action),
+                titleVisibility: .visible
+            ) {
+                ForEach(scopes(for: action), id: \.self) { scope in
+                    Button(scope.title, role: buttonRole(for: action)) {
+                        perform(action, scope: scope)
+                    }
+                }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text(scopeDialogMessage(for: action))
+            }
+    }
+
+    private func isChoosingScope(for action: EditorEventScopeAction) -> Binding<Bool> {
         Binding(
-            get: { scopeAction != nil },
+            get: { scopeAction == action },
             set: { newValue in
-                if !newValue {
+                if !newValue && scopeAction == action {
                     scopeAction = nil
                 }
             }
         )
     }
 
-    private var scopeDialogTitle: String {
-        scopeAction == .delete ? "반복 일정을 삭제할까요?" : "반복 일정을 바꿀까요?"
+    private func scopeDialogTitle(for action: EditorEventScopeAction) -> String {
+        action == .delete ? "반복 일정을 삭제할까요?" : "반복 일정을 바꿀까요?"
     }
 
     private func scopeDialogMessage(for action: EditorEventScopeAction) -> String {
@@ -722,6 +703,7 @@ struct EventEditorView: View {
         switch mode {
         case .create(let date):
             var new = EditorEventDraft()
+            new.color = EventColorRotation.next(after: store.data.events)
             let times = defaultTimes(for: date)
             new.start = times.start
             new.end = times.end
@@ -871,6 +853,8 @@ struct EventEditorView: View {
 
     private func commitSave(scope: EventEditScope?) {
         let event = buildEvent()
+        let day = DayKey(date: event.start, calendar: store.calendar)
+        let message = isEditMode ? "저장했어요" : EditorDefaults.addedEventMessage(day: day, today: store.today)
         isClosing = true
         if let scope, let occurrenceStart {
             store.save(event, scope: scope, occurrenceStart: occurrenceStart)
@@ -878,7 +862,7 @@ struct EventEditorView: View {
             store.save(event)
         }
         Haptics.success()
-        store.showToast(isEditMode ? "저장했어요" : "일정을 추가했어요", systemImage: "checkmark.circle.fill")
+        store.showToast(message, systemImage: "checkmark.circle.fill")
         dismiss()
     }
 

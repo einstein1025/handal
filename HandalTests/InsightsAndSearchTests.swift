@@ -224,16 +224,15 @@ final class InsightsAndSearchTests: XCTestCase {
         let now = TestDates.date(2026, 12, 5, 23)
 
         let expense = SuggestionEngine.suggestions(kind: .expense, transactions: transactions, now: now)
-        XCTAssertEqual(expense.map { $0.title }, ["스타벅스", "김밥천국", "스타벅스"])
-        XCTAssertEqual(expense.map { $0.amount }, [4_500, 8_000, 6_000])
-        XCTAssertEqual(expense.first?.useCount, 3)
+        XCTAssertEqual(expense.map { $0.title }, ["스타벅스", "김밥천국"], "금액이 달라도 이름이 같으면 하나")
+        XCTAssertEqual(expense.first?.useCount, 4)
         XCTAssertEqual(expense.first?.lastUsed, TestDates.date(2026, 12, 5))
 
         let filtered = SuggestionEngine.suggestions(kind: .expense, matching: "김밥", transactions: transactions, now: now)
         XCTAssertEqual(filtered.map { $0.title }, ["김밥천국"])
 
         let byChoseong = SuggestionEngine.suggestions(kind: .expense, matching: "ㅅㅌ", transactions: transactions, now: now)
-        XCTAssertEqual(byChoseong.count, 2)
+        XCTAssertEqual(byChoseong.count, 1)
 
         let income = SuggestionEngine.suggestions(kind: .income, transactions: transactions, now: now)
         XCTAssertEqual(income.map { $0.title }, ["월급"])
@@ -241,5 +240,17 @@ final class InsightsAndSearchTests: XCTestCase {
 
         XCTAssertEqual(SuggestionEngine.suggestions(kind: .expense, transactions: transactions, limit: 1, now: now).count, 1)
         XCTAssertTrue(SuggestionEngine.suggestions(kind: .expense, transactions: transactions, limit: 0, now: now).isEmpty)
+    }
+
+    func testSuggestionsFollowTheLatestCategoryAndPayment() {
+        let snack = UUID(), food = UUID(), card = UUID()
+        let transactions = [
+            TestFactory.expense(2_000, on: TestDates.date(2026, 12, 1), title: "편의점", category: snack, payment: card),
+            TestFactory.expense(9_900, on: TestDates.date(2026, 12, 4), title: " 편의점 ", category: food),
+        ]
+        let items = SuggestionEngine.suggestions(kind: .expense, transactions: transactions, now: TestDates.date(2026, 12, 5))
+        XCTAssertEqual(items.map { $0.title }, ["편의점"])
+        XCTAssertEqual(items.first?.categoryID, food)
+        XCTAssertEqual(items.first?.paymentMethodID, card, "가장 최근 기록에 결제수단이 없으면 그 전 것을 쓴다")
     }
 }

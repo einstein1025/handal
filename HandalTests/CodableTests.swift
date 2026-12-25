@@ -121,6 +121,7 @@ final class CodableTests: XCTestCase {
         settings.defaultMonthlyBudget = 1_000_000
         settings.budgetOverrides = ["2026-12": 1_500_000]
         settings.weekStartsOnMonday = true
+        settings.appearance = .dark
         settings.showAmountsInCalendar = false
         settings.showHolidays = false
         settings.appLockEnabled = true
@@ -241,6 +242,9 @@ final class CodableTests: XCTestCase {
 
         XCTAssertEqual(decoded.settings.defaultMonthlyBudget, 500_000)
         XCTAssertTrue(decoded.settings.weekStartsOnMonday)
+        // 예전 파일에는 없는 값: 밝은 화면으로 시작한다
+        XCTAssertEqual(decoded.settings.appearance, .light)
+        XCTAssertFalse(decoded.settings.hasSpreadEventColors)
         XCTAssertTrue(decoded.settings.showHolidays)
         XCTAssertTrue(decoded.settings.showAmountsInCalendar)
         XCTAssertTrue(decoded.settings.budgetAlertsEnabled)

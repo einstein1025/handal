@@ -27,7 +27,7 @@ struct OnboardingView: View {
             .overlay(alignment: .top) {
                 topBar
             }
-            .background(Theme.card.ignoresSafeArea())
+            .background(Theme.background.ignoresSafeArea())
             .interactiveDismissDisabled()
     }
 
@@ -55,7 +55,7 @@ struct OnboardingView: View {
         .frame(height: shellOnboardingBarHeight)
         .background {
             // 아래 내용이 막대 밑으로 스크롤돼도 글자가 겹쳐 보이지 않게
-            Theme.card
+            Theme.background
                 .ignoresSafeArea(edges: .top)
         }
         .opacity(isWelcome ? 0 : 1)
@@ -166,7 +166,7 @@ struct OnboardingView: View {
             store.setDefaultBudget(budgetDraft)
         }
         for draft in cardDrafts {
-            store.save(PaymentMethod(name: draft.name, kind: draft.kind, color: draft.color))
+            store.save(PaymentMethod(name: draft.name, kind: draft.kind, color: draft.color, art: draft.art))
         }
         store.updateSettings { $0.hasCompletedOnboarding = true }
         Haptics.success()
@@ -215,8 +215,8 @@ private struct ShellOnboardingProgress: View {
     }
 
     private func color(for index: Int) -> Color {
-        if index == current { return Theme.accent }
-        if index < current { return Theme.accent.opacity(0.35) }
+        if index == current { return Theme.accentStrong }
+        if index < current { return Theme.accentStrong.opacity(0.35) }
         return Theme.track
     }
 
@@ -262,6 +262,7 @@ struct ShellCardDraft: Identifiable, Hashable {
     var name: String
     var kind: PaymentKind
     var color: PaletteColor
+    var art: CardArt
 }
 
 #Preview {

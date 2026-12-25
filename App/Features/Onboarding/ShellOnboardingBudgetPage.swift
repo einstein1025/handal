@@ -74,7 +74,7 @@ struct ShellOnboardingBudgetPage: View {
             Text(helperText)
                 .font(.footnote)
                 .monospacedDigit()
-                .foregroundStyle(amount == 0 ? Theme.textSecondary : Theme.accent)
+                .foregroundStyle(amount == 0 ? Theme.textSecondary : Theme.accentText)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
                 .fixedSize(horizontal: false, vertical: true)
@@ -107,7 +107,7 @@ struct ShellOnboardingBudgetPage: View {
         .padding(.bottom, 8)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
-        .background(Theme.card)
+        .background(Theme.background)
     }
 
     /// 자주 쓰는 금액 (한 줄에 같은 너비로)
@@ -129,7 +129,7 @@ struct ShellOnboardingBudgetPage: View {
             Text(preset.title)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .foregroundStyle(isSelected ? Theme.accent : Theme.textPrimary)
+                .foregroundStyle(isSelected ? Theme.accentText : Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, 4)
@@ -137,7 +137,7 @@ struct ShellOnboardingBudgetPage: View {
                 .background(isSelected ? Theme.accentSoft : Theme.elevated, in: Capsule())
                 .overlay {
                     Capsule()
-                        .strokeBorder(isSelected ? Theme.accent : Color.clear, lineWidth: 1.2)
+                        .strokeBorder(isSelected ? Theme.accentStrong : Color.clear, lineWidth: 1.2)
                 }
                 .padding(.vertical, 3)
                 .contentShape(Rectangle())

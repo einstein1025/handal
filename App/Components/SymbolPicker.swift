@@ -2,8 +2,6 @@ import SwiftUI
 
 /// 카테고리 아이콘 고르기: 한 줄에 6개씩 SF Symbol 격자.
 /// 선택된 칸은 tint 로 꽉 차고 아이콘이 `glyphColor`(기본 흰색)로 바뀐다.
-/// 지금 고른 심볼이 목록에 없으면(예전 데이터) 맨 앞에 함께 보여 준다.
-/// VoiceOver 는 아이콘마다 한국어 이름("커피", "버스")을 읽는다.
 ///
 ///     SymbolPicker(selection: $symbol, palette: color)          // 팔레트 색 (권장)
 ///     SymbolPicker(selection: $symbol, tint: color.color, glyphColor: color.onColor)
@@ -17,7 +15,7 @@ struct SymbolPicker: View {
 
     init(
         selection: Binding<String>,
-        tint: Color = Theme.accent,
+        tint: Color = Theme.accentDeep,
         glyphColor: Color = .white,
         symbols: [String] = SymbolPicker.defaultSymbols
     ) {
@@ -189,7 +187,7 @@ struct SymbolPicker: View {
                 .frame(height: 48)
                 .background(
                     isSelected ? tint : Theme.elevated,
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                 )
                 .contentShape(Rectangle())
         }

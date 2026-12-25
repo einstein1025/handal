@@ -14,14 +14,17 @@ struct BudgetSettingsView: View {
 
     var body: some View {
         List {
-            defaultSection
-            thisMonthSection
-            upcomingSection
+            Group {
+                defaultSection
+                thisMonthSection
+                upcomingSection
+            }
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .navigationTitle("예산")
         .navigationBarTitleDisplayMode(.inline)
         .shellClosesLocalSheets {
@@ -70,6 +73,7 @@ struct BudgetSettingsView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
+            .tint(Theme.accentStrong)
             if hasOverride {
                 Button {
                     amountTarget = .month(month)
@@ -156,7 +160,7 @@ struct BudgetSettingsView: View {
                 } label: {
                     Label("기본으로", systemImage: "arrow.uturn.backward")
                 }
-                .tint(Theme.accent)
+                .tint(Theme.accentDeep)
             }
         }
         .contextMenu {
@@ -285,7 +289,7 @@ private struct ManageDefaultBudgetHero: View {
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                 if amount > 0 {
-                    AmountText(amount, size: 30, weight: .bold)
+                    AmountText(amount, size: 26, weight: .bold)
                     Text(dailyHint)
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
@@ -304,7 +308,7 @@ private struct ManageDefaultBudgetHero: View {
             Spacer(minLength: 8)
             Text(actionTitle)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 34)
@@ -362,7 +366,7 @@ private struct ManageMonthBudgetProgress: View {
     private var tint: Color {
         if status.progress >= 1 { return Theme.danger }
         if status.progress >= 0.85 { return Theme.warning }
-        return Theme.accent
+        return Theme.accentStrong
     }
 
     private var statusLine: String {
@@ -423,8 +427,7 @@ private struct ManageBudgetAmountRow: View {
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .shrinksOnlyIfNeeded(0.7)
                 .layoutPriority(1)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
@@ -458,7 +461,7 @@ private struct ManageUpcomingBudgetRow: View {
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     if isCustom {
-                        TagLabel("따로 정함", palette: .blue)
+                        TagLabel("따로 정함", palette: .yellow)
                     }
                 }
                 Text(detailText)
@@ -472,8 +475,7 @@ private struct ManageUpcomingBudgetRow: View {
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(amount > 0 ? Theme.textPrimary : Theme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .shrinksOnlyIfNeeded(0.7)
                 .layoutPriority(1)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))

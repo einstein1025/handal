@@ -4,25 +4,61 @@ import SwiftUI
 /// 13가지 PaletteColor 가 375pt 화면의 카드 안에도 두 줄(7 + 6)로 들어간다.
 ///
 ///     ColorSwatchPicker(selection: $color)
+///     ColorSwatchPicker(selection: $color, layout: .strip(inset: 20))   // 옆으로 넘기는 한 줄
 struct ColorSwatchPicker: View {
+    enum Layout {
+        /// 한 줄에 7개씩 두 줄
+        case grid
+        /// 옆으로 넘기는 한 줄. 끝에 걸친 색이 반쯤 보여서 더 있다는 것을 알 수 있다. inset = 양 끝 여백
+        case strip(inset: CGFloat)
+    }
+
     @Binding private var selection: PaletteColor
+    private let layout: Layout
     private let colors: [PaletteColor]
 
     private let columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
 
     /// - Parameter colors: 보여 줄 색 (기본: 전부)
-    init(selection: Binding<PaletteColor>, colors: [PaletteColor] = PaletteColor.allCases) {
+    init(selection: Binding<PaletteColor>, layout: Layout = .grid, colors: [PaletteColor] = PaletteColor.allCases) {
         self._selection = selection
+        self.layout = layout
         self.colors = colors
     }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 6) {
-            ForEach(colors) { color in
-                swatch(color)
+        Group {
+            switch layout {
+            case .grid:
+                LazyVGrid(columns: columns, spacing: 6) {
+                    ForEach(colors) { color in
+                        swatch(color)
+                    }
+                }
+            case .strip(let inset):
+                strip(inset: inset)
             }
         }
         .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private func strip(inset: CGFloat) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: 0) {
+                    ForEach(colors) { color in
+                        swatch(color)
+                            .frame(width: 42)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, inset, for: .scrollContent)
+            // 고른 색이 처음부터 보이게
+            .onAppear {
+                proxy.scrollTo(selection.id, anchor: .center)
+            }
+        }
     }
 
     private func swatch(_ color: PaletteColor) -> some View {

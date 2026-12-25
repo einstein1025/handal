@@ -8,12 +8,15 @@ struct Toast: Identifiable, Equatable {
     let systemImage: String?
     /// 있으면 "되돌리기" 버튼을 보여준다.
     let undo: (() -> Void)?
+    /// 있으면 영수증으로 보여 준다 (새 지출·수입을 저장했을 때)
+    let receipt: ToastReceipt?
 
-    init(id: UUID = UUID(), message: String, systemImage: String? = nil, undo: (() -> Void)? = nil) {
+    init(id: UUID = UUID(), message: String, systemImage: String? = nil, undo: (() -> Void)? = nil, receipt: ToastReceipt? = nil) {
         self.id = id
         self.message = message
         self.systemImage = systemImage
         self.undo = undo
+        self.receipt = receipt
     }
 
     var hasUndo: Bool { undo != nil }
@@ -21,4 +24,11 @@ struct Toast: Identifiable, Equatable {
     static func == (lhs: Toast, rhs: Toast) -> Bool {
         lhs.id == rhs.id
     }
+}
+
+/// 영수증 토스트에 적는 것
+struct ToastReceipt: Equatable {
+    let title: String
+    let amount: Won
+    let kind: TransactionKind
 }

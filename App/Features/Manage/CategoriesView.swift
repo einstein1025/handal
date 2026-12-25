@@ -20,13 +20,16 @@ struct CategoriesView: View {
     var body: some View {
         List {
             pickerSection
-            activeSection
-            archivedSection
+            Group {
+                activeSection
+                archivedSection
+            }
+            .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .environment(\.editMode, $editMode)
         .navigationTitle("카테고리")
         .navigationBarTitleDisplayMode(.inline)
@@ -41,19 +44,6 @@ struct CategoriesView: View {
         .sheet(item: $sheet) { target in
             CategoryEditorView(categoryID: target.categoryID, kind: target.kind)
                 .manageSheetChrome(store: store, router: router)
-        }
-        .confirmationDialog(
-            "카테고리를 삭제할까요?",
-            isPresented: deleteDialogBinding,
-            titleVisibility: .visible,
-            presenting: deleteCandidate
-        ) { category in
-            Button("삭제", role: .destructive) {
-                delete(category)
-            }
-            Button("취소", role: .cancel) {}
-        } message: { _ in
-            Text("아직 기록에 쓰지 않은 카테고리라 바로 지울 수 있어요.")
         }
         .alert(notice?.title ?? "", isPresented: noticeBinding, presenting: notice) { notice in
             noticeActions(for: notice)
@@ -175,7 +165,7 @@ struct CategoriesView: View {
         Button {
             sheet = ManageCategorySheet.create(kind)
         } label: {
-            ManageAddRowLabel(kind.displayName + " 카테고리 추가")
+            ManageAddRowLabel(kind.displayName + " 카테고리 추가", iconWidth: 34)
         }
         .disabled(editMode.isEditing)
     }
@@ -217,7 +207,7 @@ struct CategoriesView: View {
                 } label: {
                     Label("꺼내기", systemImage: "tray.and.arrow.up")
                 }
-                .tint(Theme.accent)
+                .tint(Theme.accentDeep)
             } else {
                 Button {
                     archive(category)
@@ -226,6 +216,19 @@ struct CategoriesView: View {
                 }
                 .tint(Theme.warning)
             }
+        }
+        // 확인 창은 밀었던 그 줄에 붙인다
+        .confirmationDialog(
+            "카테고리를 삭제할까요?",
+            isPresented: deleteDialogBinding(for: category),
+            titleVisibility: .visible
+        ) {
+            Button("삭제", role: .destructive) {
+                delete(category)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("아직 기록에 쓰지 않은 카테고리라 바로 지울 수 있어요.")
         }
     }
 
@@ -299,11 +302,11 @@ struct CategoriesView: View {
 
     // MARK: - Dialog bindings
 
-    private var deleteDialogBinding: Binding<Bool> {
+    private func deleteDialogBinding(for category: LedgerCategory) -> Binding<Bool> {
         Binding(
-            get: { deleteCandidate != nil },
+            get: { deleteCandidate?.id == category.id },
             set: { isPresented in
-                if !isPresented {
+                if !isPresented && deleteCandidate?.id == category.id {
                     deleteCandidate = nil
                 }
             }
@@ -396,8 +399,7 @@ private struct ManageCategoryHeader: View {
             Spacer(minLength: 8)
             if let trailing {
                 Text(trailing)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .shrinksOnlyIfNeeded(0.8)
                     .layoutPriority(1)
             }
         }
@@ -423,7 +425,7 @@ private struct ManageCategoryRow: View {
                 .truncationMode(.tail)
             Spacer(minLength: 8)
             if amount > 0 {
-                AmountText(amount, size: 15, weight: .medium, color: Theme.textSecondary)
+                AmountText(amount, size: 15, weight: .medium, color: Theme.textSecondary, keepsSize: true)
                     .layoutPriority(1)
             }
         }

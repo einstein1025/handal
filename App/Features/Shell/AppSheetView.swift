@@ -31,6 +31,8 @@ struct AppSheetView: View {
             RecurringRuleEditorView(mode: mode)
         case .day(let day):
             DayDetailSheet(day: day)
+        case .paymentMethod(let id, let month):
+            PaymentMethodDetailView(methodID: id, month: month)
         case .search:
             SearchView()
         }

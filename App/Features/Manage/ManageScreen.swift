@@ -19,18 +19,21 @@ struct ManageScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                summarySection
-                ledgerSection
-                displaySection
-                ManageNotificationSection(notificationsDenied: $notificationsDenied)
-                ManageSecuritySection()
-                ManageDataSection()
-                infoSection
+                Group {
+                    summarySection
+                    ledgerSection
+                    displaySection
+                    ManageNotificationSection(notificationsDenied: $notificationsDenied)
+                    ManageSecuritySection()
+                    ManageDataSection()
+                    infoSection
+                }
+                .listRowBackground(Theme.card)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .tint(Theme.accent)
+            .tint(Theme.accentText)
             .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: ManageRoute.self) { route in
@@ -156,6 +159,15 @@ struct ManageScreen: View {
 
     private var displaySection: some View {
         Section {
+            Picker(selection: appearanceBinding) {
+                ForEach(AppAppearance.allCases) { appearance in
+                    Text(appearance.displayName).tag(appearance)
+                }
+            } label: {
+                ManageRowLabel("화면 모드", symbol: "sun.max.fill", palette: .yellow)
+            }
+            .pickerStyle(.menu)
+
             Picker(selection: weekStartBinding) {
                 Text("일요일").tag(false)
                 Text("월요일").tag(true)
@@ -167,14 +179,25 @@ struct ManageScreen: View {
             Toggle(isOn: settingBinding(\.showAmountsInCalendar)) {
                 ManageRowLabel("달력에 금액 표시", symbol: "textformat.123", palette: .green)
             }
+            .tint(Theme.accentStrong)
             Toggle(isOn: settingBinding(\.showHolidays)) {
                 ManageRowLabel("공휴일 표시", symbol: "flag.fill", palette: .orange)
             }
+            .tint(Theme.accentStrong)
         } header: {
             Text("화면")
         } footer: {
-            Text("달력 칸 아래에 그날 쓴 돈과 들어온 돈을 작게 보여 줘요.")
+            Text("달력 칸 아래에 그날 쓴 돈과 들어온 돈을 작게 보여 줘요. 위젯은 아이폰의 화면 모드를 따라가요.")
         }
+    }
+
+    private var appearanceBinding: Binding<AppAppearance> {
+        Binding(
+            get: { store.settings.appearance },
+            set: { newValue in
+                store.updateSettings { $0.appearance = newValue }
+            }
+        )
     }
 
     private var weekStartBinding: Binding<Bool> {
@@ -280,9 +303,8 @@ private struct ManageBudgetSummary: View {
                 Text(captionText)
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                AmountText(headlineAmount, size: 26, weight: .bold, color: headlineColor)
+                    .shrinksOnlyIfNeeded(0.8)
+                AmountText(headlineAmount, size: 22, weight: .bold, color: headlineColor)
                 Text(detailText)
                     .font(.footnote)
                     .foregroundStyle(detailColor)
@@ -315,7 +337,7 @@ private struct ManageBudgetSummary: View {
     private var ringTint: Color {
         if status.progress >= 1 { return Theme.danger }
         if status.progress >= 0.85 { return Theme.warning }
-        return Theme.accent
+        return Theme.accentStrong
     }
 
     private var captionText: String {
@@ -361,7 +383,7 @@ private struct ManageBudgetPrompt: View {
         HStack(spacing: 14) {
             Image(systemName: "chart.pie.fill")
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: 52, height: 52)
                 .background(Theme.accentSoft, in: Circle())
                 .accessibilityHidden(true)

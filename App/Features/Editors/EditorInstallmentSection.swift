@@ -169,7 +169,7 @@ struct EditorInstallmentSection: View {
             Text(verbatim: String(months) + "개월")
                 .font(.body.weight(.semibold))
                 .monospacedDigit()
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(minWidth: 64, minHeight: 44)
@@ -209,9 +209,8 @@ struct EditorInstallmentSection: View {
                 Text(fee > 0 ? WonFormat.full(fee) : "입력하기")
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(fee > 0 ? Theme.textPrimary : Theme.accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(fee > 0 ? Theme.textPrimary : Theme.accentText)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -349,8 +348,7 @@ private struct EditorInstallmentPreview: View {
                     .font(.subheadline.weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
             }
         }
@@ -367,18 +365,16 @@ private struct EditorInstallmentPreview: View {
             Text(DateText.monthTitle(portion.month, hidingYear: purchaseYear))
                 .font(.subheadline)
                 .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .shrinksOnlyIfNeeded(0.8)
             if portion.month == currentMonth {
-                TagLabel("이번 달", palette: .blue)
+                TagLabel("이번 달", palette: .yellow)
             }
             Spacer(minLength: 8)
             Text(WonFormat.full(portion.amount))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .shrinksOnlyIfNeeded(0.7)
                 .layoutPriority(1)
         }
     }
@@ -390,8 +386,7 @@ private struct EditorInstallmentPreview: View {
                 .accessibilityHidden(true)
             Text(String(rounds.lowerBound) + "~" + String(rounds.upperBound) + "회차도 같은 금액이에요")
                 .font(.footnote)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .shrinksOnlyIfNeeded(0.8)
             Spacer(minLength: 0)
         }
         // 회색 면 위 작은 글자는 tertiary 가 흐려서 secondary
@@ -405,16 +400,14 @@ private struct EditorInstallmentPreview: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
                 Spacer(minLength: 8)
                 if let last = portions.last {
                     Text(DateText.monthTitle(last.month) + "에 끝나요")
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .shrinksOnlyIfNeeded(0.8)
                 }
             }
             if fee > 0 {
@@ -422,8 +415,7 @@ private struct EditorInstallmentPreview: View {
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
             }
             if hasRemainder {
                 Text("나누어 떨어지지 않는 끝전은 1회차에 더해요")

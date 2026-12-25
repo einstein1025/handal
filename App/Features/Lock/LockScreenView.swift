@@ -38,7 +38,7 @@ struct LockScreenView: View {
     private func content(markSize: CGFloat, showsMessage: Bool) -> some View {
         VStack(spacing: 0) {
             Spacer(minLength: 20)
-            ShellBrandMark(size: markSize, showsHalo: true)
+            ShellBrandMark(size: markSize)
                 .padding(.bottom, 28)
             texts(showsMessage: showsMessage)
                 .opacity(showsControls ? 1 : 0)

@@ -29,6 +29,7 @@ struct NoticeCallout: View {
     private let message: String
     private let systemImage: String?
     private let tone: Tone
+    private let isBoxed: Bool
     private let actionTitle: String?
     private let action: (() -> Void)?
 
@@ -36,18 +37,21 @@ struct NoticeCallout: View {
     ///   - message: 안내 문장 (여러 줄 가능)
     ///   - systemImage: 앞에 붙일 SF Symbol (nil 이면 아이콘 없음)
     ///   - tone: 색 분위기
+    ///   - isBoxed: 색 상자를 깔지. 카드 안에서는 false 로 두면 상자 없이 아이콘과 문장만 보인다
     ///   - actionTitle: 문장 아래 링크 글자 (action 과 함께 줘야 보인다)
     ///   - action: 링크를 눌렀을 때
     init(
         _ message: String,
         systemImage: String? = "info.circle.fill",
         tone: Tone = .accent,
+        isBoxed: Bool = true,
         actionTitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
         self.message = message
         self.systemImage = systemImage
         self.tone = tone
+        self.isBoxed = isBoxed
         self.actionTitle = actionTitle
         self.action = action
     }
@@ -89,17 +93,17 @@ struct NoticeCallout: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.horizontal, isBoxed ? 14 : 0)
+        .padding(.vertical, isBoxed ? 12 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(background, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+        .background(isBoxed ? background : Color.clear, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
         .accessibilityElement(children: hasAction ? AccessibilityChildBehavior.contain : AccessibilityChildBehavior.combine)
     }
 
     private var iconColor: Color {
         switch tone {
         case .neutral: return Theme.textSecondary
-        case .accent: return Theme.accent
+        case .accent: return Theme.accentText
         case .success: return Theme.success
         case .warning: return Theme.warning
         case .danger: return Theme.danger
@@ -108,7 +112,7 @@ struct NoticeCallout: View {
 
     private var linkColor: Color {
         switch tone {
-        case .neutral, .accent: return Theme.accent
+        case .neutral, .accent: return Theme.accentText
         case .success: return Theme.successText
         case .warning: return Theme.warningText
         case .danger: return Theme.dangerText

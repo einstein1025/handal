@@ -77,15 +77,8 @@ struct EditorCategorySection: View {
             toggle(category.id)
         } label: {
             VStack(spacing: 6) {
-                CategoryIcon(category: category, kind: kind, size: 46, style: isSelected ? .solid : .soft)
+                CategoryIcon(category: category, kind: kind, size: 48, style: isSelected ? .solid : .soft)
                     .symbolEffect(.bounce, value: bounceCounts[category.id] ?? 0)
-                    .overlay {
-                        if isSelected {
-                            Circle()
-                                .strokeBorder(category.color.color.opacity(0.35), lineWidth: 3)
-                                .padding(-4)
-                        }
-                    }
                 Text(category.name)
                     .font(.caption.weight(isSelected ? .bold : .medium))
                     .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textSecondary)
@@ -118,7 +111,7 @@ struct EditorCategorySection: View {
                 Image(systemName: "plus")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 46, height: 46)
+                    .frame(width: 48, height: 48)
                     .background {
                         Circle()
                             .strokeBorder(Theme.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
@@ -194,7 +187,6 @@ private struct EditorCategoryManagerView: View {
     // 기본값을 명시해 두어야 private @State 가 memberwise init 에 끼어들지 않는다 (init 접근 수준이 private 로 내려가지 않게)
     @State private var route: EditorCategoryRoute? = nil
     @State private var pendingDeletion: LedgerCategory? = nil
-    @State private var isConfirmingDeletion = false
 
     var body: some View {
         NavigationStack {
@@ -219,19 +211,6 @@ private struct EditorCategoryManagerView: View {
                 .sheet(item: $route) { route in
                     destination(route)
                         .shellSecurityCurtain()
-                }
-                .confirmationDialog(
-                    deletionTitle,
-                    isPresented: $isConfirmingDeletion,
-                    titleVisibility: .visible,
-                    presenting: pendingDeletion
-                ) { category in
-                    Button(store.isCategoryInUse(category.id) ? "보관하기" : "삭제", role: .destructive) {
-                        store.deleteCategory(category.id)
-                    }
-                    Button("취소", role: .cancel) {}
-                } message: { category in
-                    Text(deletionMessage(for: category))
                 }
         }
         .toastOverlay()
@@ -266,10 +245,10 @@ private struct EditorCategoryManagerView: View {
                 } label: {
                     Label {
                         Text("새 카테고리 추가")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     } icon: {
                         Image(systemName: "plus.circle.fill")
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                     }
                 }
                 .listRowBackground(Theme.card)
@@ -321,7 +300,7 @@ private struct EditorCategoryManagerView: View {
                 } label: {
                     Label("꺼내기", systemImage: "tray.and.arrow.up")
                 }
-                .tint(Theme.accent)
+                .tint(Theme.accentDeep)
             } else {
                 Button {
                     requestDeletion(category)
@@ -331,11 +310,41 @@ private struct EditorCategoryManagerView: View {
                 .tint(Theme.danger)
             }
         }
+        .confirmationDialog(
+            deletionTitle(for: category),
+            isPresented: isConfirmingDeletion(of: category),
+            titleVisibility: .visible
+        ) {
+            // 보관은 언제든 되돌릴 수 있어 빨간 버튼으로 두지 않는다
+            if store.isCategoryInUse(category.id) {
+                Button("보관하기") {
+                    store.deleteCategory(category.id)
+                }
+            } else {
+                Button("삭제", role: .destructive) {
+                    store.deleteCategory(category.id)
+                }
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text(deletionMessage(for: category))
+        }
         .accessibilityHint("두 번 탭하면 수정해요")
     }
 
-    private var deletionTitle: String {
-        guard let category = pendingDeletion else { return "카테고리를 삭제할까요?" }
+    /// 확인 창은 밀었던 그 줄에 붙는다
+    private func isConfirmingDeletion(of category: LedgerCategory) -> Binding<Bool> {
+        Binding(
+            get: { pendingDeletion?.id == category.id },
+            set: { isShown in
+                if !isShown && pendingDeletion?.id == category.id {
+                    pendingDeletion = nil
+                }
+            }
+        )
+    }
+
+    private func deletionTitle(for category: LedgerCategory) -> String {
         if store.isCategoryInUse(category.id) {
             return "'" + category.name + "' 카테고리로 기록한 내역이 있어요"
         }
@@ -352,7 +361,6 @@ private struct EditorCategoryManagerView: View {
     private func requestDeletion(_ category: LedgerCategory) {
         Haptics.warning()
         pendingDeletion = category
-        isConfirmingDeletion = true
     }
 
     @ViewBuilder

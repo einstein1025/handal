@@ -105,11 +105,14 @@ struct LedgerHistoryCard: View {
 // MARK: - Entry list
 
 /// 내역 목록: 맨 위 "예정" 묶음(가까운 날 먼저) + 날짜별 묶음(최신 날 먼저).
+/// 날짜는 그 날의 줄 위에 작은 회색 글씨로 한 번만 적는다 (머니차곡·돈업·토스처럼, 사용자 요청 2026-12-26).
 /// 누르면 편집, 길게 누르면 수정 · 복사해서 새로 기록 · 삭제(확인 후).
-/// 가계부 탭과 카테고리·결제수단 상세에서 함께 쓴다. 시트 안에서는 쓰지 않는다 (router 로 시트를 띄운다).
+/// 가계부 탭과 카테고리·결제수단 상세에서 함께 쓴다. 시트(카드 창) 안에서는 `onPresent` 로 그 시트 위에 편집 창을 띄운다.
 struct LedgerEntryList: View {
     private let entries: [LedgerEntry]
     private let showsCategoryName: Bool
+    private let showsPaymentName: Bool
+    private let onPresent: ((AppSheet) -> Void)?
 
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
@@ -118,9 +121,32 @@ struct LedgerEntryList: View {
     /// - Parameters:
     ///   - entries: 보여 줄 항목 (최신순)
     ///   - showsCategoryName: 설명에 카테고리 이름을 넣을지 (카테고리 상세에서는 false)
-    init(entries: [LedgerEntry], showsCategoryName: Bool = true) {
+    ///   - showsPaymentName: 설명에 결제수단 이름을 넣을지 (카드 창에서는 false)
+    ///   - onPresent: 편집 창을 띄우는 방법. nil 이면 router 로 탭 위에 띄운다
+    init(
+        entries: [LedgerEntry],
+        showsCategoryName: Bool = true,
+        showsPaymentName: Bool = true,
+        onPresent: ((AppSheet) -> Void)? = nil
+    ) {
         self.entries = entries
         self.showsCategoryName = showsCategoryName
+        self.showsPaymentName = showsPaymentName
+        self.onPresent = onPresent
+    }
+
+    private func open(_ sheet: AppSheet) {
+        if let onPresent {
+            onPresent(sheet)
+        } else {
+            router.present(sheet)
+        }
+    }
+
+    private func openEditor(for entry: LedgerEntry) {
+        if let sheet = AppRouter.editorSheet(for: entry) {
+            open(sheet)
+        }
     }
 
     var body: some View {
@@ -128,33 +154,16 @@ struct LedgerEntryList: View {
         LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(sections) { section in
                 sectionHeader(section)
-                    .padding(.top, 10)
+                    .padding(.top, 16)
                     .padding(.bottom, 2)
-                ForEach(Array(section.entries.enumerated()), id: \.element.id) { index, entry in
-                    if index > 0 {
-                        InsetHairline(leadingInset: Theme.rowTextInset)
-                    }
+                ForEach(section.entries) { entry in
+                    // "예정" 묶음은 여러 날이 섞여 있어 줄마다 날짜를 적는다
                     row(entry, showsDate: section.day == nil)
                 }
             }
         }
         .shellClosesLocalSheets {
             deleteTarget = nil
-        }
-        .confirmationDialog(
-            "이 내역을 삭제할까요?",
-            isPresented: deleteBinding,
-            titleVisibility: .visible,
-            presenting: deleteTarget
-        ) { entry in
-            Button("삭제", role: .destructive) {
-                if let id = entry.transactionID {
-                    store.deleteTransaction(id)
-                }
-            }
-            Button("취소", role: .cancel) {}
-        } message: { entry in
-            Text(deleteMessage(for: entry))
         }
     }
 
@@ -166,17 +175,11 @@ struct LedgerEntryList: View {
             // 날짜별 합계 금액은 숫자가 많아 헷갈린다는 의견으로 뺐다 (사용자 요청 2026-12-07)
             DaySummaryHeader(day: day, today: store.today)
         } else {
-            HStack(spacing: 6) {
-                Text("예정")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                TagLabel(String(section.entries.count) + "건")
-                Spacer(minLength: 8)
-            }
-            .padding(.top, 8)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            Text("예정 " + String(section.entries.count) + "건")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -184,7 +187,7 @@ struct LedgerEntryList: View {
 
     private func row(_ entry: LedgerEntry, showsDate: Bool) -> some View {
         Button {
-            router.present(entry: entry)
+            openEditor(for: entry)
         } label: {
             TransactionRow(
                 entry: entry,
@@ -192,6 +195,7 @@ struct LedgerEntryList: View {
                 paymentMethod: store.paymentMethod(entry.paymentMethodID),
                 showsDate: showsDate,
                 showsCategoryName: showsCategoryName,
+                showsPaymentName: showsPaymentName,
                 // "예정" 묶음 아래에 모여 있으므로 줄마다 다시 붙이지 않는다
                 showsPendingBadge: false
             )
@@ -201,24 +205,39 @@ struct LedgerEntryList: View {
         .contextMenu {
             menu(for: entry)
         }
+        // 확인 창은 길게 눌렀던 그 줄에 붙인다 (긴 목록 전체에 붙이면 엉뚱한 자리에서 뜬다)
+        .confirmationDialog(
+            "이 내역을 삭제할까요?",
+            isPresented: deleteBinding(for: entry),
+            titleVisibility: .visible
+        ) {
+            Button("삭제", role: .destructive) {
+                if let id = entry.transactionID {
+                    store.deleteTransaction(id)
+                }
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text(deleteMessage(for: entry))
+        }
     }
 
     @ViewBuilder
     private func menu(for entry: LedgerEntry) -> some View {
         if let transactionID = entry.transactionID {
             Button {
-                router.present(entry: entry)
+                openEditor(for: entry)
             } label: {
                 Label("수정", systemImage: "pencil")
             }
             Button {
-                router.present(.transaction(.duplicate(id: transactionID)))
+                open(.transaction(.duplicate(id: transactionID)))
             } label: {
                 Label("복사해서 새로 기록", systemImage: "doc.on.doc")
             }
             if let ruleID = entry.recurringRuleID {
                 Button {
-                    router.present(.recurring(.edit(id: ruleID)))
+                    open(.recurring(.edit(id: ruleID)))
                 } label: {
                     Label(entry.kind.fixedName + " 보기", systemImage: "repeat")
                 }
@@ -233,7 +252,7 @@ struct LedgerEntryList: View {
         } else if let ruleID = entry.recurringRuleID {
             // 아직 기록되지 않은 고정 지출·수입: 규칙 편집, 이 달만 건너뛰기
             Button {
-                router.present(.recurring(.edit(id: ruleID)))
+                open(.recurring(.edit(id: ruleID)))
             } label: {
                 Label(entry.kind.fixedName + " 보기", systemImage: "repeat")
             }
@@ -248,21 +267,25 @@ struct LedgerEntryList: View {
     }
 
     /// 그 날의 일정·내역을 날짜 시트로 본다
+    @ViewBuilder
     private func dayButton(for entry: LedgerEntry) -> some View {
-        Button {
-            router.showDay(entry.day)
-        } label: {
-            Label(DateText.monthDayLong(entry.day) + " 보기", systemImage: "calendar")
+        // 창 안에서는 날짜 창을 또 겹치지 않는다
+        if onPresent == nil {
+            Button {
+                router.showDay(entry.day)
+            } label: {
+                Label(DateText.monthDayLong(entry.day) + " 보기", systemImage: "calendar")
+            }
         }
     }
 
     // MARK: Delete
 
-    private var deleteBinding: Binding<Bool> {
+    private func deleteBinding(for entry: LedgerEntry) -> Binding<Bool> {
         Binding(
-            get: { deleteTarget != nil },
+            get: { deleteTarget?.id == entry.id },
             set: { isPresented in
-                if !isPresented { deleteTarget = nil }
+                if !isPresented && deleteTarget?.id == entry.id { deleteTarget = nil }
             }
         )
     }

@@ -30,6 +30,7 @@ struct RootView: View {
                 onboardingBackdrop
             }
             .shellSecurityCurtain()
+            .shellAppearance(store.settings.appearance)
             .fullScreenCover(isPresented: $isOnboardingPresented) {
                 OnboardingView()
                     .shellSecurityCurtain()
@@ -92,7 +93,7 @@ struct RootView: View {
     private var onboardingBackdrop: some View {
         if !store.settings.hasCompletedOnboarding {
             // 온보딩 화면과 같은 바탕색
-            Theme.card
+            Theme.background
                 .ignoresSafeArea()
         }
     }

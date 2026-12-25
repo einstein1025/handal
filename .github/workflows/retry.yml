@@ -1,0 +1,78 @@
+# 깃허브에 빌릴 Mac 이 모자라면 작업이 15분쯤 기다리다 시작도 못 하고 실패로 끝나요
+# ("The job was not acquired by Runner"). 그런 작업만 골라서 저절로 다시 돌려요.
+#
+# - 한 단계라도 실행된 작업(진짜 빌드 오류나 테스트 실패)은 다시 돌리지 않아요.
+# - 그 뒤에 새로 올린 코드의 작업이 있으면 옛것은 다시 돌리지 않아요.
+#   (옛 코드로 만든 설치 파일이 새 파일을 덮어쓰지 않게)
+# - 처음 것까지 합해 최대 8번만 시도해요.
+name: 시작 못 한 작업 다시 돌리기
+
+on:
+  workflow_run:
+    workflows:
+      - "iOS build & test"
+      - "아이폰 설치 파일 만들기 (SideStore)"
+      - "앱 화면 캡처"
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    # 이 저장소의 기본 브랜치에서 돈 작업만 (다른 사람이 보낸 코드는 제외)
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rerun if it never started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          MAX_ATTEMPTS: "8"
+        run: |
+          cat > "$RUNNER_TEMP/retry.py" <<'PY'
+          import json, os, urllib.parse, urllib.request
+
+          def decide(run, jobs, latest_id, max_attempts):
+              """(다시 돌릴지, 까닭)"""
+              if run["status"] != "completed" or run["conclusion"] != "failure":
+                  return False, "실패로 끝난 작업이 아니에요"
+              unfinished = [j for j in jobs if j["conclusion"] not in ("success", "skipped")]
+              if not unfinished or any(j.get("steps") for j in unfinished):
+                  return False, "실행된 뒤에 실패했어요. 코드를 확인해야 해요"
+              if latest_id != run["id"]:
+                  return False, "더 새로운 작업이 있어요"
+              if run["run_attempt"] >= max_attempts:
+                  return False, "%d번 시도했는데도 Mac 을 빌리지 못했어요" % run["run_attempt"]
+              return True, "Mac 을 빌리지 못해 시작하지 못했어요 (%d번째 시도)" % run["run_attempt"]
+
+          def call(path, method="GET"):
+              request = urllib.request.Request(
+                  "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + path, method=method)
+              request.add_header("Accept", "application/vnd.github+json")
+              if os.environ.get("GH_TOKEN"):
+                  request.add_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  body = response.read()
+              return json.loads(body) if body else None
+
+          def main():
+              run_path = "/actions/runs/" + str(int(os.environ["RUN_ID"]))
+              run = call(run_path)
+              jobs = call(run_path + "/jobs?filter=latest&per_page=100")["jobs"]
+              branch = urllib.parse.quote(os.environ["BRANCH"], safe="")
+              latest = call("/actions/workflows/%d/runs?branch=%s&per_page=1" % (run["workflow_id"], branch))
+              again, why = decide(run, jobs, latest["workflow_runs"][0]["id"], int(os.environ["MAX_ATTEMPTS"]))
+              print(run["name"], "|", run["head_sha"][:7], "|", why, "|", "다시 돌려요" if again else "그대로 둬요")
+              if again and not os.environ.get("DRY_RUN"):
+                  call(run_path + "/rerun", method="POST")
+
+          if __name__ == "__main__":
+              main()
+          PY
+          python3 "$RUNNER_TEMP/retry.py"

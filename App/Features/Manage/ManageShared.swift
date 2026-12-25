@@ -87,8 +87,7 @@ struct ManageRowLabel: View {
             .font(.body)
             .monospacedDigit()
             .foregroundStyle(Theme.textSecondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .shrinksOnlyIfNeeded(0.7)
     }
 }
 
@@ -101,23 +100,32 @@ struct ManageRowLabel: View {
 ///         .disabled(isEditing)
 struct ManageAddRowLabel: View {
     private let title: String
+    private let iconWidth: CGFloat
+    private let spacing: CGFloat
 
     @Environment(\.isEnabled) private var isEnabled
 
-    init(_ title: String) {
+    /// - Parameters:
+    ///   - iconWidth: 같은 목록 줄의 아이콘 크기. + 를 그 가운데에 두고, 글자를 위 줄 이름과 같은 자리에서 시작한다
+    ///   - spacing: 같은 목록 줄의 아이콘과 이름 사이
+    init(_ title: String, iconWidth: CGFloat = 40, spacing: CGFloat = 12) {
         self.title = title
+        self.iconWidth = iconWidth
+        self.spacing = spacing
     }
 
     var body: some View {
-        Label {
-            Text(title)
-                .foregroundStyle(Theme.accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-        } icon: {
+        HStack(spacing: spacing) {
             Image(systemName: "plus.circle.fill")
                 .symbolRenderingMode(.monochrome)
-                .foregroundStyle(Theme.accent)
+                .font(.title3)
+                .foregroundStyle(Theme.accentText)
+                .frame(width: iconWidth)
+                .accessibilityHidden(true)
+            Text(title)
+                .foregroundStyle(Theme.accentText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .opacity(isEnabled ? 1 : 0.4)
         .contentShape(Rectangle())

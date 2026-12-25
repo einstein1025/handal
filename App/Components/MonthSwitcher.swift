@@ -127,7 +127,7 @@ struct JumpToTodayButton: View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isActive ? Theme.accent : Theme.textTertiary)
+                .foregroundStyle(isActive ? Theme.accentText : Theme.textTertiary)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, 14)

@@ -6,6 +6,8 @@ struct AppSettings: Hashable, Sendable {
     var defaultMonthlyBudget: Won = 0
     /// 특정 달만 다른 예산. 키는 MonthKey.description ("2026-12")
     var budgetOverrides: [String: Won] = [:]
+    /// 화면 모드. 기본은 밝게 (사용자 요청 2026-12-23)
+    var appearance: AppAppearance = .light
     var weekStartsOnMonday: Bool = false
     var showAmountsInCalendar: Bool = true
     var showHolidays: Bool = true
@@ -20,6 +22,8 @@ struct AppSettings: Hashable, Sendable {
     /// 새 일정을 만들 때 기본 알림
     var defaultEventAlert: EventAlert = .none
     var hasCompletedOnboarding: Bool = false
+    /// 예전 버전의 파란 일정에 색을 나눠 줬는지 (`EventColorRotation.spreadBlue`, 한 번만). 새로 시작하면 나눌 것이 없다.
+    var hasSpreadEventColors: Bool = true
     /// 예산 알림을 이미 보낸 단계 (키: "2026-12", 값: 80 또는 100)
     var budgetAlertMarks: [String: Int] = [:]
 
@@ -58,7 +62,7 @@ extension AppSettings: Codable {
         case defaultMonthlyBudget, budgetOverrides, weekStartsOnMonday, showAmountsInCalendar
         case showHolidays, appLockEnabled, hideAmountsInWidgets, budgetAlertsEnabled
         case recurringRemindersEnabled, defaultEventAlert, hasCompletedOnboarding, budgetAlertMarks
-        case notificationsEnabled, eventAlertsEnabled
+        case notificationsEnabled, eventAlertsEnabled, appearance, hasSpreadEventColors
     }
 
     init(from decoder: Decoder) throws {
@@ -66,6 +70,7 @@ extension AppSettings: Codable {
         let defaults = AppSettings()
         defaultMonthlyBudget = c.value(.defaultMonthlyBudget, default: defaults.defaultMonthlyBudget)
         budgetOverrides = c.value(.budgetOverrides, default: defaults.budgetOverrides)
+        appearance = c.value(.appearance, default: defaults.appearance)
         weekStartsOnMonday = c.value(.weekStartsOnMonday, default: defaults.weekStartsOnMonday)
         showAmountsInCalendar = c.value(.showAmountsInCalendar, default: defaults.showAmountsInCalendar)
         showHolidays = c.value(.showHolidays, default: defaults.showHolidays)
@@ -78,6 +83,8 @@ extension AppSettings: Codable {
         recurringRemindersEnabled = c.value(.recurringRemindersEnabled, default: defaults.recurringRemindersEnabled)
         defaultEventAlert = c.value(.defaultEventAlert, default: defaults.defaultEventAlert)
         hasCompletedOnboarding = c.value(.hasCompletedOnboarding, default: defaults.hasCompletedOnboarding)
+        // 이 값이 없는 파일은 예전 버전에서 만든 것이다
+        hasSpreadEventColors = c.value(.hasSpreadEventColors, default: false)
         budgetAlertMarks = c.value(.budgetAlertMarks, default: defaults.budgetAlertMarks)
     }
 }

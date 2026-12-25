@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// 비어 있을 때 보여 주는 안내: 옅은 파란 원 안의 아이콘 + 제목 + 설명 + (선택) 버튼.
+/// 비어 있을 때 보여 주는 안내: 옅은 노란 원 안의 아이콘 + 제목 + 설명 + (선택) 버튼.
 /// 다음에 무엇을 하면 되는지 알려 주는 문장을 넣는다. 문장은 줄바꿈되며 잘리지 않는다.
 ///
 /// - 기본: 화면·큰 카드 전체를 채우는 크기 (아이콘 64, 위아래 여백 32).
-/// - `isCompact: true`: 시트·카드 안의 한 구역용 (아이콘 44, 위아래 여백 20). 하루 상세의 "일정이 없어요" 등.
+/// - `isCompact: true`: 시트·카드 안의 한 구역용 (아이콘 44, 위아래 여백 20).
 ///
 ///     EmptyStateView(symbol: "tray",
 ///                    title: "아직 기록이 없어요",
@@ -43,11 +43,11 @@ struct EmptyStateView: View {
             Image(systemName: symbol)
                 .symbolRenderingMode(.monochrome)
                 .font(.system(size: isCompact ? 19 : 26, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: iconSize, height: iconSize)
                 .background(Theme.accentSoft, in: Circle())
-                .padding(.bottom, isCompact ? 4 : 6)
-                .accessibilityHidden(true)
+            .padding(.bottom, isCompact ? 4 : 6)
+            .accessibilityHidden(true)
 
             Text(title)
                 .font(isCompact ? Font.subheadline.weight(.semibold) : Font.headline)
@@ -68,7 +68,7 @@ struct EmptyStateView: View {
                 Button(action: action) {
                     Text(actionTitle)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .padding(.horizontal, 18)

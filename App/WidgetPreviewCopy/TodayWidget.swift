@@ -59,7 +59,7 @@ struct TodayWidgetView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: DateText.weekdayName(weekday))
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(ink.tinted(isRedDay ? Theme.dangerText : Theme.accent))
+                    .foregroundStyle(ink.tinted(isRedDay ? Theme.dangerText : Theme.accentText))
                     .lineLimit(1)
                     .widgetAccentable()
                 subtitle

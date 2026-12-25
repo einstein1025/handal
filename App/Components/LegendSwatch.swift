@@ -3,7 +3,7 @@ import SwiftUI
 /// 차트 범례 한 칸: 색 표시(점 / 실선 / 점선) + 이름.
 ///
 ///     HStack(spacing: 12) {
-///         LegendSwatch("이번 달", color: Theme.accent, marker: .line)
+///         LegendSwatch("이번 달", color: Theme.accentStrong, marker: .line)
 ///         LegendSwatch("지난달", color: Theme.textTertiary, marker: .dashed)
 ///         LegendSwatch("예산", color: Theme.danger, marker: .dashed)
 ///     }

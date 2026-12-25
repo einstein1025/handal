@@ -17,7 +17,8 @@ struct ChipButton<Leading: View>: View {
     private let title: String
     private let systemImage: String?
     private let isSelected: Bool
-    private let tint: Color
+    /// nil 이면 대표 색으로 꽉 채운다 (노랑 + 짙은 글자). 색을 주면 옅은 바탕 + 테두리
+    private let tint: Color?
     private let leading: Leading
     private let action: () -> Void
 
@@ -25,20 +26,30 @@ struct ChipButton<Leading: View>: View {
     init(
         _ title: String,
         isSelected: Bool = false,
-        tint: Color = Theme.accent,
+        tint: Color? = nil,
         @ViewBuilder leading: () -> Leading,
         action: @escaping () -> Void
     ) {
         self.init(storedTitle: title, systemImage: nil, isSelected: isSelected, tint: tint, leading: leading(), action: action)
     }
 
-    private init(storedTitle: String, systemImage: String?, isSelected: Bool, tint: Color, leading: Leading, action: @escaping () -> Void) {
+    private init(storedTitle: String, systemImage: String?, isSelected: Bool, tint: Color?, leading: Leading, action: @escaping () -> Void) {
         self.title = storedTitle
         self.systemImage = systemImage
         self.isSelected = isSelected
         self.tint = tint
         self.leading = leading
         self.action = action
+    }
+
+    private var textColor: Color {
+        guard isSelected else { return Theme.textPrimary }
+        return tint ?? Theme.textOnAccent
+    }
+
+    private var fillColor: Color {
+        guard isSelected else { return Theme.elevated }
+        return tint?.opacity(0.12) ?? Theme.accent
     }
 
     var body: some View {
@@ -53,13 +64,13 @@ struct ChipButton<Leading: View>: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
             }
-            .foregroundStyle(isSelected ? tint : Theme.textPrimary)
+            .foregroundStyle(textColor)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background(isSelected ? tint.opacity(0.12) : Theme.elevated, in: Capsule())
+            .background(fillColor, in: Capsule())
             .overlay {
                 Capsule()
-                    .strokeBorder(isSelected ? tint : Color.clear, lineWidth: 1.2)
+                    .strokeBorder(isSelected ? (tint ?? Color.clear) : Color.clear, lineWidth: 1.2)
             }
             .fixedSize()
             .padding(.vertical, 4)
@@ -80,7 +91,7 @@ extension ChipButton where Leading == EmptyView {
         _ title: String,
         systemImage: String? = nil,
         isSelected: Bool = false,
-        tint: Color = Theme.accent,
+        tint: Color? = nil,
         action: @escaping () -> Void
     ) {
         self.init(storedTitle: title, systemImage: systemImage, isSelected: isSelected, tint: tint, leading: EmptyView(), action: action)

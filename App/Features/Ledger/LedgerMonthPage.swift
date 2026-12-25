@@ -14,7 +14,7 @@ struct LedgerMonthPage: View {
     /// - Parameters:
     ///   - month: 보여 줄 달
     ///   - historyFilter: 내역 필터 (달을 바꿔도 유지)
-    ///   - onEditBudget: 예산 카드의 "예산 정하기"/"수정"
+    ///   - onEditBudget: 예산 "수정"을 눌렀을 때
     ///   - onNavigate: 카드 안 링크로 상세 화면을 밀어 넣을 때 (고정 지출·수입 "관리" 등)
     init(
         month: MonthKey,
@@ -33,25 +33,28 @@ struct LedgerMonthPage: View {
         let status = store.budgetStatus(for: month)
         let insights = store.insights(for: month)
 
-        VStack(spacing: Theme.cardSpacing) {
-            LedgerHeroCard(ledger: ledger, insights: insights)
-            LedgerBudgetCard(status: status, isMonthOverride: store.settings.hasOverride(for: month)) {
-                onEditBudget(month)
-            }
+        VStack(spacing: Theme.sectionSpacing) {
+            LedgerSpendingSection(ledger: ledger, insights: insights)
+            LedgerBudgetSection(
+                status: status,
+                isMonthOverride: store.settings.hasOverride(for: month),
+                onEdit: { onEditBudget(month) }
+            )
             if ledger.isEmpty {
                 emptyMonthCard(phase: ledger.phase)
             } else {
                 analysisCards(ledger: ledger, status: status)
             }
         }
+        .padding(.horizontal, 4)
+        .plainCards()
     }
 
     // MARK: - Cards
 
-    /// 결제수단은 소비 흐름보다 먼저 보여 준다 (사용자 요청 2026-12-07). 인사이트 카드는 뺐다.
+    /// 결제수단 카드와 예산은 소비 흐름보다 먼저 보여 준다 (사용자 요청 2026-12-07, 2026-12-26). 인사이트 카드는 뺐다.
     @ViewBuilder
     private func analysisCards(ledger: MonthLedger, status: BudgetStatus) -> some View {
-        LedgerPaymentCard(ledger: ledger)
         if ledger.phase != .future {
             LedgerFlowChartCard(ledger: ledger, previous: store.ledger(for: month.previous), budget: status.budget)
         }
@@ -180,6 +183,11 @@ struct LedgerComparisonLine: View {
     private let symbol: String?
     private let color: Color
     private let symbolColor: Color?
+    /// 여러 줄을 세로로 놓을 때 아이콘 칸의 폭 (글자가 같은 자리에서 시작한다). nil 이면 아이콘 크기 그대로
+    private var symbolColumn: CGFloat? = nil
+
+    /// 화면에 보이는 문장 그대로
+    var fullText: String { leading + (highlight ?? "") + trailing }
 
     /// 문장 전체를 color 로
     init(text: String, symbol: String? = nil, color: Color = Theme.textSecondary) {
@@ -226,11 +234,12 @@ struct LedgerComparisonLine: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
+        HStack(alignment: .firstTextBaseline, spacing: symbolColumn == nil ? 5 : 8) {
             if let symbol {
                 Image(systemName: symbol)
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(symbolColor ?? color)
+                    .frame(width: symbolColumn)
                     .accessibilityHidden(true)
             }
             Text(styledText)
@@ -238,6 +247,13 @@ struct LedgerComparisonLine: View {
                 .foregroundStyle(highlight == nil ? color : Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// 아이콘을 같은 폭의 칸에 넣은 줄
+    func withSymbolColumn(_ width: CGFloat) -> LedgerComparisonLine {
+        var copy = self
+        copy.symbolColumn = width
+        return copy
     }
 
     /// 금액 부분에만 굵기·색을 준 문장

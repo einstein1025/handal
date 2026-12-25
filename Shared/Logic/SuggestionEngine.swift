@@ -1,21 +1,19 @@
 import Foundation
 
-/// 자주 쓰는 내역 템플릿 (편집 화면의 추천 칩: 내용·금액·카테고리·결제수단을 한 번에 채운다)
+/// 자주 쓰는 내역 템플릿 (편집 화면의 추천 칩: 내용·카테고리·결제수단을 한 번에 채운다).
+/// 같은 가게라도 갈 때마다 금액이 다르므로 금액은 담지 않는다.
 struct TransactionTemplate: Identifiable, Hashable, Sendable {
     var kind: TransactionKind
     var title: String
-    var amount: Won
     var categoryID: UUID?
     var paymentMethodID: UUID?
-    /// 같은 조합으로 기록한 횟수
+    /// 같은 이름으로 기록한 횟수
     var useCount: Int
     /// 마지막으로 기록한 날짜
     var lastUsed: Date
 
     var id: String {
-        let category = categoryID?.uuidString ?? "-"
-        let payment = paymentMethodID?.uuidString ?? "-"
-        return "\(kind.rawValue)|\(title)|\(amount)|\(category)|\(payment)"
+        kind.rawValue + "|" + title
     }
 }
 
@@ -24,8 +22,9 @@ enum SuggestionEngine {
     /// 살펴볼 최근 내역 수
     static let lookback = 500
 
-    /// kind 의 추천 템플릿. 같은 (내용, 금액, 카테고리, 결제수단) 조합을 하나로 묶고,
+    /// kind 의 추천 템플릿. 이름(내용)이 같으면 금액이 달라도 하나로 묶고,
     /// 자주 + 최근에 쓴 것부터. query 가 있으면 내용이 맞는 것만 (앞부분이 같으면 먼저).
+    /// 카테고리와 결제수단은 그 이름으로 가장 최근에 쓴 것을 따른다.
     /// 반복 내역에서 자동 기록된 것과 할부는 제외한다.
     static func suggestions(
         kind: TransactionKind,
@@ -49,17 +48,16 @@ enum SuggestionEngine {
             let template = TransactionTemplate(
                 kind: kind,
                 title: title,
-                amount: tx.amount,
                 categoryID: tx.categoryID,
                 paymentMethodID: kind == .expense ? tx.paymentMethodID : nil,
                 useCount: 1,
                 lastUsed: tx.date
             )
             if var existing = templates[template.id] {
+                // 최근 것부터 보므로 이미 있는 값이 더 새것이다. 비어 있을 때만 채운다
                 existing.useCount += 1
-                if tx.date > existing.lastUsed {
-                    existing.lastUsed = tx.date
-                }
+                existing.categoryID = existing.categoryID ?? template.categoryID
+                existing.paymentMethodID = existing.paymentMethodID ?? template.paymentMethodID
                 templates[template.id] = existing
             } else {
                 templates[template.id] = template

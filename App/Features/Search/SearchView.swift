@@ -101,31 +101,37 @@ struct SearchView: View {
 
     // MARK: - Initial (검색어 없음)
 
+    @ViewBuilder
     private var initialContent: some View {
-        VStack(alignment: .leading, spacing: Theme.cardSpacing) {
+        // 기록이 하나도 없으면 눌러 볼 보기가 있어도 찾을 것이 없다
+        let items = store.hasAnyRecords ? suggestions : []
+        if items.isEmpty {
             Card {
                 EmptyStateView(
                     symbol: "magnifyingglass",
                     title: store.hasAnyRecords ? "무엇을 찾아 드릴까요?" : "아직 찾을 기록이 없어요",
-                    message: store.hasAnyRecords
-                        ? "내용, 메모, 카테고리, 결제수단, 장소, 금액으로 찾을 수 있어요"
-                        : "지출·수입이나 일정을 기록하면 여기에서 찾을 수 있어요",
+                    message: store.hasAnyRecords ? Self.searchHint : "지출·수입이나 일정을 기록하면 여기에서 찾을 수 있어요",
                     isCompact: true
                 )
                 .frame(maxWidth: .infinity)
             }
-            let items = suggestions
-            if !items.isEmpty {
+        } else {
+            // 키보드 위에 다 보이게: 눌러 볼 보기와 한 줄 설명만 둔다
+            VStack(alignment: .leading, spacing: 10) {
                 Card(spacing: 8) {
                     CardHeader(title: "이렇게 찾아보세요")
                     suggestionChips(items)
                 }
-            }
-            if store.hasAnyRecords {
-                tipCallout
+                Text(Self.searchHint)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Theme.cardPadding)
             }
         }
     }
+
+    private static let searchHint = "금액, 메모, 장소로도 찾을 수 있어요. 스타벅스는 ㅅㅌㅂㅅ처럼 초성만 적어도 돼요."
 
     private func suggestionChips(_ items: [ShellSearchSuggestion]) -> some View {
         let layout = ShellFlowLayout(spacing: 8, lineSpacing: 4)
@@ -166,42 +172,6 @@ struct SearchView: View {
         return items
     }
 
-    /// 초성 검색 안내. 최근 내역 이름으로 "해 보기"를 누르면 그 초성으로 찾아 준다.
-    private var tipCallout: some View {
-        let example = choseongExample
-        let action: (() -> Void)?
-        if let example {
-            action = { query = example }
-        } else {
-            action = nil
-        }
-        return NoticeCallout(
-            "초성만 입력해도 찾아요 (ㅅㅌㅂㅅ → 스타벅스). 금액 숫자로도 찾을 수 있어요.",
-            systemImage: "lightbulb.fill",
-            tone: .accent,
-            actionTitle: example == nil ? nil : "해 보기",
-            action: action
-        )
-    }
-
-    /// 가장 최근 내역 중 한글 두 글자 이상인 이름의 초성 (최대 5자)
-    private var choseongExample: String? {
-        let recent = store.data.transactions
-            .sorted { $0.date > $1.date }
-            .prefix(20)
-        for record in recent {
-            let initials = String(
-                SearchEngine.choseong(of: record.title)
-                    .filter { !$0.isWhitespace }
-                    .prefix(5)
-            )
-            if initials.count >= 2 && SearchEngine.isChoseongOnly(initials) {
-                return initials
-            }
-        }
-        return nil
-    }
-
     // MARK: - No results
 
     private var noResultsCard: some View {
@@ -240,7 +210,7 @@ struct SearchView: View {
 
     /// 찾은 내역의 지출·수입 합계 ("스타벅스"로 찾으면 그동안 쓴 돈). 할부는 구매 금액 전체.
     private func totalsGrid(_ totals: ShellSearchTotals) -> some View {
-        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+        Grid(horizontalSpacing: 16, verticalSpacing: 10) {
             GridRow {
                 if totals.expenseCount > 0 {
                     KeyFigureTile(
@@ -363,7 +333,7 @@ struct SearchView: View {
         return Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -482,7 +452,7 @@ private struct ShellSearchDateBadge: View {
             Text(verbatim: String(day.day))
                 .font(.headline)
                 .monospacedDigit()
-                .foregroundStyle(isToday ? Theme.accent : Theme.dayNumberColor(weekday: weekday, isHoliday: isHoliday))
+                .foregroundStyle(isToday ? Theme.accentText : Theme.dayNumberColor(weekday: weekday, isHoliday: isHoliday))
             Text(verbatim: DateText.weekdaySymbol(weekday))
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(Theme.textSecondary)

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// 결제수단(카드) 추가·수정 화면. 맨 위에 실제 카드처럼 보이는 미리보기가 입력에 따라 바로 바뀐다.
 ///
-/// - 카드: 이름(12자), 신용/체크, 색, 끝 4자리(선택), 전월 실적 목표(선택), 메모.
-/// - 현금: 색과 메모만 바꿀 수 있다.
+/// - 카드: 이름(12자), 신용/체크, 카드 그림(단색이면 색), 끝 4자리(선택), 전월 실적 목표(선택), 메모.
+/// - 현금: 메모만 바꿀 수 있다 (그림은 늘 지폐).
 /// - 수정할 때: 보관함으로 옮기기/꺼내기, 쓰지 않는 카드만 삭제.
 ///
 /// - Parameters:
@@ -39,15 +39,6 @@ struct PaymentMethodEditorView: View {
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        if !isRecordMissing {
-                            Button(saveTitle) {
-                                save()
-                            }
-                            .fontWeight(.semibold)
-                            .disabled(!canSave)
-                        }
-                    }
                     // 숫자 키패드·메모에는 리턴으로 닫는 키가 없어서 키보드 위에 "완료"를 둔다
                     ToolbarItemGroup(placement: .keyboard) {
                         if focusedField == .digits || focusedField == .memo {
@@ -77,7 +68,7 @@ struct PaymentMethodEditorView: View {
                 }
         }
         // 딥링크를 막았을 때의 안내처럼 이 시트가 떠 있는 동안 뜨는 토스트를 보이게
-        .toastOverlay()
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -113,7 +104,7 @@ struct PaymentMethodEditorView: View {
     }
 
     private var saveTitle: String {
-        isEditMode ? "저장" : "추가"
+        isEditMode ? "저장" : "카드 추가"
     }
 
     private var canSave: Bool {
@@ -156,12 +147,12 @@ struct PaymentMethodEditorView: View {
             VStack(alignment: .leading, spacing: Theme.cardSpacing) {
                 preview
                 if isCash {
-                    NoticeCallout("현금은 이름과 종류를 바꿀 수 없어요. 색과 메모만 고칠 수 있어요", systemImage: "banknote.fill", tone: .accent)
+                    NoticeCallout("현금은 이름과 그림을 바꿀 수 없어요. 메모만 고칠 수 있어요", systemImage: "banknote.fill", tone: .accent)
                 } else {
                     nameCard
                     kindCard
+                    artCard
                 }
-                colorCard
                 if !isCash {
                     detailsCard
                     if isEditMode {
@@ -175,27 +166,51 @@ struct PaymentMethodEditorView: View {
             }
             .padding(.horizontal, Theme.screenPadding)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // 숫자·메모를 쓰는 동안에는 키보드 위에 "완료"가 있으므로 버튼을 두 겹으로 쌓지 않는다
+            if focusedField != .digits && focusedField != .memo {
+                EditorSaveBar(title: saveTitle, isEnabled: canSave, action: save)
+            }
+        }
     }
 
     // MARK: - Preview
 
+    /// 왼쪽에 카드, 오른쪽에 이름·종류·끝 4자리. 아래에서 고치는 대로 바로 바뀐다.
     private var preview: some View {
-        PaymentCardFace(
-            name: EditorDefaults.trimmed(draft.name),
-            kind: isCash ? .cash : draft.kind,
-            color: draft.color,
-            lastDigits: isCash ? "" : draft.lastDigits,
-            isArchived: originalMethod?.isArchived ?? false
-        )
-        .frame(maxWidth: 300)
-        .frame(maxWidth: .infinity)
+        let name = EditorDefaults.trimmed(draft.name)
+        let kind: PaymentKind = isCash ? .cash : draft.kind
+        return HStack(spacing: 20) {
+            PaymentCardFace(
+                name: name,
+                kind: kind,
+                color: draft.color,
+                art: draft.art,
+                isArchived: originalMethod?.isArchived ?? false
+            )
+            .frame(width: 108)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name.isEmpty ? "새 카드" : name)
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(name.isEmpty ? Theme.textTertiary : Theme.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                if !isCash {
+                    Text(draft.lastDigits.isEmpty ? kind.displayName : kind.displayName + " · 끝 " + draft.lastDigits)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.textSecondary)
+                        .shrinksOnlyIfNeeded(0.8)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
         .padding(.vertical, 12)
-        .animation(Theme.snappy, value: draft.color)
-        .animation(Theme.snappy, value: draft.kind)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(previewAccessibilityText)
     }
@@ -207,7 +222,9 @@ struct PaymentMethodEditorView: View {
         if !isCash {
             parts.append(draft.kind.displayName)
         }
-        parts.append(draft.color.displayName)
+        if !isCash {
+            parts.append(draft.color.displayName + " " + draft.art.displayName + " 무늬")
+        }
         return parts.joined(separator: ", ")
     }
 
@@ -281,6 +298,7 @@ struct PaymentMethodEditorView: View {
         withAnimation(Theme.snappy) {
             draft.name = brand.name
             draft.color = brand.color
+            draft.art = CardArt.suggested(for: brand.color, used: usedArts)
             // 인터넷은행 카드는 대부분 체크카드라 종류도 함께 맞춰 준다
             if let kind = brand.suggestedKind {
                 draft.kind = kind
@@ -309,12 +327,18 @@ struct PaymentMethodEditorView: View {
             : "할부를 기록할 수 있고, 다음 달에 한꺼번에 결제되는 카드예요"
     }
 
-    // MARK: - Color
+    // MARK: - Style
 
-    private var colorCard: some View {
-        Card(spacing: 14) {
-            CardHeader(title: "색상", trailingText: draft.color.displayName)
-            ColorSwatchPicker(selection: $draft.color)
+    private var artCard: some View {
+        Card(spacing: 12) {
+            CardHeader(title: "카드 꾸미기")
+            CardStylePicker(
+                art: $draft.art,
+                color: $draft.color,
+                name: EditorDefaults.trimmed(draft.name),
+                inset: Theme.cardPadding
+            )
+            .padding(.horizontal, -Theme.cardPadding)
         }
     }
 
@@ -389,8 +413,7 @@ struct PaymentMethodEditorView: View {
                     .font(.body.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(draft.monthlyTarget > 0 ? Theme.textPrimary : Theme.textTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -419,22 +442,20 @@ struct PaymentMethodEditorView: View {
                 )
                 ProgressBar(
                     progress: min(max(performance.progress, 0), 1),
-                    tint: performance.remainingToTarget == 0 ? Theme.success : Theme.accent
+                    tint: performance.remainingToTarget == 0 ? Theme.success : Theme.accentStrong
                 )
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(WonFormat.full(performance.amount))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .shrinksOnlyIfNeeded(0.7)
                         .layoutPriority(1)
                     Spacer(minLength: 8)
                     Text(performanceMessage(performance))
                         .font(.footnote)
                         .foregroundStyle(performance.remainingToTarget == 0 ? Theme.successText : Theme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .shrinksOnlyIfNeeded(0.75)
                 }
             }
         }
@@ -497,6 +518,14 @@ struct PaymentMethodEditorView: View {
                         Haptics.warning()
                         isConfirmingDelete = true
                     }
+                    .confirmationDialog("이 카드를 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                        Button("카드 삭제", role: .destructive) {
+                            deleteMethod()
+                        }
+                        Button("취소", role: .cancel) {}
+                    } message: {
+                        Text("삭제한 뒤 바로 되돌릴 수 있어요")
+                    }
                 }
             }
             Text(actionsFootnote)
@@ -504,14 +533,6 @@ struct PaymentMethodEditorView: View {
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
-        }
-        .confirmationDialog("이 카드를 삭제할까요?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("카드 삭제", role: .destructive) {
-                deleteMethod()
-            }
-            Button("취소", role: .cancel) {}
-        } message: {
-            Text("삭제한 뒤 바로 되돌릴 수 있어요")
         }
     }
 
@@ -542,6 +563,7 @@ struct PaymentMethodEditorView: View {
         } else {
             var new = EditorMethodDraft()
             new.color = firstUnusedColor
+            new.art = CardArt.suggested(for: new.color, used: usedArts)
             draft = new
             baseline = new
         }
@@ -551,6 +573,11 @@ struct PaymentMethodEditorView: View {
     private var firstUnusedColor: PaletteColor {
         let used = Set(store.activePaymentMethods.filter { !$0.isCash }.map { $0.color })
         return PaletteColor.allCases.first { !used.contains($0) } ?? .blue
+    }
+
+    /// 다른 카드가 이미 쓰는 무늬
+    private var usedArts: Set<CardArt> {
+        Set(store.activePaymentMethods.filter { !$0.isCash && $0.id != methodID }.map { $0.shownArt })
     }
 
     // MARK: - Saving
@@ -563,6 +590,7 @@ struct PaymentMethodEditorView: View {
             name: cash ? (original?.name ?? PaymentKind.cash.displayName) : EditorDefaults.trimmed(draft.name),
             kind: cash ? .cash : draft.kind,
             color: draft.color,
+            art: cash ? original?.art : draft.art,
             lastDigits: cash ? "" : draft.lastDigits,
             monthlyTarget: (cash || draft.monthlyTarget <= 0) ? nil : draft.monthlyTarget,
             memo: EditorDefaults.trimmed(draft.memo),
@@ -575,6 +603,12 @@ struct PaymentMethodEditorView: View {
     private func save() {
         guard canSave, !isClosing else { return }
         focusedField = nil
+        // 바꾼 것이 없으면 조용히 닫는다
+        if isEditMode && draft == baseline {
+            isClosing = true
+            dismiss()
+            return
+        }
         let method = buildMethod()
         isClosing = true
         store.save(method)
@@ -623,6 +657,7 @@ private struct EditorMethodDraft: Equatable {
     var name: String = ""
     var kind: PaymentKind = .credit
     var color: PaletteColor = .blue
+    var art: CardArt = .tiles
     var lastDigits: String = ""
     /// 0 = 목표 없음
     var monthlyTarget: Won = 0
@@ -635,6 +670,7 @@ private extension EditorMethodDraft {
         name = method.name
         kind = method.isCash ? .credit : method.kind
         color = method.color
+        art = method.shownArt
         lastDigits = method.lastDigits
         monthlyTarget = max(0, method.monthlyTarget ?? 0)
         memo = method.memo

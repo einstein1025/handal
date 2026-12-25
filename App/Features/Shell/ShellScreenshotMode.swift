@@ -24,15 +24,31 @@ enum ScreenshotMode {
         case search
         case expense
         case event
+        /// 저장해 둔 지출을 고치는 창
+        case expenseEdit
+        /// 새 일정을 쓰다가 창을 아래로 밀었을 때의 확인 창
+        case leave
+        /// 새 고정 지출 창 (금액만 적는 단계)
+        case recurringAdd
+        /// 새 지출 창에서 금액을 적고 "다음"을 누른 모습 (내용·카테고리를 고르는 단계)
+        case expenseNext
+        /// 가계부에서 카드를 눌렀을 때의 카드 창
+        case card
+        /// 새 지출을 저장한 직후 (영수증 알림)
+        case saved
+        /// 카드 창에서 "꾸미기"를 누른 모습 (무늬와 색 고르기)
+        case cardStyle
+        /// 일정도 내역도 없는 날의 하루 상세
+        case emptyDay
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
-            case .onboarding, .calendar, .day, .event:
+            case .onboarding, .calendar, .day, .event, .leave, .emptyDay:
                 return .calendar
-            case .ledger, .search, .expense:
+            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle:
                 return .ledger
-            case .manage, .budget, .payments, .recurring, .categories:
+            case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
             }
         }
@@ -43,13 +59,27 @@ enum ScreenshotMode {
             switch self {
             case .day:
                 return .day(store.today)
+            case .emptyDay:
+                let day = (1...60).lazy.map { store.today.adding(days: $0) }.first {
+                    store.occurrences(on: $0).isEmpty && store.entries(on: $0).isEmpty
+                }
+                return day.map { .day($0) }
             case .search:
                 return .search
-            case .expense:
+            case .expense, .expenseNext:
                 return .transaction(.create(kind: .expense, date: store.now))
-            case .event:
+            case .event, .leave:
                 return .event(.create(date: store.now))
-            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories:
+            case .recurringAdd:
+                return .recurring(.create(kind: .expense))
+            case .expenseEdit:
+                let latest = store.data.transactions
+                    .filter { $0.kind == .expense && !$0.isInstallment && $0.recurringRuleID == nil }
+                    .max { $0.date < $1.date }
+                return latest.map { .transaction(.edit(id: $0.id)) }
+            case .card, .cardStyle:
+                return store.activeCards.first.map { .paymentMethod(id: $0.id, month: store.currentMonth) }
+            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .saved:
                 return nil
             }
         }
@@ -76,11 +106,68 @@ enum ScreenshotMode {
             router.present(sheet)
             // 시트가 다 올라올 때까지
             try? await Task.sleep(nanoseconds: 800_000_000)
+            if scene == .leave {
+                await typeAndPullDown()
+            }
+            if page > 0 {
+                await scrollMainContent(toPage: page)
+            }
         } else if page > 0 {
             try? await Task.sleep(nanoseconds: 900_000_000)
             await scrollMainContent(toPage: page)
+        } else if scene == .ledger || scene == .saved {
+            // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지
+            try? await Task.sleep(nanoseconds: 1_900_000_000)
+        }
+        if scene == .saved {
+            store.showToast(
+                "지출을 저장했어요",
+                receipt: ToastReceipt(title: "스타벅스", amount: 6_100, kind: .expense)
+            )
         }
         try? Data((scene.rawValue + "-" + String(page)).utf8).write(to: readyURL, options: .atomic)
+    }
+
+    /// 떠 있는 입력 창에 글자를 넣고, 손으로 창을 아래로 민 것과 같은 신호를 보낸다.
+    @MainActor
+    private static func typeAndPullDown() async {
+        // 제목 칸에 저절로 커서가 들어갈 때까지 (최대 5초)
+        for _ in 0..<20 {
+            if let field = firstResponder() as? UIKeyInput {
+                field.insertText("친구랑 영화 보기")
+                break
+            }
+            try? await Task.sleep(nanoseconds: 250_000_000)
+        }
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        let sheet = appWindows().compactMap { $0.rootViewController?.presentedViewController }.first
+        if let presentation = sheet?.presentationController {
+            presentation.delegate?.presentationControllerDidAttemptToDismiss?(presentation)
+        }
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+    }
+
+    @MainActor
+    private static func firstResponder() -> UIView? {
+        func find(in view: UIView) -> UIView? {
+            if view.isFirstResponder { return view }
+            for child in view.subviews {
+                if let found = find(in: child) { return found }
+            }
+            return nil
+        }
+        for window in appWindows() {
+            if let found = find(in: window) { return found }
+        }
+        return nil
+    }
+
+    @MainActor
+    private static func appWindows() -> [UIWindow] {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .filter { !$0.isHidden && $0.alpha > 0 }
     }
 
     /// 목록은 내려야 아래쪽 줄이 만들어져 전체 길이가 늘어난다. 한 화면씩 내리며 길이를 다시 잰다.
@@ -184,12 +271,17 @@ enum ScreenshotMode {
             }
         }
 
-        let windows = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
-            .filter { !$0.isHidden && $0.alpha > 0 }
-        for window in windows {
-            visit(window)
+        for window in appWindows() {
+            // 창(시트)이 떠 있으면 그 창 안의 목록을 내린다
+            var top = window.rootViewController
+            while let next = top?.presentedViewController {
+                top = next
+            }
+            if let top, top !== window.rootViewController {
+                visit(top.view)
+            } else {
+                visit(window)
+            }
         }
 
         guard let scroll = best else { return nil }

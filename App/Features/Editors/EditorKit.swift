@@ -37,6 +37,36 @@ enum EditorDefaults {
         return "+" + WonFormat.number(value)
     }
 
+    /// 금액 위의 물음: 오늘이면 "얼마를 썼나요?", 다른 날이면 날짜를 함께 묻는다.
+    /// 키패드가 날짜 줄을 가려서, 다른 날에 적고 있다는 걸 모른 채 저장하기 쉽기 때문이다.
+    static func amountQuestion(kind: TransactionKind, day: DayKey, today: DayKey) -> String {
+        if day == today {
+            return kind == .expense ? "얼마를 썼나요?" : "얼마가 들어왔나요?"
+        }
+        let date = dayPhrase(day, today: today) + "에 "
+        if day > today {
+            return date + (kind == .expense ? "얼마가 나가나요?" : "얼마가 들어오나요?")
+        }
+        return date + (kind == .expense ? "얼마를 썼나요?" : "얼마가 들어왔나요?")
+    }
+
+    /// 새 내역을 저장한 뒤의 안내: "지출을 저장했어요" / "12월 20일 지출을 저장했어요"
+    static func savedMessage(kind: TransactionKind, day: DayKey, today: DayKey) -> String {
+        let text = kind.displayName + "을 저장했어요"
+        return day == today ? text : dayPhrase(day, today: today) + " " + text
+    }
+
+    /// 새 일정을 넣은 뒤의 안내: "일정을 추가했어요" / "1월 3일에 일정을 추가했어요"
+    static func addedEventMessage(day: DayKey, today: DayKey) -> String {
+        let text = "일정을 추가했어요"
+        return day == today ? text : dayPhrase(day, today: today) + "에 " + text
+    }
+
+    /// "12월 20일" (다른 해면 "2027년 1월 3일")
+    private static func dayPhrase(_ day: DayKey, today: DayKey) -> String {
+        day.year == today.year ? DateText.monthDayLong(day) : DateText.fullDate(day)
+    }
+
     /// 앞뒤 공백 제거
     static func trimmed(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -151,8 +181,7 @@ struct EditorAmountHeader: View {
                 Text(label)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .shrinksOnlyIfNeeded(0.85)
                 amountLine
                     .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount)))
                 helperLine
@@ -188,6 +217,12 @@ struct EditorAmountHeader: View {
                 .layoutPriority(1)
             if isActive {
                 EditorBlinkingCaret(height: amountSize * 0.9)
+            } else {
+                // 눌러서 금액을 고칠 수 있다는 표시
+                Image(systemName: "pencil")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.textTertiary)
+                    .padding(.leading, 5)
             }
             Spacer(minLength: 0)
         }
@@ -199,15 +234,14 @@ struct EditorAmountHeader: View {
             Text(warning)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.dangerText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        } else {
-            // 높이가 바뀌어 화면이 들썩이지 않게 빈 줄도 자리를 차지한다
+                .shrinksOnlyIfNeeded(0.75)
+        } else if isActive {
+            // "1만 2,000원" 줄은 자릿수를 확인하는 적는 동안에만 보인다 (다 적은 화면에서는 같은 금액이 두 번이 된다).
+            // 적는 동안에는 높이가 바뀌어 화면이 들썩이지 않게 빈 줄도 자리를 차지한다
             Text(unitsText)
                 .font(.footnote)
                 .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .shrinksOnlyIfNeeded(0.75)
         }
     }
 
@@ -245,7 +279,7 @@ struct EditorBlinkingCaret: View {
         TimelineView(.periodic(from: Date(), by: 0.5)) { context in
             let phase = Int(context.date.timeIntervalSinceReferenceDate * 2) % 2
             Capsule()
-                .fill(Theme.accent)
+                .fill(Theme.accentStrong)
                 .frame(width: 3, height: height)
                 .opacity(phase == 0 ? 1 : 0.12)
                 .animation(.easeInOut(duration: 0.18), value: phase)
@@ -254,16 +288,33 @@ struct EditorBlinkingCaret: View {
     }
 }
 
+// MARK: - EditorAmountStep
+
+/// 금액만 적는 단계의 모양 (지출·수입 창과 고정 지출·수입 창이 함께 쓴다).
+/// 숫자판이 떠 있는 동안에는 다른 카드를 숨겨서, 숫자판이 내용을 가리는 느낌이 없게 한다.
+enum EditorAmountStep {
+    /// 금액 위 여백. 숫자판 위 남는 자리의 가운데쯤에 오게 한다 (작은 아이폰에서도 다 보이는 크기)
+    static let topPadding: CGFloat = 56
+
+    /// 숫자판이 내려가면 나머지 카드가 살짝 올라오며 나타난다
+    static var fieldsTransition: AnyTransition {
+        AnyTransition.offset(y: 28).combined(with: .opacity)
+    }
+
+    /// 금액 단계와 그다음 단계 모두 흰 바탕 (카드는 옅은 회색이라 구분된다)
+    static let background: Color = Theme.background
+}
+
 // MARK: - EditorKeypadPanel
 
 /// 화면 아래에서 올라오는 금액 입력판: 빠른 입력 칩 + AmountKeypad + 확인 버튼.
+/// 바탕은 화면과 같은 색이라 떠 있는 판처럼 보이지 않는다 (`Theme.background` 바탕 위에 둔다).
 struct EditorKeypadPanel: View {
     @Binding private var amount: Won
     private let maxAmount: Won
     private let quickAmounts: [Won]
     private let confirmTitle: String
     private let isConfirmEnabled: Bool
-    private let showsBackground: Bool
     private let onExceed: () -> Void
     private let onConfirm: () -> Void
 
@@ -276,7 +327,6 @@ struct EditorKeypadPanel: View {
         quickAmounts: [Won] = EditorDefaults.expenseQuickAmounts,
         confirmTitle: String = "확인",
         isConfirmEnabled: Bool = true,
-        showsBackground: Bool = true,
         onExceed: @escaping () -> Void = {},
         onConfirm: @escaping () -> Void
     ) {
@@ -285,7 +335,6 @@ struct EditorKeypadPanel: View {
         self.quickAmounts = quickAmounts
         self.confirmTitle = confirmTitle
         self.isConfirmEnabled = isConfirmEnabled
-        self.showsBackground = showsBackground
         self.onExceed = onExceed
         self.onConfirm = onConfirm
     }
@@ -304,22 +353,13 @@ struct EditorKeypadPanel: View {
             .padding(.top, 4)
         }
         .padding(.horizontal, Theme.screenPadding)
-        .padding(.top, showsBackground ? 12 : 0)
         .padding(.bottom, 8)
         .background {
-            if showsBackground {
-                panelShape
-                    .fill(Theme.card)
-                    .shadow(color: Theme.floatingShadow, radius: 14, x: 0, y: -2)
-                    .ignoresSafeArea(edges: .bottom)
-            }
+            Theme.background
+                .ignoresSafeArea(edges: .bottom)
         }
         .sensoryFeedback(.warning, trigger: warningCount)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: chipTapCount)
-    }
-
-    private var panelShape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: Theme.cardRadius, topTrailingRadius: Theme.cardRadius, style: .continuous)
     }
 
     private var quickRow: some View {
@@ -393,6 +433,17 @@ struct EditorSaveBar: View {
             Theme.background
                 .ignoresSafeArea(edges: .bottom)
         }
+        .background(alignment: .top) {
+            // 내용이 버튼 뒤로 지나갈 때 뚝 잘리지 않고 부드럽게 사라지게 (날짜 창의 아래 버튼과 같다)
+            LinearGradient(
+                colors: [Theme.background.opacity(0), Theme.background],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 16)
+            .offset(y: -16)
+            .allowsHitTesting(false)
+        }
     }
 }
 
@@ -427,7 +478,7 @@ struct EditorToggleRow: View {
                 }
             }
         }
-        .tint(Theme.accent)
+        .tint(Theme.accentStrong)
         .padding(.vertical, 10)
         .frame(minHeight: 52)
     }
@@ -442,7 +493,7 @@ struct EditorActionRow: View {
     private let tint: Color
     private let action: () -> Void
 
-    init(title: String, systemImage: String, tint: Color = Theme.accent, action: @escaping () -> Void) {
+    init(title: String, systemImage: String, tint: Color = Theme.accentText, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
         self.tint = tint
@@ -520,7 +571,8 @@ extension View {
 // MARK: - Discard guard
 
 extension View {
-    /// 편집 화면의 "취소" 버튼 + 작성 중일 때 아래로 밀어 닫기 막기 + "변경사항 버리기" 확인.
+    /// 편집 화면의 "취소" 버튼 + 작성 중일 때 "변경사항 버리기" 확인.
+    /// 작성 중에는 "취소"를 누르든 창을 아래로 밀든 똑같이 묻는다 (아이폰 기본 캘린더와 같다).
     /// NavigationStack 안쪽 내용에 붙인다.
     func editorDiscardGuard(isDirty: Bool, onCancel: @escaping () -> Void) -> some View {
         modifier(EditorDiscardGuardModifier(isDirty: isDirty, onCancel: onCancel))
@@ -552,22 +604,35 @@ private struct EditorDiscardGuardModifier: ViewModifier {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("취소") {
                         if isDirty {
-                            Haptics.warning()
-                            isConfirming = true
+                            askToDiscard()
                         } else {
                             onCancel()
                         }
                     }
+                    // 확인 창은 누른 버튼에 붙인다 (iOS 26 부터는 붙인 자리에서 피어난다)
+                    .confirmationDialog("작성 중인 내용이 있어요", isPresented: $isConfirming, titleVisibility: .visible) {
+                        Button("변경사항 버리기", role: .destructive) {
+                            onCancel()
+                        }
+                        Button("계속 편집", role: .cancel) {}
+                    } message: {
+                        Text("지금 닫으면 바꾼 내용이 저장되지 않아요")
+                    }
                 }
             }
             .interactiveDismissDisabled(isDirty)
-            .confirmationDialog("작성 중인 내용이 있어요", isPresented: $isConfirming, titleVisibility: .visible) {
-                Button("변경사항 버리기", role: .destructive) {
-                    onCancel()
+            .background {
+                EditorDismissAttemptObserver {
+                    if isDirty {
+                        askToDiscard()
+                    }
                 }
-                Button("계속 편집", role: .cancel) {}
-            } message: {
-                Text("지금 닫으면 바꾼 내용이 저장되지 않아요")
             }
+    }
+
+    private func askToDiscard() {
+        guard !isConfirming else { return }
+        Haptics.warning()
+        isConfirming = true
     }
 }

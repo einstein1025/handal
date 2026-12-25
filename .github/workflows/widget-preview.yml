@@ -120,9 +120,9 @@ jobs:
           xcrun simctl ui "$UDID" appearance light
           shot budget warmup 25
           rm -f "$RAW"/warmup-*.png
-          # 잠금 화면 모습만 다시: 화면이 다 뜬 뒤 찍히도록 넉넉히, 두 번 찍는다
-          shot lock light 8
-          shot lock2 light 8
+          for PAGE in budget today month month2 calendar calendar2 tint lock lock2; do shot "$PAGE" light 6; done
+          xcrun simctl ui "$UDID" appearance dark
+          for PAGE in budget today month calendar; do shot "$PAGE" dark 6; done
           for FILE in "$RAW"/*.png; do sips -Z 1748 "$FILE" --out "$GALLERY/$(basename "$FILE")" >/dev/null; done
           ls -la "$GALLERY"
 
