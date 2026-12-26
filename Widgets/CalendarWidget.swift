@@ -28,8 +28,9 @@ private struct CalendarWidgetView: View {
     /// 다섯 줄인 달은 하루에 일정 세 개, 여섯 줄인 달은 두 개까지 들어간다
     private static let metrics = CalGridMetrics(
         numberFontSize: 12,
-        badgeHeight: 15.5,
-        laneHeight: 11.5,
+        badgeHeight: 15,
+        // 일정이 셋인 날에도 마지막 띠와 다음 주 숫자가 붙지 않을 만큼만
+        laneHeight: 11,
         laneSpacing: 1,
         chipFontSize: 9,
         holidayFontSize: 9,
@@ -50,7 +51,7 @@ private struct CalendarWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-                .padding(.bottom, 7)
+                .padding(.bottom, 5)
             WidgetWeekdayRow(
                 weekdayOrder: CalendarMath.weekdayOrder(weekStartsOnMonday: snapshot.weekStartsOnMonday),
                 ink: ink
