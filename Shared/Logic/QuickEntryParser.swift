@@ -1,0 +1,613 @@
+import Foundation
+
+/// 빠른 입력 한 줄에서 알아낸 것 ("오늘 점심 12000원 아빠카드")
+struct QuickEntryItem: Identifiable, Hashable, Sendable {
+    /// 적은 글에서 몇 번째 줄인지 (0부터, 빈 줄도 센다)
+    var line: Int
+    var kind: TransactionKind
+    /// nil = 금액을 찾지 못했다
+    var amount: Won?
+    /// 날짜·금액·결제수단을 뺀 나머지 말
+    var title: String
+    var day: DayKey
+    var categoryID: UUID? = nil
+    /// 지출일 때만
+    var paymentMethodID: UUID? = nil
+    /// "3개월 할부"라고 적은 개월 수. 신용카드일 때만 쓴다 (`installment(with:)`)
+    var installmentMonths: Int? = nil
+
+    var id: Int { line }
+
+    /// 이 결제수단으로 저장할 할부 정보 (신용카드가 아니면 nil)
+    func installment(with method: PaymentMethod?) -> Installment? {
+        guard kind == .expense, method?.kind == .credit, let installmentMonths else { return nil }
+        return Installment(months: installmentMonths)
+    }
+}
+
+/// 전에 같은 이름으로 적을 때 고른 카테고리와 결제수단
+struct QuickEntryMemory: Sendable {
+    fileprivate var categories: [String: UUID] = [:]
+    fileprivate var methods: [String: UUID] = [:]
+    fileprivate var knownTitles: Set<String> = []
+
+    init() {}
+
+    /// 최근 내역부터 본다. 저절로 적힌 고정 지출·수입은 뺀다.
+    init(transactions: [TransactionRecord], limit: Int = 2_000) {
+        let recent = transactions
+            .filter { $0.recurringRuleID == nil && !$0.title.isEmpty }
+            .sorted { $0.date > $1.date }
+            .prefix(limit)
+        for record in recent {
+            let key = QuickEntryMemory.key(record.title, kind: record.kind)
+            knownTitles.insert(key)
+            if categories[key] == nil, let id = record.categoryID { categories[key] = id }
+            if methods[key] == nil, let id = record.paymentMethodID { methods[key] = id }
+        }
+    }
+
+    fileprivate static func key(_ title: String, kind: TransactionKind) -> String {
+        kind.rawValue + "|" + title.lowercased().filter { !$0.isWhitespace }
+    }
+}
+
+/// 대충 적은 한 줄에서 날짜·금액·결제수단·카테고리를 찾아낸다. 남은 말이 내용이 된다.
+///
+///     "오늘 점심 12000원 아빠카드"          → 오늘, 점심, 12,000원, 아빠카드, 식비
+///     "치킨 2만 3천"                       → 치킨, 23,000원
+///     "에어팟 30만 3개월 할부 아빠카드"     → 할부 3개월
+///     "월급 250만"                         → 수입
+///
+/// 순서: 결제수단 → 할부 → 날짜 → 금액 (이름 안의 숫자나 "12월 3일"을 금액으로 읽지 않으려고).
+enum QuickEntryParser {
+    struct Context: Sendable {
+        var today: DayKey
+        /// 날짜를 안 적은 줄에 쓸 날
+        var defaultDay: DayKey
+        var calendar: Calendar = .app
+        /// 보관하지 않은 것만 넣는다
+        var methods: [PaymentMethod] = []
+        /// 보관하지 않은 것만 넣는다
+        var categories: [LedgerCategory] = []
+        var memory = QuickEntryMemory()
+        /// 결제수단을 안 적은 지출에 쓸 것 (가장 최근에 쓴 것)
+        var defaultMethodID: UUID? = nil
+        var maxAmount: Won = 999_999_999
+    }
+
+    /// 줄마다 하나씩. 빈 줄은 건너뛴다.
+    static func items(from text: String, context: Context) -> [QuickEntryItem] {
+        lines(of: text).enumerated().compactMap { index, line in
+            item(from: line, line: index, context: context)
+        }
+    }
+
+    static func lines(of text: String) -> [String] {
+        text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
+    }
+
+    static func item(from line: String, line index: Int = 0, context: Context) -> QuickEntryItem? {
+        let clean = line.precomposedStringWithCanonicalMapping
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+        guard !clean.isEmpty else { return nil }
+
+        var text = QuickText(clean)
+        let written = takeMethod(&text, methods: context.methods)
+        let months = takeInstallment(&text)
+        let day = takeDay(&text, context: context) ?? context.defaultDay
+        let money = takeAmount(&text, maxAmount: context.maxAmount)
+
+        var words = text.string.split(separator: " ").map(String.init)
+        var kind = self.kind(of: words, hasPlus: money?.hasPlus ?? false)
+        words = cleaned(words)
+        var title = words.joined(separator: " ")
+        // "+"나 "받음" 같은 말이 없어도 늘 수입으로만 적던 이름이면 수입으로 본다
+        if kind == .expense, !title.isEmpty,
+           context.memory.knownTitles.contains(QuickEntryMemory.key(title, kind: .income)),
+           !context.memory.knownTitles.contains(QuickEntryMemory.key(title, kind: .expense)) {
+            kind = .income
+        }
+
+        let categories = context.categories.filter { $0.kind == kind }
+        // "스타벅스 카페"처럼 끝에 덧붙인 카테고리 이름은 내용에서 뺀다 (빼도 같은 카테고리일 때만)
+        if words.count > 1, let last = words.last,
+           let named = categories.first(where: { $0.name == last }) {
+            let shorter = words.dropLast().joined(separator: " ")
+            if keywordCategory(for: shorter, in: categories)?.id == named.id {
+                title = shorter
+            }
+        }
+        let categoryID = category(for: title, kind: kind, categories: categories, memory: context.memory)
+
+        var methodID: UUID? = nil
+        var installment: Int? = nil
+        if kind == .expense {
+            let remembered = context.memory.methods[QuickEntryMemory.key(title, kind: kind)]
+                .flatMap { id in context.methods.contains { $0.id == id } ? id : nil }
+            methodID = written ?? remembered ?? context.defaultMethodID
+            if let months, Installment.monthsRange.contains(months) {
+                installment = months
+            }
+        }
+
+        return QuickEntryItem(
+            line: index,
+            kind: kind,
+            amount: money?.value,
+            title: title,
+            day: day,
+            categoryID: categoryID,
+            paymentMethodID: methodID,
+            installmentMonths: installment
+        )
+    }
+
+    // MARK: - Payment method
+
+    /// 이름 앞: 줄의 맨 앞, 띄어쓰기, 숫자나 "원" ("12000원아빠카드")
+    private static let nameStart = #"(?:^|(?<=[\s0-9원,/]))"#
+    /// 이름 뒤: "아빠카드로", "아빠카드 12000", "아빠카드12000"
+    private static let nameEnd = #"(?:으로|로|에서|에|꺼|거)?(?=[\s0-9,/]|$)"#
+
+    private static func takeMethod(_ text: inout QuickText, methods: [PaymentMethod]) -> UUID? {
+        var best: (length: Int, match: QuickText.Match, id: UUID)? = nil
+        for method in methods {
+            let name = method.name.precomposedStringWithCanonicalMapping.filter { !$0.isWhitespace }
+            guard !name.isEmpty else { continue }
+            var names = [name]
+            if method.kind != .cash && !name.hasSuffix("카드") {
+                names.append(name + "카드")
+            }
+            for candidate in names where candidate.count > (best?.length ?? 0) {
+                // 띄어쓰기는 다르게 적어도 된다 ("내 카드" = "내카드")
+                let letters = candidate.map { NSRegularExpression.escapedPattern(for: String($0)) }
+                let pattern = nameStart + letters.joined(separator: #"\s*"#) + nameEnd
+                if let match = text.first(pattern) {
+                    best = (candidate.count, match, method.id)
+                }
+            }
+        }
+        if let best {
+            text.remove(best.match.range)
+            return best.id
+        }
+        // 이름을 줄여 적은 카드: "국민카드" → "KB국민 톡톡". 하나로 정해질 때만 알아듣는다
+        guard let match = text.first(nameStart + #"([가-힣A-Za-z]+?)\s?카드"# + nameEnd),
+              let word = match.groups[0]?.lowercased() else { return nil }
+        let found: [PaymentMethod]
+        switch word {
+        case "신용": found = methods.filter { $0.kind == .credit }
+        case "체크": found = methods.filter { $0.kind == .debit }
+        default:
+            guard word.count >= 2 else { return nil }
+            found = methods.filter { method in
+                method.kind != .cash && method.name.lowercased().filter { !$0.isWhitespace }.contains(word)
+            }
+        }
+        guard found.count == 1, let method = found.first else { return nil }
+        text.remove(match.range)
+        return method.id
+    }
+
+    // MARK: - Installment
+
+    private static func takeInstallment(_ text: inout QuickText) -> Int? {
+        let pattern = #"(?:무이자\s*)?(?<![0-9])([0-9]{1,2})\s*개월\s*(?:무이자\s*)?할부(?:로|으로)?"#
+        guard let match = text.first(pattern) else { return nil }
+        text.remove(match.range)
+        return match.int(0)
+    }
+
+    // MARK: - Day
+
+    private static let dayStart = #"(?<![0-9A-Za-z가-힣.,/])"#
+    private static let dayEnd = #"(?:에|은|는|날)?(?=\s|$)"#
+
+    private static func takeDay(_ text: inout QuickText, context: Context) -> DayKey? {
+        let today = context.today
+        let calendar = context.calendar
+
+        // 2026년 12월 3일, 2026.12.3, 2026-12-03
+        if let match = text.first(dayStart + #"(20[0-9]{2})\s*[.\-/년]\s*([0-9]{1,2})\s*[.\-/월]\s*([0-9]{1,2})(?:\s*일|\.)?"# + dayEnd),
+           let year = match.int(0), let day = validDay(year, match.int(1), match.int(2)) {
+            text.remove(match.range)
+            return day
+        }
+        // 12월 3일, 12/3, 12.3: 해를 안 적었으면 오늘과 가장 가까운 해
+        for pattern in [#"([0-9]{1,2})\s*월\s*([0-9]{1,2})\s*일"#, #"([0-9]{1,2})[/.]([0-9]{1,2})"#] {
+            guard let match = text.first(dayStart + pattern + dayEnd) else { continue }
+            let days = [-1, 0, 1].compactMap { validDay(today.year + $0, match.int(0), match.int(1)) }
+            if let day = nearest(days, to: today, calendar: calendar) {
+                text.remove(match.range)
+                return day
+            }
+        }
+        // 3일 전, 이틀 전
+        if let match = text.first(dayStart + #"([0-9]{1,2})\s*일\s*전"# + dayEnd), let count = match.int(0) {
+            text.remove(match.range)
+            return today.adding(days: -count, calendar: calendar)
+        }
+        for (word, count) in [("이틀", 2), ("사흘", 3), ("나흘", 4), ("일주일", 7)] {
+            if let match = text.first(dayStart + word + #"\s*전"# + dayEnd) {
+                text.remove(match.range)
+                return today.adding(days: -count, calendar: calendar)
+            }
+        }
+        // 25일: 지난달·이번 달·다음 달 가운데 오늘과 가장 가까운 날
+        if let match = text.first(dayStart + #"([0-9]{1,2})\s*일"# + dayEnd) {
+            let days = [-1, 0, 1].compactMap { offset -> DayKey? in
+                let month = today.monthKey.adding(months: offset)
+                return validDay(month.year, month.month, match.int(0))
+            }
+            if let day = nearest(days, to: today, calendar: calendar) {
+                text.remove(match.range)
+                return day
+            }
+        }
+        // 금요일 = 가장 최근의 금요일, 지난주 금요일 = 월요일에 시작하는 지난 한 주의 금요일
+        if let match = text.first(dayStart + #"(지난\s*주\s*)?([월화수목금토일])요일"# + dayEnd),
+           let name = match.groups[1], let target = ["월", "화", "수", "목", "금", "토", "일"].firstIndex(of: name) {
+            text.remove(match.range)
+            let current = (today.weekday(calendar: calendar) + 5) % 7
+            let offset = match.groups[0] == nil ? -((current - target + 7) % 7) : target - current - 7
+            return today.adding(days: offset, calendar: calendar)
+        }
+        for (word, offset) in [("그저께", -2), ("엊그제", -2), ("그제", -2), ("어저께", -1), ("어제", -1), ("오늘", 0), ("내일", 1), ("모레", 2)] {
+            // "오늘점심"은 알아듣고 "오늘의집"은 건드리지 않는다
+            let pattern = dayStart + word + "(?:" + dayEnd + "|(?=점심|저녁|아침|새벽|밤|낮))"
+            if let match = text.first(pattern) {
+                text.remove(match.range)
+                return today.adding(days: offset, calendar: calendar)
+            }
+        }
+        return nil
+    }
+
+    private static func validDay(_ year: Int, _ month: Int?, _ day: Int?) -> DayKey? {
+        guard let month, let day, (1...12).contains(month), day >= 1,
+              day <= DayKey.gregorianDayCount(year: year, month: month) else { return nil }
+        return DayKey(year: year, month: month, day: day)
+    }
+
+    /// 오늘과 가장 가까운 날 (똑같이 가까우면 지난 날)
+    private static func nearest(_ days: [DayKey], to today: DayKey, calendar: Calendar) -> DayKey? {
+        days.sorted().min { abs($0.days(to: today, calendar: calendar)) < abs($1.days(to: today, calendar: calendar)) }
+    }
+
+    // MARK: - Amount
+
+    private struct Money {
+        var value: Won
+        var hasPlus: Bool
+    }
+
+    private struct AmountCandidate {
+        /// 2 = "원"이나 "만"이 붙은 것, 1 = 숫자만
+        var rank: Int
+        var value: Won
+        var range: NSRange
+    }
+
+    private static let numberStart = #"(?<![0-9A-Za-z.,])"#
+    /// 금액이 아니라 개수·시각인 숫자 ("2잔", "7시", "2026년")
+    private static let counters = #"^(?:개|잔|병|명|인|호|층|시|분|번|차|살|회|년|월|일|권|장|팩|동|평|석|주|박|%|k|g|m|l)(?![A-Za-z가-힣])"#
+
+    /// 가장 금액다운 수를 하나 고른다: "원·만·천"이 붙은 것 먼저, 그다음 큰 것.
+    private static func takeAmount(_ text: inout QuickText, maxAmount: Won) -> Money? {
+        let found = candidates(in: text).filter { $0.value > 0 && $0.value <= maxAmount }
+        let best = found.max {
+            ($0.rank, $0.value, $0.range.location) < ($1.rank, $1.value, $1.range.location)
+        }
+        guard let best else { return nil }
+
+        var range = best.range
+        // 뒤에 붙은 말: "12000원에", "12000원 정도"
+        let after = QuickText(text.substring(from: NSMaxRange(range)))
+        if let tail = after.first(#"^(?:에|을|으로|짜리|어치|씩|\s?정도|\s?쯤)(?=\s|$)"#) {
+            range.length += tail.range.length
+        }
+        // 앞에 붙은 표시: "+50,000", "-₩12,000"
+        var hasPlus = false
+        let before = QuickText(text.substring(to: range.location))
+        if let head = before.first(#"[+\-]?\s?[₩\\]?\s?[+\-]?$"#) {
+            hasPlus = before.substring(from: head.range.location).contains("+")
+            range = NSRange(location: head.range.location, length: NSMaxRange(range) - head.range.location)
+        }
+        text.remove(range)
+        return Money(value: best.value, hasPlus: hasPlus)
+    }
+
+    private static func candidates(in text: QuickText) -> [AmountCandidate] {
+        var result: [AmountCandidate] = []
+
+        func add(_ rank: Int, _ value: Double, _ range: NSRange) {
+            guard value.isFinite, value >= 0, value < 1e15 else { return }
+            result.append(AmountCandidate(rank: rank, value: Won(value.rounded()), range: range))
+        }
+
+        // 1억 2000만원
+        for match in text.all(numberStart + #"([0-9][0-9,]*(?:\.[0-9]+)?)\s*억(?:\s*([0-9][0-9,]*)\s*만)?\s*원?"#) {
+            add(2, match.number(0) * 1e8 + match.number(1) * 1e4, match.range)
+        }
+        // 1만2천원, 2만 3000, 1.2만, 3만 5천 500원
+        for match in text.all(numberStart + #"([0-9][0-9,]*(?:\.[0-9]+)?)\s*만(?:\s*([0-9](?:\.[0-9]+)?)\s*천(?:\s*([0-9]{3})(?![0-9]))?|\s*([0-9]{1,3},[0-9]{3}|[0-9]{3,4})(?![0-9]))?(?!\s*보)\s*원?"#) {
+            add(2, match.number(0) * 1e4 + match.number(1) * 1e3 + match.number(2) + match.number(3), match.range)
+        }
+        // 5천원, 4천 500원, 4천5백원
+        for match in text.all(numberStart + #"([0-9]{1,3}(?:\.[0-9]+)?)\s*천(?:\s*([0-9])\s*백|\s*([0-9]{3})(?![0-9]))?(?:\s*원|(?![가-힣]))"#) {
+            add(2, match.number(0) * 1e3 + match.number(1) * 100 + match.number(2), match.range)
+        }
+        // 만이천원, 오천원, 만원
+        for match in text.all(#"(?<![가-힣0-9A-Za-z.,])((?:[일이삼사오육칠팔구0-9]?\s?[십백천만]\s?)+)원"#) {
+            add(2, Double(koreanNumber(match.groups[0] ?? "")), match.range)
+        }
+        // 12000, 12,000원
+        for match in text.all(numberStart + #"([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(\s*원)?(?![0-9])"#) {
+            let value = match.number(0)
+            if match.groups[1] != nil {
+                add(2, value, match.range)
+                continue
+            }
+            let after = QuickText(text.substring(from: NSMaxRange(match.range)))
+            guard value >= 100, after.first(counters) == nil else { continue }
+            // "31아이스크림"처럼 이름에 붙은 작은 수는 금액이 아니다
+            if value < 1_000, after.first(#"^[A-Za-z가-힣.,:/~\-]"#) != nil { continue }
+            add(1, value, match.range)
+        }
+        return result
+    }
+
+    /// "만이천" → 12,000. 숫자가 섞여도 된다 ("만 2천").
+    static func koreanNumber(_ text: String) -> Won {
+        let digits = Array("일이삼사오육칠팔구")
+        var total = 0
+        var section = 0
+        var digit = 0
+        for character in text {
+            if let index = digits.firstIndex(of: character) {
+                digit = index + 1
+                continue
+            }
+            switch character {
+            case "0"..."9": digit = character.wholeNumberValue ?? 0
+            case "십": section += max(digit, 1) * 10; digit = 0
+            case "백": section += max(digit, 1) * 100; digit = 0
+            case "천": section += max(digit, 1) * 1_000; digit = 0
+            case "만": total += max(section + digit, 1) * 10_000; section = 0; digit = 0
+            default: break
+            }
+        }
+        return total + section + digit
+    }
+
+    // MARK: - Kind
+
+    private static let incomeWords = [
+        "월급", "급여", "상여금", "상여", "보너스", "용돈", "세뱃돈", "알바비", "부수입", "장학금",
+        "환급", "환급금", "환불", "캐시백", "배당금", "배당", "예금이자", "적금이자", "은행이자",
+        "입금", "받음", "받았음", "받았어", "들어옴", "판매", "팔았음",
+    ]
+    /// 이 말이 있으면 "용돈"이나 "이자"가 있어도 나간 돈이다 ("엄마 용돈 드림", "대출 이자")
+    private static let expenseWords = [
+        "지출", "드림", "드렸음", "줌", "줬음", "보냄", "보냈음", "납부", "냄", "냈음", "대출", "대출이자", "갚음",
+    ]
+
+    private static func kind(of words: [String], hasPlus: Bool) -> TransactionKind {
+        if hasPlus || words.contains("수입") { return .income }
+        if contains(expenseWords, in: words) { return .expense }
+        // "피자"의 "이자"를 잡지 않게 "이자"는 따로 떨어져 있을 때만
+        return words.contains("이자") || contains(incomeWords, in: words) ? .income : .expense
+    }
+
+    /// 낱말이 똑같거나 그 말로 끝나는지 ("회사월급"은 맞고 "월급날"은 아니다)
+    private static func contains(_ list: [String], in words: [String]) -> Bool {
+        words.contains { word in
+            list.contains { word == $0 || ($0.count >= 2 && word.hasSuffix($0)) }
+        }
+    }
+
+    // MARK: - Title
+
+    private static let fillers: Set<String> = [
+        "결제", "결제함", "결제했음", "씀", "썼음", "썼어", "냄", "냈음", "긁음", "사용",
+        "에", "에서", "로", "으로", "을", "를",
+    ]
+
+    private static func cleaned(_ words: [String]) -> [String] {
+        var result = words
+            .filter { $0 != "수입" && $0 != "지출" }
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ",.·/-+")) }
+            .filter { !$0.isEmpty }
+        while let last = result.last, fillers.contains(last) {
+            result.removeLast()
+        }
+        return result
+    }
+
+    // MARK: - Category
+
+    /// 전에 고른 것 → 카테고리 이름을 그대로 적은 것 → 아는 낱말 → "기타"
+    private static func category(
+        for title: String,
+        kind: TransactionKind,
+        categories: [LedgerCategory],
+        memory: QuickEntryMemory
+    ) -> UUID? {
+        if let id = memory.categories[QuickEntryMemory.key(title, kind: kind)],
+           categories.contains(where: { $0.id == id }) {
+            return id
+        }
+        let words = title.split(separator: " ").map(String.init)
+        for word in words.reversed() {
+            if let named = categories.first(where: { $0.name == word }) { return named.id }
+        }
+        return (keywordCategory(for: title, in: categories) ?? categories.first { $0.name == "기타" })?.id
+    }
+
+    /// 가장 긴 낱말이 맞는 카테고리 (길이가 같으면 뒤에 적은 말: "점심 커피" → 카페)
+    private static func keywordCategory(for title: String, in categories: [LedgerCategory]) -> LedgerCategory? {
+        let text = QuickText(title.lowercased())
+        let words = Set(title.lowercased().split(separator: " ").map(String.init))
+        var best: (length: Int, position: Int, category: LedgerCategory)? = nil
+
+        for category in categories where category.name != "기타" {
+            let own = category.name.lowercased()
+            let keywords = (own.count >= 2 ? [own] : []) + (QuickEntryWords.contained[category.name] ?? [])
+            for keyword in keywords {
+                guard let position = text.position(ofWord: keyword) else { continue }
+                if let best, (best.length, best.position) >= (keyword.count, position) { continue }
+                best = (keyword.count, position, category)
+            }
+            for keyword in QuickEntryWords.exact[category.name] ?? [] where words.contains(keyword) {
+                let position = text.position(ofWord: keyword) ?? 0
+                if let best, (best.length, best.position) >= (keyword.count, position) { continue }
+                best = (keyword.count, position, category)
+            }
+        }
+        return best?.category
+    }
+}
+
+// MARK: - Words
+
+/// 기본 카테고리 이름마다 떠오르는 낱말. 사용자가 이름을 바꾼 카테고리에는 쓰지 않는다.
+private enum QuickEntryWords {
+    static let contained: [String: [String]] = [
+        "식비": [
+            "점심", "저녁", "아침", "야식", "간식", "식당", "식사", "밥", "라면", "치킨", "피자", "버거", "맥도날드",
+            "롯데리아", "버거킹", "맘스터치", "서브웨이", "배민", "배달", "요기요", "쿠팡이츠", "편의점", "gs25", "cu",
+            "세븐일레븐", "이마트24", "마트", "장보기", "홈플러스", "빵", "떡볶이", "분식", "고기", "삼겹살", "갈비",
+            "회식", "술집", "맥주", "소주", "치맥", "도시락", "학식", "파스타", "초밥", "족발", "보쌈", "찌개", "국수",
+            "냉면", "마라탕", "돈가스", "돈까스", "샌드위치", "뷔페", "아이스크림", "배스킨", "과자", "과일", "우유",
+        ],
+        "카페": [
+            "커피", "스타벅스", "스벅", "이디야", "투썸", "메가커피", "컴포즈", "빽다방", "할리스", "폴바셋", "공차",
+            "아메리카노", "라떼", "디저트", "케이크", "도넛",
+        ],
+        "교통": [
+            "택시", "버스", "지하철", "티머니", "교통카드", "기차", "ktx", "srt", "주유", "기름값", "주차", "톨비",
+            "하이패스", "따릉이", "킥보드", "대리운전", "카카오t",
+        ],
+        "쇼핑": [
+            "옷", "신발", "운동화", "무신사", "쿠팡", "네이버", "11번가", "지마켓", "g마켓", "옥션", "올리브영", "올영",
+            "화장품", "가방", "에이블리", "지그재그", "백화점", "유니클로", "테무", "알리익스프레스", "29cm", "당근",
+            "에어팟", "노트북", "의자", "스마트폰", "스마트스토어",
+        ],
+        "생활": [
+            "월세", "관리비", "전기세", "전기요금", "수도세", "가스비", "가스요금", "다이소", "세탁", "휴지", "세제",
+            "미용실", "이발", "머리", "오늘의집", "이케아", "청소",
+        ],
+        "구독": [
+            "넷플릭스", "유튜브", "스포티파이", "멜론", "지니뮤직", "디즈니", "티빙", "웨이브", "왓챠",
+            "쿠팡플레이", "로켓와우", "네이버플러스", "챗gpt", "chatgpt", "클로드", "claude", "아이클라우드", "icloud",
+            "애플뮤직", "어도비", "노션",
+        ],
+        "통신": ["통신비", "핸드폰", "휴대폰", "폰요금", "인터넷", "skt", "kt", "유플러스", "알뜰폰"],
+        "의료": [
+            "병원", "약국", "치과", "안과", "내과", "외과", "피부과", "이비인후과", "한의원", "진료", "영양제", "감기약",
+            "두통약", "렌즈",
+        ],
+        "문화": [
+            "영화", "cgv", "롯데시네마", "메가박스", "공연", "콘서트", "뮤지컬", "전시", "노래방", "피시방", "pc방",
+            "피씨방", "게임", "스팀", "헬스", "필라테스", "운동", "볼링", "야구",
+        ],
+        "교육": [
+            "교재", "학원", "강의", "인강", "등록금", "문제집", "교보문고", "알라딘", "예스24", "시험", "응시료", "토익",
+            "과외", "프린트", "문구",
+        ],
+        "선물": ["축의금", "조의금", "부의금"],
+        "여행": ["숙소", "호텔", "에어비앤비", "항공", "비행기", "펜션", "야놀자", "여기어때", "렌터카"],
+        "월급": ["급여", "상여", "보너스"],
+        "용돈": ["세뱃돈"],
+        "알바비": ["알바"],
+        "부수입": ["판매", "중고", "당근", "장학금"],
+        "환급": ["환불", "캐시백"],
+        "이자": ["배당"],
+    ]
+
+    /// 다른 말 안에 흔히 들어 있어서 따로 떨어져 있을 때만 세는 낱말 ("약속", "산책", "미술")
+    static let exact: [String: [String]] = [
+        "식비": ["술", "술값"],
+        "교통": ["기름", "대리"],
+        "의료": ["약"],
+        "교육": ["책"],
+    ]
+}
+
+// MARK: - QuickText
+
+/// 정규식으로 찾고 지우는 글. 지운 자리는 한 칸 띄운다 (양옆 낱말이 붙지 않게).
+private struct QuickText {
+    private(set) var string: String
+
+    init(_ string: String) {
+        self.string = string
+    }
+
+    struct Match {
+        let range: NSRange
+        let groups: [String?]
+
+        func int(_ index: Int) -> Int? {
+            groups[index].flatMap { Int($0) }
+        }
+
+        /// 쉼표를 뺀 수. 그 자리가 비었으면 0
+        func number(_ index: Int) -> Double {
+            groups[index].flatMap { Double($0.replacingOccurrences(of: ",", with: "")) } ?? 0
+        }
+    }
+
+    func first(_ pattern: String) -> Match? {
+        guard let regex = QuickText.regex(pattern) else { return nil }
+        let whole = NSRange(location: 0, length: (string as NSString).length)
+        return regex.firstMatch(in: string, range: whole).map(match)
+    }
+
+    func all(_ pattern: String) -> [Match] {
+        guard let regex = QuickText.regex(pattern) else { return [] }
+        let whole = NSRange(location: 0, length: (string as NSString).length)
+        return regex.matches(in: string, range: whole).map(match)
+    }
+
+    /// 낱말이 있는 자리 (마지막에 나온 곳). 영어 낱말은 다른 영어 글자에 붙어 있지 않을 때만 ("cu"와 "discus")
+    func position(ofWord word: String) -> Int? {
+        var pattern = NSRegularExpression.escapedPattern(for: word)
+        if word.allSatisfy({ $0.isASCII }) {
+            pattern = "(?<![A-Za-z])" + pattern + "(?![A-Za-z])"
+        }
+        return all(pattern).last?.range.location
+    }
+
+    func substring(from index: Int) -> String { (string as NSString).substring(from: index) }
+
+    func substring(to index: Int) -> String { (string as NSString).substring(to: index) }
+
+    mutating func remove(_ range: NSRange) {
+        string = (string as NSString).replacingCharacters(in: range, with: " ")
+    }
+
+    private func match(_ result: NSTextCheckingResult) -> Match {
+        let source = string as NSString
+        var groups: [String?] = []
+        if result.numberOfRanges > 1 {
+            for index in 1..<result.numberOfRanges {
+                let range = result.range(at: index)
+                groups.append(range.location == NSNotFound ? nil : source.substring(with: range))
+            }
+        }
+        return Match(range: result.range, groups: groups)
+    }
+
+    /// 글자를 칠 때마다 다시 읽으므로 만들어 둔 정규식을 다시 쓴다
+    private static let cache = NSCache<NSString, NSRegularExpression>()
+
+    private static func regex(_ pattern: String) -> NSRegularExpression? {
+        if let cached = cache.object(forKey: pattern as NSString) { return cached }
+        guard let made = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
+        cache.setObject(made, forKey: pattern as NSString)
+        return made
+    }
+}

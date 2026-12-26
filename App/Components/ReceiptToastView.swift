@@ -14,9 +14,9 @@ struct ReceiptToastView: View {
     }
 
     // 종이는 어두운 모드에서도 종이색이라 글자색을 따로 정한다
-    private let paper = Color.dynamic(light: "#FFFFFF", dark: "#F6F4EE")
-    private let ink = Color(hex: "#1E1C19")
-    private let faint = Color(hex: "#6A6761")
+    private let paper = Color.dynamic(light: "#FFFFFF", dark: "#F5F5F7")
+    private let ink = Color(hex: "#1B1C1F")
+    private let faint = Color(hex: "#62666D")
 
     var body: some View {
         paperView

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 머리글 오른쪽의 + 버튼. 누르면 메뉴가 열린다: 지출 입력 / 수입 입력 / 일정 추가 (순서 고정).
+/// 머리글 오른쪽의 + 버튼. 누르면 메뉴가 열린다: 빠른 입력 / 지출 입력 / 수입 입력 / 일정 추가 (순서 고정).
 /// 캘린더와 가계부가 같은 자리에 같은 모양으로 쓴다. 화면 아래에 떠 있으면 달력 칸이나 금액을 가리기 때문이다.
 ///
 ///     HeaderAddButton { kind in router.quickAdd(kind) }
@@ -15,6 +15,8 @@ struct HeaderAddButton: View {
 
     var body: some View {
         Menu {
+            menuButton(.quick, title: "빠른 입력")
+            Divider()
             menuButton(.expense, title: "지출 입력")
             menuButton(.income, title: "수입 입력")
             Divider()

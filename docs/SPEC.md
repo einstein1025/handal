@@ -91,7 +91,11 @@ for the files you own. Then read the actual code of everything you depend on bef
   Budgets/ledger/calendar/widgets count only that month's portion. Early payoff supported.
 - **Pending rule** — every ledger entry dated after today is "예정" (pending): excluded from
   "spent" totals, shown separately ("예정 지출"), drawn lighter.
-- **Widgets** — Budget (small), Today (small), Month summary (medium), Month calendar (large),
+- **Quick entry** ("빠른 입력", first in the + menu) — one line per record: "오늘 점심 12000원 아빠카드". `QuickEntryParser`
+  (Foundation only) takes out payment method → installment → day → amount, the rest is the title; category from earlier records
+  with the same title, then a category name, then known words, else "기타". `QuickEntryView` shows what was understood while
+  typing (day, category, method can be changed by tapping) and saves only on "저장". Several lines → one undo for all.
+- **Widgets** — Budget (small), Today (small), Month summary (medium), This week (medium), Month calendar (large),
   Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
   timelines after every change.
 - **Extras** — search, local notifications (event alerts, recurring reminder the day before),
@@ -314,7 +318,7 @@ Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
 
 Direction (user decision 2026-12-26): **blend 머니차곡 and 돈업 with the cleanness of iOS and Toss**, in our own colors.
 Shared by all four: small gray dates above the rows, every list row starts with a 40 pt rounded square, color only in the
-icon, descriptions in plain gray text. Plain white canvas, warm brown text, yellow as
+icon, descriptions in plain gray text. Plain white canvas, near-black text, yellow as
 the lead color (never mostly blue). The yellow duck is only the mascot: it appears on the budget bar and nowhere else.
 "iOS / Toss" only means clean and easy to use. The ledger is laid straight on the white page without
 boxes (`.plainCards()`); settings and editors use soft gray cards. Nothing may look machine-made: no gradients,
@@ -326,11 +330,17 @@ Tokens (`Theme`):
   `accentText` `#8A5B00` / `#FFD35C`; `accentDeep` `#B27A0C` (white text on it); `accentSoft` `#FFF4D1` / `#3A311A`.
 - `outgoing` `#4A68D8` / `#8EA4FF` (fixed expenses); income = red (`dangerText`, everywhere — 2026-12-22);
   expense = primary text; danger `#F04452`; warning = systemOrange; success `#03B26C`.
-- background `#FFFFFF` / `#111110`; card `#F7F7F5` / `#1C1C1A`; elevated `#F0F0ED` / `#2A2A28`; track `#E8E8E4` / `#393936`;
-  separator `#E7E7E3` / `#353532`; text `#1E1C19` / `#F4F4F1`, secondary `#6A6761` / `#ADABA4`.
+- background `#FFFFFF` / `#111113`; card `#F5F5F6` / `#1C1C1E`; elevated `#EEEEF0` / `#2A2A2D`; track `#E6E7E9` / `#3A3A3D`;
+  separator `#E6E6E9` / `#343437`; text `#1B1C1F` / `#F4F4F6`, secondary `#62666D` / `#ADAEB4`, tertiary `#8E9299` / `#7E8087`.
+  Grays are neutral. No yellowish or warm grays: next to pure white they made the page look off-white (user, 2026-12-26).
 - sunday red (danger), saturday `#4A68D8` / `#8EA4FF`.
 - Payment cards are flat printed portrait cards drawn in code (`CardPrint` patterns + colors, picked in `CardStylePicker`).
   Category icons are plain symbols. The only pictures are the duck (`Duck/`) and `BrandMark`. The app only; widgets do not use them.
+- `LedgerIcon(title:category:kind:size:)` is the icon of every ledger row: when the title contains a known shop or service
+  (`Brand.named(in:)`), its real App Store icon, otherwise `CategoryIcon` (user request 2026-12-26: "take the real one, do not
+  redraw it"). `BrandIconStore` asks the App Store for all of `Brand.all` at once (never only for what the user bought) and
+  keeps the pictures in Caches for 30 days. Company pictures are never committed to this public repository. Offline →
+  category icon. Never used in the calendar.
 - Radius: card 22, inner 14, chip capsule. Spacing scale 4/8/12/16/20/24/32. Card padding 20.
 - Typography: system SF Pro. Hero amount 32 bold (`.monospacedDigit()`), card title 17 semibold,
   body 15–16, caption 12–13. Use `.rounded` design only for small numeric badges if at all.
@@ -729,10 +739,11 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      right: today's remaining and upcoming occurrences within 7 days, 3 at most ("오늘 오후 2:00",
      "내일", "12.8 (화)", a multi-day all-day event that started earlier: "오늘 · 12.20까지");
      top-right `Link` "+" → `handal://add/expense`.
-  4. `CalendarWidget` — `.systemLarge`: header "2026년 12월" (same order as the app) + spent / remaining; 7-column month grid
-     (today circle, Sunday/holiday red, Saturday blue, up to 3 color dots per day for events,
-     compact expense (10 pt, primary; scheduled in secondary) under days when it fits — otherwise omit); bottom line: next event
-     (`EventExpander.next`: today's events stay there all day, all-day ones included).
+  4. `CalendarWidget` — `.systemLarge`: header "2026년 12월" (same order as the app) + "+" ; 7-column month grid drawn like the
+     app's calendar (`WidgetWeekRow`, shared `CalendarGridMetrics`): today circle, Sunday/holiday red, Saturday blue, event
+     names on soft color bands, an event over several days = one joined band, "+2" when more. No amounts and no dots
+     (user request 2026-12-26: "dots do not say which event it is"; amounts under dates removed).
+  4b. `WeekWidget` — `.systemMedium` "이번 주": the same row for this week only, so more names fit; header month + "일정" add link.
   5. `AgendaAccessoryWidget` — `.accessoryRectangular`: the next event (same pick as above) and the
      following one, both drawn exactly alike as in Apple's Calendar widgets: one bar per event, title,
      then time below ("오늘 오후 8:00", today-only all-day → "오늘 하루 종일"). Two events: 14 / 12 pt

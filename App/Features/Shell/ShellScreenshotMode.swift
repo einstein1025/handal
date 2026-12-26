@@ -40,13 +40,15 @@ enum ScreenshotMode {
         case cardStyle
         /// 일정도 내역도 없는 날의 하루 상세
         case emptyDay
+        /// 빠른 입력 창에 몇 줄 적은 모습
+        case quick
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave, .emptyDay:
                 return .calendar
-            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle:
+            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
@@ -68,6 +70,8 @@ enum ScreenshotMode {
                 return .search
             case .expense, .expenseNext:
                 return .transaction(.create(kind: .expense, date: store.now))
+            case .quick:
+                return .quickEntry(date: store.now)
             case .event, .leave:
                 return .event(.create(date: store.now))
             case .recurringAdd:
@@ -101,6 +105,8 @@ enum ScreenshotMode {
         let readyURL = FileManager.default.temporaryDirectory.appendingPathComponent(readyFileName)
         try? FileManager.default.removeItem(at: readyURL)
         router.tab = scene.tab
+        // 가게 아이콘까지 다 받은 모습을 찍는다 (처음 한 번만 오래 걸린다)
+        await BrandIconStore.shared.load()
         try? await Task.sleep(nanoseconds: 600_000_000)
         if let sheet = scene.sheet(store: store) {
             router.present(sheet)

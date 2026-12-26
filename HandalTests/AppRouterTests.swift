@@ -39,6 +39,9 @@ final class AppRouterTests: XCTestCase {
         router.quickAdd(.income, now: now)
         XCTAssertEqual(router.sheet, .transaction(.create(kind: .income, date: TestDates.date(2026, 12, 10, 15, 30))))
 
+        router.quickAdd(.quick, now: now)
+        XCTAssertEqual(router.sheet, .quickEntry(date: TestDates.date(2026, 12, 10, 15, 30)))
+
         router.quickAdd(.event, now: now)
         XCTAssertEqual(router.sheet, .event(.create(date: TestDates.date(2026, 12, 10, 15, 30))))
     }

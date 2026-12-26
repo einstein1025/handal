@@ -66,7 +66,7 @@ final class AppRouter {
         return deepLinkSerial
     }
 
-    /// + 버튼(지출/수입/일정) 처리. 날짜 규칙:
+    /// + 버튼(빠른 입력/지출/수입/일정) 처리. 날짜 규칙:
     /// - 캘린더 탭: 선택한 날 (선택한 날이 보고 있는 달이 아니면 이번 달은 오늘, 다른 달은 1일)
     /// - 가계부 탭: 보고 있는 달이 이번 달이면 오늘, 아니면 그 달 1일
     /// - 그 밖: 오늘
@@ -96,6 +96,7 @@ final class AppRouter {
     /// 종류별 새로 만들기 시트
     static func createSheet(for kind: QuickAddKind, date: Date) -> AppSheet {
         switch kind {
+        case .quick: return .quickEntry(date: date)
         case .expense: return .transaction(.create(kind: .expense, date: date))
         case .income: return .transaction(.create(kind: .income, date: date))
         case .event: return .event(.create(date: date))

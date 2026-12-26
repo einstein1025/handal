@@ -21,23 +21,23 @@ struct ManageNotificationSection: View {
     var body: some View {
         Section {
             Toggle(isOn: masterBinding) {
-                ManageRowLabel("알림 받기", symbol: "bell.fill", palette: .red)
+                ManageRowLabel("알림 받기", detail: masterDetail, symbol: "bell")
             }
             .tint(Theme.accentStrong)
             if store.settings.notificationsEnabled {
                 Toggle(isOn: eventAlertBinding) {
-                    ManageRowLabel("일정 알림", symbol: "calendar.badge.clock", palette: .orange)
+                    ManageRowLabel("일정 알림", detail: eventDetail, symbol: "calendar.badge.clock")
                 }
                 .tint(Theme.accentStrong)
                 if store.settings.eventAlertsEnabled {
                     eventDefaultAlertPicker
                 }
                 Toggle(isOn: recurringReminderBinding) {
-                    ManageRowLabel(RecurringRule.groupName + " 알림", symbol: "clock.fill", palette: .purple)
+                    ManageRowLabel(RecurringRule.groupName + " 알림", detail: "전날 저녁 8시에 알려 드려요", symbol: "clock")
                 }
                 .tint(Theme.accentStrong)
                 Toggle(isOn: budgetAlertBinding) {
-                    ManageRowLabel("예산 알림", symbol: "chart.pie.fill", palette: .blue)
+                    ManageRowLabel("예산 알림", detail: "예산의 80%와 100%에 닿으면 알려 드려요", symbol: "chart.pie")
                 }
                 .tint(Theme.accentStrong)
             }
@@ -47,29 +47,19 @@ struct ManageNotificationSection: View {
             }
         } header: {
             Text("알림")
-        } footer: {
-            Text(verbatim: footerText)
         }
     }
 
-    private var footerText: String {
-        let settings = store.settings
-        guard settings.notificationsEnabled else {
-            return "알림을 모두 껐어요. 일정에 정해 둔 알림도 오지 않아요. 다시 켜면 예전 설정 그대로 돌아와요."
-        }
-        var sentences: [String] = []
-        if settings.eventAlertsEnabled {
-            sentences.append("일정 알림은 일정마다 정한 시간에 보내 드려요.")
-        } else {
-            sentences.append("일정 알림을 꺼 두면 일정에 정해 둔 알림은 남겨 두고 보내지만 않아요.")
-        }
-        if settings.recurringRemindersEnabled {
-            sentences.append(RecurringRule.groupName + " 알림은 나가거나 들어오기 전날 저녁 8시에 보내 드려요.")
-        }
-        if settings.budgetAlertsEnabled {
-            sentences.append("예산 알림은 이번 달 지출이 예산의 80%와 100%에 닿으면 앱에서 알려 드려요.")
-        }
-        return sentences.joined(separator: " ")
+    private var masterDetail: String {
+        store.settings.notificationsEnabled
+            ? "끄면 아래 알림이 모두 멈춰요"
+            : "일정에 정해 둔 알림도 오지 않아요. 다시 켜면 예전 설정으로 돌아와요"
+    }
+
+    private var eventDetail: String {
+        store.settings.eventAlertsEnabled
+            ? "일정마다 정한 시간에 알려 드려요"
+            : "일정에 정해 둔 알림은 남겨 두고 보내지만 않아요"
     }
 
     // MARK: Denied notice
@@ -178,9 +168,10 @@ struct ManageNotificationSection: View {
                     .tag(option)
             }
         } label: {
-            ManageRowLabel("새 일정 기본 알림", symbol: "alarm.fill", palette: .yellow)
+            ManageRowLabel("새 일정 기본 알림", detail: "일정을 새로 만들 때 미리 골라 둬요", symbol: "alarm")
         }
         .pickerStyle(.menu)
+        .tint(Theme.textSecondary)
     }
 
     // MARK: Actions
@@ -234,19 +225,17 @@ struct ManageSecuritySection: View {
         Section {
             lockToggle
             Toggle(isOn: hideAmountsBinding) {
-                ManageRowLabel("위젯에서 금액 숨기기", symbol: "eye.slash.fill", palette: .indigo)
+                ManageRowLabel("위젯에서 금액 숨기기", detail: "금액 대신 " + WonFormat.hiddenText + "로 보여요", symbol: "eye.slash")
             }
             .tint(Theme.accentStrong)
         } header: {
             Text("보안")
-        } footer: {
-            Text(footerText)
         }
     }
 
     private var lockToggle: some View {
         Toggle(isOn: lockBinding) {
-            ManageRowLabel(biometryName + " 잠금", symbol: biometrySymbol, palette: .green)
+            ManageRowLabel(biometryName + " 잠금", detail: lockDetail, symbol: biometrySymbol == "lock.fill" ? "lock" : biometrySymbol)
         }
         .tint(Theme.accentStrong)
         // 기기에 암호가 없으면 켤 수 없다 (이미 켜져 있으면 끌 수는 있게 둔다)
@@ -261,14 +250,10 @@ struct ManageSecuritySection: View {
         }
     }
 
-    private var footerText: String {
-        let lockSentence: String
-        if canAuthenticate {
-            lockSentence = "잠금을 켜면 앱을 열 때 " + biometryName + "로 잠금을 풀어요."
-        } else {
-            lockSentence = "기기에 암호를 설정하면 앱 잠금을 쓸 수 있어요."
-        }
-        return lockSentence + " 금액을 숨기면 위젯에 " + WonFormat.hiddenText + "로 보여요."
+    private var lockDetail: String {
+        canAuthenticate
+            ? "앱을 열 때 " + biometryName + "로 잠금을 풀어요"
+            : "기기에 암호를 설정하면 쓸 수 있어요"
     }
 
     // MARK: Bindings

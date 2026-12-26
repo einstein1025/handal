@@ -27,6 +27,8 @@ enum AppTab: String, Hashable, CaseIterable, Identifiable {
 
 /// + 버튼으로 추가할 수 있는 것
 enum QuickAddKind: String, Hashable, CaseIterable, Identifiable {
+    /// 한 줄로 적으면 알아서 나눠 적는 빠른 입력
+    case quick
     case expense
     case income
     case event
@@ -35,6 +37,7 @@ enum QuickAddKind: String, Hashable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .quick: return "빠른 입력"
         case .expense: return "지출"
         case .income: return "수입"
         case .event: return "일정"
@@ -43,6 +46,7 @@ enum QuickAddKind: String, Hashable, CaseIterable, Identifiable {
 
     var systemImage: String {
         switch self {
+        case .quick: return "square.and.pencil"
         case .expense: return "creditcard"
         case .income: return "banknote"
         case .event: return "calendar.badge.plus"
@@ -94,6 +98,8 @@ enum EventEditScope: String, Hashable, CaseIterable {
 /// RootView 에서 띄우는 시트
 enum AppSheet: Identifiable, Hashable {
     case transaction(TransactionEditorMode)
+    /// 빠른 입력. date 는 날짜를 안 적은 줄에 쓸 날
+    case quickEntry(date: Date)
     case event(EventEditorMode)
     case recurring(RecurringEditorMode)
     case day(DayKey)
@@ -104,6 +110,7 @@ enum AppSheet: Identifiable, Hashable {
     var id: String {
         switch self {
         case .transaction(let mode): return "transaction-\(mode)"
+        case .quickEntry(let date): return "quick-\(date.timeIntervalSince1970)"
         case .event(let mode): return "event-\(mode)"
         case .recurring(let mode): return "recurring-\(mode)"
         case .day(let day): return "day-\(day.description)"

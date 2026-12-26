@@ -476,6 +476,29 @@ final class AppStore {
         }
     }
 
+    /// 빠른 입력으로 적은 여러 건을 한 번에 저장한다. "되돌리기"를 누르면 모두 지운다.
+    func save(newTransactions records: [TransactionRecord]) {
+        let added = records.map { sanitized($0) }.filter { $0.amount > 0 }
+        guard !added.isEmpty else { return }
+        var copy = data
+        copy.transactions.append(contentsOf: added)
+        commit(copy)
+        // 예산 알림이 있으면 되돌리기를 잃지 않게 한 토스트로 함께 알린다
+        let markKey = currentMonth.description
+        let previousMark = data.settings.budgetAlertMarks[markKey]
+        let changesBudget = added.contains { $0.kind == .expense && affects($0, month: currentMonth) }
+        let alert = changesBudget ? takeBudgetAlert() : nil
+        let saved = WonFormat.number(added.count) + "건을 저장했어요"
+        let ids = Set(added.map(\.id))
+        showToast(
+            alert.map { saved + ". " + $0.message } ?? saved,
+            systemImage: alert?.symbol ?? "checkmark.circle.fill",
+            undo: { [weak self] in
+                self?.removeAdded(ids, budgetMark: alert != nil ? (key: markKey, value: previousMark) : nil)
+            }
+        )
+    }
+
     /// "고정 지출로 등록"(수입이면 "고정 수입으로 등록")을 켜고 저장: 규칙을 만들고 내역을 그 규칙의 첫 달 기록으로 연결해 한 번에 저장한다.
     func save(_ transaction: TransactionRecord, creatingRule rule: RecurringRule) {
         var newRule = sanitized(rule)
@@ -1282,6 +1305,17 @@ final class AppStore {
         } else {
             copy.transactions.append(record)
         }
+        if let budgetMark {
+            copy.settings.budgetAlertMarks[budgetMark.key] = budgetMark.value
+        }
+        commit(copy)
+        showToast("되돌렸어요", systemImage: "arrow.uturn.backward")
+    }
+
+    /// 방금 한꺼번에 저장한 내역을 도로 지운다
+    private func removeAdded(_ ids: Set<UUID>, budgetMark: (key: String, value: Int?)?) {
+        var copy = data
+        copy.transactions.removeAll { ids.contains($0.id) }
         if let budgetMark {
             copy.settings.budgetAlertMarks[budgetMark.key] = budgetMark.value
         }

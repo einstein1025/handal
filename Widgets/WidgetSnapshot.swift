@@ -20,7 +20,6 @@ struct WidgetSnapshot {
     let month: MonthKey
     let hidesAmounts: Bool
     let weekStartsOnMonday: Bool
-    let showsCalendarAmounts: Bool
     /// 이번 달 예산 상태 (spent = 예정 제외 실제 지출)
     let budget: BudgetStatus
     /// 이번 달 실제 수입
@@ -39,13 +38,12 @@ struct WidgetSnapshot {
     let followingOccurrence: EventOccurrence?
     /// 이번 달 달력 격자 (그 달이 아닌 칸은 nil)
     let weeks: [[DayKey?]]
+    /// 오늘이 든 한 주 (7일, 달이 바뀌어도 이어진다)
+    let weekDays: [DayKey]
+    /// 이번 달과 이번 주, 그 바로 앞뒤 날의 일정 (앞뒤 날은 같은 일정의 띠를 잇는지 볼 때 쓴다)
     let occurrencesByDay: [DayKey: [EventOccurrence]]
-    /// 설정에서 공휴일을 끄면 비어 있다
+    /// 이번 달과 이번 주의 공휴일. 설정에서 끄면 비어 있다
     let holidaysByDay: [DayKey: [Holiday]]
-    /// 날짜별 실제 지출 (0보다 큰 날만)
-    let dailyExpense: [DayKey: Won]
-    /// 날짜별 예정 지출 (0보다 큰 날만)
-    let dailyPendingExpense: [DayKey: Won]
 
     var isOverBudget: Bool { budget.hasBudget && budget.spent > budget.budget }
 
@@ -174,7 +172,6 @@ enum WidgetSnapshotBuilder {
             month: facts.month,
             hidesAmounts: data.settings.hideAmountsInWidgets,
             weekStartsOnMonday: data.settings.weekStartsOnMonday,
-            showsCalendarAmounts: data.settings.showAmountsInCalendar,
             budget: facts.budget,
             monthIncome: facts.monthIncome,
             todayExpense: facts.todayExpense,
@@ -184,10 +181,9 @@ enum WidgetSnapshotBuilder {
             nextOccurrence: nextTwo.first,
             followingOccurrence: nextTwo.dropFirst().first,
             weeks: facts.weeks,
+            weekDays: facts.weekDays,
             occurrencesByDay: facts.occurrencesByDay,
-            holidaysByDay: facts.holidaysByDay,
-            dailyExpense: facts.dailyExpense,
-            dailyPendingExpense: facts.dailyPendingExpense
+            holidaysByDay: facts.holidaysByDay
         )
     }
 }
@@ -201,10 +197,9 @@ private struct WidgetDayFacts {
     let todayExpense: Won
     let todayHolidays: [Holiday]
     let weeks: [[DayKey?]]
+    let weekDays: [DayKey]
     let occurrencesByDay: [DayKey: [EventOccurrence]]
     let holidaysByDay: [DayKey: [Holiday]]
-    let dailyExpense: [DayKey: Won]
-    let dailyPendingExpense: [DayKey: Won]
 
     init(data: AppData, date: Date, calendar: Calendar) {
         let todayKey = DayKey(date: date, calendar: calendar)
@@ -218,25 +213,41 @@ private struct WidgetDayFacts {
         monthIncome = ledger.incomeTotal
         todayExpense = ledger.dayTotal(on: todayKey).expense
 
-        let holidays: [DayKey: [Holiday]] = settings.showHolidays ? KoreanHolidays.holidaysByDay(in: monthKey) : [:]
-        holidaysByDay = holidays
-        todayHolidays = holidays[todayKey] ?? []
-
         weeks = CalendarMath.weeks(of: monthKey, weekStartsOnMonday: settings.weekStartsOnMonday, calendar: calendar)
-        occurrencesByDay = EventExpander.occurrencesByDay(events: data.events, in: monthKey, calendar: calendar)
 
-        var actual: [DayKey: Won] = [:]
-        var pending: [DayKey: Won] = [:]
-        for (day, total) in ledger.dailyTotals {
-            if total.expense > 0 {
-                actual[day] = total.expense
-            }
-            if total.pendingExpense > 0 {
-                pending[day] = total.pendingExpense
+        let column = CalendarMath.column(
+            ofWeekday: todayKey.weekday(calendar: calendar),
+            weekStartsOnMonday: settings.weekStartsOnMonday
+        )
+        let week = (0..<7).map { todayKey.adding(days: $0 - column, calendar: calendar) }
+        weekDays = week
+
+        // 달을 벗어나는 이번 주 날짜와, 띠가 이어지는지 볼 앞뒤 날도 채운다
+        let monthDays = monthKey.days(calendar: calendar)
+        var outside: Set<DayKey> = []
+        for days in [week, monthDays] {
+            guard let first = days.first, let last = days.last else { continue }
+            outside.formUnion(days)
+            outside.insert(first.adding(days: -1, calendar: calendar))
+            outside.insert(last.adding(days: 1, calendar: calendar))
+        }
+        outside = outside.filter { $0.monthKey != monthKey }
+
+        var occurrences = EventExpander.occurrencesByDay(events: data.events, in: monthKey, calendar: calendar)
+        for day in outside {
+            occurrences[day] = EventExpander.occurrences(events: data.events, on: day, calendar: calendar)
+        }
+        occurrencesByDay = occurrences
+
+        var holidays: [DayKey: [Holiday]] = [:]
+        if settings.showHolidays {
+            holidays = KoreanHolidays.holidaysByDay(in: monthKey)
+            for day in week where day.monthKey != monthKey {
+                holidays[day] = KoreanHolidays.holidays(on: day)
             }
         }
-        dailyExpense = actual
-        dailyPendingExpense = pending
+        holidaysByDay = holidays
+        todayHolidays = holidays[todayKey] ?? []
     }
 }
 

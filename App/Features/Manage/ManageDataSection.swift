@@ -34,16 +34,12 @@ struct ManageDataSection: View {
             eraseRow
         } header: {
             Text("데이터")
-        } footer: {
-            Text(footerText)
         }
     }
 
-    private var footerText: String {
-        let transactionCount = store.data.transactions.count
-        let eventCount = store.data.events.count
-        return "지금 내역 " + WonFormat.number(transactionCount) + "건, 일정 " + WonFormat.number(eventCount)
-            + "개가 저장돼 있어요. 백업 파일에는 카드, 고정 지출·수입, 설정까지 모두 들어 있어서 새 기기로 옮길 때 쓸 수 있어요."
+    private var exportDetail: String {
+        "내역 " + WonFormat.number(store.data.transactions.count) + "건, 일정 "
+            + WonFormat.number(store.data.events.count) + "개와 설정까지 담아요"
     }
 
     /// 바꾸면 사라질 데이터가 있는지 (없으면 확인 없이 바로 진행한다)
@@ -57,7 +53,7 @@ struct ManageDataSection: View {
         Button {
             exportBackup()
         } label: {
-            ManageRowLabel("백업 내보내기", symbol: "square.and.arrow.up", palette: .blue, value: lastBackupText)
+            ManageRowLabel("백업 내보내기", detail: exportDetail, symbol: "square.and.arrow.up", value: lastBackupText)
         }
         .sheet(item: $exportFile) { file in
             ManageShareSheet(items: [file.url]) { completed in
@@ -82,7 +78,7 @@ struct ManageDataSection: View {
         Button {
             isImporting = true
         } label: {
-            ManageRowLabel("백업 불러오기", symbol: "square.and.arrow.down", palette: .teal)
+            ManageRowLabel("백업 불러오기", detail: "새 기기로 옮길 때 써요", symbol: "square.and.arrow.down")
         }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [UTType.json]) { result in
             handlePickedFile(result)
@@ -122,7 +118,7 @@ struct ManageDataSection: View {
             Haptics.warning()
             showsEraseConfirm = true
         } label: {
-            ManageRowLabel("모든 데이터 지우기", symbol: "trash.fill", palette: .red, titleColor: Theme.danger)
+            ManageRowLabel("모든 데이터 지우기", symbol: "trash", titleColor: Theme.dangerText, iconColor: Theme.dangerText)
         }
         .confirmationDialog("모든 데이터를 지울까요?", isPresented: $showsEraseConfirm, titleVisibility: .visible) {
             Button("먼저 백업하기") {
