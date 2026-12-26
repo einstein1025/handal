@@ -16,11 +16,11 @@ struct PaymentCardFace: View {
     ///   - name: 카드 이름 ("글자" 무늬에 첫 글자를 쓴다. 비어 있으면 종류 이름)
     ///   - kind: 결제수단 종류 (현금은 늘 지폐)
     ///   - color: 카드 색
-    ///   - art: 무늬 (nil 이면 색에 맞춘 무늬)
+    ///   - art: 무늬 (nil 이면 단색)
     ///   - isArchived: 보관함 카드면 흐리게
     init(name: String, kind: PaymentKind, color: PaletteColor, art: CardArt? = nil, isArchived: Bool = false) {
         let isCash = kind == .cash
-        self.art = isCash ? .cash : (art ?? CardArt.standard(for: color))
+        self.art = isCash ? .cash : (art ?? .plain)
         self.inks = isCash ? CardInks.cash : color.cardInks
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.letter = String((trimmed.isEmpty ? kind.displayName : trimmed).prefix(1))

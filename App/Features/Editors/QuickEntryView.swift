@@ -2,11 +2,13 @@ import SwiftUI
 
 /// 빠른 입력: "오늘 점심 12000원 아빠카드"처럼 한 줄로 적으면 날짜·금액·카테고리·결제수단을 알아서 나눠 적는다
 /// (사용자 요청 2026-12-26, 머니차곡의 빠른 입력 참고).
+/// "매달 5일 넷플릭스 17000"은 고정 지출로, "내일 3시 치과"는 일정으로 적는다 (사용자 요청 2026-12-27).
 ///
 /// - 줄마다 한 건씩. 적는 동안 바로 아래에 어떻게 알아들었는지 보여 주고, 저장은 눌러야 한다.
-/// - 이름과 금액은 글을 고치면 되고, 날짜·카테고리·결제수단은 눌러서 바꾼다.
+/// - 이름·금액·시각은 글을 고치면 되고, 종류·날짜·카테고리·결제수단은 눌러서 바꾼다.
 struct QuickEntryView: View {
     @Environment(AppStore.self) private var store
+    @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
 
     /// 날짜를 안 적은 줄에 쓸 날
@@ -129,11 +131,12 @@ struct QuickEntryView: View {
                 .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 10) {
-                example("오늘 점심 12000원 " + (cards.first?.name ?? "현금"))
-                example("어제 택시 1만 8천원")
-                example("12월 3일 영화 14000")
-                example("월급 250만")
+            VStack(alignment: .leading, spacing: 12) {
+                example("점심 12000원 " + (cards.first?.name ?? "현금"), result: "지출")
+                example("어제 택시 1만 8천원", result: "지출")
+                example("매달 5일 넷플릭스 17000", result: "고정 지출")
+                example("내일 3시 치과", result: "일정")
+                example("매주 화요일 7시 스터디", result: "일정")
             }
             Text(guideNote)
                 .font(.footnote)
@@ -143,11 +146,19 @@ struct QuickEntryView: View {
         .padding(.horizontal, 4)
     }
 
-    private func example(_ line: String) -> some View {
-        Text(line)
-            .font(.callout)
-            .foregroundStyle(Theme.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
+    private func example(_ line: String, result: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(line)
+                .font(.callout)
+                .foregroundStyle(Theme.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(result)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Theme.textSecondary)
+                .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var guideNote: String {
@@ -159,7 +170,8 @@ struct QuickEntryView: View {
     // MARK: - Preview
 
     private func preview(_ items: [QuickEntryItem]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        let colors = eventColors(items)
+        return VStack(alignment: .leading, spacing: 4) {
             Text("이렇게 적을게요")
                 .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
@@ -168,16 +180,20 @@ struct QuickEntryView: View {
                 if index > 0 {
                     InsetHairline(leadingInset: 52)
                 }
-                row(item)
+                row(item, color: colors[item.line] ?? .blue)
             }
         }
         .padding(.horizontal, 4)
     }
 
-    private func row(_ item: QuickEntryItem) -> some View {
+    private func row(_ item: QuickEntryItem, color: PaletteColor) -> some View {
         let category = store.category(item.categoryID)
         return HStack(alignment: .top, spacing: 12) {
-            LedgerIcon(title: item.title, category: category, kind: item.kind, size: 40)
+            if item.form == .event {
+                eventIcon(color)
+            } else {
+                LedgerIcon(title: item.title, category: category, kind: item.kind, size: 40)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(title(of: item, category: category))
@@ -186,18 +202,47 @@ struct QuickEntryView: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    amount(of: item)
-                        .layoutPriority(1)
+                    if let problem = problem(of: item) {
+                        Text(problem)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(Theme.accentText)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .layoutPriority(1)
+                    } else if let amount = item.amount, item.form != .event {
+                        AmountText(amount, kind: item.kind, showsSign: true, size: 17, weight: .semibold, keepsSize: true)
+                            .layoutPriority(1)
+                    }
+                }
+                if let text = scheduleText(of: item) {
+                    Text(text)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 let layout = ShellFlowLayout(spacing: 6, lineSpacing: 0)
                 layout {
-                    dayMenu(item)
-                    categoryMenu(item, category: category)
-                    if item.kind == .expense {
-                        methodMenu(item)
+                    choiceMenu(item)
+                    switch item.form {
+                    case .transaction:
+                        dayMenu(item)
+                    case .recurring:
+                        monthDayMenu(item)
+                    case .event:
+                        // 요일로 되풀이하는 일정은 글에서 요일을 고친다
+                        if item.schedule?.repeatRule != .weekly && item.schedule?.repeatRule != .biweekly {
+                            dayMenu(item)
+                        }
+                    }
+                    if item.form != .event {
+                        categoryMenu(item, category: category)
+                        if item.kind == .expense {
+                            methodMenu(item)
+                        }
                     }
                 }
-                if let note = installmentNote(item) {
+                if let note = note(of: item) {
                     Text(note)
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
@@ -208,22 +253,91 @@ struct QuickEntryView: View {
         .padding(.vertical, 12)
     }
 
-    private func title(of item: QuickEntryItem, category: LedgerCategory?) -> String {
-        if !item.title.isEmpty { return item.title }
-        return category?.name ?? item.kind.displayName
+    /// 달력에 들어갈 색 그대로
+    private func eventIcon(_ color: PaletteColor) -> some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(color.eventFill)
+            .frame(width: 40, height: 40)
+            .overlay {
+                Image(systemName: "calendar")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(color.eventText)
+            }
+            .accessibilityHidden(true)
     }
 
-    @ViewBuilder
-    private func amount(of item: QuickEntryItem) -> some View {
-        if let amount = item.amount {
-            AmountText(amount, kind: item.kind, showsSign: true, size: 17, weight: .semibold, keepsSize: true)
-        } else {
-            Text("금액을 적어 주세요")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(Theme.accentText)
-                .lineLimit(1)
-                .fixedSize()
+    private func title(of item: QuickEntryItem, category: LedgerCategory?) -> String {
+        if !item.title.isEmpty { return item.title }
+        return item.form == .event ? "일정" : (category?.name ?? item.kind.displayName)
+    }
+
+    /// 저장하기 전에 더 적어야 할 것
+    private func problem(of item: QuickEntryItem) -> String? {
+        if item.form == .event {
+            return item.title.isEmpty ? "이름을 적어 주세요" : nil
         }
+        return item.amount == nil ? "금액을 적어 주세요" : nil
+    }
+
+    /// 일정이 언제인지: "내일 오후 3:00 – 4:00", "1월 3일 – 5일 하루 종일", "매주 월·수요일 오전 10:00 – 11:30"
+    private func scheduleText(of item: QuickEntryItem) -> String? {
+        guard item.form == .event, let schedule = item.schedule else { return nil }
+        let calendar = store.calendar
+        var parts: [String] = []
+        switch schedule.repeatRule {
+        case .weekly, .biweekly:
+            // 월요일부터 차례로
+            let indexes: [Int] = ([item.day] + schedule.moreDays).map { ($0.weekday(calendar: calendar) + 5) % 7 }
+            let names: [String] = indexes.sorted().map { DateText.weekdaySymbol($0 == 6 ? 1 : $0 + 2) }
+            parts.append(schedule.repeatRule.displayName + " " + names.joined(separator: "·") + "요일")
+        case .monthly:
+            parts.append("매달 " + String(item.day.day) + "일")
+        case .yearly:
+            parts.append("매년 " + DateText.monthDayLong(item.day))
+        case .daily:
+            parts.append(dayText(item.day) + "부터 매일")
+        case .none:
+            if schedule.extraDays > 0 {
+                let last = item.day.adding(days: schedule.extraDays, calendar: calendar)
+                let end = last.monthKey == item.day.monthKey ? String(last.day) + "일" : DateText.monthDayLong(last)
+                parts.append(DateText.monthDayLong(item.day) + " – " + end)
+            } else {
+                parts.append(DateText.dayTitle(item.day, calendar: calendar))
+            }
+        }
+        if schedule.startMinute == nil {
+            parts.append("하루 종일")
+        } else {
+            parts.append(DateText.timeRange(
+                start: schedule.start(on: item.day, calendar: calendar),
+                end: schedule.end(from: item.day, calendar: calendar),
+                calendar: calendar
+            ))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private func note(of item: QuickEntryItem) -> String? {
+        switch item.form {
+        case .transaction: return installmentNote(item)
+        case .recurring: return recurringNote(item)
+        case .event: return nil
+        }
+    }
+
+    /// 이미 같은 이름이 있거나, 이번 달 날짜가 지나서 바로 적히는 것을 미리 알려 준다
+    private func recurringNote(_ item: QuickEntryItem) -> String? {
+        let name = item.title.lowercased().filter { !$0.isWhitespace }
+        let isKnown = !name.isEmpty && store.data.recurringRules.contains { rule in
+            rule.isActive && rule.kind == item.kind && rule.title.lowercased().filter { !$0.isWhitespace } == name
+        }
+        if isKnown {
+            return "같은 이름의 " + item.kind.fixedName + "이 이미 있어요"
+        }
+        guard let made = rule(for: item) else { return nil }
+        let due = RecurringEngine.dueDay(for: made, in: store.currentMonth, calendar: store.calendar)
+        guard made.startMonth <= store.currentMonth, due <= store.today else { return nil }
+        return "이번 달 " + String(due.day) + "일 것도 바로 적어요"
     }
 
     /// 할부는 한 달에 얼마씩인지 함께 알려 준다
@@ -247,9 +361,49 @@ struct QuickEntryView: View {
 
     // MARK: - Menus
 
+    /// 지출 / 수입 / 고정 지출 / 고정 수입 / 일정. 알아서 고른 것이 틀렸으면 눌러서 바꾼다
+    private func choiceMenu(_ item: QuickEntryItem) -> some View {
+        Menu {
+            ForEach(QuickEntryChoice.all, id: \.self) { choice in
+                Button {
+                    // 종류가 바뀌면 카테고리와 날짜도 새로 읽는다
+                    change(item.line) { $0 = QuickEntryFix(choice: choice, paymentMethodID: $0.paymentMethodID) }
+                } label: {
+                    menuLabel(choice.title, isSelected: choice == item.choice)
+                }
+            }
+        } label: {
+            pill(item.choice.title)
+        }
+        .accessibilityLabel("종류 " + item.choice.title)
+    }
+
+    /// 매달 며칠
+    private func monthDayMenu(_ item: QuickEntryItem) -> some View {
+        let current = item.dayOfMonth ?? item.day.day
+        return Menu {
+            ForEach(Array(1...31), id: \.self) { number in
+                Button {
+                    change(item.line) { $0.dayOfMonth = number }
+                } label: {
+                    menuLabel(monthDayText(number), isSelected: number == current)
+                }
+            }
+        } label: {
+            pill(monthDayText(current))
+        }
+        .accessibilityLabel(monthDayText(current))
+    }
+
+    private func monthDayText(_ number: Int) -> String {
+        number >= 31 ? "매달 말일" : "매달 " + String(number) + "일"
+    }
+
     private func dayMenu(_ item: QuickEntryItem) -> some View {
         let today = store.today
-        var days = [0, -1, -2, -3].map { today.adding(days: $0, calendar: store.calendar) }
+        // 지출은 지난 날, 일정은 앞으로 올 날
+        let offsets = item.form == .event ? Array(0...6) : [0, -1, -2, -3]
+        var days = offsets.map { today.adding(days: $0, calendar: store.calendar) }
         if !days.contains(defaultDay) {
             days.insert(defaultDay, at: 0)
         }
@@ -349,24 +503,26 @@ struct QuickEntryView: View {
     // MARK: - Save
 
     private func saveBar(_ items: [QuickEntryItem]) -> some View {
-        let missing = items.filter { $0.amount == nil }.count
+        let problems = items.compactMap { problem(of: $0) }
         let title: String
-        if missing > 0 {
-            title = items.count == 1 ? "금액을 적어 주세요" : "금액이 없는 줄이 있어요"
+        if let first = problems.first {
+            title = items.count == 1 ? first : "덜 적은 줄이 있어요"
         } else {
             title = items.count > 1 ? WonFormat.number(items.count) + "건 저장" : "저장"
         }
-        return EditorSaveBar(title: title, isEnabled: !items.isEmpty && missing == 0) {
+        return EditorSaveBar(title: title, isEnabled: !items.isEmpty && problems.isEmpty) {
             save(items)
         }
     }
 
     private func save(_ items: [QuickEntryItem]) {
-        guard !isClosing else { return }
-        let records = items.compactMap { record(for: $0) }
-        guard !records.isEmpty, records.count == items.count else { return }
+        guard !isClosing, !items.isEmpty, items.allSatisfy({ problem(of: $0) == nil }) else { return }
+        let records = items.filter { $0.form == .transaction }.compactMap { record(for: $0) }
+        let rules = items.filter { $0.form == .recurring }.compactMap { rule(for: $0) }
+        let colors = eventColors(items)
+        let events = items.filter { $0.form == .event }.flatMap { self.events(for: $0, color: colors[$0.line] ?? .blue) }
         isClosing = true
-        if records.count == 1, let record = records.first {
+        if items.count == 1, let record = records.first {
             let day = DayKey(date: record.date, calendar: store.calendar)
             let title = record.title.isEmpty
                 ? (store.category(record.categoryID)?.name ?? record.kind.displayName)
@@ -378,10 +534,64 @@ struct QuickEntryView: View {
                 receipt: ToastReceipt(title: title, amount: record.amount, kind: record.kind)
             )
         } else {
-            store.save(newTransactions: records)
+            store.save(newTransactions: records, rules: rules, events: events, message: savedMessage(items))
         }
         Haptics.success()
         dismiss()
+    }
+
+    private func savedMessage(_ items: [QuickEntryItem]) -> String {
+        guard items.count == 1, let item = items.first else {
+            return WonFormat.number(items.count) + "건을 저장했어요"
+        }
+        switch item.form {
+        case .event: return EditorDefaults.addedEventMessage(day: item.day, today: store.today)
+        case .recurring: return item.kind.fixedName + "을 추가했어요"
+        case .transaction: return EditorDefaults.savedMessage(kind: item.kind, day: item.day, today: store.today)
+        }
+    }
+
+    private func rule(for item: QuickEntryItem) -> RecurringRule? {
+        guard item.form == .recurring, let amount = item.amount, amount > 0 else { return nil }
+        return RecurringRule(
+            kind: item.kind,
+            title: item.title,
+            amount: amount,
+            categoryID: item.categoryID,
+            paymentMethodID: item.kind == .expense ? item.paymentMethodID : nil,
+            dayOfMonth: item.dayOfMonth ?? item.day.day,
+            startMonth: item.startMonth ?? store.currentMonth
+        )
+    }
+
+    /// 요일이 여럿이면 요일마다 반복 일정을 하나씩 만든다
+    private func events(for item: QuickEntryItem, color: PaletteColor) -> [CalendarEvent] {
+        let schedule = item.schedule ?? QuickSchedule()
+        let calendar = store.calendar
+        return ([item.day] + schedule.moreDays).map { day in
+            CalendarEvent(
+                title: item.title,
+                start: schedule.start(on: day, calendar: calendar),
+                end: schedule.end(from: day, calendar: calendar),
+                isAllDay: schedule.startMinute == nil,
+                color: color,
+                repeatRule: schedule.repeatRule,
+                alert: store.settings.sendsEventAlerts ? store.settings.defaultEventAlert : .none
+            )
+        }
+    }
+
+    /// 줄마다 쓸 일정 색. 전에 같은 이름으로 적은 일정이 있으면 그 색, 없으면 가장 오래 안 쓴 색부터.
+    private func eventColors(_ items: [QuickEntryItem]) -> [Int: PaletteColor] {
+        var known = store.data.events
+        var result: [Int: PaletteColor] = [:]
+        for item in items where item.form == .event {
+            let same = known.filter { $0.title == item.title }.max { $0.createdAt < $1.createdAt }
+            let color = same?.color ?? EventColorRotation.next(after: known)
+            result[item.line] = color
+            known.append(CalendarEvent(title: item.title, start: store.now, end: store.now, color: color))
+        }
+        return result
     }
 
     private func record(for item: QuickEntryItem) -> TransactionRecord? {
@@ -417,9 +627,11 @@ struct QuickEntryView: View {
             categories: store.categories(for: .expense) + store.categories(for: .income),
             memory: memory,
             defaultMethodID: EditorDefaults.recentPaymentMethodID(in: store),
-            maxAmount: EditorDefaults.maxAmount
+            maxAmount: EditorDefaults.maxAmount,
+            prefersEvents: router.tab == .calendar
         )
-        return QuickEntryParser.items(from: text, context: context).map { item in
+        let choices = fixes.compactMapValues { $0.choice }
+        return QuickEntryParser.items(from: text, context: context, choices: choices).map { item in
             guard let fix = fixes[item.line] else { return item }
             return fix.applied(
                 to: item,
@@ -436,7 +648,7 @@ struct QuickEntryView: View {
         #if DEBUG
         // 화면 캡처용: 몇 줄 적어 둔 모습 (자판은 올리지 않는다)
         if ScreenshotMode.scene == .quick {
-            text = "점심 12000원 아빠카드\n어제 스타벅스 6100\nCU 3,200원 현금\n에어팟 30만 3개월 할부 국민카드\n용돈 50만"
+            text = "점심 12000원 아빠카드\n매달 20일 티빙 구독 13,900원\n내일 3시 치과\n매주 월수 10시~11시 반 영어 수업\n에어팟 30만 3개월 할부 국민카드"
             return
         }
         if ScreenshotMode.scene == .quickTyping {
@@ -451,7 +663,10 @@ struct QuickEntryView: View {
 
 /// 알아들은 것 가운데 눌러서 바꾼 것
 struct QuickEntryFix: Equatable {
+    /// 눌러서 정한 종류 (지출, 고정 지출, 일정 …)
+    var choice: QuickEntryChoice? = nil
     var day: DayKey? = nil
+    var dayOfMonth: Int? = nil
     var categoryID: UUID? = nil
     var paymentMethodID: UUID? = nil
 
@@ -459,6 +674,7 @@ struct QuickEntryFix: Equatable {
     func applied(to item: QuickEntryItem, categoryKind: TransactionKind?, defaultMethodID: UUID?) -> QuickEntryItem {
         var result = item
         if let day { result.day = day }
+        if let dayOfMonth, result.form == .recurring { result.dayOfMonth = dayOfMonth }
         if let categoryID, let categoryKind {
             result.categoryID = categoryID
             if categoryKind != result.kind {

@@ -298,7 +298,6 @@ struct PaymentMethodEditorView: View {
         withAnimation(Theme.snappy) {
             draft.name = brand.name
             draft.color = brand.color
-            draft.art = CardArt.suggested(for: brand.color, used: usedArts)
             // 인터넷은행 카드는 대부분 체크카드라 종류도 함께 맞춰 준다
             if let kind = brand.suggestedKind {
                 draft.kind = kind
@@ -563,7 +562,6 @@ struct PaymentMethodEditorView: View {
         } else {
             var new = EditorMethodDraft()
             new.color = firstUnusedColor
-            new.art = CardArt.suggested(for: new.color, used: usedArts)
             draft = new
             baseline = new
         }
@@ -573,11 +571,6 @@ struct PaymentMethodEditorView: View {
     private var firstUnusedColor: PaletteColor {
         let used = Set(store.activePaymentMethods.filter { !$0.isCash }.map { $0.color })
         return PaletteColor.allCases.first { !used.contains($0) } ?? .blue
-    }
-
-    /// 다른 카드가 이미 쓰는 무늬
-    private var usedArts: Set<CardArt> {
-        Set(store.activePaymentMethods.filter { !$0.isCash && $0.id != methodID }.map { $0.shownArt })
     }
 
     // MARK: - Saving
@@ -657,7 +650,7 @@ private struct EditorMethodDraft: Equatable {
     var name: String = ""
     var kind: PaymentKind = .credit
     var color: PaletteColor = .blue
-    var art: CardArt = .tiles
+    var art: CardArt = .plain
     var lastDigits: String = ""
     /// 0 = 목표 없음
     var monthlyTarget: Won = 0

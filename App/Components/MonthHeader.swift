@@ -51,7 +51,7 @@ struct MonthTitleButton: View {
 // MARK: - MonthStepButtons
 
 /// 달 이름 옆의 ‹ › 버튼. `bounds` 끝에서는 흐려지고 눌리지 않는다.
-/// 달이 바뀌면(밀어서 바꿔도) 가벼운 햅틱이 온다.
+/// 달이 바뀔 때의 가벼운 햅틱은 `MonthPager` 가 준다.
 ///
 ///     MonthStepButtons(month: monthBinding, bounds: first...last)
 struct MonthStepButtons: View {
@@ -68,7 +68,6 @@ struct MonthStepButtons: View {
             stepButton(systemImage: "chevron.left", label: "이전 달", delta: -1)
             stepButton(systemImage: "chevron.right", label: "다음 달", delta: 1)
         }
-        .sensoryFeedback(.selection, trigger: month)
     }
 
     private func stepButton(systemImage: String, label: String, delta: Int) -> some View {

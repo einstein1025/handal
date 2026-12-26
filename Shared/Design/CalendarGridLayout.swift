@@ -25,7 +25,7 @@ enum CalGridStyle {
 // MARK: - Metrics
 
 /// 칸 안의 세로 배치 치수
-struct CalGridMetrics {
+struct CalGridMetrics: Equatable {
     var numberFontSize: CGFloat
     var badgeHeight: CGFloat
     var laneHeight: CGFloat
@@ -35,7 +35,7 @@ struct CalGridMetrics {
     var amountFontSize: CGFloat
     var amountLineHeight: CGFloat
     var topPadding: CGFloat = 5
-    var bottomPadding: CGFloat = 3
+    var bottomPadding: CGFloat = 5
     /// 날짜 숫자와 첫 일정 사이
     var badgeSpacing: CGFloat = 4
     var chipInset: CGFloat = CalGridStyle.chipInset
@@ -92,7 +92,7 @@ struct CalGridMetrics {
 // MARK: - Layout model
 
 /// 한 칸(날짜)의 정보. 그 달이 아닌 칸은 day 가 nil.
-struct CalDayInfo {
+struct CalDayInfo: Equatable {
     var column: Int
     var day: DayKey?
     /// 1 = 일요일 … 7 = 토요일
@@ -114,7 +114,7 @@ struct CalDayInfo {
 }
 
 /// 한 주에 놓이는 일정 막대·공휴일 이름. lane 은 위에서부터의 줄 번호.
-struct CalLaneItem {
+struct CalLaneItem: Equatable {
     var id: String
     var title: String
     var palette: PaletteColor
@@ -129,7 +129,7 @@ struct CalLaneItem {
 }
 
 /// 한 주(행)의 배치
-struct CalWeekLayout: Identifiable {
+struct CalWeekLayout: Identifiable, Equatable {
     var id: Int
     /// 항상 7칸
     var days: [CalDayInfo]
@@ -170,8 +170,6 @@ struct CalRowPlan {
 struct CalRowResolved {
     /// 칸(열)마다 보여 줄 금액 줄 수 (항상 7개)
     var cellAmountLines: [Int]
-    /// 칸(열)마다 금액이 시작하는 높이: 마지막 일정 바로 아래 (항상 7개)
-    var amountTops: [CGFloat]
     var plan: CalRowPlan
 }
 
@@ -478,8 +476,8 @@ enum CalLayoutBuilder {
     }
 
     /// 행 높이에 맞춰 칸마다 금액 줄 수와 일정 줄 수를 정하고 그릴 조각을 만든다.
-    /// - 금액은 마지막 일정 바로 아래에 붙고, 일정 줄은 금액 자리를 뺀 높이만큼만 쓴다 (서로 겹치지 않는다).
-    ///   칸 아래가 비어서 줄을 긋지 않아도 주가 나뉘어 보인다.
+    /// - 일정은 날짜 아래에서부터, 금액은 칸 맨 아래에 붙는다 (사용자 요청 2026-12-27).
+    ///   일정 줄은 금액 자리를 뺀 높이만큼만 써서 서로 겹치지 않는다.
     /// - 금액이 없는 칸은 그 자리까지 일정을 더 보여 준다.
     /// - 작은 화면에서는 일정이 있는 칸만 금액 줄을 하나씩 줄여(수입 먼저) 일정이 최소 한 줄은 보이게 한다.
     static func resolve(week: CalWeekLayout, metrics: CalGridMetrics, cellWidth: CGFloat, rowHeight: CGFloat) -> CalRowResolved {
@@ -507,34 +505,12 @@ enum CalLayoutBuilder {
                 - metrics.chipTextLeading - metrics.chipTextTrailing
             return textWidth(piece.item.title, fontSize: metrics.chipFontSize) > width
         }
-        let filled = filledLanes(in: rowPlan)
-        let amountTops = (0..<7).map { column -> CGFloat in
-            let below = metrics.topBlock + CGFloat(filled[column]) * metrics.laneStride
-            return min(below, rowHeight - metrics.amountBlock(lines: cellLines[column]))
-        }
-        return CalRowResolved(cellAmountLines: cellLines, amountTops: amountTops, plan: rowPlan)
-    }
-
-    /// 칸마다 일정과 "+N"이 차지한 줄 수
-    private static func filledLanes(in plan: CalRowPlan) -> [Int] {
-        var result = Array(repeating: 0, count: 7)
-        for piece in plan.pieces {
-            for column in piece.startColumn...piece.endColumn where column >= 0 && column < 7 {
-                result[column] = max(result[column], piece.lane + piece.extraLanes + 1)
-            }
-        }
-        for mark in plan.overflow where mark.column >= 0 && mark.column < 7 {
-            result[mark.column] = max(result[mark.column], mark.lane + 1)
-        }
-        for column in plan.dotColumns where column >= 0 && column < 7 {
-            result[column] = 1
-        }
-        return result
+        return CalRowResolved(cellAmountLines: cellLines, plan: rowPlan)
     }
 
     /// 칩 제목을 한 줄로 썼을 때의 너비 (CalChipView 와 같은 글꼴)
     private static func textWidth(_ title: String, fontSize: CGFloat) -> CGFloat {
-        let font = UIFont.systemFont(ofSize: fontSize, weight: .semibold)
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .medium)
         return (title as NSString).size(withAttributes: [.font: font]).width
     }
 

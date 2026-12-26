@@ -3,15 +3,16 @@ import SwiftUI
 // MARK: - CalMonthPage
 
 /// 달력 한 페이지(한 달): 4~6주를 화면 폭과 남은 높이에 꽉 채운다.
-/// 줄 없는 흰 바탕에 날짜 → 일정 → 금액을 위에서부터 붙여 쌓는다 (배치는 투두메이트, 일정 색은
-/// 아이폰 캘린더처럼 옅은 바탕에 진한 글자. 사용자 요청 2026-12-26).
-/// `isLive` 가 false 면(보이는 달의 바로 옆이 아닌 페이지) 날짜 숫자만 그려 무거운 계산을 건너뛴다.
-struct CalMonthPage: View {
+/// 날짜 아래에 일정, 칸 맨 아래에 그 날 금액 (사용자 요청 2026-12-27). 주 사이에는 아이폰 캘린더처럼 옅은 선.
+/// 같은 달이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다. 저장소 내용이 바뀌면 알아서 다시 그린다.
+struct CalMonthPage: View, Equatable {
     let month: MonthKey
-    let isLive: Bool
-    let selectedDay: DayKey
     let onSelect: (DayKey) -> Void
     let onAdd: (QuickAddKind, DayKey) -> Void
+
+    nonisolated static func == (lhs: CalMonthPage, rhs: CalMonthPage) -> Bool {
+        lhs.month == rhs.month
+    }
 
     @Environment(AppStore.self) private var store
 
@@ -26,14 +27,10 @@ struct CalMonthPage: View {
 
     init(
         month: MonthKey,
-        isLive: Bool,
-        selectedDay: DayKey,
         onSelect: @escaping (DayKey) -> Void,
         onAdd: @escaping (QuickAddKind, DayKey) -> Void
     ) {
         self.month = month
-        self.isLive = isLive
-        self.selectedDay = selectedDay
         self.onSelect = onSelect
         self.onAdd = onAdd
     }
@@ -45,11 +42,11 @@ struct CalMonthPage: View {
         let calendar = store.calendar
         return GeometryReader { proxy in
             CalMonthGridBody(
+                month: month,
                 weeks: weeks,
                 size: proxy.size,
                 metrics: gridMetrics,
                 today: today,
-                selectedDay: selectedDay,
                 calendar: calendar,
                 onSelect: onSelect,
                 onAdd: onAdd
@@ -78,18 +75,6 @@ struct CalMonthPage: View {
         let order = store.weekdayOrder
         let today = store.today
         let calendar = store.calendar
-        guard isLive else {
-            return CalLayoutBuilder.weeks(
-                rows: rows,
-                weekdayOrder: order,
-                today: today,
-                occurrencesByDay: [:],
-                holidaysByDay: [:],
-                dailyTotals: [:],
-                showsAmounts: false,
-                calendar: calendar
-            )
-        }
         let showsAmounts = store.settings.showAmountsInCalendar
         let totals: [DayKey: MonthLedger.DayTotal] = showsAmounts ? store.ledger(for: month).dailyTotals : [:]
         return CalLayoutBuilder.weeks(
@@ -120,18 +105,22 @@ extension CalMonthPage {
 
 // MARK: - Grid body
 
+/// 고른 날은 여기서 읽는다. 날을 고르거나 달을 넘겨도 배치는 그대로 두고 그 날이 있는 주만 다시 그린다.
 private struct CalMonthGridBody: View {
+    let month: MonthKey
     let weeks: [CalWeekLayout]
     let size: CGSize
     let metrics: CalGridMetrics
     let today: DayKey
-    let selectedDay: DayKey
     let calendar: Calendar
     let onSelect: (DayKey) -> Void
     let onAdd: (QuickAddKind, DayKey) -> Void
 
+    @Environment(AppRouter.self) private var router
+
     var body: some View {
         if size.width > 1, size.height > 1, !weeks.isEmpty {
+            let selectedDay: DayKey? = month.contains(router.selectedDay) ? router.selectedDay : nil
             VStack(spacing: 0) {
                 ForEach(weeks) { week in
                     CalWeekRowView(
@@ -140,11 +129,12 @@ private struct CalMonthGridBody: View {
                         cellWidth: cellWidth,
                         rowHeight: rowHeight,
                         today: today,
-                        selectedDay: selectedDay,
+                        selectedDay: week.days.contains { $0.day != nil && $0.day == selectedDay } ? selectedDay : nil,
                         calendar: calendar,
                         onSelect: onSelect,
                         onAdd: onAdd
                     )
+                    .equatable()
                 }
             }
         } else {
@@ -160,16 +150,27 @@ private struct CalMonthGridBody: View {
 // MARK: - Week row
 
 /// 한 주: 아래층은 누를 수 있는 날짜 칸 7개, 위층은 일정 막대(터치는 아래 칸으로 지나간다).
-private struct CalWeekRowView: View {
+/// 배치와 고른 날이 그대로면 다시 그리지 않는다 (하는 일은 늘 같으므로 비교에서 뺀다).
+private struct CalWeekRowView: View, Equatable {
     let week: CalWeekLayout
     let metrics: CalGridMetrics
     let cellWidth: CGFloat
     let rowHeight: CGFloat
     let today: DayKey
-    let selectedDay: DayKey
+    /// 이 주에 고른 날이 있으면 그 날, 없으면 nil
+    let selectedDay: DayKey?
     let calendar: Calendar
     let onSelect: (DayKey) -> Void
     let onAdd: (QuickAddKind, DayKey) -> Void
+
+    nonisolated static func == (lhs: CalWeekRowView, rhs: CalWeekRowView) -> Bool {
+        lhs.selectedDay == rhs.selectedDay
+            && lhs.today == rhs.today
+            && lhs.cellWidth == rhs.cellWidth
+            && lhs.rowHeight == rhs.rowHeight
+            && lhs.metrics == rhs.metrics
+            && lhs.week == rhs.week
+    }
 
     var body: some View {
         let resolved = CalLayoutBuilder.resolve(week: week, metrics: metrics, cellWidth: cellWidth, rowHeight: rowHeight)
@@ -178,6 +179,13 @@ private struct CalWeekRowView: View {
             lanes(plan: resolved.plan)
         }
         .frame(width: rowWidth, height: rowHeight, alignment: .topLeading)
+        .overlay(alignment: .top) {
+            // 금액이 칸 맨 아래에 있어서, 선이 없으면 다음 주 날짜의 금액처럼 보인다
+            Rectangle()
+                .fill(Theme.hairline)
+                .frame(height: 0.5)
+                .accessibilityHidden(true)
+        }
     }
 
     private var rowWidth: CGFloat { cellWidth * 7 }
@@ -190,7 +198,6 @@ private struct CalWeekRowView: View {
                     today: today,
                     selectedDay: selectedDay,
                     amountLines: value(at: info.column, in: resolved.cellAmountLines) ?? 0,
-                    amountTop: value(at: info.column, in: resolved.amountTops) ?? 0,
                     metrics: metrics,
                     width: cellWidth,
                     height: rowHeight,
@@ -271,7 +278,7 @@ private struct CalPieceView: View {
     }
 }
 
-/// 옅은 색 일정 칩 (아이폰 캘린더처럼 옅은 바탕에 같은 색의 진한 글자).
+/// 옅은 색 일정 칩 (아이폰 캘린더처럼 아주 옅은 바탕에 같은 색의 밝은 글자. 사용자 요청 2026-12-27).
 /// - 보통: 한 줄. 넘치면 끝을 "…"로 줄인다 (글자 중간에서 끊기지 않게).
 /// - 하루짜리 일정이고 그 칸에 줄이 남으면(maxLines > 1): 제목이 한 줄에 들어가면 평소와 같고,
 ///   안 들어가면 아이폰 기본 캘린더처럼 두 줄까지 보여 준다. 그래도 넘치면 끝을 "…"로 줄인다.
@@ -296,7 +303,7 @@ private struct CalChipView: View {
             label
                 .frame(width: width, height: height, alignment: .leading)
                 .background {
-                    shape.fill(palette.softFill)
+                    shape.fill(palette.eventFill)
                 }
                 .clipShape(shape)
         }
@@ -313,8 +320,8 @@ private struct CalChipView: View {
 
     private func chipBody(_ title: String, lines: Int, height: CGFloat) -> some View {
         Text(title)
-            .font(.system(size: fontSize, weight: .semibold))
-            .foregroundStyle(palette.onSoft)
+            .font(.system(size: fontSize, weight: .medium))
+            .foregroundStyle(palette.eventText)
             .lineLimit(lines)
             .truncationMode(.tail)
             .multilineTextAlignment(.leading)
@@ -323,7 +330,7 @@ private struct CalChipView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: height)
             .background {
-                shape.fill(palette.softFill)
+                shape.fill(palette.eventFill)
             }
             .clipShape(shape)
     }
@@ -344,8 +351,8 @@ private struct CalChipView: View {
     private var label: some View {
         if let title {
             Text(title)
-                .font(.system(size: fontSize, weight: .semibold))
-                .foregroundStyle(palette.onSoft)
+                .font(.system(size: fontSize, weight: .medium))
+                .foregroundStyle(palette.eventText)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .padding(.leading, CalGridStyle.chipTextLeading)
@@ -382,9 +389,8 @@ private struct CalOverflowView: View {
 private struct CalDayButton: View {
     let info: CalDayInfo
     let today: DayKey
-    let selectedDay: DayKey
+    let selectedDay: DayKey?
     let amountLines: Int
-    let amountTop: CGFloat
     let metrics: CalGridMetrics
     let width: CGFloat
     let height: CGFloat
@@ -414,7 +420,6 @@ private struct CalDayButton: View {
                 isToday: day == today,
                 isSelected: isSelected,
                 amountLines: amountLines,
-                amountTop: amountTop,
                 metrics: metrics,
                 width: width,
                 height: height
@@ -460,15 +465,13 @@ private struct CalDayButton: View {
     }
 }
 
-/// 날짜 칸의 모습: 맨 위에 날짜 숫자, 마지막 일정 바로 아래에 하루 금액
+/// 날짜 칸의 모습: 맨 위에 날짜 숫자, 맨 아래에 하루 금액 (일정은 그 사이에 놓인다)
 private struct CalDayCellView: View {
     let info: CalDayInfo
     let day: DayKey
     let isToday: Bool
     let isSelected: Bool
     let amountLines: Int
-    /// 금액이 시작하는 높이
-    let amountTop: CGFloat
     let metrics: CalGridMetrics
     let width: CGFloat
     let height: CGFloat
@@ -478,7 +481,8 @@ private struct CalDayCellView: View {
             numberBadge
                 .padding(.top, metrics.topPadding)
             amountStack
-                .padding(.top, amountTop)
+                .padding(.bottom, metrics.bottomPadding)
+                .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .frame(width: width, height: height, alignment: .top)
     }
@@ -526,7 +530,7 @@ private struct CalDayCellView: View {
                     .frame(width: width, height: metrics.amountLineHeight)
             }
         }
-        .frame(height: CGFloat(amountLines) * metrics.amountLineHeight, alignment: .top)
+        .frame(height: CGFloat(amountLines) * metrics.amountLineHeight, alignment: .bottom)
     }
 
     /// 수입, 그 아래 지출. 한 줄만 들어가면 지출을 먼저 보여 준다.

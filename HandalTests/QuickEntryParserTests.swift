@@ -10,7 +10,11 @@ final class QuickEntryParserTests: XCTestCase {
     private let bank = PaymentMethod(name: "KB국민 톡톡", kind: .credit)
     private let categories = DefaultData.makeCategories()
 
-    private func context(memory: QuickEntryMemory = QuickEntryMemory(), defaultDay: DayKey? = nil) -> QuickEntryParser.Context {
+    private func context(
+        memory: QuickEntryMemory = QuickEntryMemory(),
+        defaultDay: DayKey? = nil,
+        prefersEvents: Bool = false
+    ) -> QuickEntryParser.Context {
         QuickEntryParser.Context(
             today: today,
             defaultDay: defaultDay ?? today,
@@ -18,7 +22,8 @@ final class QuickEntryParserTests: XCTestCase {
             methods: [DefaultData.cashMethod, dad, mine, bank],
             categories: categories,
             memory: memory,
-            defaultMethodID: mine.id
+            defaultMethodID: mine.id,
+            prefersEvents: prefersEvents
         )
     }
 
@@ -232,6 +237,183 @@ final class QuickEntryParserTests: XCTestCase {
             TestFactory.expense(5_000, on: TestDates.date(2026, 12, 1), title: "분식", payment: UUID()),
         ])
         XCTAssertEqual(try parse("분식 6000", memory: gone).paymentMethodID, mine.id)
+    }
+
+    // MARK: - 지출인지 고정 지출인지 일정인지
+
+    func testForms() throws {
+        let transactions = [
+            "점심", "오늘 점심", "점심 12", "7시 영화 14000원", "25일 월세 50만원", "넷플릭스 17000", "금요일 회식 45000",
+            "3시 1만원 주차", "어제 치과", "용돈", "월급 250만", "매주 용돈 5만원", "넷플릭스 구독 해지", "회의 아빠카드",
+        ]
+        for line in transactions {
+            XCTAssertEqual(try parse(line).form, .transaction, line)
+        }
+        let recurring = [
+            "매달 5일 넷플릭스 17000", "넷플릭스 17000 매달 5일", "유튜브 구독 14900", "유튜브구독 14900 15일",
+            "월 17,000원 넷플릭스", "월급 250만 매달 25일", "매달 25일 월세", "월세 25일마다 50만원", "통신비 매달 말일 55000",
+            "고정지출 헬스장 45000", "전기세 자동이체 35000 20일",
+        ]
+        for line in recurring {
+            XCTAssertEqual(try parse(line).form, .recurring, line)
+        }
+        let events = [
+            "내일 3시 치과", "내일 치과", "내일 점심", "금요일 회식", "3시 스터디룸 102", "매주 화요일 7시 스터디",
+            "엄마 생일", "제주 여행", "저녁 7시", "매달 15일 동아리 모임", "1월 3일~5일 제주 여행", "구독자 모임 내일",
+        ]
+        for line in events {
+            XCTAssertEqual(try parse(line).form, .event, line)
+        }
+    }
+
+    /// 캘린더에서 열면 금액도 날짜도 없는 줄을 일정으로 본다
+    func testCalendarPrefersEvents() throws {
+        XCTAssertEqual(try parse("민수랑 산책").form, .transaction)
+        let calendar = context(prefersEvents: true)
+        XCTAssertEqual(QuickEntryParser.item(from: "민수랑 산책", context: calendar)?.form, .event)
+        XCTAssertEqual(QuickEntryParser.item(from: "점심", context: calendar)?.form, .transaction)
+        XCTAssertEqual(QuickEntryParser.item(from: "점심 9000", context: calendar)?.form, .transaction)
+    }
+
+    func testChosenFormWins() throws {
+        let line = "넷플릭스 17000 5일"
+        let rule = try XCTUnwrap(QuickEntryParser.item(from: line, context: context(), choice: QuickEntryChoice(form: .recurring)))
+        XCTAssertEqual(rule.form, .recurring)
+        XCTAssertEqual(rule.dayOfMonth, 5)
+        XCTAssertEqual(rule.amount, 17_000)
+        let income = try XCTUnwrap(QuickEntryParser.item(
+            from: "중고 책 5000", context: context(), choice: QuickEntryChoice(form: .transaction, kind: .income)
+        ))
+        XCTAssertEqual(income.kind, .income)
+        XCTAssertNil(income.paymentMethodID)
+        let event = try XCTUnwrap(QuickEntryParser.item(from: "점심", context: context(), choice: QuickEntryChoice(form: .event)))
+        XCTAssertEqual(event.title, "점심")
+        XCTAssertEqual(event.day, today)
+    }
+
+    // MARK: - 고정 지출
+
+    func testRecurring() throws {
+        let cases: [(String, Int, Won, String)] = [
+            ("매달 5일 넷플릭스 17000", 5, 17_000, "넷플릭스"),
+            ("넷플릭스 17000 매달 5일", 5, 17_000, "넷플릭스"),
+            // 날을 안 적으면 오늘
+            ("유튜브 구독 14900", 26, 14_900, "유튜브"),
+            ("유튜브구독 14900 15일", 15, 14_900, "유튜브"),
+            ("월 17,000원 넷플릭스", 26, 17_000, "넷플릭스"),
+            ("월세 25일마다 50만원", 25, 500_000, "월세"),
+            ("통신비 매달 말일 55000", 31, 55_000, "통신비"),
+            ("고정지출 헬스장 45000", 26, 45_000, "헬스장"),
+            ("구독 5000", 26, 5_000, "구독"),
+        ]
+        for (line, day, amount, title) in cases {
+            let item = try parse(line)
+            XCTAssertEqual(item.dayOfMonth, day, line)
+            XCTAssertEqual(item.amount, amount, line)
+            XCTAssertEqual(item.title, title, line)
+            XCTAssertEqual(item.kind, .expense, line)
+            XCTAssertNil(item.startMonth, line)
+        }
+        XCTAssertEqual(categoryName(try parse("유튜브 구독 14900")), "구독")
+        XCTAssertEqual(categoryName(try parse("처음 보는 구독 5000")), "구독")
+        XCTAssertEqual(try parse("매달 5일 넷플릭스 17000 아빠카드").paymentMethodID, dad.id)
+
+        let salary = try parse("월급 250만 매달 25일")
+        XCTAssertEqual(salary.kind, .income)
+        XCTAssertEqual(salary.dayOfMonth, 25)
+        XCTAssertNil(salary.paymentMethodID)
+
+        // 달까지 적으면 그 달부터
+        let later = try parse("1월 5일부터 매달 넷플릭스 17000")
+        XCTAssertEqual(later.startMonth, TestDates.month(2027, 1))
+        XCTAssertEqual(later.dayOfMonth, 5)
+        XCTAssertEqual(later.title, "넷플릭스")
+    }
+
+    // MARK: - 일정
+
+    func testEventDays() throws {
+        let cases: [(String, DayKey, Int, String)] = [
+            ("내일 치과", TestDates.day(2026, 12, 27), 0, "치과"),
+            // 일정은 앞으로 올 날
+            ("금요일 회식", TestDates.day(2027, 1, 1), 0, "회식"),
+            ("다음주 금요일 면접", TestDates.day(2027, 1, 1), 0, "면접"),
+            ("25일 영화 약속", TestDates.day(2027, 1, 25), 0, "영화 약속"),
+            ("1월 3일~5일 제주 여행", TestDates.day(2027, 1, 3), 2, "제주 여행"),
+            ("1/3~1/5 여행", TestDates.day(2027, 1, 3), 2, "여행"),
+            ("12월 30일부터 1월 2일까지 부산 여행", TestDates.day(2026, 12, 30), 3, "부산 여행"),
+            ("제주도 2박 3일 1월 3일", TestDates.day(2027, 1, 3), 2, "제주도"),
+            ("금요일부터 일요일까지 캠핑", TestDates.day(2027, 1, 1), 2, "캠핑"),
+            ("내일모레 민수 생일", TestDates.day(2026, 12, 28), 0, "민수 생일"),
+            ("3일 뒤 발표", TestDates.day(2026, 12, 29), 0, "발표"),
+            ("다음 달 3일 시험", TestDates.day(2027, 1, 3), 0, "시험"),
+            ("이번 주말 캠핑", today, 1, "캠핑"),
+            ("엄마 생일", today, 0, "엄마 생일"),
+        ]
+        for (line, day, extra, title) in cases {
+            let item = try parse(line)
+            XCTAssertEqual(item.form, .event, line)
+            XCTAssertEqual(item.day, day, line)
+            XCTAssertEqual(item.schedule?.extraDays, extra, line)
+            XCTAssertEqual(item.title, title, line)
+            XCTAssertNil(item.schedule?.startMinute, line)
+        }
+    }
+
+    func testEventTimes() throws {
+        let cases: [(String, Int, Int, String)] = [
+            ("내일 3시 치과", 15 * 60, 16 * 60, "치과"),
+            ("내일 세시 반 병원", 15 * 60 + 30, 16 * 60 + 30, "병원"),
+            ("내일 오전 9시 면접", 9 * 60, 10 * 60, "면접"),
+            ("내일 10시~1시 알바", 10 * 60, 13 * 60, "알바"),
+            ("3-5시 회의 101호", 15 * 60, 17 * 60, "회의 101호"),
+            ("14:00-15:30 미팅", 14 * 60, 15 * 60 + 30, "미팅"),
+            ("내일 오후 2시 30분부터 4시까지 면접", 14 * 60 + 30, 16 * 60, "면접"),
+            ("저녁 약속 8시", 20 * 60, 21 * 60, "저녁 약속"),
+            ("내일저녁 7시 고기", 19 * 60, 20 * 60, "고기"),
+            ("내일 점심 12시", 12 * 60, 13 * 60, "점심"),
+            ("오늘 밤 12시 축구", 24 * 60, 25 * 60, "축구"),
+            ("토요일 1시 결혼식 2시간", 13 * 60, 15 * 60, "결혼식"),
+            ("3시 스터디룸 102", 15 * 60, 16 * 60, "스터디룸 102"),
+        ]
+        for (line, start, end, title) in cases {
+            let item = try parse(line)
+            XCTAssertEqual(item.form, .event, line)
+            XCTAssertEqual(item.schedule?.startMinute, start, line)
+            XCTAssertEqual(item.schedule?.endMinute, end, line)
+            XCTAssertEqual(item.title, title, line)
+        }
+        // "밤 12시"는 다음 날 0시
+        let night = try parse("오늘 밤 12시 축구")
+        XCTAssertEqual(
+            night.schedule?.start(on: night.day, calendar: TestDates.calendar),
+            TestDates.date(2026, 12, 27, 0, 0)
+        )
+    }
+
+    func testRepeatingEvents() throws {
+        let class1 = try parse("매주 월수 10시~11시 반 수업")
+        XCTAssertEqual(class1.title, "수업")
+        XCTAssertEqual(class1.schedule?.repeatRule, .weekly)
+        XCTAssertEqual(class1.day, TestDates.day(2026, 12, 28))
+        XCTAssertEqual(class1.schedule?.moreDays, [TestDates.day(2026, 12, 30)])
+        XCTAssertEqual(class1.schedule?.endMinute, 11 * 60 + 30)
+
+        let cases: [(String, EventRepeat, DayKey, String)] = [
+            ("매주 화요일 7시 스터디", .weekly, TestDates.day(2026, 12, 29), "스터디"),
+            ("화요일마다 필라테스", .weekly, TestDates.day(2026, 12, 29), "필라테스"),
+            ("격주 금요일 회의", .biweekly, TestDates.day(2027, 1, 1), "회의"),
+            ("매일 아침 7시 운동", .daily, today, "운동"),
+            ("매달 15일 동아리 모임", .monthly, TestDates.day(2027, 1, 15), "동아리 모임"),
+            ("매년 3월 2일 엄마 생일", .yearly, TestDates.day(2027, 3, 2), "엄마 생일"),
+        ]
+        for (line, rule, day, title) in cases {
+            let item = try parse(line)
+            XCTAssertEqual(item.form, .event, line)
+            XCTAssertEqual(item.schedule?.repeatRule, rule, line)
+            XCTAssertEqual(item.day, day, line)
+            XCTAssertEqual(item.title, title, line)
+        }
     }
 
     // MARK: - 여러 줄

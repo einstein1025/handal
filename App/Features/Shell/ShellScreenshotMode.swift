@@ -44,13 +44,18 @@ enum ScreenshotMode {
         case quick
         /// 빠른 입력에 한 줄 적고 있는 모습 (자판이 올라와 있다)
         case quickTyping
+        /// 구독만 보는 달력
+        case subscriptions
+        /// 예산을 넘긴 가계부 (오리가 배불러 힘들어한다)
+        case overBudget
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
-            case .onboarding, .calendar, .day, .event, .leave, .emptyDay:
+            case .onboarding, .calendar, .day, .event, .leave, .emptyDay, .subscriptions:
                 return .calendar
-            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping:
+            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping,
+                 .overBudget:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
@@ -70,6 +75,8 @@ enum ScreenshotMode {
                 return day.map { .day($0) }
             case .search:
                 return .search
+            case .subscriptions:
+                return .subscriptions(month: store.currentMonth)
             case .expense, .expenseNext:
                 return .transaction(.create(kind: .expense, date: store.now))
             case .quick, .quickTyping:
@@ -85,7 +92,7 @@ enum ScreenshotMode {
                 return latest.map { .transaction(.edit(id: $0.id)) }
             case .card, .cardStyle:
                 return store.activeCards.first.map { .paymentMethod(id: $0.id, month: store.currentMonth) }
-            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .saved:
+            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .saved, .overBudget:
                 return nil
             }
         }
@@ -107,6 +114,10 @@ enum ScreenshotMode {
         let readyURL = FileManager.default.temporaryDirectory.appendingPathComponent(readyFileName)
         try? FileManager.default.removeItem(at: readyURL)
         router.tab = scene.tab
+        if scene == .overBudget {
+            // 쓴 돈의 80%로 예산을 줄인다
+            store.setDefaultBudget(max(10_000, store.ledger(for: store.currentMonth).expenseTotal / 10 * 8))
+        }
         // 가게 아이콘까지 다 받은 모습을 찍는다 (처음 한 번만 오래 걸린다)
         await BrandIconStore.shared.load()
         try? await Task.sleep(nanoseconds: 600_000_000)
@@ -123,9 +134,9 @@ enum ScreenshotMode {
         } else if page > 0 {
             try? await Task.sleep(nanoseconds: 900_000_000)
             await scrollMainContent(toPage: page)
-        } else if scene == .ledger || scene == .saved {
+        } else if scene == .ledger || scene == .saved || scene == .overBudget {
             // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지
-            try? await Task.sleep(nanoseconds: 1_900_000_000)
+            try? await Task.sleep(nanoseconds: 4_600_000_000)
         }
         if scene == .saved {
             store.showToast(
@@ -260,6 +271,13 @@ enum ScreenshotMode {
         var best: UIScrollView? = nil
         var bestArea: CGFloat = 0
 
+        // 미리 그려 둔 옆 달(화면 밖)의 스크롤 영역은 건너뛴다
+        func isOnScreen(_ view: UIView) -> Bool {
+            guard let window = view.window else { return false }
+            let frame = view.convert(view.bounds, to: window)
+            return window.bounds.contains(CGPoint(x: frame.midX, y: window.bounds.midY))
+        }
+
         func visit(_ view: UIView) {
             // 위아래 막대(내비게이션·탭 바)에 가린 만큼도 스크롤할 수 있으니 여백까지 더해서 본다
             if let scroll = view as? UIScrollView,
@@ -267,7 +285,8 @@ enum ScreenshotMode {
                !scroll.isHidden, scroll.alpha > 0,
                scroll.contentSize.height + scroll.adjustedContentInset.top + scroll.adjustedContentInset.bottom
                 > scroll.bounds.height + 1,
-               scroll.contentSize.width <= scroll.bounds.width + 1 {
+               scroll.contentSize.width <= scroll.bounds.width + 1,
+               isOnScreen(scroll) {
                 let area = scroll.bounds.width * scroll.bounds.height
                 if area > bestArea {
                     best = scroll

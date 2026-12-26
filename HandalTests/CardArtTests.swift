@@ -8,13 +8,13 @@ final class CardArtTests: XCTestCase {
         PaymentMethod(name: name, kind: .credit, color: color, art: art, sortOrder: order)
     }
 
-    func testOldCardWithoutPictureUsesTheMatchingOne() throws {
+    func testCardWithoutPictureIsOneColor() throws {
         let json = """
         {"id": "11111111-1111-1111-1111-111111111111", "name": "국민카드", "kind": "credit", "color": "orange"}
         """
         let method = try JSONDecoder().decode(PaymentMethod.self, from: Data(json.utf8))
         XCTAssertNil(method.art)
-        XCTAssertEqual(method.shownArt, .tiles)
+        XCTAssertEqual(method.shownArt, .plain)
     }
 
     func testUnknownPictureDoesNotLoseTheCard() throws {
@@ -24,7 +24,7 @@ final class CardArtTests: XCTestCase {
         let method = try JSONDecoder().decode(PaymentMethod.self, from: Data(json.utf8))
         XCTAssertEqual(method.name, "신한카드")
         XCTAssertNil(method.art)
-        XCTAssertEqual(method.shownArt, .arcs)
+        XCTAssertEqual(method.shownArt, .plain)
     }
 
     func testPictureSurvivesSaving() throws {
@@ -35,30 +35,44 @@ final class CardArtTests: XCTestCase {
     func testCashAlwaysShowsBills() {
         let cash = PaymentMethod(name: "현금", kind: .cash, color: .green, art: .letter)
         XCTAssertEqual(cash.shownArt, .cash)
-        // 카드가 지폐 무늬를 갖고 있으면 색에 맞춘 무늬로 바꿔 보여 준다
-        XCTAssertEqual(card("카드", .pink, art: .cash).shownArt, .flower)
+        // 카드가 지폐 무늬를 갖고 있으면 단색으로 보여 준다
+        XCTAssertEqual(card("카드", .pink, art: .cash).shownArt, .plain)
     }
 
-    func testSuggestedPictureAvoidsUsedOnes() {
-        XCTAssertEqual(CardArt.suggested(for: .blue, used: []), .arcs)
-        XCTAssertEqual(CardArt.suggested(for: .blue, used: [.arcs]), .tiles)
-        XCTAssertEqual(CardArt.suggested(for: .blue, used: Set(CardArt.automatic)), .arcs)
-    }
-
-    func testFillMissingGivesDifferentPicturesAndKeepsChosenOnes() {
+    func testMakePlainRemovesOldAutomaticPatternsOnly() {
         var methods = [
             PaymentMethod(name: "현금", kind: .cash, color: .green),
-            card("나중 카드", .blue, order: 3),
-            card("먼저 카드", .blue, order: 1),
-            card("고른 카드", .red, art: .plain, order: 2),
+            card("무늬 카드", .blue, art: .arcs, order: 1),
+            card("글자 카드", .red, art: .letter, order: 2),
+            card("단색 카드", .pink, art: .plain, order: 3),
+            card("새 카드", .teal, order: 4),
         ]
-        XCTAssertTrue(CardArt.fillMissing(in: &methods))
-        XCTAssertNil(methods[0].art)
-        XCTAssertEqual(methods[2].art, .arcs)
-        XCTAssertEqual(methods[3].art, .plain)
-        XCTAssertEqual(methods[1].art, .tiles)
-        // 다시 불러도 바뀌지 않는다
-        XCTAssertFalse(CardArt.fillMissing(in: &methods))
+        let previous = CardArt.makePlain(in: &methods)
+        XCTAssertEqual(previous, [methods[1].id: .arcs])
+        XCTAssertEqual(methods.map(\.shownArt), [.cash, .plain, .letter, .plain, .plain])
+        XCTAssertTrue(CardArt.makePlain(in: &methods).isEmpty)
+    }
+
+    @MainActor
+    func testOldCardsTurnPlainOnlyOnceAndCanBeUndone() throws {
+        let directory = TestFactory.makeTemporaryDirectory()
+        addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+        let now = TestDates.date(2026, 12, 27, 12)
+        func launch() -> AppStore {
+            AppStore(fileStore: DataFileStore(directory: directory), now: now, sideEffectsEnabled: false)
+        }
+        var old = launch().data
+        let mine = card("내카드", .blue, art: .arcs, order: 1)
+        old.paymentMethods.append(mine)
+        old.settings.hasPlainCards = false
+        try DataFileStore(directory: directory).save(old)
+
+        let first = launch()
+        XCTAssertEqual(first.paymentMethod(mine.id)?.shownArt, .plain)
+        first.toast?.undo?()
+        XCTAssertEqual(first.paymentMethod(mine.id)?.shownArt, .arcs)
+        // 되돌린 뒤에는 다시 켜도 바꾸지 않는다
+        XCTAssertEqual(launch().paymentMethod(mine.id)?.shownArt, .arcs)
     }
 
     func testEveryPatternHasShapesInsideTheCard() {
@@ -70,12 +84,5 @@ final class CardArtTests: XCTestCase {
                 XCTAssertTrue(layer.path.boundingRect.intersects(card), art.rawValue)
             }
         }
-    }
-
-    func testDuckPicturesExistAndMatchInSize() {
-        let standing = UIImage(named: "DuckStand")
-        let smile = UIImage(named: "DuckStandSmile")
-        XCTAssertNotNil(standing)
-        XCTAssertEqual(standing?.size, smile?.size)
     }
 }

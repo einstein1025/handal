@@ -152,8 +152,11 @@ final class AppStore {
             version &+= 1
             shouldPersist = true
         }
-        // 그림이 생기기 전에 만든 카드에 서로 다른 그림을 한 번 나눠 준다
-        if case .loaded = status, CardArt.fillMissing(in: &data.paymentMethods) {
+        // 카드의 기본이 단색으로 바뀌었다. 예전에 저절로 붙은 무늬를 한 번 걷어 낸다
+        var formerArts: [UUID: CardArt] = [:]
+        if case .loaded = status, !data.settings.hasPlainCards {
+            formerArts = CardArt.makePlain(in: &data.paymentMethods)
+            data.settings.hasPlainCards = true
             version &+= 1
             shouldPersist = true
         }
@@ -165,6 +168,10 @@ final class AppStore {
         } else if !recoloredEvents.isEmpty {
             showToast("파란 일정에 색을 나눠 드렸어요", systemImage: "paintpalette.fill", undo: { [weak self, recoloredEvents] in
                 self?.restoreBlue(recoloredEvents)
+            })
+        } else if !formerArts.isEmpty {
+            showToast("카드 무늬를 빼고 단색으로 바꿨어요", systemImage: "creditcard.fill", undo: { [weak self, formerArts] in
+                self?.restoreArts(formerArts)
             })
         }
         if sideEffectsEnabled {
@@ -477,19 +484,31 @@ final class AppStore {
     }
 
     /// 빠른 입력으로 적은 여러 건을 한 번에 저장한다. "되돌리기"를 누르면 모두 지운다.
-    func save(newTransactions records: [TransactionRecord]) {
+    /// - Parameter message: 저장한 뒤의 안내 (nil 이면 "3건을 저장했어요")
+    func save(
+        newTransactions records: [TransactionRecord],
+        rules newRules: [RecurringRule] = [],
+        events newEvents: [CalendarEvent] = [],
+        message: String? = nil
+    ) {
         let added = records.map { sanitized($0) }.filter { $0.amount > 0 }
-        guard !added.isEmpty else { return }
+        let rules = newRules.map { sanitized($0) }.filter { $0.amount > 0 }
+        let events = newEvents.map { normalizedEvent($0) }
+        let count = added.count + rules.count + events.count
+        guard count > 0 else { return }
         var copy = data
         copy.transactions.append(contentsOf: added)
+        copy.recurringRules.append(contentsOf: rules)
+        copy.events.append(contentsOf: events)
         commit(copy)
         // 예산 알림이 있으면 되돌리기를 잃지 않게 한 토스트로 함께 알린다
         let markKey = currentMonth.description
         let previousMark = data.settings.budgetAlertMarks[markKey]
         let changesBudget = added.contains { $0.kind == .expense && affects($0, month: currentMonth) }
+            || rules.contains { $0.kind == .expense }
         let alert = changesBudget ? takeBudgetAlert() : nil
-        let saved = WonFormat.number(added.count) + "건을 저장했어요"
-        let ids = Set(added.map(\.id))
+        let saved = message ?? WonFormat.number(count) + "건을 저장했어요"
+        let ids = Set(added.map(\.id) + rules.map(\.id) + events.map(\.id))
         showToast(
             alert.map { saved + ". " + $0.message } ?? saved,
             systemImage: alert?.symbol ?? "checkmark.circle.fill",
@@ -1108,7 +1127,10 @@ final class AppStore {
     func importBackup(from url: URL) throws {
         var imported = try fileStore.importBackup(from: url)
         imported.settings.hasCompletedOnboarding = true
-        CardArt.fillMissing(in: &imported.paymentMethods)
+        if !imported.settings.hasPlainCards {
+            _ = CardArt.makePlain(in: &imported.paymentMethods)
+            imported.settings.hasPlainCards = true
+        }
         let previous = data
         isLocked = false
         commit(imported)
@@ -1315,7 +1337,12 @@ final class AppStore {
     /// 방금 한꺼번에 저장한 내역을 도로 지운다
     private func removeAdded(_ ids: Set<UUID>, budgetMark: (key: String, value: Int?)?) {
         var copy = data
-        copy.transactions.removeAll { ids.contains($0.id) }
+        // 새 고정 지출이 저절로 적은 내역도 함께 지운다
+        copy.transactions.removeAll { record in
+            ids.contains(record.id) || (record.recurringRuleID.map { ids.contains($0) } ?? false)
+        }
+        copy.recurringRules.removeAll { ids.contains($0.id) }
+        copy.events.removeAll { ids.contains($0.id) }
         if let budgetMark {
             copy.settings.budgetAlertMarks[budgetMark.key] = budgetMark.value
         }
@@ -1340,6 +1367,16 @@ final class AppStore {
         }
         commit(copy)
         showToast("일정 색을 되돌렸어요", systemImage: "arrow.uturn.backward")
+    }
+
+    private func restoreArts(_ arts: [UUID: CardArt]) {
+        var copy = data
+        for index in copy.paymentMethods.indices {
+            guard let art = arts[copy.paymentMethods[index].id] else { continue }
+            copy.paymentMethods[index].art = art
+        }
+        commit(copy)
+        showToast("카드 무늬를 되돌렸어요", systemImage: "arrow.uturn.backward")
     }
 
     private func restoreEvent(_ original: CalendarEvent) {

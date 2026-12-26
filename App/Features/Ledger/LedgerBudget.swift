@@ -60,6 +60,7 @@ struct LedgerBudgetSection: View {
                 action: onEdit
             )
             LedgerBudgetRoad(
+                month: status.month,
                 progress: status.progress,
                 planned: status.phase == .past ? status.progress : status.progressIncludingPending,
                 isOver: isOver
@@ -100,50 +101,87 @@ struct LedgerBudgetSection: View {
 
 // MARK: - Road
 
-/// 예산 막대 위를 오리가 쓴 만큼 걸어온다. 처음 보일 때와 지출이 늘었을 때 걷고, 다 오면 가만히 서 있는다.
-/// 옅은 노랑은 곧 나갈 예정 지출.
+/// 예산 막대 위를 오리가 쓴 만큼 걸어온다. 그 달을 처음 볼 때와 지출이 늘었을 때 걷고, 다 오면 쉬면서 꼼지락거린다.
+/// 예산을 넘으면 끝까지 걸어온 뒤 배가 불룩해져서 힘들어한다 (사용자 요청 2026-12-27).
+/// 옅은 노랑은 곧 나갈 예정 지출. 움직임은 `DuckMotion`, 그림은 `StandingDuck`.
 private struct LedgerBudgetRoad: View {
+    let month: MonthKey
     /// 쓴 비율 (1보다 클 수 있다)
     let progress: Double
     /// 예정 지출까지 더한 비율
     let planned: Double
     let isOver: Bool
 
+    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// 지금까지 걸어온 비율 0...1
-    @State private var walked: Double = 0
+    /// 마지막으로 걸어온 길. 아직 한 번도 안 보였으면 nil (오리는 맨 앞에서 기다린다)
+    @State private var trip: DuckTrip? = nil
+    @State private var isWalking = false
+    @State private var tappedAt: Date? = nil
+    /// 위아래로 내려서 오리가 안 보이면 멈춘다
+    @State private var isInSight = true
 
-    private let duckHeight: CGFloat = 58
+    private let duckHeight: CGFloat = 64
     private let barHeight: CGFloat = 8
     /// 발이 막대 윗면에 닿게 살짝 겹친다
     private let footOverlap: CGFloat = 2
 
     private var goal: Double { LedgerBudgetRoad.clamped(progress) }
 
+    /// 이 달을 보고 있을 때만 움직인다 (옆 달은 미리 그려 두기만 한다)
+    private var isShown: Bool { router.tab == .ledger && router.month == month }
+
     var body: some View {
+        content
+            .frame(height: duckHeight + barHeight - footOverlap)
+            .onGeometryChange(for: Bool.self) { proxy in
+                guard let visible = proxy.bounds(of: .scrollView(axis: .vertical)) else { return true }
+                return visible.intersects(CGRect(origin: .zero, size: proxy.size))
+            } action: { newValue in
+                isInSight = newValue
+            }
+            .onChange(of: isShown, initial: true) {
+                walkIfNeeded(after: 0.35)
+            }
+            .onChange(of: progress) {
+                walkIfNeeded(after: 0.3)
+            }
+            .task(id: trip) {
+                await followTrip()
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if reduceMotion {
+            scene(ratio: goal, pose: isOver ? DuckMotion.stuffedStill : DuckPose(), isRed: isOver)
+        } else {
+            TimelineView(.animation(minimumInterval: isWalking ? nil : 1.0 / 30, paused: !(isShown && isInSight))) { context in
+                let now = context.date
+                scene(ratio: trip?.ratio(at: now) ?? 0, pose: pose(at: now), isRed: isOver && hasArrived(at: now))
+            }
+        }
+    }
+
+    private func scene(ratio: Double, pose: DuckPose, isRed: Bool) -> some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .bottomLeading) {
-                bar(width: width)
-                StandingDuck(height: duckHeight)
-                    .modifier(DuckWalk(
-                        position: duckOffset(walked, width: width),
-                        goal: duckOffset(goal, width: width)
-                    ))
+                bar(width: width, walked: ratio, isRed: isRed)
+                StandingDuck(pose: pose, height: duckHeight)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        Haptics.lightImpact()
+                        tappedAt = Date()
+                    }
+                    .offset(x: duckOffset(ratio, width: width))
                     .padding(.bottom, barHeight - footOverlap)
             }
             .frame(width: width, height: proxy.size.height, alignment: .bottomLeading)
         }
-        .frame(height: duckHeight + barHeight - footOverlap)
-        .onAppear {
-            walk(after: 0.35)
-        }
-        .onChange(of: progress) {
-            walk(after: 0.3)
-        }
     }
 
-    private func bar(width: CGFloat) -> some View {
+    private func bar(width: CGFloat, walked: Double, isRed: Bool) -> some View {
         let plannedWidth = width * CGFloat(LedgerBudgetRoad.clamped(planned))
         let walkedWidth = width * CGFloat(walked)
         return ZStack(alignment: .leading) {
@@ -152,7 +190,7 @@ private struct LedgerBudgetRoad: View {
                 .fill(Theme.accentStrong.opacity(0.35))
                 .frame(width: max(plannedWidth, walkedWidth))
             Rectangle()
-                .fill(isOver ? Theme.danger : Theme.accentStrong)
+                .fill(isRed ? Theme.danger : Theme.accentStrong)
                 .frame(width: walkedWidth)
         }
         .frame(width: width, height: barHeight)
@@ -166,21 +204,76 @@ private struct LedgerBudgetRoad: View {
         return min(max(center - duckWidth / 2, 0), max(0, width - duckWidth))
     }
 
-    private func walk(after delay: Double) {
+    // MARK: Motion
+
+    private func hasArrived(at now: Date) -> Bool {
+        guard let trip else { return false }
+        return now >= trip.end
+    }
+
+    private func pose(at now: Date) -> DuckPose {
+        guard let trip else { return DuckPose() }
+        let elapsed = now.timeIntervalSince(trip.start)
+        var pose: DuckPose
+        if elapsed < trip.duration {
+            pose = DuckMotion.walking(elapsed: elapsed, duration: trip.duration)
+        } else {
+            let rest = elapsed - trip.duration
+            pose = isOver ? DuckMotion.stuffed(rest) : DuckMotion.resting(rest)
+        }
+        if let tappedAt {
+            pose = DuckMotion.tapped(now.timeIntervalSince(tappedAt), on: pose)
+        }
+        return pose
+    }
+
+    /// 보고 있는 달이고 갈 자리가 달라졌으면 지금 자리에서 걸어간다
+    private func walkIfNeeded(after delay: Double) {
+        guard isShown, !reduceMotion else { return }
         let target = goal
-        guard !reduceMotion else {
-            walked = target
+        guard trip?.to != target else { return }
+        let now = Date()
+        let from = trip?.ratio(at: now) ?? 0
+        trip = DuckTrip(
+            from: from,
+            to: target,
+            start: now.addingTimeInterval(delay),
+            duration: from == target ? 0 : DuckMotion.walkDuration(distance: target - from)
+        )
+    }
+
+    /// 걷는 동안만 화면을 촘촘히 그린다
+    private func followTrip() async {
+        guard let trip else { return }
+        let left = trip.end.timeIntervalSinceNow
+        guard left > 0 else {
+            isWalking = false
             return
         }
-        let distance = abs(target - walked)
-        guard distance > 0 else { return }
-        withAnimation(Animation.easeInOut(duration: 0.5 + 1.3 * distance).delay(delay)) {
-            walked = target
+        isWalking = true
+        try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000))
+        if !Task.isCancelled {
+            isWalking = false
         }
     }
 
     static func clamped(_ ratio: Double) -> Double {
         ratio.isFinite ? min(max(ratio, 0), 1) : 0
+    }
+}
+
+/// 오리가 걸어가는 길: 어디에서 어디까지, 언제부터 몇 초 동안 (자리는 막대의 몇 배)
+struct DuckTrip: Equatable {
+    var from: Double
+    var to: Double
+    var start: Date
+    var duration: Double
+
+    var end: Date { start.addingTimeInterval(duration) }
+
+    func ratio(at now: Date) -> Double {
+        guard duration > 0 else { return to }
+        return from + (to - from) * DuckMotion.travel(now.timeIntervalSince(start) / duration)
     }
 }
 

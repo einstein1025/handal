@@ -24,6 +24,8 @@ struct AppSettings: Hashable, Sendable {
     var hasCompletedOnboarding: Bool = false
     /// 예전 버전의 파란 일정에 색을 나눠 줬는지 (`EventColorRotation.spreadBlue`, 한 번만). 새로 시작하면 나눌 것이 없다.
     var hasSpreadEventColors: Bool = true
+    /// 예전 버전이 카드에 나눠 준 무늬를 단색으로 바꿨는지 (`CardArt.makePlain`, 한 번만). 새로 시작하면 바꿀 것이 없다.
+    var hasPlainCards: Bool = true
     /// 예산 알림을 이미 보낸 단계 (키: "2026-12", 값: 80 또는 100)
     var budgetAlertMarks: [String: Int] = [:]
 
@@ -62,7 +64,7 @@ extension AppSettings: Codable {
         case defaultMonthlyBudget, budgetOverrides, weekStartsOnMonday, showAmountsInCalendar
         case showHolidays, appLockEnabled, hideAmountsInWidgets, budgetAlertsEnabled
         case recurringRemindersEnabled, defaultEventAlert, hasCompletedOnboarding, budgetAlertMarks
-        case notificationsEnabled, eventAlertsEnabled, appearance, hasSpreadEventColors
+        case notificationsEnabled, eventAlertsEnabled, appearance, hasSpreadEventColors, hasPlainCards
     }
 
     init(from decoder: Decoder) throws {
@@ -85,6 +87,7 @@ extension AppSettings: Codable {
         hasCompletedOnboarding = c.value(.hasCompletedOnboarding, default: defaults.hasCompletedOnboarding)
         // 이 값이 없는 파일은 예전 버전에서 만든 것이다
         hasSpreadEventColors = c.value(.hasSpreadEventColors, default: false)
+        hasPlainCards = c.value(.hasPlainCards, default: false)
         budgetAlertMarks = c.value(.budgetAlertMarks, default: defaults.budgetAlertMarks)
     }
 }

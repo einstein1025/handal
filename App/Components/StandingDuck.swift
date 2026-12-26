@@ -1,134 +1,103 @@
 import SwiftUI
 
-/// 우리 앱의 마스코트 오리. 가끔 눈을 깜빡이고, 누르면 웃으며 폴짝 뛴다.
+/// 우리 앱의 마스코트 오리. 머리·몸·다리·눈을 따로 그려서 `DuckPose` 대로 움직인다.
 /// 마스코트일 뿐이라 가계부의 예산 막대 한 곳에만 둔다. 다른 화면에 더 넣지 않는다 (사용자 요청 2026-12-26).
-/// "동작 줄이기"를 켜 두면 움직이지 않는다.
+/// 그림은 모두 같은 크기(560 × 1129)의 투명한 그림이라 그대로 겹치면 한 마리가 된다 (`docs/make_duck.py`).
 ///
-///     StandingDuck(height: 58)
+///     StandingDuck(pose: DuckMotion.resting(2), height: 64)
 struct StandingDuck: View {
+    private let pose: DuckPose
     private let height: CGFloat
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isBlinking = false
-    @State private var isSmiling = false
-    @State private var hops = 0
-
-    /// - Parameter height: 오리의 키
-    init(height: CGFloat) {
+    /// - Parameters:
+    ///   - pose: 지금 모습
+    ///   - height: 오리의 키
+    init(pose: DuckPose, height: CGFloat) {
+        self.pose = pose
         self.height = height
     }
 
-    /// 그림(360 × 725)의 비율대로 구한 폭
+    /// 그림의 비율대로 구한 폭
     static func width(forHeight height: CGFloat) -> CGFloat {
-        height * 360 / 725
+        height * 560 / 1129
     }
 
+    private var width: CGFloat { StandingDuck.width(forHeight: height) }
+
     var body: some View {
-        picture("DuckStand")
-            .overlay {
-                // 같은 크기의 그림에 웃는 눈만 있다
-                picture("DuckStandSmile")
-                    .opacity(isBlinking || isSmiling ? 1 : 0)
+        ZStack {
+            leg("DuckLegLeft", lift: pose.leftFoot, side: -1)
+            leg("DuckLegRight", lift: pose.rightFoot, side: 1)
+            ZStack {
+                torso
+                head
             }
-            .frame(width: StandingDuck.width(forHeight: height), height: height)
-            .keyframeAnimator(initialValue: DuckHop(), trigger: hops) { [height] content, move in
-                content
-                    .scaleEffect(x: 2 - move.stretch, y: move.stretch, anchor: .bottom)
-                    .offset(y: -move.lift * height)
-            } keyframes: { _ in
-                KeyframeTrack(\DuckHop.stretch) {
-                    CubicKeyframe(0.88, duration: 0.12)
-                    CubicKeyframe(1.08, duration: 0.14)
-                    CubicKeyframe(1, duration: 0.16)
-                    CubicKeyframe(0.93, duration: 0.09)
-                    SpringKeyframe(1, duration: 0.3)
-                }
-                KeyframeTrack(\DuckHop.lift) {
-                    LinearKeyframe(0, duration: 0.12)
-                    CubicKeyframe(0.26, duration: 0.17)
-                    CubicKeyframe(0, duration: 0.17)
-                    LinearKeyframe(0, duration: 0.35)
-                }
-            }
-            .contentShape(Rectangle())
-            .onTapGesture {
-                Haptics.lightImpact()
-                hop()
-            }
-            .task {
-                await live()
-            }
-            .accessibilityHidden(true)
+            .rotationEffect(.degrees(pose.roll), anchor: UnitPoint(x: 0.5, y: 0.84))
+            .offset(y: -length(pose.bob))
+        }
+        .frame(width: width, height: height)
+        .scaleEffect(x: 2 - pose.squash, y: pose.squash, anchor: .bottom)
+        .offset(y: -length(pose.hop))
+        .accessibilityHidden(true)
     }
+
+    private func length(_ ratio: Double) -> CGFloat { height * CGFloat(ratio) }
 
     private func picture(_ name: String) -> some View {
         Image(name)
             .resizable()
             .interpolation(.high)
-            .scaledToFit()
+            .frame(width: width, height: height)
     }
 
-    private func hop() {
-        guard !reduceMotion else { return }
-        hops += 1
-        isSmiling = true
-        let current = hops
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 1_100_000_000)
-            // 그 사이에 또 뛰었으면 계속 웃는다
-            if hops == current {
-                isSmiling = false
+    /// 배가 부르면 다리를 조금 벌리고 선다
+    private func leg(_ name: String, lift: Double, side: Double) -> some View {
+        picture(name)
+            .rotationEffect(.degrees(lift * 10 * side), anchor: UnitPoint(x: 0.5 + 0.16 * side, y: 0.82))
+            .offset(x: length(side * pose.fullness * 0.012), y: -length(lift * 0.05))
+    }
+
+    @ViewBuilder
+    private var torso: some View {
+        if pose.fullness > 0.01 {
+            // 홀쭉한 몸과 같은 크기에서 부풀기 시작한다
+            picture("DuckBodyFull")
+                .scaleEffect(
+                    x: pose.bodyScaleX * (0.72 + 0.28 * pose.fullness),
+                    y: pose.bodyScaleY * (0.93 + 0.07 * pose.fullness),
+                    anchor: UnitPoint(x: 0.5, y: 0.6)
+                )
+        } else {
+            picture("DuckBody")
+                .scaleEffect(x: pose.bodyScaleX, y: pose.bodyScaleY, anchor: UnitPoint(x: 0.5, y: 0.84))
+        }
+    }
+
+    private var head: some View {
+        ZStack {
+            picture("DuckHead")
+            switch pose.eyes {
+            case .open: EmptyView()
+            case .closed: picture("DuckEyesSmile")
+            case .tired: picture("DuckEyesTired")
+            }
+            if let drop = pose.sweatRight {
+                sweat(drop, x: 0.82, y: 0.13)
+            }
+            if let drop = pose.sweatLeft {
+                sweat(drop, x: 0.08, y: 0.17)
             }
         }
+        .rotationEffect(.degrees(pose.headTilt), anchor: UnitPoint(x: 0.5, y: 0.52))
+        .offset(x: length(pose.headShift), y: -length(pose.headLift))
     }
 
-    /// 화면에 있는 동안 몇 초에 한 번씩 눈을 깜빡인다
-    private func live() async {
-        guard !reduceMotion else { return }
-        while !Task.isCancelled {
-            try? await Task.sleep(nanoseconds: UInt64.random(in: 2_600_000_000...5_200_000_000))
-            guard !Task.isCancelled else { return }
-            isBlinking = true
-            try? await Task.sleep(nanoseconds: 140_000_000)
-            isBlinking = false
-        }
-    }
-}
-
-/// 폴짝 뛰는 동안의 모습
-private struct DuckHop {
-    /// 세로로 늘어난 정도 (1 = 그대로, 가로는 반대로 줄어든다)
-    var stretch: CGFloat = 1
-    /// 떠오른 높이 (키의 몇 배)
-    var lift: CGFloat = 0
-}
-
-/// 옆으로 옮겨 가는 동안 뒤뚱뒤뚱 걷는다. goal 에 닿으면 똑바로 선다.
-struct DuckWalk: ViewModifier, Animatable {
-    /// 지금 자리 (왼쪽 끝에서 pt)
-    var position: CGFloat
-    /// 걸어가서 설 자리
-    let goal: CGFloat
-
-    /// 한 걸음의 폭
-    private let step: CGFloat = 9
-
-    init(position: CGFloat, goal: CGFloat) {
-        self.position = position
-        self.goal = goal
-    }
-
-    var animatableData: CGFloat {
-        get { position }
-        set { position = newValue }
-    }
-
-    func body(content: Content) -> some View {
-        // 다 와 갈수록 덜 흔들린다
-        let sway = min(1, abs(goal - position) / 12)
-        let swing = sin(position / step * .pi)
-        content
-            .rotationEffect(.degrees(Double(swing * sway) * 8), anchor: .bottom)
-            .offset(x: position, y: -abs(swing) * sway * 3)
+    /// 흘러내리는 땀방울
+    private func sweat(_ progress: Double, x: Double, y: Double) -> some View {
+        Image(systemName: "drop.fill")
+            .font(.system(size: height * 0.075))
+            .foregroundStyle(Color(hex: "#6FBDF0"))
+            .position(x: width * CGFloat(x), y: height * CGFloat(y + 0.1 * progress * progress))
+            .opacity(DuckMotion.bump(progress, 0.02, 0.95, edge: 0.18))
     }
 }

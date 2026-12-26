@@ -262,7 +262,7 @@ struct ShellCardDraft: Identifiable, Hashable {
     var name: String
     var kind: PaymentKind
     var color: PaletteColor
-    var art: CardArt
+    var art: CardArt = .plain
 }
 
 #Preview {

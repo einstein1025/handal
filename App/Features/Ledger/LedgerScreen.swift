@@ -2,7 +2,8 @@ import SwiftUI
 
 /// 가계부 탭.
 /// 위쪽 고정 줄(2026년 12월 ‹ ›, 이번 달, 검색, +) 아래로 한 달의 카드가 이어진다.
-/// 달은 캘린더 탭과 함께 쓰는 `router.month` 이고, 화살표·달 고르기·좌우로 밀기로 바꾼다.
+/// 달은 캘린더 탭과 함께 쓰는 `router.month` 이고, 화살표·달 고르기·좌우로 넘기기로 바꾼다.
+/// 넘기는 동작은 캘린더와 같은 `MonthPager` 가 맡는다 (앞뒤 달을 미리 그려 두어 끊기지 않는다).
 struct LedgerScreen: View {
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
@@ -11,69 +12,55 @@ struct LedgerScreen: View {
     @State private var showsMonthPicker = false
     @State private var budgetTarget: LedgerBudgetTarget? = nil
     @State private var historyFilter: LedgerHistoryFilter = .all
-    /// 직전에 그린 달. 새 달이 어느 쪽에서 밀려 들어올지 정한다.
-    @State private var renderedMonth: MonthKey? = nil
 
     init() {}
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                monthPages
-                    .padding(.horizontal, Theme.screenPadding)
-                    .padding(.top, 8)
-                    .padding(.bottom, 32)
-            }
-            .background(Theme.background)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                topBar
-            }
-            .simultaneousGesture(monthSwipeGesture)
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: LedgerDestination.self) { destination in
-                destinationView(destination)
-            }
-            .sheet(isPresented: $showsMonthPicker) {
-                MonthPickerSheet(month: monthBinding, currentMonth: store.currentMonth)
-                    .shellSecurityCurtain()
-            }
-            .sheet(item: $budgetTarget) { target in
-                budgetSheet(for: target)
-                    .shellSecurityCurtain()
-            }
-            .shellClosesLocalSheets {
-                showsMonthPicker = false
-                budgetTarget = nil
-            }
-            .onAppear {
-                renderedMonth = router.month
-            }
-            .onChange(of: router.month) { _, newValue in
-                renderedMonth = newValue
-            }
+            monthPages
+                .background(Theme.background.ignoresSafeArea())
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    topBar
+                }
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: LedgerDestination.self) { destination in
+                    destinationView(destination)
+                }
+                .sheet(isPresented: $showsMonthPicker) {
+                    MonthPickerSheet(month: monthBinding, currentMonth: store.currentMonth)
+                        .shellSecurityCurtain()
+                }
+                .sheet(item: $budgetTarget) { target in
+                    budgetSheet(for: target)
+                        .shellSecurityCurtain()
+                }
+                .shellClosesLocalSheets {
+                    showsMonthPicker = false
+                    budgetTarget = nil
+                }
         }
     }
 
     // MARK: - Month pages
 
-    /// 달이 바뀌면 새 페이지가 이동 방향 쪽에서 살짝 밀려 들어오고, 이전 페이지는 옅어지며 사라진다.
+    /// 달마다 따로 위아래로 내려 본다. 탭 바 밑으로 내용이 비치도록 화면 맨 아래까지 펴고,
+    /// 마지막 줄이 탭 바에 가리지 않을 만큼의 여백은 페이지에 넘긴다.
     private var monthPages: some View {
-        let month = router.month
-        let previous = renderedMonth ?? month
-        let shift: CGFloat = month >= previous ? 36 : -36
-        let insertion = AnyTransition.offset(x: shift, y: 0).combined(with: AnyTransition.opacity)
-        let transition = AnyTransition.asymmetric(insertion: insertion, removal: AnyTransition.opacity)
-        return ZStack(alignment: .top) {
-            LedgerMonthPage(
-                month: month,
-                historyFilter: $historyFilter,
-                onEditBudget: { target in openBudgetEditor(for: target) },
-                onNavigate: { destination in path.append(destination) }
-            )
-            .id(month)
-            .transition(transition)
+        GeometryReader { geometry in
+            let bottomInset = geometry.safeAreaInsets.bottom
+            MonthPager(tab: .ledger, initialMonth: router.month, currentMonth: store.currentMonth, reach: 1) { month in
+                LedgerMonthPage(
+                    month: month,
+                    bottomInset: bottomInset,
+                    historyFilter: historyFilter,
+                    onFilter: { newValue in historyFilter = newValue },
+                    onEditBudget: { target in openBudgetEditor(for: target) },
+                    onNavigate: { destination in path.append(destination) }
+                )
+                .equatable()
+            }
+            .ignoresSafeArea(.container, edges: .bottom)
         }
-        .animation(Theme.smooth, value: month)
     }
 
     // MARK: - Top bar
@@ -172,33 +159,6 @@ struct LedgerScreen: View {
     private func goToCurrentMonth() {
         withAnimation(Theme.snappy) {
             router.goToToday(now: store.now)
-        }
-    }
-
-    /// 가로로 민 경우만 달을 바꾼다. 세로 스크롤은 그대로 두고(simultaneous), 손을 뗐을 때만 판단한다.
-    /// 햅틱은 MonthStepButtons 가 달이 바뀔 때마다 알아서 준다.
-    private var monthSwipeGesture: some Gesture {
-        DragGesture(minimumDistance: 24)
-            .onEnded { value in
-                handleSwipe(translation: value.translation, predicted: value.predictedEndTranslation)
-            }
-    }
-
-    private func handleSwipe(translation: CGSize, predicted: CGSize) {
-        let dx = translation.width
-        let dy = translation.height
-        let horizontal = abs(dx)
-        // 비스듬한 세로 스크롤은 무시 (가로가 세로의 1.6배 이상일 때만)
-        guard horizontal > abs(dy) * 1.6 else { return }
-        // 충분히 밀었거나, 짧아도 같은 방향으로 휙 넘긴 경우
-        let sameDirection = (predicted.width < 0) == (dx < 0)
-        let isFlick = horizontal > 36 && abs(predicted.width) > 180 && sameDirection
-        guard horizontal > 72 || isFlick else { return }
-        let delta = dx < 0 ? 1 : -1
-        let target = router.month.adding(months: delta)
-        guard monthBounds.contains(target) else { return }
-        withAnimation(Theme.snappy) {
-            router.goTo(month: target, now: store.now)
         }
     }
 

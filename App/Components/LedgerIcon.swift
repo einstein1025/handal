@@ -36,6 +36,6 @@ struct LedgerIcon: View {
 
     /// `CategoryIcon` 과 같은 모서리 (목록에서 줄이 맞게)
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+        RoundedRectangle(cornerRadius: size * CategoryIcon.cornerRatio, style: .continuous)
     }
 }

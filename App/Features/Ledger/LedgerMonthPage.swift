@@ -1,39 +1,64 @@
 import SwiftUI
 
-/// 가계부 한 달 분량의 카드 묶음 (SPEC 8.3 순서).
-/// 달이 바뀌면 LedgerScreen 이 이 뷰를 통째로 새로 만들며 밀어 넣는 전환을 준다.
-struct LedgerMonthPage: View {
+/// 가계부 한 달 화면 (SPEC 8.3 순서). 달마다 따로 위아래로 내려 본다.
+/// 같은 달이고 필터가 그대로면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다.
+/// 저장소 내용이 바뀌면 알아서 다시 그린다.
+struct LedgerMonthPage: View, Equatable {
     private let month: MonthKey
-    @Binding private var historyFilter: LedgerHistoryFilter
+    private let bottomInset: CGFloat
+    private let historyFilter: LedgerHistoryFilter
+    private let onFilter: (LedgerHistoryFilter) -> Void
     private let onEditBudget: (MonthKey) -> Void
     private let onNavigate: (LedgerDestination) -> Void
 
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(\.monthPagerMotion) private var pagerMotion
 
     /// - Parameters:
     ///   - month: 보여 줄 달
+    ///   - bottomInset: 탭 바에 가리는 높이. 마지막 줄 아래에 그만큼 더 비운다
     ///   - historyFilter: 내역 필터 (달을 바꿔도 유지)
+    ///   - onFilter: 내역 필터를 바꿨을 때
     ///   - onEditBudget: 예산 "수정"을 눌렀을 때
     ///   - onNavigate: 카드 안 링크로 상세 화면을 밀어 넣을 때 (고정 지출·수입 "관리" 등)
     init(
         month: MonthKey,
-        historyFilter: Binding<LedgerHistoryFilter>,
+        bottomInset: CGFloat,
+        historyFilter: LedgerHistoryFilter,
+        onFilter: @escaping (LedgerHistoryFilter) -> Void,
         onEditBudget: @escaping (MonthKey) -> Void,
         onNavigate: @escaping (LedgerDestination) -> Void
     ) {
         self.month = month
-        self._historyFilter = historyFilter
+        self.bottomInset = bottomInset
+        self.historyFilter = historyFilter
+        self.onFilter = onFilter
         self.onEditBudget = onEditBudget
         self.onNavigate = onNavigate
     }
 
+    nonisolated static func == (lhs: LedgerMonthPage, rhs: LedgerMonthPage) -> Bool {
+        lhs.month == rhs.month && lhs.bottomInset == rhs.bottomInset && lhs.historyFilter == rhs.historyFilter
+    }
+
     var body: some View {
+        ScrollView {
+            sections
+                .padding(.horizontal, Theme.screenPadding + 4)
+                .padding(.top, 8)
+                .padding(.bottom, 32 + bottomInset)
+        }
+        .contentMargins(.bottom, bottomInset, for: .scrollIndicators)
+        .monthPagerTracksScrolling("ledger-" + month.id, motion: pagerMotion)
+    }
+
+    private var sections: some View {
         let ledger = store.ledger(for: month)
         let status = store.budgetStatus(for: month)
         let insights = store.insights(for: month)
 
-        VStack(spacing: Theme.sectionSpacing) {
+        return VStack(spacing: Theme.sectionSpacing) {
             LedgerSpendingSection(ledger: ledger, insights: insights)
             LedgerBudgetSection(
                 status: status,
@@ -46,8 +71,11 @@ struct LedgerMonthPage: View {
                 analysisCards(ledger: ledger, status: status)
             }
         }
-        .padding(.horizontal, 4)
         .plainCards()
+    }
+
+    private var filterBinding: Binding<LedgerHistoryFilter> {
+        Binding(get: { historyFilter }, set: { newValue in onFilter(newValue) })
     }
 
     // MARK: - Cards
@@ -64,7 +92,7 @@ struct LedgerMonthPage: View {
             onNavigate(.recurringRules)
         }
         LedgerTrendChartCard(month: month)
-        LedgerHistoryCard(ledger: ledger, filter: $historyFilter)
+        LedgerHistoryCard(ledger: ledger, filter: filterBinding)
     }
 
     private func emptyMonthCard(phase: MonthPhase) -> some View {

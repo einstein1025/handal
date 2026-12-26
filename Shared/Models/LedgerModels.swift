@@ -11,7 +11,7 @@ struct PaymentMethod: Identifiable, Hashable, Sendable {
     var name: String
     var kind: PaymentKind
     var color: PaletteColor = .blue
-    /// 카드 앞면 그림. 화면에는 `shownArt` 를 쓴다 (nil 이면 색에 맞춘 그림).
+    /// 카드 앞면 그림. 화면에는 `shownArt` 를 쓴다 (nil 이면 단색).
     var art: CardArt? = nil
     /// 카드 끝 4자리 (선택). 없으면 빈 문자열.
     var lastDigits: String = ""

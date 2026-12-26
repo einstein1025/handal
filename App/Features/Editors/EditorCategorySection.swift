@@ -113,7 +113,7 @@ struct EditorCategorySection: View {
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 48, height: 48)
                     .background {
-                        Circle()
+                        RoundedRectangle(cornerRadius: 48 * CategoryIcon.cornerRatio, style: .continuous)
                             .strokeBorder(Theme.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                     }
                 Text("추가")
@@ -277,7 +277,7 @@ private struct EditorCategoryManagerView: View {
             route = .edit(category.id)
         } label: {
             HStack(spacing: 12) {
-                CategoryIcon(category: category, kind: kind, size: 34)
+                CategoryIcon(category: category, kind: kind, size: 40)
                 Text(category.name)
                     .font(.body)
                     .foregroundStyle(Theme.textPrimary)

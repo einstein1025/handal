@@ -15,8 +15,18 @@ struct QuickEntryItem: Identifiable, Hashable, Sendable {
     var paymentMethodID: UUID? = nil
     /// "3개월 할부"라고 적은 개월 수. 신용카드일 때만 쓴다 (`installment(with:)`)
     var installmentMonths: Int? = nil
+    /// 지출·수입인지, 고정 지출·수입인지, 일정인지
+    var form: QuickEntryForm = .transaction
+    /// 고정 지출·수입: 매달 며칠 (31 = 말일)
+    var dayOfMonth: Int? = nil
+    /// 고정 지출·수입: "1월 5일부터"처럼 달까지 적었을 때 시작하는 달 (nil = 이번 달)
+    var startMonth: MonthKey? = nil
+    /// 일정: 시각·며칠 동안·반복 (시작하는 날은 `day`)
+    var schedule: QuickSchedule? = nil
 
     var id: Int { line }
+
+    var choice: QuickEntryChoice { QuickEntryChoice(form: form, kind: form == .event ? .expense : kind) }
 
     /// 이 결제수단으로 저장할 할부 정보 (신용카드가 아니면 nil)
     func installment(with method: PaymentMethod?) -> Installment? {
@@ -74,12 +84,15 @@ enum QuickEntryParser {
         /// 결제수단을 안 적은 지출에 쓸 것 (가장 최근에 쓴 것)
         var defaultMethodID: UUID? = nil
         var maxAmount: Won = 999_999_999
+        /// 캘린더에서 열었으면 true: 금액도 날짜도 없는 줄을 일정으로 본다
+        var prefersEvents = false
     }
 
     /// 줄마다 하나씩. 빈 줄은 건너뛴다.
-    static func items(from text: String, context: Context) -> [QuickEntryItem] {
+    /// - Parameter choices: 사용자가 종류를 눌러서 정한 줄
+    static func items(from text: String, context: Context, choices: [Int: QuickEntryChoice] = [:]) -> [QuickEntryItem] {
         lines(of: text).enumerated().compactMap { index, line in
-            item(from: line, line: index, context: context)
+            item(from: line, line: index, context: context, choice: choices[index])
         }
     }
 
@@ -87,12 +100,35 @@ enum QuickEntryParser {
         text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
     }
 
-    static func item(from line: String, line index: Int = 0, context: Context) -> QuickEntryItem? {
+    static func item(
+        from line: String,
+        line index: Int = 0,
+        context: Context,
+        choice: QuickEntryChoice? = nil
+    ) -> QuickEntryItem? {
         let clean = line.precomposedStringWithCanonicalMapping
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
         guard !clean.isEmpty else { return nil }
 
+        switch choice?.form ?? form(of: clean, context: context) {
+        case .transaction:
+            return transactionItem(clean, line: index, context: context, kind: choice?.kind)
+        case .recurring:
+            return recurringItem(clean, line: index, context: context, kind: choice?.kind)
+        case .event:
+            return eventItem(clean, line: index, context: context)
+        }
+    }
+
+    // MARK: - One expense or income
+
+    private static func transactionItem(
+        _ clean: String,
+        line index: Int,
+        context: Context,
+        kind forced: TransactionKind?
+    ) -> QuickEntryItem {
         var text = QuickText(clean)
         let written = takeMethod(&text, methods: context.methods)
         let months = takeInstallment(&text)
@@ -100,11 +136,11 @@ enum QuickEntryParser {
         let money = takeAmount(&text, maxAmount: context.maxAmount)
 
         var words = text.string.split(separator: " ").map(String.init)
-        var kind = self.kind(of: words, hasPlus: money?.hasPlus ?? false)
+        var kind = forced ?? self.kind(of: words, hasPlus: money?.hasPlus ?? false)
         words = cleaned(words)
         var title = words.joined(separator: " ")
         // "+"나 "받음" 같은 말이 없어도 늘 수입으로만 적던 이름이면 수입으로 본다
-        if kind == .expense, !title.isEmpty,
+        if forced == nil, kind == .expense, !title.isEmpty,
            context.memory.knownTitles.contains(QuickEntryMemory.key(title, kind: .income)),
            !context.memory.knownTitles.contains(QuickEntryMemory.key(title, kind: .expense)) {
             kind = .income
@@ -124,9 +160,7 @@ enum QuickEntryParser {
         var methodID: UUID? = nil
         var installment: Int? = nil
         if kind == .expense {
-            let remembered = context.memory.methods[QuickEntryMemory.key(title, kind: kind)]
-                .flatMap { id in context.methods.contains { $0.id == id } ? id : nil }
-            methodID = written ?? remembered ?? context.defaultMethodID
+            methodID = method(written, title: title, kind: kind, context: context)
             if let months, Installment.monthsRange.contains(months) {
                 installment = months
             }
@@ -146,12 +180,19 @@ enum QuickEntryParser {
 
     // MARK: - Payment method
 
+    /// 적은 것 → 전에 같은 이름에 쓴 것 → 가장 최근에 쓴 것
+    static func method(_ written: UUID?, title: String, kind: TransactionKind, context: Context) -> UUID? {
+        let remembered = context.memory.methods[QuickEntryMemory.key(title, kind: kind)]
+            .flatMap { id in context.methods.contains { $0.id == id } ? id : nil }
+        return written ?? remembered ?? context.defaultMethodID
+    }
+
     /// 이름 앞: 줄의 맨 앞, 띄어쓰기, 숫자나 "원" ("12000원아빠카드")
     private static let nameStart = #"(?:^|(?<=[\s0-9원,/]))"#
     /// 이름 뒤: "아빠카드로", "아빠카드 12000", "아빠카드12000"
     private static let nameEnd = #"(?:으로|로|에서|에|꺼|거)?(?=[\s0-9,/]|$)"#
 
-    private static func takeMethod(_ text: inout QuickText, methods: [PaymentMethod]) -> UUID? {
+    static func takeMethod(_ text: inout QuickText, methods: [PaymentMethod]) -> UUID? {
         var best: (length: Int, match: QuickText.Match, id: UUID)? = nil
         for method in methods {
             let name = method.name.precomposedStringWithCanonicalMapping.filter { !$0.isWhitespace }
@@ -193,7 +234,7 @@ enum QuickEntryParser {
 
     // MARK: - Installment
 
-    private static func takeInstallment(_ text: inout QuickText) -> Int? {
+    static func takeInstallment(_ text: inout QuickText) -> Int? {
         let pattern = #"(?:무이자\s*)?(?<![0-9])([0-9]{1,2})\s*개월\s*(?:무이자\s*)?할부(?:로|으로)?"#
         guard let match = text.first(pattern) else { return nil }
         text.remove(match.range)
@@ -202,10 +243,10 @@ enum QuickEntryParser {
 
     // MARK: - Day
 
-    private static let dayStart = #"(?<![0-9A-Za-z가-힣.,/])"#
+    static let dayStart = #"(?<![0-9A-Za-z가-힣.,/])"#
     private static let dayEnd = #"(?:에|은|는|날)?(?=\s|$)"#
 
-    private static func takeDay(_ text: inout QuickText, context: Context) -> DayKey? {
+    static func takeDay(_ text: inout QuickText, context: Context) -> DayKey? {
         let today = context.today
         let calendar = context.calendar
 
@@ -254,7 +295,7 @@ enum QuickEntryParser {
             let offset = match.groups[0] == nil ? -((current - target + 7) % 7) : target - current - 7
             return today.adding(days: offset, calendar: calendar)
         }
-        for (word, offset) in [("그저께", -2), ("엊그제", -2), ("그제", -2), ("어저께", -1), ("어제", -1), ("오늘", 0), ("내일", 1), ("모레", 2)] {
+        for (word, offset) in [("그저께", -2), ("엊그제", -2), ("그제", -2), ("어저께", -1), ("어제", -1), ("오늘", 0), ("내일모레", 2), ("내일", 1), ("모레", 2)] {
             // "오늘점심"은 알아듣고 "오늘의집"은 건드리지 않는다
             let pattern = dayStart + word + "(?:" + dayEnd + "|(?=점심|저녁|아침|새벽|밤|낮))"
             if let match = text.first(pattern) {
@@ -265,7 +306,7 @@ enum QuickEntryParser {
         return nil
     }
 
-    private static func validDay(_ year: Int, _ month: Int?, _ day: Int?) -> DayKey? {
+    static func validDay(_ year: Int, _ month: Int?, _ day: Int?) -> DayKey? {
         guard let month, let day, (1...12).contains(month), day >= 1,
               day <= DayKey.gregorianDayCount(year: year, month: month) else { return nil }
         return DayKey(year: year, month: month, day: day)
@@ -278,9 +319,11 @@ enum QuickEntryParser {
 
     // MARK: - Amount
 
-    private struct Money {
+    struct Money {
         var value: Won
         var hasPlus: Bool
+        /// "원·만·천"이 붙었거나 천 원이 넘는 수. 아니면 방 번호 같은 것일 수도 있다
+        var isSure: Bool
     }
 
     private struct AmountCandidate {
@@ -295,7 +338,7 @@ enum QuickEntryParser {
     private static let counters = #"^(?:개|잔|병|명|인|호|층|시|분|번|차|살|회|년|월|일|권|장|팩|동|평|석|주|박|%|k|g|m|l)(?![A-Za-z가-힣])"#
 
     /// 가장 금액다운 수를 하나 고른다: "원·만·천"이 붙은 것 먼저, 그다음 큰 것.
-    private static func takeAmount(_ text: inout QuickText, maxAmount: Won) -> Money? {
+    static func takeAmount(_ text: inout QuickText, maxAmount: Won) -> Money? {
         let found = candidates(in: text).filter { $0.value > 0 && $0.value <= maxAmount }
         let best = found.max {
             ($0.rank, $0.value, $0.range.location) < ($1.rank, $1.value, $1.range.location)
@@ -316,7 +359,7 @@ enum QuickEntryParser {
             range = NSRange(location: head.range.location, length: NSMaxRange(range) - head.range.location)
         }
         text.remove(range)
-        return Money(value: best.value, hasPlus: hasPlus)
+        return Money(value: best.value, hasPlus: hasPlus, isSure: best.rank > 1 || best.value >= 1_000)
     }
 
     private static func candidates(in text: QuickText) -> [AmountCandidate] {
@@ -394,7 +437,7 @@ enum QuickEntryParser {
         "지출", "드림", "드렸음", "줌", "줬음", "보냄", "보냈음", "납부", "냄", "냈음", "대출", "대출이자", "갚음",
     ]
 
-    private static func kind(of words: [String], hasPlus: Bool) -> TransactionKind {
+    static func kind(of words: [String], hasPlus: Bool) -> TransactionKind {
         if hasPlus || words.contains("수입") { return .income }
         if contains(expenseWords, in: words) { return .expense }
         // "피자"의 "이자"를 잡지 않게 "이자"는 따로 떨어져 있을 때만
@@ -402,7 +445,7 @@ enum QuickEntryParser {
     }
 
     /// 낱말이 똑같거나 그 말로 끝나는지 ("회사월급"은 맞고 "월급날"은 아니다)
-    private static func contains(_ list: [String], in words: [String]) -> Bool {
+    static func contains(_ list: [String], in words: [String]) -> Bool {
         words.contains { word in
             list.contains { word == $0 || ($0.count >= 2 && word.hasSuffix($0)) }
         }
@@ -415,7 +458,7 @@ enum QuickEntryParser {
         "에", "에서", "로", "으로", "을", "를",
     ]
 
-    private static func cleaned(_ words: [String]) -> [String] {
+    static func cleaned(_ words: [String]) -> [String] {
         var result = words
             .filter { $0 != "수입" && $0 != "지출" }
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ",.·/-+")) }
@@ -429,7 +472,7 @@ enum QuickEntryParser {
     // MARK: - Category
 
     /// 전에 고른 것 → 카테고리 이름을 그대로 적은 것 → 아는 낱말 → "기타"
-    private static func category(
+    static func category(
         for title: String,
         kind: TransactionKind,
         categories: [LedgerCategory],
@@ -447,7 +490,7 @@ enum QuickEntryParser {
     }
 
     /// 가장 긴 낱말이 맞는 카테고리 (길이가 같으면 뒤에 적은 말: "점심 커피" → 카페)
-    private static func keywordCategory(for title: String, in categories: [LedgerCategory]) -> LedgerCategory? {
+    static func keywordCategory(for title: String, in categories: [LedgerCategory]) -> LedgerCategory? {
         let text = QuickText(title.lowercased())
         let words = Set(title.lowercased().split(separator: " ").map(String.init))
         var best: (length: Int, position: Int, category: LedgerCategory)? = nil
@@ -539,7 +582,7 @@ private enum QuickEntryWords {
 // MARK: - QuickText
 
 /// 정규식으로 찾고 지우는 글. 지운 자리는 한 칸 띄운다 (양옆 낱말이 붙지 않게).
-private struct QuickText {
+struct QuickText {
     private(set) var string: String
 
     init(_ string: String) {
@@ -586,7 +629,11 @@ private struct QuickText {
     func substring(to index: Int) -> String { (string as NSString).substring(to: index) }
 
     mutating func remove(_ range: NSRange) {
-        string = (string as NSString).replacingCharacters(in: range, with: " ")
+        replace(range, with: " ")
+    }
+
+    mutating func replace(_ range: NSRange, with text: String) {
+        string = (string as NSString).replacingCharacters(in: range, with: text)
     }
 
     private func match(_ result: NSTextCheckingResult) -> Match {
