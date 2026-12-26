@@ -1,9 +1,10 @@
 import SwiftUI
-import Charts
 
 // MARK: - Category
 
-/// 5. 카테고리: 도넛 + 가장 많이 쓴 카테고리, 아래에 상위 3개 (더 보기로 전체). 누르면 카테고리 상세.
+/// 5. 카테고리: 얇은 띠 하나로 어디에 많이 썼는지 보여 주고, 아래에 많이 쓴 순서로 줄마다 금액과 비율.
+/// 맨 윗줄에는 "가장 많이 쓴 곳"이라고 적는다. 누르면 카테고리 상세.
+/// (도넛 대신 머니차곡처럼, 사용자 요청 2026-12-27)
 struct LedgerCategoryCard: View {
     private let ledger: MonthLedger
 
@@ -11,9 +12,9 @@ struct LedgerCategoryCard: View {
     @State private var showsAll = false
 
     /// 처음에 보여 줄 줄 수. 나머지는 "더 보기"로 펼친다 (가계부가 너무 길어지지 않게)
-    private let visibleLimit = 3
-    /// 도넛에 따로 그리는 조각 수. 나머지는 "그 외" 한 조각
-    private let sliceLimit = 5
+    private let visibleLimit = 4
+    /// 띠에 따로 그리는 조각 수. 나머지는 "그 외" 한 조각
+    private let sliceLimit = 6
 
     init(ledger: MonthLedger) {
         self.ledger = ledger
@@ -26,10 +27,10 @@ struct LedgerCategoryCard: View {
             : ledger.expenseByCategory
         let grandTotal = totals.reduce(0) { $0 + $1.amount }
         if !totals.isEmpty && grandTotal > 0 {
-            Card(spacing: 6) {
+            Card(spacing: 0) {
                 CardHeader(title: "카테고리", subtitle: ledger.phase == .future ? "미리 잡힌 지출 기준이에요" : nil)
-                    .padding(.bottom, 10)
-                overview(totals: totals, grandTotal: grandTotal)
+                    .padding(.bottom, 16)
+                LedgerStackedBar(slices: makeSlices(totals))
                     .padding(.bottom, 10)
                 rows(totals)
                 if totals.count > rowLimit(of: totals.count) {
@@ -39,65 +40,11 @@ struct LedgerCategoryCard: View {
         }
     }
 
-    // MARK: Overview (donut + top category)
+    // MARK: Slices
 
-    private func overview(totals: [MonthLedger.CategoryTotal], grandTotal: Won) -> some View {
-        let slices = makeSlices(totals)
-        let top = totals.first
-        let topCategory = store.category(top?.categoryID)
-        return HStack(alignment: .center, spacing: 20) {
-            donut(slices: slices, total: grandTotal)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("가장 많이 쓴 곳")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(Theme.textSecondary)
-                    .shrinksOnlyIfNeeded(0.8)
-                Text(LedgerCopy.categoryName(topCategory))
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .shrinksOnlyIfNeeded(0.7)
-                Text("전체의 " + WonFormat.percent(top?.share ?? 0))
-                    .font(.subheadline.weight(.medium))
-                    .monospacedDigit()
-                    .foregroundStyle((topCategory?.color ?? .gray).onSoft)
-                    .shrinksOnlyIfNeeded(0.8)
-            }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
-        }
-    }
-
-    private func donut(slices: [LedgerCategorySlice], total: Won) -> some View {
-        ZStack {
-            Chart(slices) { slice in
-                SectorMark(
-                    angle: .value("금액", slice.amount),
-                    innerRadius: .ratio(0.62),
-                    angularInset: 1.5
-                )
-                .cornerRadius(3)
-                .foregroundStyle(slice.color)
-            }
-            .chartLegend(.hidden)
-            VStack(spacing: 1) {
-                Text(ledger.phase == .future ? "예정" : "지출")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                AmountText(total, size: 15, weight: .bold, allowsCompact: true, minimumScale: 0.6)
-            }
-            .frame(width: 74)
-        }
-        .frame(width: 124, height: 124)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("카테고리별 지출 도넛 차트")
-        .accessibilityValue(slices.map { $0.name + " " + WonFormat.percent($0.share) }.joined(separator: ", "))
-    }
-
-    /// 상위 5개 + 나머지는 "그 외" 한 조각
+    /// 상위 몇 개 + 나머지는 "그 외" 한 조각
     private func makeSlices(_ totals: [MonthLedger.CategoryTotal]) -> [LedgerCategorySlice] {
         var slices: [LedgerCategorySlice] = []
-        var othersAmount: Won = 0
         var othersShare: Double = 0
         for (index, total) in totals.enumerated() {
             if index < sliceLimit {
@@ -105,23 +52,15 @@ struct LedgerCategoryCard: View {
                 slices.append(LedgerCategorySlice(
                     id: total.id,
                     name: LedgerCopy.categoryName(category),
-                    amount: total.amount,
                     share: total.share,
-                    color: (category?.color ?? .gray).color
+                    color: (category?.color ?? .gray).glyph
                 ))
             } else {
-                othersAmount += total.amount
                 othersShare += total.share
             }
         }
-        if othersAmount > 0 {
-            slices.append(LedgerCategorySlice(
-                id: "others",
-                name: "그 외",
-                amount: othersAmount,
-                share: othersShare,
-                color: Theme.textTertiary.opacity(0.45)
-            ))
+        if othersShare > 0 {
+            slices.append(LedgerCategorySlice(id: "others", name: "그 외", share: othersShare, color: Theme.track))
         }
         return slices
     }
@@ -137,43 +76,57 @@ struct LedgerCategoryCard: View {
         let visible = showsAll ? totals : Array(totals.prefix(rowLimit(of: totals.count)))
         return VStack(spacing: 0) {
             ForEach(visible) { total in
-                row(total)
+                row(total, isTop: total.id == totals.first?.id && totals.count > 1)
             }
         }
     }
 
-    private func row(_ total: MonthLedger.CategoryTotal) -> some View {
+    private func row(_ total: MonthLedger.CategoryTotal, isTop: Bool) -> some View {
         let category = store.category(total.categoryID)
         let name = LedgerCopy.categoryName(category)
-        let palette = category?.color ?? .gray
         let destination = LedgerDestination.category(categoryID: total.categoryID, kind: .expense, month: ledger.month)
-        let rowLabel: String = name + ", " + WonFormat.percent(total.share) + ", " + WonFormat.full(total.amount)
+        let lead: String = isTop ? topCaption + ", " : ""
+        let rowLabel: String = lead + name + ", " + WonFormat.full(total.amount) + ", " + WonFormat.percent(total.share)
         return NavigationLink(value: destination) {
-            HStack(spacing: 12) {
-                CategoryIcon(category: category, kind: .expense, size: 40)
-                VStack(alignment: .leading, spacing: 7) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(name)
-                            .font(.callout.weight(.medium))
-                            .foregroundStyle(Theme.textPrimary)
+            HStack(spacing: 14) {
+                CategoryIcon(category: category, kind: .expense, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    if isTop {
+                        Text(topCaption)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.textSecondary)
                             .shrinksOnlyIfNeeded(0.85)
-                            .truncationMode(.tail)
-                        Spacer(minLength: 8)
-                        AmountText(total.amount, size: 17, weight: .semibold, keepsSize: true)
-                            .layoutPriority(1)
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.textTertiary)
-                            .accessibilityHidden(true)
                     }
-                    LedgerShareBar(share: total.share, tint: palette.color)
+                    Text(name)
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .shrinksOnlyIfNeeded(0.85)
+                        .truncationMode(.tail)
                 }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 2) {
+                    AmountText(total.amount, size: 17, weight: .semibold, keepsSize: true)
+                    Text(WonFormat.percent(total.share))
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(1)
+                }
+                .layoutPriority(1)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.textTertiary)
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 9)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(rowLabel)
         }
         .buttonStyle(RowPressButtonStyle())
+    }
+
+    private var topCaption: String {
+        ledger.phase == .future ? "가장 많이 잡힌 곳" : "가장 많이 쓴 곳"
     }
 
     private func moreButton(hiddenCount: Int) -> some View {
@@ -200,39 +153,48 @@ struct LedgerCategoryCard: View {
     }
 }
 
-/// 도넛 한 조각
+/// 띠 한 조각
 private struct LedgerCategorySlice: Identifiable {
     let id: String
     let name: String
-    let amount: Won
     let share: Double
     let color: Color
 }
 
-// MARK: - Share bar
+// MARK: - Stacked bar
 
-/// 지출 비율 막대 + 오른쪽 끝의 퍼센트. 퍼센트 칸의 폭이 늘 같아서 막대 길이를 줄끼리 비교할 수 있다.
-private struct LedgerShareBar: View {
-    let share: Double
-    let tint: Color
+/// 카테고리별 비율을 한 줄에 이어 붙인 띠. 색은 아래 줄의 아이콘 색과 같다.
+private struct LedgerStackedBar: View {
+    let slices: [LedgerCategorySlice]
+
+    private let gap: CGFloat = 2
+    private let height: CGFloat = 12
 
     var body: some View {
-        HStack(spacing: 8) {
-            ProgressBar(progress: share, tint: tint, height: 4)
-            Text(verbatim: "100%")
-                .fixedSize()
-                .hidden()
-                .overlay(alignment: .trailing) {
-                    Text(WonFormat.percent(share))
-                        .fixedSize()
+        GeometryReader { proxy in
+            let lengths = widths(in: proxy.size.width)
+            HStack(spacing: gap) {
+                ForEach(Array(slices.enumerated()), id: \.element.id) { index, slice in
+                    Rectangle()
+                        .fill(slice.color)
+                        .frame(width: lengths[index])
                 }
+            }
         }
-        .font(.footnote.weight(.medium))
-        .monospacedDigit()
-        .foregroundStyle(Theme.textSecondary)
-        .lineLimit(1)
+        .frame(height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("지출의 " + WonFormat.percent(share))
+        .accessibilityLabel("카테고리별 지출 비율")
+        .accessibilityValue(slices.map { $0.name + " " + WonFormat.percent($0.share) }.joined(separator: ", "))
+    }
+
+    /// 아주 작은 조각도 보이게 조금 넓히고, 모두 더하면 띠의 길이가 되게 맞춘다
+    private func widths(in width: CGFloat) -> [CGFloat] {
+        let usable = max(0, width - gap * CGFloat(max(0, slices.count - 1)))
+        let raw = slices.map { max(4, usable * CGFloat($0.share)) }
+        let total = raw.reduce(0, +)
+        guard total > 0 else { return raw }
+        return raw.map { $0 / total * usable }
     }
 }
 

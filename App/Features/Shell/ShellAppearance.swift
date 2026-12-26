@@ -1,10 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// 설정 탭에서 고른 화면 모드(밝게·어둡게·아이폰 설정대로)를 앱 창에 입힌다.
+/// 설정 탭에서 고른 화면 모드(밝게·어둡게·자동)를 앱 창에 입힌다.
 ///
 /// SwiftUI 의 `preferredColorScheme` 대신 창에 직접 정한다. 그래야 시트·확인 창·메뉴까지 한꺼번에 바뀌고,
-/// "아이폰 설정대로"로 되돌릴 때도 바로 따라온다. 위젯은 앱 창이 아니라서 늘 아이폰 설정을 따른다.
+/// "자동"으로 되돌릴 때도 바로 따라온다. 위젯은 앱 창이 아니라서 늘 아이폰 설정을 따른다.
 @MainActor
 final class ShellAppearance {
     static let shared = ShellAppearance()

@@ -165,7 +165,7 @@ struct CategoriesView: View {
         Button {
             sheet = ManageCategorySheet.create(kind)
         } label: {
-            ManageAddRowLabel(kind.displayName + " 카테고리 추가", iconWidth: 34)
+            ManageAddRowLabel(kind.displayName + " 카테고리 추가", iconWidth: 40)
         }
         .disabled(editMode.isEditing)
     }
@@ -417,7 +417,7 @@ private struct ManageCategoryRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CategoryIcon(category: category, kind: category.kind, size: 34)
+            CategoryIcon(category: category, kind: category.kind, size: 40)
             Text(displayName)
                 .font(.body)
                 .foregroundStyle(Theme.textPrimary)
@@ -425,7 +425,7 @@ private struct ManageCategoryRow: View {
                 .truncationMode(.tail)
             Spacer(minLength: 8)
             if amount > 0 {
-                AmountText(amount, size: 15, weight: .medium, color: Theme.textSecondary, keepsSize: true)
+                AmountText(amount, size: 16, weight: .semibold, keepsSize: true)
                     .layoutPriority(1)
             }
         }

@@ -7,8 +7,8 @@ import SwiftUI
 ///   추가 버튼은 떠 있는 + 대신 머리글에 둔다. 높이를 꽉 채운 달력에서 떠 있는 버튼은
 ///   마지막 주의 금·토 칸(날짜·일정·금액)을 가리기 때문이다 (Apple 캘린더와 같은 자리).
 /// - 요일 줄(설정의 한 주 시작 요일 반영) 아래, 남은 높이를 꽉 채우는 월 격자.
-///   카드로 감싸거나 줄을 긋지 않고 화면 양 끝까지 편다 (사용자 요청 2026-12-23, 투두메이트처럼 2026-12-26).
-/// - 좌우로 넘기면 달이 바뀐다 (`router.month` 와 양방향으로 맞춘다).
+///   카드로 감싸지 않고 화면 양 끝까지 편다 (사용자 요청 2026-12-23).
+/// - 좌우로 넘기면 달이 바뀐다 (`MonthPager` 가 `router.month` 와 맞춘다).
 /// - 날짜를 누르면 하루 상세, 길게 누르면 그 날에 바로 추가.
 struct CalendarScreen: View {
     @Environment(AppStore.self) private var store
@@ -24,7 +24,14 @@ struct CalendarScreen: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             weekdayHeader
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            CalMonthPager(initialMonth: router.month, currentMonth: store.currentMonth)
+            MonthPager(tab: .calendar, initialMonth: router.month, currentMonth: store.currentMonth) { month in
+                CalMonthPage(
+                    month: month,
+                    onSelect: { day in router.showDay(day) },
+                    onAdd: { kind, day in add(kind, on: day) }
+                )
+                .equatable()
+            }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 // 달력 아래 여백은 넘기는 영역 바깥에 둔다. 넘기는 영역이 탭 바 쪽 안전 영역에 닿지 않아
                 // 스크롤 뷰가 위아래 여백을 따로 붙이지 않는다 (달 페이지 높이 = 보이는 높이).
@@ -40,20 +47,32 @@ struct CalendarScreen: View {
         }
     }
 
+    /// 날짜를 길게 눌러 그 날에 바로 추가
+    private func add(_ kind: QuickAddKind, on day: DayKey) {
+        router.selectedDay = day
+        let date = CalQuickDate.date(for: day, calendar: store.calendar)
+        router.present(AppRouter.createSheet(for: kind, date: date))
+    }
+
     // MARK: Header
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
             titleRow
-            if store.settings.showAmountsInCalendar {
-                CalMonthSummaryLine(
-                    month: router.month,
-                    parts: monthParts,
-                    emptyText: monthEmptyText
-                )
-                .padding(.leading, 20)
-                .padding(.trailing, 16)
+            HStack(spacing: 8) {
+                if store.settings.showAmountsInCalendar {
+                    CalMonthSummaryLine(
+                        month: router.month,
+                        parts: monthParts,
+                        emptyText: monthEmptyText
+                    )
+                } else {
+                    Spacer(minLength: 0)
+                }
+                subscriptionButton
             }
+            .padding(.leading, 20)
+            .padding(.trailing, 16)
         }
         .padding(.top, 4)
     }
@@ -81,6 +100,31 @@ struct CalendarScreen: View {
         .padding(.leading, 20)
         .padding(.trailing, 12)
         .animation(Theme.quick, value: isAwayFromToday)
+    }
+
+    /// 구독이 언제 나가는지만 따로 보는 달력을 연다. 원래 달력에는 섞지 않는다 (사용자 요청 2026-12-27)
+    private var subscriptionButton: some View {
+        Button {
+            router.present(.subscriptions(month: router.month))
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "repeat")
+                    .font(.caption2.weight(.bold))
+                Text("구독")
+                    .font(.footnote.weight(.semibold))
+            }
+            .foregroundStyle(Theme.textPrimary)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 11)
+            .frame(height: 28)
+            .background(Theme.elevated, in: Capsule())
+            // 눌리는 자리는 보이는 것보다 넓게
+            .contentShape(Rectangle().inset(by: -8))
+        }
+        .buttonStyle(SoftPressButtonStyle())
+        .accessibilityLabel("구독 달력")
+        .accessibilityHint("구독이 며칠에 나가는지 봐요")
     }
 
     /// 다른 달을 보고 있거나 오늘이 아닌 날을 골랐을 때만 "오늘" 버튼을 보여 준다 (가계부와 같다)
@@ -249,198 +293,5 @@ enum CalQuickDate {
             return now
         }
         return CalendarMath.combine(day: day, timeOf: now, calendar: calendar)
-    }
-}
-
-// MARK: - Month pager
-
-/// 가로로 넘기는 달 페이지 (기준 달 ± 120개월).
-///
-/// `router.month` 와의 동기화:
-/// - 사용자가 넘기면 `scrollPosition` 이 바뀌고 → `router.goTo(month:)`.
-/// - 다른 곳(오늘 버튼, 달 고르기, 하루 상세의 ‹ ›, 가계부 탭, 딥링크)에서 `router.month` 가 바뀌면
-///   → 스크롤 애니메이션 없이 그 페이지로 (`scrollPosition` 과 `scrollTo` 를 함께 써서 확실히 옮긴다).
-///   대신 새 달이 옅게 피어나듯 나타나서 뚝 바뀌는 느낌이 없다.
-/// 두 방향 모두 값이 같으면 아무것도 하지 않으므로 서로를 계속 부르지 않고,
-/// 사용자가 넘기는 중에는 위치가 이미 같아서 스크롤을 건드리지 않는다.
-/// 처음 나타난 직후 잠깐은 스크롤 위치 변화를 무시한다 (첫 배치 중의 위치 보고로 달이 바뀌지 않게).
-private struct CalMonthPager: View {
-    @Environment(AppStore.self) private var store
-    @Environment(AppRouter.self) private var router
-
-    static let radius = 120
-    static let pageCount = radius * 2 + 1
-
-    /// 페이지 번호 radius 에 해당하는 달
-    @State private var anchor: MonthKey
-    /// 보이는 페이지 번호
-    @State private var position: Int?
-    @State private var isSyncEnabled = false
-    @State private var didSetUp = false
-    /// 버튼·달 고르기로 건너뛴 달이 피어나듯 나타나게 하는 투명도
-    @State private var jumpOpacity: Double = 1
-
-    init(initialMonth: MonthKey, currentMonth: MonthKey) {
-        let offset = currentMonth.months(to: initialMonth)
-        if abs(offset) <= CalMonthPager.radius {
-            _anchor = State(initialValue: currentMonth)
-            _position = State(initialValue: CalMonthPager.radius + offset)
-        } else {
-            _anchor = State(initialValue: initialMonth)
-            _position = State(initialValue: CalMonthPager.radius)
-        }
-    }
-
-    /// `scrollTo` 기준점: 세로는 페이지 위 끝을 보이는 영역 위 끝에 맞춘다.
-    /// 높이가 잠깐 어긋나도(실행 직후 탭 바 여백이 정해지는 동안) 첫 주가 위로 밀려 가려지지 않게 한다.
-    private static let alignAnchor: UnitPoint = .top
-
-    var body: some View {
-        let liveIndex = index(of: router.month)
-        let selectedDay = router.selectedDay
-        return GeometryReader { geometry in
-            let pageSize = geometry.size
-            // 크기를 아직 모르는 첫 배치에서는 그리지 않는다 (폭 0 페이지 241개가 한꺼번에 만들어지지 않게)
-            if pageSize.width > 1, pageSize.height > 1 {
-                pager(pageSize: pageSize, liveIndex: liveIndex, selectedDay: selectedDay)
-            }
-        }
-    }
-
-    private func pager(pageSize: CGSize, liveIndex: Int, selectedDay: DayKey) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 0) {
-                    ForEach(0..<CalMonthPager.pageCount, id: \.self) { index in
-                        CalMonthPage(
-                            month: month(at: index),
-                            isLive: abs(index - liveIndex) <= 1,
-                            selectedDay: selectedDay,
-                            onSelect: { day in select(day) },
-                            onAdd: { kind, day in add(kind, on: day) }
-                        )
-                        // 페이지 = 잰 자리 크기 그대로 (안전 영역 계산에 맡기지 않는다)
-                        .frame(width: pageSize.width, height: pageSize.height)
-                    }
-                }
-                .scrollTargetLayout()
-            }
-            .frame(width: pageSize.width, height: pageSize.height)
-            .scrollTargetBehavior(.paging)
-            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-            // 가운데 기준: 앞·뒤 어느 쪽으로 넘겨도 절반을 넘겼을 때 달이 바뀐다 (살짝 끌기만 해도 바뀌지 않게).
-            .scrollPosition(id: $position, anchor: .center)
-            .scrollIndicators(.hidden)
-            .opacity(jumpOpacity)
-            .onAppear {
-                setUp(proxy: proxy)
-            }
-            .onChange(of: position) { _, newValue in
-                handleScroll(to: newValue)
-            }
-            .onChange(of: router.month) { _, newMonth in
-                handleRouterMonth(newMonth, proxy: proxy)
-            }
-            // 자리 크기가 바뀌면(실행 직후, 금액 줄 켜고 끄기, 글자 크기) 페이지를 다시 맞춘다.
-            .onChange(of: pageSize) { _, _ in
-                align(to: router.month, proxy: proxy, force: true)
-            }
-        }
-    }
-
-    // MARK: Index math
-
-    private func month(at index: Int) -> MonthKey {
-        anchor.adding(months: index - CalMonthPager.radius)
-    }
-
-    /// 범위를 벗어나도 그대로 돌려준다 (그리기 판단용)
-    private func index(of month: MonthKey) -> Int {
-        CalMonthPager.radius + anchor.months(to: month)
-    }
-
-    // MARK: Sync
-
-    private func setUp(proxy: ScrollViewProxy) {
-        // 다른 탭(가계부)에 있는 동안 달이 바뀌었을 수 있다 → 나타날 때마다 그 달 페이지로 다시 맞춘다.
-        align(to: router.month, proxy: proxy, force: true)
-        guard !didSetUp else { return }
-        didSetUp = true
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 350_000_000)
-            isSyncEnabled = true
-            // 그동안 위치가 어긋났다면 router 쪽에 맞춘다.
-            align(to: router.month, proxy: proxy, force: false)
-        }
-    }
-
-    /// 사용자가 넘겨서 페이지가 바뀌었을 때
-    private func handleScroll(to newValue: Int?) {
-        guard isSyncEnabled, let newValue else { return }
-        let target = month(at: newValue)
-        guard target != router.month else { return }
-        router.goTo(month: target, now: store.now)
-    }
-
-    /// router.month 가 바뀌었을 때 (넘김의 결과이든 다른 곳에서 바꾼 것이든)
-    private func handleRouterMonth(_ newMonth: MonthKey, proxy: ScrollViewProxy) {
-        if router.tab == .calendar && router.sheet == nil {
-            Haptics.selection()
-        }
-        // 손으로 넘긴 경우에는 위치가 이미 그 달이다
-        let isJump = position != index(of: newMonth)
-        align(to: newMonth, proxy: proxy, force: false)
-        if isJump && router.tab == .calendar {
-            fadeInAfterJump()
-        }
-    }
-
-    private func fadeInAfterJump() {
-        var transaction = Transaction(animation: nil)
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            jumpOpacity = 0
-        }
-        Task { @MainActor in
-            withAnimation(.easeOut(duration: 0.25)) {
-                jumpOpacity = 1
-            }
-        }
-    }
-
-    /// 그 달 페이지로 애니메이션 없이 옮긴다. 범위(±120개월)를 벗어나면 그 달을 새 기준으로 삼는다.
-    /// force 면 위치 값이 같아도 스크롤 뷰를 그 페이지에 다시 맞춘다 (화면에 다시 나타날 때).
-    private func align(to target: MonthKey, proxy: ScrollViewProxy, force: Bool) {
-        var transaction = Transaction(animation: nil)
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            let offset = anchor.months(to: target)
-            let targetIndex: Int
-            if abs(offset) > CalMonthPager.radius {
-                anchor = target
-                targetIndex = CalMonthPager.radius
-            } else {
-                targetIndex = CalMonthPager.radius + offset
-            }
-            let changed = position != targetIndex
-            if changed {
-                position = targetIndex
-            }
-            if changed || force {
-                proxy.scrollTo(targetIndex, anchor: CalMonthPager.alignAnchor)
-            }
-        }
-    }
-
-    // MARK: Actions
-
-    private func select(_ day: DayKey) {
-        router.showDay(day)
-    }
-
-    private func add(_ kind: QuickAddKind, on day: DayKey) {
-        router.selectedDay = day
-        let date = CalQuickDate.date(for: day, calendar: store.calendar)
-        router.present(AppRouter.createSheet(for: kind, date: date))
     }
 }

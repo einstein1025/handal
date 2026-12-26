@@ -362,8 +362,7 @@ struct ShellOnboardingCardsPage: View {
     }
 
     private func add(name: String, color: PaletteColor) {
-        let art = CardArt.suggested(for: color, used: Set(drafts.map { $0.art }))
-        let draft = ShellCardDraft(name: name, kind: newCardKind, color: color, art: art)
+        let draft = ShellCardDraft(name: name, kind: newCardKind, color: color)
         withAnimation(Theme.snappy) {
             drafts.append(draft)
         }

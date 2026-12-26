@@ -68,6 +68,8 @@ enum Theme {
     static let elevated: Color = .dynamic(light: "#EEEEF0", dark: "#2A2A2D")
     /// 진행 막대·링의 바탕 트랙 (흰 바탕과 카드 위에서 모두 보이는 회색)
     static let track: Color = .dynamic(light: "#E6E7E9", dark: "#3A3A3D")
+    /// 카테고리 아이콘의 네모 바탕. 비치는 회색이라 흰 바탕과 회색 카드 어디에 놓아도 똑같이 옅다
+    static let iconTile: Color = .dynamic(light: "#0000000E", dark: "#FFFFFF1C")
     /// 구분선 (hairline)
     static let separator: Color = .dynamic(light: "#E6E6E9", dark: "#343437")
     /// 세그먼트 컨트롤의 선택된 알약

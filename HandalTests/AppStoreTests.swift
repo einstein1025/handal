@@ -117,6 +117,25 @@ final class AppStoreTests: XCTestCase {
         XCTAssertNil(store.settings.budgetAlertMarks["2026-12"])
     }
 
+    /// 지출·고정 지출·일정을 한 번에 저장하고, 되돌리면 고정 지출이 저절로 적은 내역까지 지운다
+    func testSavingMixedQuickEntriesAndUndo() throws {
+        let store = makeStore()
+        store.save(
+            newTransactions: [TestFactory.expense(12_000, on: TestDates.date(2026, 12, 10), title: "점심")],
+            rules: [TestFactory.rule(title: "넷플릭스", amount: 17_000, day: 5, start: december)],
+            events: [TestFactory.event("치과", start: TestDates.date(2026, 12, 11, 15), end: TestDates.date(2026, 12, 11, 16))]
+        )
+        XCTAssertEqual(Set(store.data.transactions.map(\.title)), ["점심", "넷플릭스"])
+        XCTAssertEqual(store.data.recurringRules.map(\.title), ["넷플릭스"])
+        XCTAssertEqual(store.data.events.map(\.title), ["치과"])
+        let toast = try XCTUnwrap(store.toast)
+        XCTAssertEqual(toast.message, "3건을 저장했어요")
+        store.performUndo(of: toast)
+        XCTAssertTrue(store.data.transactions.isEmpty)
+        XCTAssertTrue(store.data.recurringRules.isEmpty)
+        XCTAssertTrue(store.data.events.isEmpty)
+    }
+
     func testDeletingPlainTransactionAndUndo() throws {
         let store = makeStore()
         let record = TestFactory.expense(8_000, on: TestDates.date(2026, 12, 9), title: "커피")

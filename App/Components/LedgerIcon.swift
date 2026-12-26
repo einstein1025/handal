@@ -25,8 +25,8 @@ struct LedgerIcon: View {
                 .frame(width: size, height: size)
                 .clipShape(shape)
                 .overlay {
-                    // 흰색·검은색 아이콘이 화면 바탕에 묻히지 않게
-                    shape.strokeBorder(Theme.separator, lineWidth: 1)
+                    // 흰색·검은색 아이콘이 화면 바탕에 묻히지 않게. 색 있는 아이콘에는 거의 안 보이게 옅다
+                    shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
                 }
                 .accessibilityHidden(true)
         } else {
@@ -36,6 +36,6 @@ struct LedgerIcon: View {
 
     /// `CategoryIcon` 과 같은 모서리 (목록에서 줄이 맞게)
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+        RoundedRectangle(cornerRadius: size * CategoryIcon.cornerRatio, style: .continuous)
     }
 }

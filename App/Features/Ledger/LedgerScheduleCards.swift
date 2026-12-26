@@ -240,9 +240,7 @@ struct LedgerRecurringCard: View {
             ForEach(visible, id: \.id) { item in
                 row(item)
             }
-            if items.count > rowLimit {
-                moreButton(hiddenCount: items.count - visibleLimit)
-            }
+            footer(hiddenCount: items.count > rowLimit ? items.count - visibleLimit : 0)
         }
         .shellClosesLocalSheets {
             skipTarget = nil
@@ -476,17 +474,35 @@ struct LedgerRecurringCard: View {
         }
     }
 
-    private func moreButton(hiddenCount: Int) -> some View {
-        let title = showsAll ? "접기" : String(hiddenCount) + "개 더 보기"
-        return Button {
-            withAnimation(Theme.snappy) {
-                showsAll.toggle()
+    /// 맨 아래: "3개 더 보기" | "달력으로 보기"
+    private func footer(hiddenCount: Int) -> some View {
+        HStack(spacing: 0) {
+            if hiddenCount > 0 {
+                footerButton(
+                    showsAll ? "접기" : String(hiddenCount) + "개 더 보기",
+                    systemImage: showsAll ? "chevron.up" : "chevron.down"
+                ) {
+                    withAnimation(Theme.snappy) {
+                        showsAll.toggle()
+                    }
+                }
+                Rectangle()
+                    .fill(Theme.separator)
+                    .frame(width: 1, height: 14)
             }
-        } label: {
-            HStack(spacing: 4) {
+            footerButton("달력으로 보기", systemImage: "calendar") {
+                router.present(.subscriptions(month: month))
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private func footerButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
                 Text(title)
                     .lineLimit(1)
-                Image(systemName: showsAll ? "chevron.up" : "chevron.down")
+                Image(systemName: systemImage)
                     .font(.caption.weight(.bold))
                     .accessibilityHidden(true)
             }
@@ -496,7 +512,6 @@ struct LedgerRecurringCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle())
-        .padding(.top, 4)
     }
 }
 

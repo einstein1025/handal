@@ -119,7 +119,7 @@ struct WidgetWeekRow: View {
 
 // MARK: - Chip
 
-/// 일정 띠 한 조각 (공휴일은 바탕 없이 빨간 이름만). 앱 달력과 같은 옅은 바탕에 진한 글자.
+/// 일정 띠 한 조각 (공휴일은 바탕 없이 빨간 이름만). 앱 달력과 같은 옅은 바탕에 밝은 글자.
 struct WidgetEventChip: View {
     let piece: CalLanePiece
     let metrics: CalGridMetrics
@@ -135,8 +135,8 @@ struct WidgetEventChip: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             Text(verbatim: piece.showsTitle ? piece.item.title : "")
-                .font(.system(size: metrics.chipFontSize, weight: .semibold))
-                .foregroundStyle(ink.tinted(piece.item.palette.onSoft))
+                .font(.system(size: metrics.chipFontSize, weight: .medium))
+                .foregroundStyle(ink.tinted(piece.item.palette.eventText))
                 .lineLimit(piece.extraLanes + 1)
                 .truncationMode(.tail)
                 .multilineTextAlignment(.leading)
@@ -149,7 +149,7 @@ struct WidgetEventChip: View {
     }
 
     private var fill: Color {
-        ink.isFullColor ? piece.item.palette.softFill : Color.primary.opacity(0.2)
+        ink.isFullColor ? piece.item.palette.eventFill : Color.primary.opacity(0.2)
     }
 
     private var shape: UnevenRoundedRectangle {
