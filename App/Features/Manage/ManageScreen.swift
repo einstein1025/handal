@@ -1,7 +1,7 @@
 import SwiftUI
 import UserNotifications
 
-/// 설정 탭 (코드 이름은 manage. 설정 앱처럼 묶인 목록).
+/// 설정 탭 (코드 이름은 manage). 회색 상자로 묶은 목록, 회색 선 아이콘, 제목과 설명 두 줄 (머니차곡 설정 참고).
 /// 맨 위에 이번 달 예산 요약, 그 아래 가계부(예산·결제수단·고정 지출·수입·카테고리)로 들어가는 줄과
 /// 화면·알림·보안·데이터 설정, 앱 정보.
 struct ManageScreen: View {
@@ -117,16 +117,16 @@ struct ManageScreen: View {
     private var ledgerSection: some View {
         Section {
             NavigationLink(value: ManageRoute.budget) {
-                ManageRowLabel("매달 예산", symbol: "chart.pie.fill", palette: .blue, value: budgetValue)
+                ManageRowLabel("매달 예산", detail: "한 달에 쓸 돈", symbol: "chart.pie", value: budgetValue)
             }
             NavigationLink(value: ManageRoute.paymentMethods) {
-                ManageRowLabel("결제수단", symbol: "creditcard.fill", palette: .orange, value: paymentValue)
+                ManageRowLabel("결제수단", detail: "쓰는 카드와 현금", symbol: "creditcard", value: paymentValue)
             }
             NavigationLink(value: ManageRoute.recurring) {
-                ManageRowLabel(RecurringRule.groupName, symbol: "repeat", palette: .purple, value: recurringValue)
+                ManageRowLabel(RecurringRule.groupName, detail: "매달 저절로 적히는 돈", symbol: "repeat", value: recurringValue)
             }
             NavigationLink(value: ManageRoute.categories) {
-                ManageRowLabel("카테고리", symbol: "square.grid.2x2.fill", palette: .pink, value: categoryValue)
+                ManageRowLabel("카테고리", detail: "쓴 곳을 나누는 이름과 아이콘", symbol: "square.grid.2x2", value: categoryValue)
             }
         } header: {
             Text("가계부")
@@ -164,30 +164,30 @@ struct ManageScreen: View {
                     Text(appearance.displayName).tag(appearance)
                 }
             } label: {
-                ManageRowLabel("화면 모드", symbol: "sun.max.fill", palette: .yellow)
+                ManageRowLabel("화면 모드", detail: "위젯은 아이폰 설정을 따라가요", symbol: "sun.max")
             }
             .pickerStyle(.menu)
+            .tint(Theme.textSecondary)
 
             Picker(selection: weekStartBinding) {
                 Text("일요일").tag(false)
                 Text("월요일").tag(true)
             } label: {
-                ManageRowLabel("한 주 시작", symbol: "calendar", palette: .red)
+                ManageRowLabel("한 주 시작", detail: "달력의 맨 왼쪽 요일", symbol: "calendar")
             }
             .pickerStyle(.menu)
+            .tint(Theme.textSecondary)
 
             Toggle(isOn: settingBinding(\.showAmountsInCalendar)) {
-                ManageRowLabel("달력에 금액 표시", symbol: "textformat.123", palette: .green)
+                ManageRowLabel("달력에 금액 표시", detail: "날짜 아래에 쓴 돈과 들어온 돈을 적어요", symbol: "wonsign.circle")
             }
             .tint(Theme.accentStrong)
             Toggle(isOn: settingBinding(\.showHolidays)) {
-                ManageRowLabel("공휴일 표시", symbol: "flag.fill", palette: .orange)
+                ManageRowLabel("공휴일 표시", detail: "빨간 날과 이름을 보여 줘요", symbol: "flag")
             }
             .tint(Theme.accentStrong)
         } header: {
             Text("화면")
-        } footer: {
-            Text("달력 칸 아래에 그날 쓴 돈과 들어온 돈을 작게 보여 줘요. 위젯은 아이폰의 화면 모드를 따라가요.")
         }
     }
 
@@ -222,11 +222,10 @@ struct ManageScreen: View {
 
     private var infoSection: some View {
         Section {
-            ManageRowLabel("버전", symbol: "moon.fill", palette: .indigo, value: versionText)
+            ManageRowLabel("버전", symbol: "info.circle", value: versionText)
             ManageRowLabel(
                 "위젯 연결",
-                symbol: "rectangle.3.group.fill",
-                palette: store.sharesDataWithWidgets ? .green : .orange,
+                symbol: "rectangle.3.group",
                 value: store.sharesDataWithWidgets ? "연결됨" : "연결 안 됨"
             )
             if !store.sharesDataWithWidgets && !store.isPreview {

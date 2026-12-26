@@ -9,6 +9,7 @@ struct HandalWidgetsBundle: WidgetBundle {
         TodayWidget()
         MonthSummaryWidget()
         CalendarWidget()
+        WeekWidget()
         AgendaAccessoryWidget()
     }
 }

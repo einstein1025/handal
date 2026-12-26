@@ -145,13 +145,20 @@ struct WidgetPreviewGallery: View {
                 home(338, 354, CalendarWidgetView(snapshot: Self.make(budget: 200_000, long: true)))
                 home(321, 324, CalendarWidgetView(snapshot: Self.make(shownAt: Self.day(2026, 12, 25, 9, 0))))
             }
+        case "week":
+            VStack(spacing: 20) {
+                home(338, 158, WeekWidgetView(snapshot: Self.make()))
+                home(338, 158, WeekWidgetView(snapshot: Self.make(long: true)))
+                home(338, 158, WeekWidgetView(snapshot: Self.make(shownAt: Self.day(2026, 12, 29, 9, 0))))
+                home(321, 148, WeekWidgetView(snapshot: Self.make(shownAt: Self.day(2026, 12, 25, 9, 0))))
+            }
         case "tint":
             VStack(spacing: 22) {
                 HStack(spacing: 22) {
                     tinted(158, 158, BudgetSmallView(snapshot: Self.make(), ink: WidgetInk(.accented)))
                     tinted(158, 158, TodayWidgetView(snapshot: Self.make()))
                 }
-                tinted(338, 158, MonthSummaryWidgetView(snapshot: Self.make()))
+                tinted(338, 158, WeekWidgetView(snapshot: Self.make()))
                 tinted(338, 354, CalendarWidgetView(snapshot: Self.make()))
             }
         case "lock2":

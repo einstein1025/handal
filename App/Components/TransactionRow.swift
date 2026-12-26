@@ -59,7 +59,7 @@ struct TransactionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CategoryIcon(category: category, kind: entry.kind, size: 40)
+            LedgerIcon(title: entry.title, category: category, kind: entry.kind, size: 40)
                 .opacity(entry.isPending ? 0.55 : 1)
 
             VStack(alignment: .leading, spacing: 3) {

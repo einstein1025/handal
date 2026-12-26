@@ -97,6 +97,26 @@ final class AppStoreTests: XCTestCase {
         XCTAssertEqual(store.rule(rule.id)?.skippedMonths.isEmpty, true)
     }
 
+    func testSavingSeveralQuickEntriesAndUndo() throws {
+        let store = makeStore()
+        store.setDefaultBudget(100_000)
+        store.save(TestFactory.expense(10_000, on: TestDates.date(2026, 12, 3), title: "전부터 있던 것"))
+        store.save(newTransactions: [
+            TestFactory.expense(12_000, on: TestDates.date(2026, 12, 10), title: " 점심 "),
+            TestFactory.expense(70_000, on: TestDates.date(2026, 12, 10), title: "신발"),
+            TestFactory.expense(0, on: TestDates.date(2026, 12, 10), title: "금액 없음"),
+        ])
+        XCTAssertEqual(Set(store.data.transactions.map(\.title)), ["전부터 있던 것", "점심", "신발"])
+        // 예산 알림과 되돌리기를 한 토스트로 함께 보여 준다
+        let toast = try XCTUnwrap(store.toast)
+        XCTAssertTrue(toast.message.hasPrefix("2건을 저장했어요"), toast.message)
+        XCTAssertTrue(toast.message.contains("80%"), toast.message)
+        XCTAssertTrue(toast.hasUndo)
+        store.performUndo(of: toast)
+        XCTAssertEqual(store.data.transactions.map(\.title), ["전부터 있던 것"])
+        XCTAssertNil(store.settings.budgetAlertMarks["2026-12"])
+    }
+
     func testDeletingPlainTransactionAndUndo() throws {
         let store = makeStore()
         let record = TestFactory.expense(8_000, on: TestDates.date(2026, 12, 9), title: "커피")

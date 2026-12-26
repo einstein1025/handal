@@ -65,7 +65,7 @@ struct LedgerInstallmentCard: View {
             router.present(.transaction(.edit(id: summary.transactionID)))
         } label: {
             HStack(alignment: .top, spacing: 12) {
-                CategoryIcon(category: category, kind: .expense, size: 40)
+                LedgerIcon(title: summary.title, category: category, kind: .expense, size: 40)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(title)
@@ -341,7 +341,7 @@ struct LedgerRecurringCard: View {
             open(item)
         } label: {
             HStack(spacing: 12) {
-                CategoryIcon(category: category, kind: item.kind, size: 40)
+                LedgerIcon(title: item.title, category: category, kind: item.kind, size: 40)
                     .opacity(isInactive ? 0.5 : 1)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)

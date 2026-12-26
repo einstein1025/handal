@@ -25,6 +25,8 @@ struct AppSheetView: View {
         switch sheet {
         case .transaction(let mode):
             TransactionEditorView(mode: mode)
+        case .quickEntry(let date):
+            QuickEntryView(date: date)
         case .event(let mode):
             EventEditorView(mode: mode)
         case .recurring(let mode):

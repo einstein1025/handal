@@ -40,7 +40,7 @@ final class ScreenshotModeTests: XCTestCase {
         // 캡처 작업(screenshots.yml)이 쓰는 이름
         let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
                      "recurring", "categories", "search", "expense", "event", "expenseEdit", "leave", "recurringAdd",
-                     "expenseNext", "card", "saved", "cardStyle", "emptyDay"]
+                     "expenseNext", "card", "saved", "cardStyle", "emptyDay", "quick"]
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
         // 캡처 작업이 찍기 전에 기다리는 신호 파일 이름
         XCTAssertEqual(ScreenshotMode.readyFileName, "handal-screenshot-ready")

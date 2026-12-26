@@ -464,7 +464,7 @@ private struct ManageRecurringRuleRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CategoryIcon(category: category, kind: rule.kind, size: 40)
+            LedgerIcon(title: rule.title, category: category, kind: rule.kind, size: 40)
                 .opacity(isDimmed ? 0.45 : 1)
             VStack(alignment: .leading, spacing: 3) {
                 titleLine

@@ -904,7 +904,7 @@ private struct EditorTxSuggestionRow: View, Equatable {
     private func chip(_ item: TransactionTemplate) -> some View {
         let category = store.category(item.categoryID)
         return ChipButton(EditorDefaults.shortened(item.title, limit: 12)) {
-            CategoryIcon(category: category, kind: item.kind, size: 22)
+            LedgerIcon(title: item.title, category: category, kind: item.kind, size: 22)
         } action: {
             onSelect(item)
         }

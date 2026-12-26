@@ -120,7 +120,7 @@ jobs:
           xcrun simctl ui "$UDID" appearance light
           shot budget warmup 25
           rm -f "$RAW"/warmup-*.png
-          for PAGE in calendar calendar2 tint; do shot "$PAGE" light 6; done; xcrun simctl ui "$UDID" appearance dark; sleep 3; shot calendar dark 6
+          for PAGE in calendar calendar2 week tint budget month; do shot "$PAGE" light 6; done; xcrun simctl ui "$UDID" appearance dark; sleep 3; shot calendar dark 6; shot week dark 6
           for FILE in "$RAW"/*.png; do sips -Z 1748 "$FILE" --out "$GALLERY/$(basename "$FILE")" >/dev/null; done
           ls -la "$GALLERY"
 

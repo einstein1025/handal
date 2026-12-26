@@ -3,51 +3,57 @@ import UIKit
 
 // MARK: - ManageRowLabel
 
-/// 관리 화면 목록 한 줄의 라벨: 설정 앱처럼 색이 꽉 찬 둥근 사각형 아이콘 + 제목 (+ 오른쪽 값).
+/// 설정 목록 한 줄의 라벨: 회색 선 아이콘 + 제목 + 작은 설명 (+ 오른쪽 값). 머니차곡 설정처럼 두 줄로 적는다.
 /// NavigationLink · Toggle · Picker · Button 의 라벨로 그대로 쓴다.
-/// - 제목은 짧은 고정 문구라 한 줄, 좁으면 조금 줄어든다.
+/// - 제목은 짧은 고정 문구라 한 줄, 좁으면 조금 줄어든다. 설명은 필요한 만큼 줄을 바꾼다.
 /// - 값(금액·개수)은 한 줄, 숫자 폭 고정, 좁으면 줄어들고 제목보다 먼저 자리를 차지한다.
-/// - 아주 큰 글자(손쉬운 사용 크기)에서는 설정 앱처럼 제목이 줄바꿈되고 값은 제목 아래로 내려간다
+/// - 아주 큰 글자(손쉬운 사용 크기)에서는 제목이 줄바꿈되고 값은 설명 아래로 내려간다
 ///   (한 줄에 억지로 넣다가 "…"로 잘리지 않게).
 ///
 ///     NavigationLink(value: route) {
-///         ManageRowLabel("매달 예산", symbol: "chart.pie.fill", palette: .blue, value: "1,000,000원")
+///         ManageRowLabel("매달 예산", detail: "한 달에 쓸 돈", symbol: "chart.pie", value: "1,000,000원")
 ///     }
 ///     Toggle(isOn: $flag) {
-///         ManageRowLabel("공휴일 표시", symbol: "flag.fill", palette: .orange)
+///         ManageRowLabel("공휴일 표시", detail: "빨간 날과 이름을 보여 줘요", symbol: "flag")
 ///     }
 struct ManageRowLabel: View {
     private let title: String
+    private let detail: String?
     private let symbol: String
-    private let palette: PaletteColor
     private let value: String?
     private let titleColor: Color
+    private let iconColor: Color
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(
         _ title: String,
+        detail: String? = nil,
         symbol: String,
-        palette: PaletteColor,
         value: String? = nil,
-        titleColor: Color = Theme.textPrimary
+        titleColor: Color = Theme.textPrimary,
+        iconColor: Color = Theme.textSecondary
     ) {
         self.title = title
+        self.detail = detail
         self.symbol = symbol
-        self.palette = palette
         self.value = value
         self.titleColor = titleColor
+        self.iconColor = iconColor
     }
 
     var body: some View {
-        HStack(spacing: 14) {
-            SettingsIcon(symbol: symbol, palette: palette)
+        HStack(spacing: 12) {
+            SettingsIcon(symbol: symbol, color: iconColor)
             if dynamicTypeSize.isAccessibilitySize {
                 stackedText
             } else {
-                titleText
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                VStack(alignment: .leading, spacing: 3) {
+                    titleText
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    detailText
+                }
                 if let shownValue {
                     Spacer(minLength: 8)
                     valueText(shownValue)
@@ -55,15 +61,16 @@ struct ManageRowLabel: View {
                 }
             }
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 5)
         .accessibilityElement(children: .combine)
     }
 
-    /// 손쉬운 사용 크기: 제목(여러 줄) 아래에 값
+    /// 손쉬운 사용 크기: 제목(여러 줄) 아래에 설명과 값
     private var stackedText: some View {
         VStack(alignment: .leading, spacing: 2) {
             titleText
                 .fixedSize(horizontal: false, vertical: true)
+            detailText
             if let shownValue {
                 valueText(shownValue)
             }
@@ -78,13 +85,24 @@ struct ManageRowLabel: View {
 
     private var titleText: some View {
         Text(title)
-            .font(.body)
+            .font(.callout.weight(.medium))
             .foregroundStyle(titleColor)
+    }
+
+    @ViewBuilder
+    private var detailText: some View {
+        if let detail, !detail.isEmpty {
+            Text(detail)
+                .font(.footnote)
+                .foregroundStyle(Theme.textSecondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func valueText(_ text: String) -> some View {
         Text(text)
-            .font(.body)
+            .font(.subheadline)
             .monospacedDigit()
             .foregroundStyle(Theme.textSecondary)
             .shrinksOnlyIfNeeded(0.7)

@@ -107,6 +107,8 @@ struct HandalApp: App {
         switch phase {
         case .active:
             refreshForTimeChange()
+            // 가게·서비스 아이콘 (이미 받아 두었으면 저장한 것을 읽기만 한다)
+            Task { await BrandIconStore.shared.load() }
         case .background:
             store.lockIfNeeded()
         case .inactive:
