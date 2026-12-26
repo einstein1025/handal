@@ -14,10 +14,21 @@ final class BrandIconStore {
     /// 앱 번호 → 아이콘
     private(set) var images: [Int: UIImage] = [:]
 
+    /// 앱 번호 → 떼어 낸 로고. 처음 쓸 때 한 번만 만든다
+    @ObservationIgnored private var marks: [Int: (icon: UIImage, mark: BrandMark?)] = [:]
     @ObservationIgnored private var loading: Task<Void, Never>? = nil
     @ObservationIgnored private var lastAttempt: Date? = nil
 
     private init() {}
+
+    /// 아이콘에서 로고만 떼어 낸 것. 아이콘을 아직 못 받았으면 nil.
+    func mark(for id: Int) -> BrandMark? {
+        guard let icon = images[id] else { return nil }
+        if let known = marks[id], known.icon === icon { return known.mark }
+        let mark = BrandMark(icon: icon)
+        marks[id] = (icon, mark)
+        return mark
+    }
 
     /// 저장해 둔 것을 읽고, 없거나 오래된 것만 받는다. 앱이 앞으로 올 때마다 불러도 된다.
     func load() async {

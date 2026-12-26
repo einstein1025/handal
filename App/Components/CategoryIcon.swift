@@ -60,8 +60,10 @@ struct CategoryIcon: View {
     }
 
     /// 바탕 안에 "원 모양 심볼"이 겹쳐 보이지 않게, 알려진 몇 개는 원 없는 심볼로 바꾼다.
-    private var glyphName: String {
-        CategoryIcon.circleFreeSymbols[symbol] ?? symbol
+    private var glyphName: String { CategoryIcon.plainSymbol(symbol) }
+
+    static func plainSymbol(_ symbol: String) -> String {
+        circleFreeSymbols[symbol] ?? symbol
     }
 
     private static let circleFreeSymbols: [String: String] = [

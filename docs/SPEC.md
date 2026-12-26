@@ -102,6 +102,10 @@ for the files you own. Then read the actual code of everything you depend on bef
 - **Subscription calendar** — `SubscriptionCalendarView`, its own sheet so nothing is mixed into the main calendar
   (user request 2026-12-27): "구독" pill in the Calendar header line, "달력으로 보기" in the ledger's 고정 지출·수입 card.
   `SubscriptionFinder` decides what counts as a subscription (category 구독 or a known service name).
+  Cell (user's reference picture, 2026-12-27): day number, amount ("-1.7만", without the minus while still to come), then
+  `SubscriptionBadge` = borderless round badge — service logo on a pale tint of its own color when already paid, dashed circle
+  when still to come. `BrandMark` cuts the logo out of the app icon when its paper is plain white or black; icons with a
+  colored paper are clipped to a small circle inside the badge.
 - **Widgets** — Budget (small), Today (small), Month summary (medium), This week (medium), Month calendar (large),
   Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
   timelines after every change.

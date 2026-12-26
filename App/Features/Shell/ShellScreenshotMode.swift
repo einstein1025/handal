@@ -118,6 +118,9 @@ enum ScreenshotMode {
             // 쓴 돈의 80%로 예산을 줄인다
             store.setDefaultBudget(max(10_000, store.ledger(for: store.currentMonth).expenseTotal / 10 * 8))
         }
+        if scene == .subscriptions {
+            addUpcomingSubscriptions(to: store)
+        }
         // 가게 아이콘까지 다 받은 모습을 찍는다 (처음 한 번만 오래 걸린다)
         await BrandIconStore.shared.load()
         try? await Task.sleep(nanoseconds: 600_000_000)
@@ -145,6 +148,24 @@ enum ScreenshotMode {
             )
         }
         try? Data((scene.rawValue + "-" + String(page)).utf8).write(to: readyURL, options: .atomic)
+    }
+
+    /// 아직 안 나간 구독(점선 동그라미)도 보이게 내일과 모레 나갈 것을 더한다
+    @MainActor
+    private static func addUpcomingSubscriptions(to store: AppStore) {
+        let category = store.categories(for: .expense).first { $0.name == "구독" }
+        let rules = [("스포티파이", 11_990, 1), ("디즈니플러스", 9_900, 2)].map { title, amount, days in
+            RecurringRule(
+                kind: .expense,
+                title: title,
+                amount: amount,
+                categoryID: category?.id,
+                dayOfMonth: store.today.adding(days: days).day,
+                startMonth: store.currentMonth
+            )
+        }
+        store.save(newTransactions: [], rules: rules)
+        store.toast = nil
     }
 
     /// 떠 있는 입력 창에 글자를 넣고, 손으로 창을 아래로 민 것과 같은 신호를 보낸다.
