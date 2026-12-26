@@ -141,8 +141,7 @@ enum DuckMotion {
         pose.roll = 2.4 * sway * settled
 
         let c = time.truncatingRemainder(dividingBy: 9)
-        let isPeeking = c > 5.6 && c < 6.9
-        pose.eyes = time < 0.35 || isPeeking ? .open : .tired
+        pose.eyes = time < 0.35 ? .open : .tired
 
         let stagger = bump(c, 7.2, 8.2, edge: 0.2)
         let swing = sin(.pi * (c - 7.2) / 0.33)

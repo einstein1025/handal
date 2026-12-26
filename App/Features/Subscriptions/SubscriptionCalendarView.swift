@@ -48,7 +48,14 @@ struct SubscriptionCalendarView: View {
                             .padding(.horizontal, 20)
                             .padding(.top, 18)
                     }
+                    .padding(.top, 8)
                     .padding(.bottom, 32)
+                }
+                .overlay(alignment: .top) {
+                    // 내리면 제목 밑에서 뚝 잘리지 않고 옅어지게
+                    LinearGradient(colors: [Theme.background, Theme.background.opacity(0)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 8)
+                        .allowsHitTesting(false)
                 }
             } else {
                 emptyState
@@ -144,7 +151,6 @@ struct SubscriptionCalendarView: View {
         .padding(.leading, 20)
         .padding(.trailing, 12)
         .padding(.top, 18)
-        .padding(.bottom, 2)
     }
 
     /// "12월에 나가는 구독 / 57,990원" + ‹ ›
@@ -419,8 +425,6 @@ private struct SubscriptionMonthGrid: View {
                 }
             icons(items)
                 .frame(height: SubscriptionGridStyle.iconSize)
-                // 이번 달에 이미 나간 것은 조금 흐리게, 앞으로 나갈 것은 또렷하게
-                .opacity(day < today && day.monthKey == today.monthKey ? 0.45 : 1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.top, 4)

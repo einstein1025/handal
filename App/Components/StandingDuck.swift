@@ -54,17 +54,17 @@ struct StandingDuck: View {
     private func leg(_ name: String, lift: Double, side: Double) -> some View {
         picture(name)
             .rotationEffect(.degrees(lift * 10 * side), anchor: UnitPoint(x: 0.5 + 0.16 * side, y: 0.82))
-            .offset(x: length(side * pose.fullness * 0.012), y: -length(lift * 0.05))
+            .offset(x: length(side * pose.fullness * 0.028), y: -length(lift * 0.05))
     }
 
     @ViewBuilder
     private var torso: some View {
         if pose.fullness > 0.01 {
-            // 홀쭉한 몸과 같은 크기에서 부풀기 시작한다
+            // 홀쭉한 몸과 같은 크기에서 부풀기 시작해 머리보다 넓어진다 (작은 화면에서도 배가 부른 게 보이게)
             picture("DuckBodyFull")
                 .scaleEffect(
-                    x: pose.bodyScaleX * (0.72 + 0.28 * pose.fullness),
-                    y: pose.bodyScaleY * (0.93 + 0.07 * pose.fullness),
+                    x: pose.bodyScaleX * (0.72 + 0.48 * pose.fullness),
+                    y: pose.bodyScaleY * (0.93 + 0.11 * pose.fullness),
                     anchor: UnitPoint(x: 0.5, y: 0.6)
                 )
         } else {
