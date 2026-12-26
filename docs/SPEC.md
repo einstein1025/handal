@@ -102,10 +102,8 @@ for the files you own. Then read the actual code of everything you depend on bef
 - **Subscription calendar** — `SubscriptionCalendarView`, its own sheet so nothing is mixed into the main calendar
   (user request 2026-12-27): "구독" pill in the Calendar header line, "달력으로 보기" in the ledger's 고정 지출·수입 card.
   `SubscriptionFinder` decides what counts as a subscription (category 구독 or a known service name).
-  Cell (user's reference picture, 2026-12-27): day number, amount ("-1.7만", without the minus while still to come), then
-  `SubscriptionBadge` = borderless round badge — service logo on a pale tint of its own color when already paid, dashed circle
-  when still to come. `BrandMark` cuts the logo out of the app icon when its paper is plain white or black; icons with a
-  colored paper are clipped to a small circle inside the badge.
+  Cell (user's reference picture, 2026-12-27): day number, amount ("-1.7만", without the minus while still to come), then the
+  round `LedgerIcon` — dashed circle when still to come.
 - **Widgets** — Budget (small), Today (small), Month summary (medium), This week (medium), Month calendar (large),
   Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
   timelines after every change.
@@ -328,7 +326,7 @@ Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
 ## 7. Design system — `Shared/Design` + `App/Components` (owner: F2)
 
 Direction (user decision 2026-12-26): **blend 머니차곡 and 돈업 with the cleanness of iOS and Toss**, in our own colors.
-Shared by all four: small gray dates above the rows, every list row starts with a 40 pt rounded square, color only in the
+Shared by all four: small gray dates above the rows, every ledger row starts with a 40 pt borderless round icon, color only in the
 icon, descriptions in plain gray text. Plain white canvas, near-black text, yellow as
 the lead color (never mostly blue). The yellow duck is only the mascot: it appears on the budget bar and, as part of the logo, in the app icon (`ShellBrandMark` shows the same icon), nowhere else.
 "iOS / Toss" only means clean and easy to use. The ledger is laid straight on the white page without
@@ -347,11 +345,20 @@ Tokens (`Theme`):
 - sunday red (danger), saturday `#4A68D8` / `#8EA4FF`.
 - Payment cards are flat printed portrait cards drawn in code (`CardPrint` patterns + colors, picked in `CardStylePicker`).
   Category icons are plain symbols. The only pictures are the duck (`Duck/`) and `BrandMark`. The app only; widgets do not use them.
-- `LedgerIcon(title:category:kind:size:)` is the icon of every ledger row: when the title contains a known shop or service
-  (`Brand.named(in:)`), its real App Store icon, otherwise `CategoryIcon` (user request 2026-12-26: "take the real one, do not
-  redraw it"). `BrandIconStore` asks the App Store for all of `Brand.all` at once (never only for what the user bought) and
-  keeps the pictures in Caches for 30 days. Company pictures are never committed to this public repository. Offline →
-  category icon. Never used in the calendar.
+- `LedgerIcon(title:category:kind:size:isUpcoming:)` is the icon of every ledger row: a borderless circle (user request
+  2026-12-27). When the title contains a known shop or service (`Brand.named(in:)`), its real App Store icon (user request
+  2026-12-26: "take the real one, do not redraw it"), otherwise the category symbol on a pale tint of the category color.
+  Still to come (예정) → dashed circle instead of a filled one. `BrandMark` fits an app icon to the circle:
+  `logo` = plain white or black paper removed, logo on a pale tint of its own color (YouTube, 맥도날드); `wide` = artwork that
+  reaches the edges with white around it, only the white removed (쿠팡); `whole` = the paper color is the brand color, icon
+  clipped to the full circle (메가커피, CU; also white logos on black such as 무신사). Black logos turn white in dark mode, logos
+  with black or navy parts keep white paper there. `Brand.exact` holds short names that only count as a separate word
+  ("메가", "배라"). The category lists (카테고리 card, category picker, settings) keep the rounded square `CategoryIcon`.
+  `Brand.all` = about 250 places: `apps` (App Store number; `country` is kr, or us/jp when there is no Korean app) and
+  `sites` (no app: a logo picture on the shop's own website over https, squared up by `BrandMarkMaker.squared`).
+  `BrandIconStore` fetches all of them at once (never only what the user bought), with a user agent that does not name this
+  app, and keeps the pictures in Caches for 30 days. Company pictures are never committed to this public repository. Offline →
+  category icon. Never used in the main month calendar (only the subscription calendar shows icons).
 - Radius: card 22, inner 14, chip capsule. Spacing scale 4/8/12/16/20/24/32. Card padding 20.
 - Typography: system SF Pro. Hero amount 32 bold (`.monospacedDigit()`), card title 17 semibold,
   body 15–16, caption 12–13. Use `.rounded` design only for small numeric badges if at all.

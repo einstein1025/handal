@@ -210,6 +210,11 @@ final class QuickEntryParserTests: XCTestCase {
             ("메가박스 14000", "문화"),
             ("친구 선물 30000", "선물"),
             ("감기약 5000", "의료"),
+            ("메가 아아 2000", "카페"),
+            ("베스킨 4300", "식비"),
+            ("메가 패스 300000", "교육"),
+            ("생일선물 마카롱 12000", "선물"),
+            ("제미나이 29000", "구독"),
             ("친구 약속 5000", "기타"),
             ("처음 보는 곳 5000", "기타"),
         ]
@@ -469,10 +474,79 @@ final class BrandTests: XCTestCase {
         XCTAssertNil(id(""))
     }
 
+    func testFindsCafesAndRestaurants() {
+        XCTAssertEqual(id("메가커피"), 1_473_428_031)
+        XCTAssertEqual(id("메가 커피 아아"), 1_473_428_031)
+        XCTAssertEqual(id("메가 라떼"), 1_473_428_031)
+        XCTAssertEqual(id("컴포즈커피"), 6_742_086_811)
+        XCTAssertEqual(id("베스킨"), 6_742_874_436)
+        XCTAssertEqual(id("배스킨라빈스 파인트"), 6_742_874_436)
+        XCTAssertEqual(id("BBQ 황금올리브"), 6_463_020_512)
+        XCTAssertEqual(id("도미노피자"), 371_008_429)
+        XCTAssertEqual(id("메가박스"), 894_443_858)
+        XCTAssertEqual(id("구글 플레이"), 284_815_942)
+        XCTAssertEqual(id("구글원"), 1_451_784_328)
+        XCTAssertEqual(id("제미나이"), 6_477_489_729)
+    }
+
+    /// 다른 말 속에 우연히 든 이름은 그 가게가 아니다
+    func testNamesInsideOtherWordsDoNotCount() {
+        XCTAssertNil(id("오메가3"))
+        XCTAssertNil(id("만두찜"))
+        XCTAssertNil(id("브로컬리"))
+        XCTAssertNil(id("담배 라이터"))
+        XCTAssertNil(id("이번 장보기"))
+        XCTAssertNil(id("파티 빙수"))
+        XCTAssertNil(id("사과당근주스"))
+        XCTAssertNil(id("처갓집 선물"))
+        XCTAssertNil(id("전자담배"))
+        XCTAssertNil(id("야구글러브"))
+        XCTAssertNil(id("커피 베이글"))
+        XCTAssertNil(id("기본 도시락"))
+        XCTAssertNil(id("포도씨유"))
+        XCTAssertNil(id("당근 케이크"))
+        XCTAssertNil(id("알로에 베라 젤"))
+        XCTAssertEqual(id("하이마트"), 503_522_370)
+        XCTAssertEqual(id("메가 패스"), 670_116_327)
+        XCTAssertEqual(id("투썸 커피 베이글"), 1_225_957_208)
+    }
+
+    /// 한국에 앱이 없거나 앱이 아예 없는 곳
+    func testFindsPlacesWithoutAnApp() {
+        XCTAssertEqual(Brand.named(in: "던킨 먼치킨")?.country, "us")
+        XCTAssertEqual(Brand.named(in: "스시로")?.country, "jp")
+        XCTAssertEqual(Brand.named(in: "빕스 저녁")?.picture?.host(), "www.ivips.co.kr")
+        XCTAssertNotNil(Brand.named(in: "신전 떡볶이"))
+        XCTAssertNotNil(Brand.named(in: "60계 치킨"))
+        XCTAssertNil(id("오빠 닭갈비"))
+        XCTAssertNil(id("먹고피자"))
+        XCTAssertNil(id("햄버거리뷰"))
+        XCTAssertNil(id("병원 할머니 약"))
+    }
+
+    /// 두 낱말에 걸쳐 우연히 이어진 글자는 세지 않고, 띄어 쓴 이름은 센다
+    func testNamesMayBeSpacedButNotSplitOverOtherWords() {
+        XCTAssertNil(id("선배 민지 밥"))
+        XCTAssertNil(id("수제 미니버거"))
+        XCTAssertNil(id("인터넷 플랜"))
+        XCTAssertNil(id("친구 글씨"))
+        XCTAssertNil(id("브로컬리 장보기"))
+        XCTAssertEqual(id("배달의 민족"), 378_084_485)
+        XCTAssertEqual(id("어제 메가 커피"), 1_473_428_031)
+        XCTAssertEqual(id("처갓집 양념치킨"), 1_660_491_555)
+        XCTAssertEqual(id("배민에서 치킨"), 378_084_485)
+        XCTAssertEqual(id("당근에서 의자"), 1_018_769_995)
+    }
+
     func testStoreNumbersAndNamesAreUnique() {
         XCTAssertEqual(Set(Brand.all.map(\.id)).count, Brand.all.count)
-        let words = Brand.all.flatMap(\.keywords)
+        let words = Brand.all.flatMap { $0.keywords + $0.exact }
         XCTAssertEqual(Set(words).count, words.count)
         XCTAssertTrue(words.allSatisfy { $0 == $0.lowercased() && !$0.isEmpty })
+        XCTAssertTrue(Brand.all.allSatisfy { !($0.keywords + $0.exact).isEmpty })
+        // 앱이 없는 곳은 로고 주소가 있고, 안전한 주소(https)다
+        for brand in Brand.all where brand.id <= 0 {
+            XCTAssertEqual(brand.picture?.scheme, "https", brand.keywords.first ?? brand.exact.first ?? "")
+        }
     }
 }

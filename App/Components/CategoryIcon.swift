@@ -28,16 +28,15 @@ struct CategoryIcon: View {
 
     /// 카테고리가 없으면 회색 기본 아이콘 (지출: 점 세 개, 수입: 지폐)
     init(category: LedgerCategory?, kind: TransactionKind = .expense, size: CGFloat = 40, style: Style = .soft) {
-        let fallbackSymbol = kind == .income ? "banknote.fill" : "ellipsis.circle.fill"
         self.init(
-            symbol: category?.symbol ?? fallbackSymbol,
+            symbol: CategoryIcon.symbol(of: category, kind: kind),
             color: category?.color ?? .gray,
             size: size,
             style: style
         )
     }
 
-    /// 모서리 둥글기 (크기에 대한 비율). 가게 아이콘과 같다
+    /// 모서리 둥글기 (크기에 대한 비율)
     static let cornerRatio: CGFloat = 0.27
 
     var body: some View {
@@ -59,10 +58,15 @@ struct CategoryIcon: View {
         RoundedRectangle(cornerRadius: size * CategoryIcon.cornerRatio, style: .continuous)
     }
 
-    /// 바탕 안에 "원 모양 심볼"이 겹쳐 보이지 않게, 알려진 몇 개는 원 없는 심볼로 바꾼다.
     private var glyphName: String { CategoryIcon.plainSymbol(symbol) }
 
-    static func plainSymbol(_ symbol: String) -> String {
+    /// 카테고리의 심볼. 카테고리가 없으면 기본 심볼 (지출: 점 세 개, 수입: 지폐)
+    static func symbol(of category: LedgerCategory?, kind: TransactionKind) -> String {
+        plainSymbol(category?.symbol ?? (kind == .income ? "banknote.fill" : "ellipsis"))
+    }
+
+    /// 바탕 안에 "원 모양 심볼"이 겹쳐 보이지 않게, 알려진 몇 개는 원 없는 심볼로 바꾼다.
+    private static func plainSymbol(_ symbol: String) -> String {
         circleFreeSymbols[symbol] ?? symbol
     }
 

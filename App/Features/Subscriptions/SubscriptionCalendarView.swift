@@ -4,7 +4,7 @@ import SwiftUI
 /// 원래 달력과 섞이지 않게 따로 뜨는 창이다. 캘린더의 "구독" 버튼과 가계부의 고정 지출 카드에서 연다.
 ///
 /// 위에서부터: 달 넘기기 + 그 달에 나가는 돈 → 구독 / 고정 지출 전체 → 날짜 칸에 금액과 서비스 로고가 있는 달력 → 날짜순 목록.
-/// 이미 나간 것은 연한 색 동그라미, 아직 안 나간 것은 점선 동그라미 (`SubscriptionBadge`).
+/// 이미 나간 것은 색이 찬 동그라미, 아직 안 나간 것은 점선 동그라미 (`LedgerIcon`).
 /// 날짜를 누르면 목록에 그날 것만 남는다. 줄을 누르면 고칠 수 있다.
 struct SubscriptionCalendarView: View {
     @Environment(AppStore.self) private var store
@@ -458,7 +458,7 @@ private struct SubscriptionMonthGrid: View {
     /// 이미 나간 돈은 "-1.7만", 아직이면 "1.7만"
     private func amountText(_ items: [RecurringMonthItem]) -> String {
         let total = items.reduce(0) { $0 + $1.amount }
-        let isWaiting = items.allSatisfy { $0.isUpcoming(today: today) }
+        let isWaiting = items.allSatisfy { !$0.isApplied }
         return isWaiting ? WonFormat.compact(total) : WonFormat.compactSigned(total, kind: .expense)
     }
 
@@ -495,18 +495,19 @@ private struct SubscriptionMonthGrid: View {
     }
 
     private func icon(_ item: RecurringMonthItem, size: CGFloat) -> some View {
-        SubscriptionBadge(
+        LedgerIcon(
             title: item.title,
             category: store.category(item.categoryID),
-            isUpcoming: item.isUpcoming(today: today),
-            size: size
+            kind: item.kind,
+            size: size,
+            isUpcoming: !item.isApplied
         )
     }
 
     private func label(_ day: DayKey, items: [RecurringMonthItem]) -> String {
         let names: [String] = items.map { item in
             let name = LedgerCopy.title(item.title, category: store.category(item.categoryID), kind: item.kind)
-            return name + " " + WonFormat.full(item.amount) + (item.isUpcoming(today: today) ? " 예정" : "")
+            return name + " " + WonFormat.full(item.amount) + (!item.isApplied ? " 예정" : "")
         }
         return DateText.monthDayLong(day) + ", " + names.joined(separator: ", ")
     }
@@ -528,7 +529,13 @@ private struct SubscriptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                SubscriptionBadge(title: item.title, category: category, isUpcoming: item.isUpcoming(today: today), size: 42)
+                LedgerIcon(
+                    title: item.title,
+                    category: category,
+                    kind: item.kind,
+                    size: 42,
+                    isUpcoming: !item.isApplied
+                )
                     .opacity(isSkipped ? 0.45 : 1)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(LedgerCopy.title(item.title, category: category, kind: item.kind))
@@ -572,7 +579,7 @@ private struct SubscriptionRow: View {
             return day + dot + Text("이번만 건너뜀").foregroundStyle(Theme.textSecondary)
         }
         let left = today.days(to: item.day)
-        if !item.isUpcoming(today: today) {
+        if item.isApplied {
             return day + dot + Text(left == 0 ? "오늘 나갔어요" : "나갔어요").foregroundStyle(Theme.textSecondary)
         }
         let phrase: String

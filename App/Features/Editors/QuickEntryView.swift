@@ -192,7 +192,13 @@ struct QuickEntryView: View {
             if item.form == .event {
                 eventIcon(color)
             } else {
-                LedgerIcon(title: item.title, category: category, kind: item.kind, size: 40)
+                LedgerIcon(
+                    title: item.title,
+                    category: category,
+                    kind: item.kind,
+                    size: 40,
+                    isUpcoming: item.form == .transaction && item.day > store.today
+                )
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -255,7 +261,7 @@ struct QuickEntryView: View {
 
     /// 달력에 들어갈 색 그대로
     private func eventIcon(_ color: PaletteColor) -> some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        Circle()
             .fill(color.eventFill)
             .frame(width: 40, height: 40)
             .overlay {

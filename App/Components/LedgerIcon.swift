@@ -1,41 +1,99 @@
 import SwiftUI
 
-/// 가계부 한 줄의 아이콘: 내용에 아는 가게나 서비스 이름이 있으면 그곳의 진짜 아이콘(앱스토어에 올라온 것),
-/// 없거나 아직 받지 못했으면 카테고리 아이콘 (사용자 요청 2026-12-26).
+/// 가계부 한 줄의 아이콘: 테두리 없는 동그라미 (사용자 요청 2026-12-27).
+/// 내용에 아는 가게나 서비스 이름이 있으면 그곳의 진짜 로고(앱스토어에 올라온 것)를, 없거나 아직 받지 못했으면
+/// 카테고리 심볼을 연한 카테고리 색 위에 놓는다. 아직 나가지 않은 것은 색 대신 점선 동그라미다.
 ///
 ///     LedgerIcon(title: entry.title, category: category, kind: entry.kind)
+///     LedgerIcon(title: "넷플릭스", category: category, size: 32, isUpcoming: true)
 struct LedgerIcon: View {
     private let title: String
     private let category: LedgerCategory?
     private let kind: TransactionKind
     private let size: CGFloat
+    private let isUpcoming: Bool
 
-    init(title: String, category: LedgerCategory?, kind: TransactionKind = .expense, size: CGFloat = 40) {
+    @Environment(\.colorScheme) private var colorScheme
+
+    init(
+        title: String,
+        category: LedgerCategory?,
+        kind: TransactionKind = .expense,
+        size: CGFloat = 40,
+        isUpcoming: Bool = false
+    ) {
         self.title = title
         self.category = category
         self.kind = kind
         self.size = size
+        self.isUpcoming = isUpcoming
     }
 
     var body: some View {
-        if let brand = Brand.named(in: title), let image = BrandIconStore.shared.images[brand.id] {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: size, height: size)
-                .clipShape(shape)
-                .overlay {
-                    // 흰색·검은색 아이콘이 화면 바탕에 묻히지 않게. 색 있는 아이콘에는 거의 안 보이게 옅다
-                    shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+        let mark = Brand.named(in: title).flatMap { BrandIconStore.shared.mark(for: $0.id) }
+        ZStack {
+            if isUpcoming {
+                dashes
+            } else {
+                Circle().fill(fill(mark))
+            }
+            if let mark {
+                if mark.style == .logo && !(isUpcoming && isDark && mark.needsPaper) {
+                    logo(mark)
+                } else {
+                    picture(mark)
                 }
-                .accessibilityHidden(true)
-        } else {
-            CategoryIcon(category: category, kind: kind, size: size)
+            } else {
+                Image(systemName: CategoryIcon.symbol(of: category, kind: kind))
+                    .symbolRenderingMode(.monochrome)
+                    .font(.system(size: size * 0.43, weight: .medium))
+                    .foregroundStyle(palette.glyph)
+            }
         }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 
-    /// `CategoryIcon` 과 같은 모서리 (목록에서 줄이 맞게)
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size * CategoryIcon.cornerRatio, style: .continuous)
+    private var isDark: Bool { colorScheme == .dark }
+
+    private var palette: PaletteColor { category?.color ?? .gray }
+
+    /// 바탕을 뗀 로고
+    private func logo(_ mark: BrandMark) -> some View {
+        let share = BrandMark.share(of: mark.image.size)
+        // 작은 아이콘은 로고가 너무 작아지지 않게 (점선 동그라미 안에서는 선에 닿지 않게 그대로)
+        let scale = size < 30 && !isUpcoming ? size * 1.15 : size
+        return Image(uiImage: mark.image)
+            .renderingMode(mark.isBlack && isDark ? .template : .original)
+            .resizable()
+            .interpolation(.high)
+            .foregroundStyle(Theme.textPrimary)
+            .frame(width: scale * share.width, height: scale * share.height)
+    }
+
+    /// 동그라미에 꽉 차는 그림 (점선 동그라미 안에서는 조금 작게)
+    private func picture(_ mark: BrandMark) -> some View {
+        let width = isUpcoming ? size * 0.7 : size
+        return Image(uiImage: isDark || isUpcoming ? mark.original : mark.image)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFill()
+            .frame(width: width, height: width)
+            .clipShape(Circle())
+    }
+
+    private func fill(_ mark: BrandMark?) -> Color {
+        guard let mark else { return palette.glyph.opacity(isDark ? 0.24 : 0.13) }
+        if isDark && mark.needsPaper { return .white }
+        if mark.isBlack { return Color.primary.opacity(isDark ? 0.14 : 0.07) }
+        return mark.tint.opacity(isDark ? 0.26 : 0.13)
+    }
+
+    /// 끊긴 자리가 고르게, 한 바퀴를 똑같이 나눈 점선
+    private var dashes: some View {
+        let line = max(1.25, size * 0.042)
+        let step = CGFloat.pi * (size - line) / 15
+        return Circle()
+            .strokeBorder(Theme.textTertiary, style: StrokeStyle(lineWidth: line, dash: [step * 0.58, step * 0.42]))
     }
 }

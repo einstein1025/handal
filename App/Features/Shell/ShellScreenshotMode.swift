@@ -121,6 +121,9 @@ enum ScreenshotMode {
         if scene == .subscriptions {
             addUpcomingSubscriptions(to: store)
         }
+        if scene == .ledger {
+            addMeals(to: store)
+        }
         // 가게 아이콘까지 다 받은 모습을 찍는다 (처음 한 번만 오래 걸린다)
         await BrandIconStore.shared.load()
         try? await Task.sleep(nanoseconds: 600_000_000)
@@ -165,6 +168,28 @@ enum ScreenshotMode {
             )
         }
         store.save(newTransactions: [], rules: rules)
+        store.toast = nil
+    }
+
+    /// 여러 카페와 음식점의 아이콘이 내역에 보이게 오늘 쓴 것을 더한다
+    @MainActor
+    private static func addMeals(to store: AppStore) {
+        let meals = [
+            ("컴포즈커피", 1_800, "카페"), ("베스킨라빈스", 4_300, "식비"), ("BBQ 황금올리브", 23_000, "식비"),
+            ("던킨 먼치킨", 7_900, "카페"), ("빕스", 45_900, "식비"), ("신전떡볶이", 12_000, "식비"), ("김치찌개", 9_000, "식비"),
+        ]
+        let categories = store.categories(for: .expense)
+        let transactions = meals.map { title, amount, category in
+            TransactionRecord(
+                kind: .expense,
+                amount: amount,
+                title: title,
+                date: store.now,
+                categoryID: categories.first { $0.name == category }?.id,
+                paymentMethodID: store.activeCards.first?.id
+            )
+        }
+        store.save(newTransactions: transactions, rules: [])
         store.toast = nil
     }
 
