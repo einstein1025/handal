@@ -2,16 +2,18 @@
 
     python docs/make_app_icon.py      (Pillow 가 필요해요: pip install pillow)
 
-- AppIcon.png         밝은 화면: 파란 지갑과 이어지는 하늘색 바탕
+- AppIcon.png         밝은 화면: 앱과 같은 노란 바탕에 흰 지갑과 오리 (사용자 선택 2026-12-26)
 - AppIcon-Dark.png    어두운 화면: 밝은 화면과 같은 그림. 바탕을 비워 두면 아이폰이 검은 회색을 깔아서
-                      파란 지갑과 어울리지 않는다 (사용자 의견 2026-12-23)
+                      그림과 어울리지 않는다 (사용자 의견 2026-12-23)
 - AppIcon-Tinted.png  한 가지 색으로 물들인 화면: 흑백, 바탕은 투명
 - BrandMark.png       앱 안에서 쓰는 그림 (ShellBrandMark)
+
+원본은 사용자가 준 보랏빛 파란 지갑 그림에서 화면 위 단추를 지우고, 앱 색에 맞춰 지갑은 흰색, 달력 칸은 노란색으로 바꾼 것이다.
 """
 import io
 from pathlib import Path
 
-from PIL import Image, ImageCms, ImageDraw, ImageFilter
+from PIL import Image, ImageCms, ImageFilter
 
 DOCS = Path(__file__).resolve().parent
 ASSETS = DOCS.parent / "App" / "Assets.xcassets"
@@ -44,23 +46,13 @@ def placed(art, size, fill):
 
 
 def light(layer):
-    # 색을 바꾸면 App/Features/Shell/ShellBrandMark.swift 의 타일 색도 같이 바꾼다
-    top, bottom = (226, 241, 255), (160, 206, 255)
-    column = Image.new("RGB", (1, SIZE))
-    for y in range(SIZE):
-        t = y / (SIZE - 1)
-        column.putpixel((0, y), tuple(round(a + (b - a) * t) for a, b in zip(top, bottom)))
-    base = column.resize((SIZE, SIZE)).convert("RGBA")
-    # 지갑 뒤를 은은하게 밝혀서 테두리가 또렷하게 보이게 한다
-    spot = Image.new("L", (SIZE, SIZE), 0)
-    ImageDraw.Draw(spot).ellipse((112, 92, 912, 892), fill=150)
-    glow = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
-    glow.putalpha(spot.filter(ImageFilter.GaussianBlur(150)))
-    base.alpha_composite(glow)
-    shadow = Image.new("RGBA", (SIZE, SIZE), (8, 60, 170, 0))
-    blurred = layer.getchannel("A").filter(ImageFilter.GaussianBlur(24)).point(lambda v: round(v * 0.34))
+    # 앱의 대표 노랑(Theme.accent). 색을 바꾸면 App/Features/Shell/ShellBrandMark.swift 의 타일 색도 같이 바꾼다
+    base = Image.new("RGBA", (SIZE, SIZE), (255, 208, 74, 255))
+    # 지갑이 떠 보이지 않을 만큼만 옅은 그림자
+    shadow = Image.new("RGBA", (SIZE, SIZE), (90, 73, 26, 0))
+    blurred = layer.getchannel("A").filter(ImageFilter.GaussianBlur(22)).point(lambda v: round(v * 0.16))
     moved = Image.new("L", (SIZE, SIZE), 0)
-    moved.paste(blurred, (0, 22))
+    moved.paste(blurred, (0, 16))
     shadow.putalpha(moved)
     base.alpha_composite(shadow)
     base.alpha_composite(layer)
@@ -68,9 +60,8 @@ def light(layer):
 
 
 def tinted(layer):
-    # 파란색은 그냥 흑백으로 바꾸면 너무 어두워서, 밝기를 끌어올린다
-    gray = layer.convert("RGB").convert("L", (0.30, 0.45, 0.25, 0))
-    gray = gray.point(lambda v: round(255 * (v / 255) ** 0.72))
+    # 그냥 흑백으로 바꾸면 노란 오리가 흰 지갑에 묻힌다. 노랑이 어둡게 잡히는 파랑 값을 많이 써서 구분한다
+    gray = layer.convert("RGB").convert("L", (0.15, 0.25, 0.60, 0))
     return Image.merge("RGBA", (gray, gray, gray, layer.getchannel("A")))
 
 

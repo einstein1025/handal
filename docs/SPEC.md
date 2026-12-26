@@ -319,7 +319,7 @@ Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
 Direction (user decision 2026-12-26): **blend 머니차곡 and 돈업 with the cleanness of iOS and Toss**, in our own colors.
 Shared by all four: small gray dates above the rows, every list row starts with a 40 pt rounded square, color only in the
 icon, descriptions in plain gray text. Plain white canvas, near-black text, yellow as
-the lead color (never mostly blue). The yellow duck is only the mascot: it appears on the budget bar and nowhere else.
+the lead color (never mostly blue). The yellow duck is only the mascot: it appears on the budget bar and, as part of the logo, in the app icon (`ShellBrandMark` shows the same icon), nowhere else.
 "iOS / Toss" only means clean and easy to use. The ledger is laid straight on the white page without
 boxes (`.plainCards()`); settings and editors use soft gray cards. Nothing may look machine-made: no gradients,
 glows, cream tones, landscape pictures or 3D category pictures (user request 2026-12-26). No boxes inside cards. The calendar
