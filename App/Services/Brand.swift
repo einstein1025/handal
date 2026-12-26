@@ -70,14 +70,14 @@ struct Brand: Identifiable, Hashable, Sendable {
         app(397_938_216, "11번가"),
         app(340_330_132, "g마켓", "지마켓", "gmarket"),
         app(786_135_420, "쓱닷컴", "ssg"),
-        app(436_672_029, "알리익스프레스", "aliexpress", "알리에서", exact: ["알리"]),
+        app(436_672_029, "알리익스프레스", "aliexpress", exact: ["알리"]),
         app(1_641_486_558, "테무", "temu"),
-        app(1_018_769_995, "당근마켓", "당근거래", "당근에서", "당근페이", exact: ["당근"]),
-        app(395_672_275, "번개장터", "번장에서", exact: ["번장"]),
+        app(1_018_769_995, "당근마켓", "당근거래", "당근페이", exact: ["당근"]),
+        app(395_672_275, "번개장터", exact: ["번장"]),
         app(1_452_164_827, "이케아", "ikea"),
         app(1_008_236_892, "오늘의집"),
         app(464_243_977, "교보문고"),
-        app(670_116_327, "메가스터디", "메가패스"),
+        app(670_116_327, "메가스터디", "메가패스", "메가인강", "메가강의", "메가교재", "메가모의고사", "메가수학", "메가국어", "메가영어", "메가러셀"),
         app(360_051_536, "예스24", "yes24"),
         app(365_898_918, "알라딘"),
         // 배달·예약
@@ -94,7 +94,7 @@ struct Brand: Identifiable, Hashable, Sendable {
         app(1_476_336_782, "해피오더"),
         // 카페
         app(466_682_252, "스타벅스", "스벅", "starbucks"),
-        app(1_473_428_031, "메가커피", "메가mgc", "메가엠지씨", "메가엠지시", "mega coffee", "megacoffee", "메가아아", "메가아메", "메가라떼", "메가리카노", "메가에서", exact: ["메가"]),
+        app(1_473_428_031, "메가커피", "메가mgc", "메가엠지씨", "메가엠지시", "mega coffee", "megacoffee", "메가아아", "메가아메", "메가라떼", "메가리카노", exact: ["메가"]),
         app(6_742_086_811, "컴포즈", "콤포즈", "compose coffee"),
         app(1_129_166_701, "이디야", "ediya"),
         app(1_225_957_208, "투썸", "twosome"),
@@ -135,14 +135,14 @@ struct Brand: Identifiable, Hashable, Sendable {
         app(1_557_809_323, "공차"),
         app(1_472_491_247, "아마스빈"),
         app(6_657_979_598, "차백도"),
-        app(1_056_813_463, "던킨", "dunkin", country: "us"),
+        app(1_056_813_463, "던킨", "dunkin", "덩킨", country: "us"),
         app(1_440_573_734, "블루보틀", "블루바틀", "blue bottle", "bluebottle", exact: ["블보"], country: "us"),
         app(6_745_142_753, "벌크커피"),
         app(448_122_894, "스무디킹", "smoothie king", country: "us"),
         // 빵·디저트
-        app(1_604_719_290, "파리바게뜨", "파리바게트", "빠리바게뜨", "빠리바게트", "파바에서", "파리바케트", "파리바케뜨", exact: ["파바", "빠바"]),
+        app(1_604_719_290, "파리바게뜨", "파리바게트", "빠리바게뜨", "빠리바게트", "파리바케트", "파리바케뜨", exact: ["파바", "빠바"]),
         app(6_443_870_180, "뚜레쥬르", "뚜레주르", "뜌레쥬르"),
-        app(6_742_874_436, "배스킨라빈스", "베스킨라빈스", "배스킨", "베스킨", "baskin", "배라에서", exact: ["배라", "베라"]),
+        app(6_742_874_436, "배스킨라빈스", "베스킨라빈스", "배스킨", "베스킨", "baskin", exact: ["배라", "베라"]),
         app(1_634_633_788, "성심당"),
         app(6_754_139_782, "설빙"),
         app(6_450_559_213, "요아정", "요거트아이스크림의정석"),
@@ -156,7 +156,7 @@ struct Brand: Identifiable, Hashable, Sendable {
         app(6_743_470_000, exact: ["고망고"]),
         app(6_748_970_977, "빨라쪼"),
         app(482_752_836, "크리스피크림", "크리스피도넛", "크리스피도너츠", "krispy kreme", country: "us"),
-        app(733_359_914, "앤티앤스", "앤티엔스", "안티앤스", "auntie anne's", "auntie annes", country: "us"),
+        app(733_359_914, "앤티앤스", "앤티엔스", "안티앤스", "auntie anne's", "auntie annes", "엔티앤스", "엔티엔스", country: "us"),
         app(1_463_017_559, "하겐다즈", "하겐다스", "하겐다츠", "haagen dazs"),
         // 버거·샌드위치
         app(1_217_507_712, "맥도날드", "맥도널드", "맥날", "mcdonald", "맥모닝", "맥딜리버리"),
@@ -229,21 +229,21 @@ struct Brand: Identifiable, Hashable, Sendable {
         app(6_755_097_227, "샐러리아"),
         app(1_619_246_842, "훅트포케"),
         app(6_748_004_029, "라돌이마라탕"),
-        app(6_743_470_847, "신전떡볶이", "신전떡뽁이", "신전떡볶기", exact: ["신전"]),
+        app(6_743_470_847, "신전떡볶이", "신전떡", "신전로제", "신전치즈", "신전김밥", exact: ["신전"]),
         app(551_682_016, "스시로", "sushiro", country: "jp"),
         app(6_475_017_506, "하이디라오", "haidilao"),
         app(1_565_500_072, "샐러디", "salady"),
         app(6_503_237_968, "포케올데이"),
         // 편의점·마트
         app(426_644_449, "gs25", "gs 25", "지에스25", "gs편의점", "지에스편의점"),
-        app(573_144_133, "cu", "씨유편의점", "씨유에서", exact: ["씨유"]),
+        app(573_144_133, "cu", "씨유편의점", exact: ["씨유"]),
         app(1_253_773_772, "세븐일레븐", "7-eleven"),
         app(1_636_816_705, "이마트24", "emart24"),
         app(397_728_319, "이마트", "emart"),
         app(503_522_370, "하이마트"),
         app(429_151_787, "홈플러스", "홈플"),
-        app(1_080_244_833, "마켓컬리", "컬리에서", "컬리장보기", exact: ["컬리"]),
-        app(1_477_024_315, "코스트코", "costco"),
+        app(1_080_244_833, "마켓컬리", "컬리장보기", exact: ["컬리"]),
+        app(1_477_024_315, "코스트코", "costco", exact: ["코스코"]),
         app(6_447_296_984, "롯데마트"),
         // 교통·여행
         app(981_110_422, "카카오t", "카카오택시"),
@@ -267,7 +267,7 @@ struct Brand: Identifiable, Hashable, Sendable {
         site(1, "https://www.pascucci.it/wp-content/uploads/2020/10/Pascucci-logo-VETT-bianco-1.png", "파스쿠찌", "파스쿠치", "파스꾸찌", "pascucci"),
         site(2, "https://coffeebanhada.com/image/touch.png", "커피에반하다", exact: ["커반"]),
         site(3, "https://cdn.imweb.me/thumbnail/20250131/8c5d3a6a2f1e2.png", "노티드", "knotted"),
-        site(4, "https://www.londonbagelmuseum.com/assets/img/logo-lbm.png", "런던베이글", "런베뮤", "london bagel"),
+        site(4, "https://www.londonbagelmuseum.com/assets/img/logo-lbm.png", "런던베이글", "런베뮤", "london bagel", exact: ["런베"]),
         site(5, "https://media-cdn.getbento.com/accounts/aac54e83843a71c1c10dba8b3a8771f3/media/images/67408favicon_sdb.png", "슈퍼두퍼", "수퍼두퍼", "super duper"),
         site(6, "https://burgerry.co.kr/w/skin/images/header_logo1_red.png", exact: ["버거리"]),
         site(7, "https://www.60chicken.com/img/logo.png", "60계", "육십계"),
@@ -287,7 +287,7 @@ struct Brand: Identifiable, Hashable, Sendable {
         site(21, "https://www.keunmam.co.kr/image/gate/gate_img1.png", "큰맘할매", "큰맘순대국"),
         site(22, "https://www.yoogane.co.kr/upload/siteset/%EC%9C%A0%EA%B0%80%EB%84%A4%20%EA%B3%B5%EC%8B%9D%20%EB%A1%9C%EA%B3%A0.png", "유가네닭갈비", exact: ["유가네"]),
         site(23, "https://xn--w39at6wpzax3i7sdctt.kr/apple-icon-180x180.png", "명륜진사", "진사갈비"),
-        site(24, "https://hanampig.co.kr/img/favicon/apple-icon.png", "하남돼지"),
+        site(24, "https://hanampig.co.kr/img/favicon/apple-icon.png", "하남돼지집", exact: ["하남돼지"]),
         site(25, "https://tudari.co.kr/wp-content/uploads/2024/09/Logo_Circle01.png", "투다리"),
         site(26, "https://hanshinpocha.com/wp-content/uploads/2022/02/cropped-%ED%95%9C%EC%8B%A0%ED%8F%AC%EC%B0%A8_%ED%8C%8C%EB%B9%84%EC%BD%98.png", "한신포차"),
         site(27, "https://udon0410.com/wp-content/uploads/2021/12/%EC%97%AD%EC%A0%84%EC%9A%B0%EB%8F%99_%ED%8C%8C%EB%B9%84%EC%BD%98.png", "역전우동"),
@@ -301,8 +301,10 @@ struct Brand: Identifiable, Hashable, Sendable {
 
     /// 가게 이름과 글자가 같지만 다른 뜻인 말
     private static let others = [
-        "당근 케이크", "당근케이크", "당근 주스", "당근주스", "알로에 베라", "교촌마을", "야구글러브",
-        "웨이브 펌", "웨이브펌", "웨이브 파마", "웨이브파마", "ssg 랜더스", "ssg랜더스",
+        "당근 케이크", "당근케이크", "당근 주스", "당근주스", "알로에 베라", "교촌마을", "야구글러브", "웨이브 펌", "웨이브펌", "웨이브 파마", "웨이브파마",
+        "ssg 랜더스", "ssg랜더스", "당근 케익", "당근 쥬스", "당근 라페", "당근 김밥", "웨이브 세팅", "웨이브 셋팅", "웨이브 머리", "웨이브 고데기",
+        "웨이브세팅", "웨이브셋팅", "웨이브머리", "웨이브고데기", "컬리 펌", "컬리 파마", "교촌 마을", "교촌한옥", "교촌 한옥", "신전 입장", "신전 투어",
+        "신전 티켓",
     ]
 
     /// 내용에 든 이름 가운데 가장 긴 것 ("유튜브 뮤직"은 유튜브가 아니라 유튜브 뮤직). 없으면 nil.
@@ -315,7 +317,9 @@ struct Brand: Identifiable, Hashable, Sendable {
         for other in others {
             spaced = spaced.replacingOccurrences(of: other, with: ",")
         }
-        let words = Set(spaced.split { !$0.isLetter && !$0.isNumber }.map(String.init))
+        var words = Set(spaced.split { !$0.isLetter && !$0.isNumber }.map(String.init))
+        // "메가에서"는 "메가"로도 본다
+        words.formUnion(words.filter { $0.hasSuffix("에서") }.map { String($0.dropLast(2)) })
         // 띄어 쓴 이름("메가 커피")은 낱말의 처음부터 이어질 때만 맞는다. "선배 민지"는 배민이 아니다
         let parts: [String] = spaced.split(whereSeparator: { $0.isWhitespace }).map { String($0) }
         let tails: [String] = parts.indices.map { parts[$0...].joined(separator: "") }

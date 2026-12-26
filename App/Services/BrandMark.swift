@@ -279,6 +279,11 @@ enum BrandMarkMaker {
         guard picture.size.width > 0, picture.size.height > 0 else { return nil }
         let full = placed(picture, share: 1)
         guard let source = full.cgImage, let pixels = read(source) else { return nil }
+        // 흰 종이 위에 보이는 것이 없으면(투명한 그림, 흰 로고) 쓰지 않는다
+        let isVisible = stride(from: 0, to: pixels.count, by: 4).contains { index in
+            min(pixels[index], pixels[index + 1], pixels[index + 2]) < 215
+        }
+        guard isVisible else { return nil }
         return reachesOutOfCircle(pixels) ? placed(picture, share: 0.7) : full
     }
 

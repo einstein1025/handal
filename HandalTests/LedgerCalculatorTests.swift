@@ -4,6 +4,19 @@ import XCTest
 final class LedgerCalculatorTests: XCTestCase {
     private let december = TestDates.month(2026, 12)
 
+    /// 빠른 입력으로 한 번에 적은 여러 건은 시각이 같다. 뒤섞이지 않고 나중에 적은 것이 위로 온다
+    func testSameTimeEntriesKeepTheOrderTheyWereWritten() {
+        let noon = TestDates.date(2026, 12, 5, 12)
+        let written = ["아침", "점심", "커피", "저녁", "야식"].map { TestFactory.expense(1_000, on: noon, title: $0) }
+        let ledger = LedgerCalculator.ledger(
+            for: december,
+            transactions: written,
+            rules: [],
+            today: TestDates.date(2026, 12, 10, 12)
+        )
+        XCTAssertEqual(ledger.entries.map { $0.title }, ["야식", "저녁", "커피", "점심", "아침"])
+    }
+
     func testPendingEntriesAreExcludedFromTotals() {
         let today = TestDates.date(2026, 12, 10, 12)
         let past = TestFactory.expense(10_000, on: TestDates.date(2026, 12, 5), title: "김밥천국")

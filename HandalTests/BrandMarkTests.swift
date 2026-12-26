@@ -126,6 +126,11 @@ final class BrandMarkTests: XCTestCase {
         }
     }
 
+    /// 투명하기만 하거나 흰 로고뿐인 그림은 흰 화면에서 안 보이니 쓰지 않는다
+    func testInvisibleWebsitePictureIsNotUsed() {
+        XCTAssertNil(BrandMarkMaker.squared(clearPicture(size: CGSize(width: 50, height: 50)) { _ in }))
+    }
+
     private func clearPicture(size: CGSize, draw: (CGContext) -> Void) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

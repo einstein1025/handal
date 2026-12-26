@@ -197,8 +197,12 @@ enum LedgerCalculator {
             today: today,
             calendar: calendar
         ))
-        result.sort(by: isNewerFirst)
-        return result
+        // 내역은 적은 차례대로 쌓이므로, 같은 시각이면 나중에 적은 것이 위로 온다 (빠른 입력으로 한 번에 적은 여러 건)
+        let ordered = result.enumerated().sorted { lhs, rhs in
+            if lhs.element.date != rhs.element.date { return lhs.element.date > rhs.element.date }
+            return lhs.offset > rhs.offset
+        }
+        return ordered.map { $0.element }
     }
 
     static func entries(for month: MonthKey, data: AppData, today: Date = Date(), calendar: Calendar = .app) -> [LedgerEntry] {
@@ -329,12 +333,6 @@ enum LedgerCalculator {
             isPending: portion.day > today,
             isVirtual: false
         )
-    }
-
-    /// 최신순 정렬 기준 (같은 시각이면 ID 순으로 고정)
-    static func isNewerFirst(_ lhs: LedgerEntry, _ rhs: LedgerEntry) -> Bool {
-        if lhs.date != rhs.date { return lhs.date > rhs.date }
-        return lhs.id < rhs.id
     }
 
     /// 카테고리별 합계 (금액 큰 순)

@@ -214,6 +214,12 @@ final class QuickEntryParserTests: XCTestCase {
             ("베스킨 4300", "식비"),
             ("메가 패스 300000", "교육"),
             ("생일선물 마카롱 12000", "선물"),
+            ("친구선물 블루보틀 30000", "선물"),
+            ("코스트코 주유 80000", "교통"),
+            ("김선생님 과외비 300000", "교육"),
+            ("체육회비 20000", "기타"),
+            ("파바에서 빵 5000", "식비"),
+            ("마켓컬리 42000", "식비"),
             ("제미나이 29000", "구독"),
             ("친구 약속 5000", "기타"),
             ("처음 보는 곳 5000", "기타"),
@@ -522,6 +528,12 @@ final class BrandTests: XCTestCase {
         XCTAssertNil(id("먹고피자"))
         XCTAssertNil(id("햄버거리뷰"))
         XCTAssertNil(id("병원 할머니 약"))
+        XCTAssertNil(id("하남 돼지국밥"))
+        XCTAssertNil(id("신전 입장료"))
+        XCTAssertNil(id("경주 교촌 마을"))
+        XCTAssertEqual(id("메가 인강"), 670_116_327)
+        XCTAssertEqual(id("메가에서 아아"), 1_473_428_031)
+        XCTAssertEqual(id("신전에서 떡볶이"), 6_743_470_847)
     }
 
     /// 두 낱말에 걸쳐 우연히 이어진 글자는 세지 않고, 띄어 쓴 이름은 센다
