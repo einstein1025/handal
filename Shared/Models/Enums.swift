@@ -35,7 +35,8 @@ enum AppAppearance: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .light: return "밝게"
         case .dark: return "어둡게"
-        case .system: return "아이폰 설정대로"
+        // 아이폰 설정 앱의 이름과 같다. 길면 설정 줄에서 값이 아랫줄로 밀린다
+        case .system: return "자동"
         }
     }
 }

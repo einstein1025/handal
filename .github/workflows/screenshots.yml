@@ -190,7 +190,7 @@ jobs:
             xcrun simctl ui "$UDID" appearance "$MODE"
             capture "$MODE" NO "$SCENES"
             # 창이 뜨고 닫히는 모습은 앱의 기본인 밝은 화면으로만 본다
-            if [ "$MODE" = light ]; then capture light NO "quick expenseNext expenseEdit leave recurringAdd saved cardStyle emptyDay"; fi
+            if [ "$MODE" = light ]; then capture light NO "quick quickTyping expenseNext expenseEdit leave recurringAdd saved cardStyle emptyDay"; fi
           done
 
           # 긴 제목으로 바꾼 예시 데이터: 글자가 잘리거나 겹치지 않는지 본다.
@@ -217,7 +217,7 @@ jobs:
           root = sys.argv[1]
           titles = [
               ("calendar", "캘린더"), ("day", "날짜 상세"), ("ledger", "가계부"), ("card", "카드 창"), ("saved", "저장한 뒤"), ("search", "검색"),
-              ("quick", "빠른 입력"), ("expense", "지출 기록"), ("expenseNext", "지출 기록 다음 단계"), ("expenseEdit", "내역 수정"), ("event", "일정 추가"), ("leave", "쓰던 창 닫기"), ("manage", "설정"), ("budget", "예산 설정"),
+              ("quick", "빠른 입력"), ("quickTyping", "빠른 입력 적는 중"), ("expense", "지출 기록"), ("expenseNext", "지출 기록 다음 단계"), ("expenseEdit", "내역 수정"), ("event", "일정 추가"), ("leave", "쓰던 창 닫기"), ("manage", "설정"), ("budget", "예산 설정"),
               ("payments", "결제수단"), ("recurring", "고정 지출·수입"), ("recurringAdd", "고정 지출 추가"), ("categories", "카테고리"),
               ("onboarding", "첫 실행 안내"),
           ]

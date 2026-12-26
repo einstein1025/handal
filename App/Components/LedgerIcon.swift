@@ -25,8 +25,8 @@ struct LedgerIcon: View {
                 .frame(width: size, height: size)
                 .clipShape(shape)
                 .overlay {
-                    // 흰색·검은색 아이콘이 화면 바탕에 묻히지 않게
-                    shape.strokeBorder(Theme.separator, lineWidth: 1)
+                    // 흰색·검은색 아이콘이 화면 바탕에 묻히지 않게. 색 있는 아이콘에는 거의 안 보이게 옅다
+                    shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
                 }
                 .accessibilityHidden(true)
         } else {

@@ -688,7 +688,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
   Naming (user decision 2026-12-05): the feature is "고정 지출·수입" (`RecurringRule.groupName`); one item is
   "고정 지출" / "고정 수입" (`TransactionKind.fixedName`). Never "반복 내역" — "반복" is for calendar events.
 - 카테고리: → `CategoriesView` (segmented 지출/수입, reorder, add).
-- 화면: 화면 모드 (밝게 / 어둡게 / 아이폰 설정대로; default 밝게, user request 2026-12-23; applied to the
+- 화면: 화면 모드 (밝게 / 어둡게 / 자동 = follows the iPhone; default 밝게, user request 2026-12-23; applied to the
   app windows by `ShellAppearance`, widgets always follow the iPhone), 한 주 시작 (일요일/월요일), 달력에 금액 표시, 공휴일 표시.
 - 알림: 알림 받기 (master `notificationsEnabled`; off hides the rows below and stops every
   notification without changing them) → 일정 알림 (`eventAlertsEnabled`; when on, the 새 일정 기본

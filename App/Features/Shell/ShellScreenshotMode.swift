@@ -42,13 +42,15 @@ enum ScreenshotMode {
         case emptyDay
         /// 빠른 입력 창에 몇 줄 적은 모습
         case quick
+        /// 빠른 입력에 한 줄 적고 있는 모습 (자판이 올라와 있다)
+        case quickTyping
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave, .emptyDay:
                 return .calendar
-            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick:
+            case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
                 return .manage
@@ -70,7 +72,7 @@ enum ScreenshotMode {
                 return .search
             case .expense, .expenseNext:
                 return .transaction(.create(kind: .expense, date: store.now))
-            case .quick:
+            case .quick, .quickTyping:
                 return .quickEntry(date: store.now)
             case .event, .leave:
                 return .event(.create(date: store.now))

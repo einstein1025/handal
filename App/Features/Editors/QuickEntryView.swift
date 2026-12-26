@@ -439,6 +439,9 @@ struct QuickEntryView: View {
             text = "점심 12000원 아빠카드\n어제 스타벅스 6100\nCU 3,200원 현금\n에어팟 30만 3개월 할부 국민카드\n용돈 50만"
             return
         }
+        if ScreenshotMode.scene == .quickTyping {
+            text = "점심 12000 아빠카드"
+        }
         #endif
         isFocused = true
     }
