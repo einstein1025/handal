@@ -97,6 +97,20 @@ jobs:
           [ -n "$BOOTED" ] || { echo "::error::시뮬레이터를 켜지 못했어요"; exit 1; }
           # 처음 키보드를 띄울 때 나오는 '밀어서 입력' 안내가 캡처를 가리지 않게 끈다
           xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.ContinuousPath KeyboardContinuousPathEnabled -bool false || true
+          # 한국어 아이폰으로 바꾸고 다시 켠다 (메뉴 이름을 그대로 확인하려고)
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ko-KR
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ko_KR
+          xcrun simctl spawn "$UDID" defaults write -g AppleKeyboards -array "ko_KR@sw=Korean;hw=Automatic" "en_US@sw=QWERTY;hw=Automatic" "emoji@sw=Emoji"
+          xcrun simctl shutdown "$UDID"; sleep 3
+          xcrun simctl boot "$UDID"; perl -e 'alarm shift; exec @ARGV' 400 xcrun simctl bootstatus "$UDID" -b
+          ROOT=$(xcrun simctl getenv "$UDID" SIMULATOR_ROOT || xcrun simctl getenv "$UDID" IPHONE_SIMULATOR_ROOT)
+          : > /tmp/handal-ids.txt
+          find "$ROOT/Applications" "$ROOT/System/Library/CoreServices" -maxdepth 2 -name "*hortcut*.app" 2>/dev/null | while read -r A; do
+            ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$A/Info.plist" 2>/dev/null) || continue
+            echo "$A $ID"
+            [ "$ID" = com.apple.shortcuts ] || echo "$ID" >> /tmp/handal-ids.txt
+          done || true
+          cat /tmp/handal-ids.txt
           xcrun simctl install "$UDID" "$APP"
           # 상태 막대를 늘 같은 모습으로 (9:41, 배터리 가득)
           xcrun simctl status_bar "$UDID" override --time "9:41" \
@@ -135,9 +149,10 @@ jobs:
           PY
           for FILE in /tmp/handal-ui/*.png; do sips -Z 1400 "$FILE" --out "$GALLERY/$(basename "$FILE")" >/dev/null; done
           cp /tmp/handal-ui/*.txt "$GALLERY/" || true
-          xcrun simctl spawn "$UDID" log show --last 20m --style compact --info \
-            --predicate '(process == "SpringBoard" OR process == "linkd" OR process == "Handal" OR process == "HandalWidgets") AND (eventMessage CONTAINS "QuickEntry" OR eventMessage CONTAINS "QuickAdd" OR eventMessage CONTAINS[c] "foreground launch" OR (process == "Handal" AND subsystem BEGINSWITH "com.apple.appintents"))' 2>/dev/null \
-            | cut -c1-420 | tail -700 > "$GALLERY/chronod.txt" || true
+          cp /tmp/handal-ids.txt "$GALLERY/ids.txt" || true
+          xcrun simctl spawn "$UDID" log show --last 25m --style compact --info \
+            --predicate 'eventMessage CONTAINS "QuickAdd" OR (process == "Handal" AND subsystem BEGINSWITH "com.apple.appintents") OR (process == "BackgroundShortcutRunner" AND messageType >= 16) OR (process IN {"BackgroundShortcutRunner","ShortcutsViewService","siriactionsd"} AND (eventMessage CONTAINS[c] "input" OR eventMessage CONTAINS[c] "dialog" OR eventMessage CONTAINS[c] "error"))' 2>/dev/null \
+            | cut -c1-420 | tail -900 > "$GALLERY/chronod.txt" || true
 
       - name: Publish pictures
         if: always()

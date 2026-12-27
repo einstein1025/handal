@@ -5,6 +5,9 @@ final class ButtonUITests: XCTestCase {
     private let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     private let shortcuts = XCUIApplication(bundleIdentifier: "com.apple.shortcuts")
     private let app = XCUIApplication()
+    /// 단축어가 글자 칸을 띄우는 프로그램 (이름은 시험을 시작하기 전에 찾아 둔다)
+    private lazy var helpers: [XCUIApplication] = ((try? String(contentsOfFile: "/tmp/handal-ids.txt", encoding: .utf8)) ?? "")
+        .split(separator: "\n").map { XCUIApplication(bundleIdentifier: String($0)) }
     private let folder = URL(fileURLWithPath: "/tmp/handal-ui")
     private var step = 0
     private let lock = NSSelectorFromString("pressLockButton")
@@ -75,12 +78,11 @@ final class ButtonUITests: XCTestCase {
 
     private func openApp() {
         app.launch()
-        sleep(10)
+        sleep(8)
         let sample = app.buttons["예시 데이터로 둘러볼게요"]
-        if sample.waitForExistence(timeout: 10) { sample.tap(); sleep(3) }
-        for _ in 0..<8 {
-            let allow = board.buttons["Allow"]
-            if allow.exists { allow.tap(); sleep(2); break }
+        if sample.waitForExistence(timeout: 8) { sample.tap(); sleep(3) }
+        for _ in 0..<6 {
+            if tapFirst(["허용", "Allow"], exact: true) { sleep(2); break }
             sleep(1)
         }
         snap("open.app", in: app)
@@ -90,131 +92,11 @@ final class ButtonUITests: XCTestCase {
 
     private func showSaved(_ name: String) {
         app.activate()
-        sleep(4)
-        snap(name, in: app)
-        XCUIDevice.shared.press(.home)
-        sleep(2)
-    }
-
-    // MARK: - 바로 적기
-
-    /// 단축어 고르는 화면에서 한달의 "바로 적기"를 찾아 누른다. 어떤 화면이 나올지 몰라 보이는 대로 따라간다
-    @discardableResult
-    private func choose(_ prefix: String) -> Bool {
-        for turn in 0..<9 {
-            snap("\(prefix).choose\(turn)")
-            for target in [board, shortcuts] where target.state != .notRunning && target.state != .unknown {
-                if let found = element("바로 적기", in: target) { press(found); sleep(3); snap("\(prefix).chosen"); return true }
-            }
-            if tapFirst(["Choose"], exact: false) { sleep(3); continue }
-            if tapFirst(["한달"], exact: true) { sleep(3); continue }
-            scrollDown()
-        }
-        note("\(prefix): 바로 적기를 못 찾았어요")
-        return false
-    }
-
-    /// 아이폰이 띄운 글자 칸에 적고 완료를 누른다
-    private func answer(_ prefix: String, _ text: String) {
-        for target in [board, shortcuts, app] where target.state != .notRunning && target.state != .unknown {
-            for query in [target.textFields, target.textViews] {
-                guard let field = query.allElementsBoundByIndex.last(where: { isOnScreen($0) }) else { continue }
-                note("\(prefix): 글자 칸 \(field.frame), 앱 상태 \(app.state.rawValue)")
-                if !board.keyboards.firstMatch.exists { press(field); sleep(1) }
-                field.typeText(text)
-                sleep(1)
-                snap("\(prefix).typed")
-                if !tapFirst(["Done"], in: target, exact: true) && !tapFirst(["Done", "Submit", "완료"]) { field.typeText("\n") }
-                sleep(2)
-                snap("\(prefix).reply1")
-                sleep(3)
-                snap("\(prefix).reply2")
-                note("\(prefix): 적은 뒤 앱 상태 \(app.state.rawValue) (4 = 앞, 3 = 뒤, 1 = 꺼짐)")
-                return
-            }
-        }
-        note("\(prefix): 글자 칸이 안 보여요")
-        snap("\(prefix).nofield", in: shortcuts)
-    }
-
-    private func closeReply() {
-        if !tapFirst(["Done", "OK", "Dismiss"], exact: true) { at(0.5, 0.6).tap() }
-        sleep(2)
-    }
-
-    func test1ShortcutsApp() {
-        openApp()
-        app.terminate()
-        shortcuts.launch()
-        sleep(6)
-        for _ in 0..<3 { if tapFirst(["Continue", "Not Now", "Get Started"], in: shortcuts, exact: true) { sleep(3) } }
-        snap("s1.home", in: shortcuts)
-        if element("바로 적기", in: shortcuts) == nil {
-            tapFirst(["Shortcuts", "Library"], in: shortcuts, exact: true)
-            sleep(2)
-            snap("s1.list", in: shortcuts)
-        }
-        for turn in 0..<8 {
-            if let found = element("바로 적기", in: shortcuts) { press(found); note("s1: 단축어 앱에서 찾음 \(turn)"); break }
-            if let ours = element("한달", in: shortcuts, exact: true) { press(ours); sleep(3); snap("s1.ours", in: shortcuts); continue }
-            scrollDown()
-        }
-        sleep(4)
-        snap("s1.asked", in: shortcuts)
-        answer("s1", "점심 12000 아빠")
-        closeReply()
-        showSaved("s1.saved")
-    }
-
-    func test2ControlCenter() {
-        openApp()
-        at(0.9, 0.005).press(forDuration: 0.05, thenDragTo: at(0.9, 0.6))
         sleep(3)
-        tapFirst(["add-controls", "Edit", "Add"], fallback: at(0.09, 0.065))
+        snap(name, in: app)
         sleep(2)
-        tapFirst(["Add a Control", "Add Controls"], fallback: at(0.5, 0.93))
-        sleep(4)
-        guard pickShortcutControl("c2") else { return }
-        choose("c2")
-        for _ in 0..<2 { at(0.5, 0.95).tap(); sleep(2) }
-        snap("c2.ready")
-        app.terminate()
-        sleep(2)
-        let names = ["바로 적기", "Run Shortcut", "Shortcut"]
-        guard tapFirst(names) else { note("c2: 버튼이 안 보여요"); return }
-        sleep(4)
-        snap("c2.asked")
-        answer("c2", "커피")
-        answer("c3", "4500")
-        closeReply()
         XCUIDevice.shared.press(.home)
         sleep(2)
-        showSaved("c2.saved")
-    }
-
-    /// 버튼 목록에서 아이폰의 '단축어' 버튼을 고른다
-    private func pickShortcutControl(_ prefix: String) -> Bool {
-        for turn in 0..<14 {
-            if let found = element("Shortcut", in: board, exact: true) ?? element("Run Shortcut", in: board, exact: true) {
-                snap("\(prefix).found\(turn)")
-                press(found)
-                sleep(4)
-                return true
-            }
-            scrollDown()
-        }
-        note("\(prefix): 단축어 버튼을 못 찾았어요")
-        snap("\(prefix).bottom")
-        return false
-    }
-
-    private func pickOurs(_ prefix: String, _ names: [String]) -> Bool {
-        for turn in 0..<14 {
-            if tapFirst(names, exact: true) { sleep(3); snap("\(prefix).ours\(turn)"); return true }
-            scrollDown()
-        }
-        note("\(prefix): \(names) 못 찾았어요")
-        return false
     }
 
     private func wakeLocked() {
@@ -224,66 +106,185 @@ final class ButtonUITests: XCTestCase {
         sleep(3)
     }
 
-    /// 우리 앱이 앞에 나올 때까지 기다렸다가 상태를 적는다
-    private func waitForApp(_ name: String) {
-        var waited = 0
-        while app.state != .runningForeground && waited < 20 { sleep(1); waited += 1 }
-        sleep(4)
-        let front = app.state == .runningForeground
-        note("\(name): 앱 상태 \(app.state.rawValue) (4 = 앞), \(waited)초, 빠른 입력 창 \(front && app.staticTexts["빠른 입력"].exists)")
-        snap(name)
-        XCUIDevice.shared.press(.home)
+    // MARK: - 바로 적기
+
+    /// 지금 앞에 보이는 것들
+    private var fronts: [XCUIApplication] {
+        [board] + ([shortcuts, app] + helpers).filter { $0.state == .runningForeground }
+    }
+
+    private func field() -> (XCUIElement, XCUIApplication)? {
+        for target in fronts {
+            for query in [target.textFields, target.textViews] {
+                if let found = query.allElementsBoundByIndex.last(where: { isOnScreen($0) }) { return (found, target) }
+            }
+        }
+        return nil
+    }
+
+    private func states() -> String {
+        ([shortcuts, app] + helpers).map { String($0.state.rawValue) }.joined(separator: ",")
+    }
+
+    /// 아이폰이 띄운 글자 칸에 적고 완료를 누른다
+    private func answer(_ prefix: String, _ text: String) {
+        var found: (XCUIElement, XCUIApplication)?
+        for _ in 0..<4 {
+            found = field()
+            if found != nil { break }
+            sleep(1)
+        }
+        guard let (box, target) = found else {
+            note("\(prefix): 글자 칸이 안 보여요, 상태 \(states()), 자판 \(board.keyboards.firstMatch.exists)")
+            snap("\(prefix).nofield")
+            for (index, helper) in helpers.enumerated() where helper.state == .runningForeground { snap("\(prefix).helper\(index)", in: helper) }
+            return
+        }
+        note("\(prefix): 글자 칸 \(box.frame), 이름 \(box.placeholderValue ?? "-"), 상태 \(states()), 우리 앱 \(app.state.rawValue)")
+        snap("\(prefix).box", in: target)
+        box.typeText(text)
+        sleep(1)
+        snap("\(prefix).typed", in: target)
+        if !tapFirst(["완료", "Done", "확인", "제출", "Submit"], in: target, exact: true) { box.typeText("\n") }
+        for turn in 0..<4 { usleep(900_000); snap("\(prefix).reply\(turn)") }
+        note("\(prefix): 적은 뒤 우리 앱 상태 \(app.state.rawValue) (4 = 앞, 3 = 뒤에서 도는 중, 2 = 멈춤, 1 = 꺼짐)")
+    }
+
+    private func closeReply() {
+        if !tapFirst(["완료", "확인", "Done", "OK"], exact: true) { at(0.5, 0.6).tap() }
         sleep(2)
     }
 
-    func test3LockScreen() {
+    func test1ShortcutsApp() {
+        openApp()
+        app.terminate()
+        shortcuts.launch()
+        sleep(6)
+        for _ in 0..<3 where tapFirst(["계속", "나중에", "시작하기", "Continue"], in: shortcuts, exact: true) { sleep(3) }
+        snap("s1.home", in: shortcuts)
+        let ours = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "바로 적기"))
+        note("s1: 바로 적기 \(ours.count)개 \(ours.allElementsBoundByIndex.map { "\($0.elementType.rawValue) \($0.frame)" })")
+        for index in 0..<min(ours.count, 3) {
+            ours.element(boundBy: index).tap()
+            sleep(4)
+            snap("s1.asked\(index)", in: shortcuts)
+            if field() != nil && shortcuts.keyboards.firstMatch.exists || board.keyboards.firstMatch.exists { break }
+        }
+        answer("s1", "점심 12000 아빠")
+        closeReply()
+        showSaved("s1.saved")
+    }
+
+    /// 버튼 목록에서 아이폰의 '단축어' 버튼을 고르고, 그 안에서 한달의 바로 적기를 고른다
+    private func addShortcutControl(_ prefix: String) -> Bool {
+        var opened = false
+        for _ in 0..<14 {
+            let all = board.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS %@", "ShortcutsControl")).allElementsBoundByIndex
+            if let found = all.last(where: { isOnScreen($0) && $0.frame.midY < board.frame.height * 0.93 }) {
+                note("\(prefix): 단축어 버튼 이름 \(found.label)")
+                snap("\(prefix).list")
+                press(found)
+                opened = true
+                break
+            }
+            scrollDown()
+        }
+        guard opened else { note("\(prefix): 단축어 버튼을 못 찾았어요"); snap("\(prefix).bottom"); return false }
+        sleep(4)
+        snap("\(prefix).card")
+        tapFirst(["선택", "Choose"])
+        sleep(4)
+        for turn in 0..<8 {
+            snap("\(prefix).choose\(turn)")
+            if tapFirst(["바로 적기"], exact: true) { sleep(3); snap("\(prefix).chosen"); return true }
+            if tapFirst(["한달"], exact: true) { sleep(3); continue }
+            scrollDown()
+        }
+        note("\(prefix): 바로 적기를 못 찾았어요")
+        return false
+    }
+
+    private func openControlCenter() {
+        at(0.9, 0.005).press(forDuration: 0.05, thenDragTo: at(0.9, 0.6))
+        sleep(3)
+    }
+
+    private func pressOurs(_ prefix: String) -> Bool {
+        snap("\(prefix).center")
+        guard tapFirst(["바로 적기", "ShortcutsControl"]) else { note("\(prefix): 버튼이 안 보여요"); return false }
+        sleep(4)
+        snap("\(prefix).asked")
+        return true
+    }
+
+    func test2ControlCenter() {
+        openApp()
+        openControlCenter()
+        at(0.113, 0.043).tap()
+        sleep(2)
+        tapFirst(["제어 항목 추가", "Add a Control"], fallback: at(0.525, 0.915))
+        sleep(4)
+        snap("c2.gallery")
+        guard addShortcutControl("c2") else { return }
+        at(0.5, 0.93).tap()
+        sleep(2)
+        at(0.5, 0.97).tap()
+        sleep(2)
+        snap("c2.ready")
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.terminate()
+        sleep(1)
+        // 꺼진 앱, 금액을 빼먹고
+        openControlCenter()
+        if pressOurs("c2") {
+            answer("c2", "커피")
+            answer("c3", "4500")
+            closeReply()
+        }
+        // 잠근 채로
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.terminate()
+        wakeLocked()
+        snap("c4.locked")
+        openControlCenter()
+        if pressOurs("c4") {
+            answer("c4", "지에스이십오 6000원 아빠")
+            closeReply()
+            snap("c4.after")
+        }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        showSaved("c4.saved")
+    }
+
+    /// 도움말에 적은 순서대로 되는지 (메뉴 이름 확인)
+    func test3LockScreenEditor() {
         openApp()
         wakeLocked()
         at(0.5, 0.45).press(forDuration: 2)
         sleep(3)
-        tapFirst(["Customize"], fallback: at(0.5, 0.92))
+        snap("l3.held")
+        tapFirst(["사용자화", "Customize"], fallback: at(0.5, 0.93))
         sleep(4)
         snap("l3.editor")
-        // 왼쪽: 아이폰의 단축어 버튼에 바로 적기, 오른쪽: 우리 빠른 입력 버튼
-        if tapFirst(["Remove Flashlight"]) { sleep(3) }
+        at(0.124, 0.881).tap()
+        sleep(3)
         at(0.185, 0.91).tap()
         sleep(4)
-        if pickShortcutControl("l3") {
-            snap("l3.added")
-            if !choose("l3") { at(0.185, 0.91).tap(); sleep(3); choose("l4") }
-        }
-        snap("l3.left")
-        at(0.815, 0.91).tap()
-        sleep(4)
-        _ = pickOurs("l3", ["빠른 입력"])
-        snap("l3.both")
-        // 위에 뜬 창이 있으면 첫 번째 누름은 그 창만 닫는다
-        for turn in 0..<4 {
-            guard element("Cancel", in: board, exact: true) != nil || element("Dynamic", in: board, exact: true) != nil else { break }
+        snap("l3.gallery")
+        _ = addShortcutControl("l3")
+        snap("l3.added")
+        for turn in 0..<3 {
             at(0.82, 0.037).tap()
-            sleep(4)
+            sleep(3)
             snap("l3.done\(turn)")
-            if tapFirst(["Set as Wallpaper Pair"]) { sleep(4) }
+            if element("사용자화", in: board) != nil { break }
         }
         at(0.5, 0.45).tap()
         sleep(3)
-        app.terminate()
         wakeLocked()
         snap("l3.locked")
-        at(0.185, 0.91).press(forDuration: 1.2)
-        sleep(5)
-        snap("l3.asked")
-        answer("l3", "지에스이십오 6000원 아빠")
-        closeReply()
-        snap("l3.after")
-        // 꺼진 앱에서 우리 버튼
-        app.terminate()
-        wakeLocked()
-        at(0.815, 0.91).press(forDuration: 1.2)
-        waitForApp("l3.oursCold")
-        wakeLocked()
-        at(0.815, 0.91).press(forDuration: 1.2)
-        waitForApp("l3.oursWarm")
-        showSaved("l3.saved")
     }
 }
