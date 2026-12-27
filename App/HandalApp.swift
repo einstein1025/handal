@@ -37,10 +37,15 @@ struct HandalApp: App {
             let saver = QuickEntrySaver(store: store)
             let answer: QuickAddAnswer
             if let question {
+                guard question.text.trimmingCharacters(in: .whitespacesAndNewlines) != QuickAddDesk.shared.resumedText else {
+                    return .refused("한달에서 이어 적고 있어요")
+                }
                 answer = saver.add(answer: text, to: question)
             } else {
+                QuickAddDesk.shared.resumedText = nil
                 answer = saver.add(text)
             }
+            QuickAddLeftover.follow(answer, text: text, question: question)
             if case .needsMore = answer {
                 store.cancelNotificationRefresh()
                 return answer
@@ -49,6 +54,12 @@ struct HandalApp: App {
             if case .saved = answer { WidgetRefresher.shared.reloadNow() }
             await store.rescheduleNotificationsNow()
             return answer
+        }
+        QuickAddDesk.shared.resume = { leftover in
+            QuickAddDesk.shared.resumedText = leftover.text
+            router.quickEntryDraft = leftover
+            // 빠른 입력 창이 이미 떠 있으면 그 창이 이어받는다
+            if !router.isShowingQuickEntry { OpenRequest.shared.open(.quickEntry) }
         }
     }
 

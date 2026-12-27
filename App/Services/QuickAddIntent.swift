@@ -1,5 +1,4 @@
 import AppIntents
-import OSLog
 
 // 앱을 열지 않고 한 줄로 적기 (사용자 요청 2026-12-28: 다른 가계부처럼 잠금 화면에서 바로).
 //
@@ -55,6 +54,10 @@ final class QuickAddDesk {
 
     /// 적은 글을 저장한다. 되물은 뒤에는 그 답과 물었던 것을 함께 넘긴다
     var add: (@MainActor (_ text: String, _ question: QuickAddQuestion?) async -> QuickAddAnswer)?
+    /// 적다 만 글을 빠른 입력 창에서 이어 적게 한다
+    var resume: (@MainActor (QuickAddLeftover) -> Void)?
+    /// 앱에서 이어 적기로 한 글. 그 답이 뒤늦게 와서 두 번 저장되지 않게 기억한다
+    var resumedText: String?
 }
 
 /// 저장하지 못한 까닭. 아이폰이 그대로 보여 준다
@@ -62,12 +65,6 @@ struct QuickAddError: Error, CustomLocalizedStringResourceConvertible {
     let reason: String
 
     var localizedStringResource: LocalizedStringResource { "\(reason)" }
-}
-
-/// 시험용: 한 번 실행하는 동안 이어지는 기억
-final class QuickAddSession: @unchecked Sendable {
-    let id = UUID().uuidString.prefix(4)
-    var question: QuickAddQuestion?
 }
 
 /// 바로 적기: 아이폰이 띄운 글자 칸에 한 줄로 적으면 앱을 열지 않고 저장한다.
@@ -85,8 +82,6 @@ struct QuickAddIntent: AppIntent {
     )
     var line: String
 
-    private let session = QuickAddSession()
-
     static var parameterSummary: some ParameterSummary {
         Summary("한달에 \(\.$line) 적기")
     }
@@ -95,21 +90,6 @@ struct QuickAddIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let add = QuickAddDesk.shared.add else {
             throw QuickAddError(reason: "적지 못했어요. 한달을 열어 적어 주세요")
-        }
-        let log = Logger(subsystem: "handal.probe", category: "QuickAdd")
-        log.notice("QuickAdd probe perform \(session.id, privacy: .public) line=\(line, privacy: .public) question=\(session.question?.ask ?? "-", privacy: .public)")
-        if session.question != nil || line.contains("과자") {
-            let asked = session.question
-            session.question = nil
-            switch await add(line, asked) {
-            case .needsMore(let question):
-                session.question = question
-                throw $line.needsValueError("\(question.ask)")
-            case .saved(let message):
-                return .result(dialog: "\(message)")
-            case .refused(let reason):
-                throw QuickAddError(reason: reason)
-            }
         }
         var answer = await add(line, nil)
         // 세 번까지만 되묻는다. 마지막 답도 꼭 읽어 본 다음에 그만둔다

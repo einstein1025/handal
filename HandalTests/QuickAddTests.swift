@@ -220,4 +220,58 @@ final class QuickAddTests: XCTestCase {
         XCTAssertTrue(store.data.transactions.isEmpty)
         XCTAssertNil(store.toast)
     }
+
+    // MARK: - 적다 만 글
+
+    private func makeDefaults() throws -> UserDefaults {
+        let name = "QuickAddTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return defaults
+    }
+
+    /// 되묻고 답을 못 받으면 적은 데까지 남고, 한 번 꺼내면 비워진다
+    func testKeepsWhatWasWrittenUntilTheAnswerComes() throws {
+        let store = makeStore(in: makeDirectory())
+        let defaults = try makeDefaults()
+        let now = TestDates.date(2026, 12, 10, 12)
+        QuickAddLeftover.follow(add("커피", to: store), text: "커피", question: nil, now: now, in: defaults)
+        let leftover = try XCTUnwrap(QuickAddLeftover.take(now: now.addingTimeInterval(600), from: defaults))
+        XCTAssertEqual(leftover, QuickAddLeftover(text: "커피", date: now))
+        XCTAssertEqual(leftover.notice, "커피, 아직 안 적었어요")
+        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+    }
+
+    func testForgetsWhatWasFinished() throws {
+        let store = makeStore(in: makeDirectory())
+        let defaults = try makeDefaults()
+        let now = TestDates.date(2026, 12, 10, 12)
+
+        // 되물은 것에 답했다
+        let asked = add("커피", to: store)
+        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
+        guard case .needsMore(let question) = asked else { return XCTFail("금액을 물어야 한다") }
+        let answered = QuickEntrySaver(store: store).add(answer: "4500", to: question)
+        QuickAddLeftover.follow(answered, text: "4500", question: question, now: now, in: defaults)
+        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+
+        // 다른 것을 적으면 남고, 처음부터 다시 적으면 지운다
+        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
+        QuickAddLeftover.follow(add("택시 8000", to: store), text: "택시 8000", question: nil, now: now, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.take(now: now, from: defaults)?.text, "커피")
+        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
+        QuickAddLeftover.follow(add("커피 4500", to: store), text: "커피 4500", question: nil, now: now, in: defaults)
+        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+    }
+
+    func testDropsOldLeftoverAndEmptyText() throws {
+        let defaults = try makeDefaults()
+        let now = TestDates.date(2026, 12, 10, 12)
+        let empty = QuickAddAnswer.needsMore(QuickAddQuestion(ask: "무엇을 적을까요?"))
+        QuickAddLeftover.follow(empty, text: " ", question: nil, now: now, in: defaults)
+        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+        let asked = QuickAddAnswer.needsMore(QuickAddQuestion(ask: "커피, 얼마였나요?", text: "커피"))
+        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
+        XCTAssertNil(QuickAddLeftover.take(now: now.addingTimeInterval(4 * 24 * 60 * 60), from: defaults))
+    }
 }

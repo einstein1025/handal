@@ -21,16 +21,19 @@ struct ToastView: View {
     private let systemImage: String?
     private let tint: Color?
     private let onUndo: (() -> Void)?
+    private let undoTitle: String
 
     /// - Parameters:
     ///   - message: 보여 줄 문장
     ///   - systemImage: 앞에 붙일 SF Symbol (선택)
     ///   - tint: 아이콘 색. 없으면 심볼 이름으로 고른다 (checkmark → 초록, exclamationmark → 주황, trash → 회색, 그 외 → 파랑)
+    ///   - undoTitle: 버튼에 적는 말
     ///   - onUndo: 있으면 "되돌리기" 버튼을 보여 준다
-    init(message: String, systemImage: String? = nil, tint: Color? = nil, onUndo: (() -> Void)? = nil) {
+    init(message: String, systemImage: String? = nil, tint: Color? = nil, undoTitle: String = "되돌리기", onUndo: (() -> Void)? = nil) {
         self.message = message
         self.systemImage = systemImage
         self.tint = tint
+        self.undoTitle = undoTitle
         self.onUndo = onUndo
     }
 
@@ -55,7 +58,7 @@ struct ToastView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let onUndo {
                 Button(action: onUndo) {
-                    Text("되돌리기")
+                    Text(undoTitle)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.accentText)
                         .lineLimit(1)
@@ -66,7 +69,7 @@ struct ToastView: View {
                 .buttonStyle(SoftPressButtonStyle())
                 .fixedSize()
                 .layoutPriority(1)
-                .accessibilityHint("방금 한 일을 취소해요")
+                .accessibilityHint(undoTitle == "되돌리기" ? "방금 한 일을 취소해요" : "")
             }
         }
         .padding(.leading, 18)

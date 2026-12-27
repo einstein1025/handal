@@ -513,4 +513,109 @@ final class ButtonUITests: XCTestCase {
         sleep(2)
         showSaved("p9.saved")
     }
+
+    // MARK: - 적다 만 것 이어 적기
+
+    /// 이름만 적고, 되묻는 데서 멈춘다
+    private func writeName(_ prefix: String, _ name: String) -> Bool {
+        guard waitFor("무엇을 적을까요", seconds: 20) else { note("\(prefix): 첫 칸이 안 떠요"); snap("\(prefix).none"); return false }
+        typeByKeys(name)
+        sleep(1)
+        tapFirst(["완료", "Done"], exact: true)
+        guard waitFor("였나요", seconds: 30) else { note("\(prefix): 되묻지 않아요"); snap("\(prefix).noask"); return false }
+        note("\(prefix): 되물음")
+        snap("\(prefix).asked")
+        return true
+    }
+
+    /// 앱을 앞으로 띄우고 이어 적기 알림이 뜨는지 본다
+    @discardableResult
+    private func lookForLeftover(_ prefix: String, home: Bool = true) -> Bool {
+        if home { XCUIDevice.shared.press(.home); sleep(3) }
+        app.activate()
+        let button = app.buttons["이어 적기"]
+        let found = button.waitForExistence(timeout: 7)
+        note("\(prefix): 이어 적기 \(found ? "떴어요" : "안 떴어요")")
+        snap("\(prefix).app", in: app)
+        return found
+    }
+
+    private func finishInApp(_ prefix: String, _ price: String) {
+        app.buttons["이어 적기"].tap()
+        sleep(3)
+        let box = [app.textViews.firstMatch, app.textFields.firstMatch].first { $0.exists }
+        note("\(prefix): 창의 글 '\((box?.value as? String) ?? "-")', 자판 \(app.keyboards.firstMatch.exists)")
+        snap("\(prefix).sheet", in: app)
+        box?.typeText(price)
+        sleep(2)
+        snap("\(prefix).filled", in: app)
+        let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '저장' OR label ENDSWITH '저장'")).firstMatch
+        note("\(prefix): 저장 버튼 \(save.exists ? save.label : "없음")")
+        if save.exists { save.tap() }
+        sleep(2)
+        snap("\(prefix).done", in: app)
+    }
+
+    func test8Leftover() {
+        openApp()
+        guard placeLockButton() else { return }
+        app.terminate()
+        // 답하지 않고 앱을 연다
+        openFromLock("q1")
+        if writeName("q1", "커피"), lookForLeftover("q1") { finishInApp("q1", "4501") }
+        // 다시 열면 또 뜨지 않는다
+        sleep(5)
+        lookForLeftover("q2")
+        // 바로 답했으면 뜨지 않는다
+        openFromLock("q3")
+        askAgain("q3", "과자", "4502")
+        lookForLeftover("q3")
+        // 취소하고, 꺼진 앱을 새로 켠다
+        openFromLock("q4")
+        askAgain("q4", "택시", "", cancel: true)
+        app.terminate()
+        sleep(2)
+        lookForLeftover("q4")
+        // 뜬 채로 두면 사라지고 다시 안 뜬다
+        sleep(10)
+        lookForLeftover("q5")
+        // 빠른 입력 창이 떠 있을 때
+        if let url = URL(string: "handal://add/quick") { app.open(url) }
+        sleep(4)
+        snap("q6.sheet", in: app)
+        openFromLock("q6")
+        if writeName("q6", "커피"), lookForLeftover("q6") { finishInApp("q6", "4506") }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+    }
+
+    /// 앱을 보면서 제어 센터에서 적을 때
+    func test9OverApp() {
+        openApp()
+        openControlCenter()
+        at(0.113, 0.043).tap()
+        sleep(2)
+        tapFirst(["제어 항목 추가", "Add a Control"], fallback: at(0.525, 0.915))
+        sleep(4)
+        guard addShortcutControl("r0") else { return }
+        at(0.5, 0.8).tap()
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        sleep(3)
+        openControlCenter()
+        guard tapFirst(["바로 적기", "ShortcutsControl"]) else { note("r1: 버튼이 안 보여요"); return }
+        guard writeName("r1", "커피") else { return }
+        sleep(3)
+        snap("r1.over", in: app)
+        note("r1: 물어보는 동안 우리 앱 \(app.state.rawValue), 이어 적기 \(app.buttons["이어 적기"].exists)")
+        typeByKeys("4601")
+        sleep(1)
+        tapFirst(["완료", "Done"], exact: true)
+        waitSaved("r1")
+        snap("r1.end", in: app)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+    }
 }

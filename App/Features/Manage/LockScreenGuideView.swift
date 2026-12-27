@@ -92,6 +92,10 @@ struct LockScreenGuideView: View {
                 answer: "앱을 새로 설치한 뒤에는 한달을 한 번 열어 주세요. 그래도 없으면 아이폰을 껐다 켜 보세요. SideStore로 설치할 때 **Keep App Extensions**를 골라야 위젯과 버튼이 함께 들어와요. **바로 적기**는 iOS 18.2부터 나와요."
             )
             LockGuideAnswer(
+                question: "적었는데 답이 안 떠요",
+                answer: "글자 칸을 오래 열어 두면 아이폰이 적은 것을 늦게 넘겨줄 때가 있어요. 한달을 열어 적혔는지 확인하고, 없으면 다시 적어 주세요. 금액을 묻던 중이었으면 한달을 열 때 **이어 적기**가 떠요."
+            )
+            LockGuideAnswer(
                 question: "잘못 적었어요",
                 answer: "한달을 열어 캘린더나 가계부에서 그 내역을 누르면 고치거나 지울 수 있어요."
             )

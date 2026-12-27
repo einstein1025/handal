@@ -13,6 +13,8 @@ final class AppRouter {
     var selectedDay: DayKey
     /// RootView 가 띄우는 시트
     var sheet: AppSheet? = nil
+    /// 빠른 입력 창이 이어받을, 단축어로 적다 만 글 (창이 받으면 비운다)
+    var quickEntryDraft: QuickAddLeftover? = nil
     /// 탭 화면들이 스스로 띄운 시트(달 고르기, 예산 입력, 관리 화면 시트 등)를 닫으라는 신호.
     /// 값이 바뀔 때마다 `shellClosesLocalSheets` 를 붙인 화면이 자기 시트를 닫는다.
     private(set) var localSheetCloseRequests = 0

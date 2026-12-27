@@ -195,12 +195,18 @@ final class AppStore {
     /// 데이터 파일이 손상되어 새로 시작했는데 아직 화면에서 알리지 못했는지
     var hasUnseenCorruptionNotice: Bool { UserDefaults.standard.bool(forKey: AppStore.corruptionNoticeKey) }
 
-    /// 화면이 보이기 시작할 때 부른다. 화면 없이 있던 일(단축어로 적은 것, 손상된 파일)을 알린다.
+    /// 화면이 보이기 시작할 때 부른다. 화면 없이 있던 일(단축어로 적은 것, 적다 만 것, 손상된 파일)을 알린다.
     func showWhatHappenedOffScreen() {
         guard !isLocked else { return }
         if hasUnseenCorruptionNotice {
             UserDefaults.standard.removeObject(forKey: AppStore.corruptionNoticeKey)
             showToast(AppStore.corruptionMessage, systemImage: "exclamationmark.triangle.fill")
+            return
+        }
+        if sideEffectsEnabled, let leftover = QuickAddLeftover.take() {
+            let resume: () -> Void = { QuickAddDesk.shared.resume?(leftover) }
+            let toast = Toast(message: leftover.notice, systemImage: "square.and.pencil", undo: resume, undoTitle: "이어 적기")
+            presentToast(toast, seconds: 8)
             return
         }
         guard let pending = shortcutToast else { return }

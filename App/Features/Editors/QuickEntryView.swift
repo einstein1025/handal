@@ -19,6 +19,8 @@ struct QuickEntryView: View {
     /// 눌러서 바꾼 것 (줄 번호 → 바꾼 값)
     @State private var fixes: [Int: QuickEntryFix] = [:]
     @State private var memory = QuickEntryMemory()
+    /// 이어받은 글을 처음 적은 날 (날짜를 안 적은 줄은 그날로 적는다)
+    @State private var draftDay: DayKey?
     @State private var didLoad = false
     @State private var isClosing = false
     @FocusState private var isFocused: Bool
@@ -71,7 +73,13 @@ struct QuickEntryView: View {
                 focusWhenReady()
             }
         }
+        .onChange(of: router.quickEntryDraft) { _, draft in
+            guard draft != nil else { return }
+            takeDraft()
+            isFocused = true
+        }
         .onChange(of: text) { oldValue, newValue in
+            if newValue.isEmpty { draftDay = nil }
             fixes = QuickEntryFix.carried(
                 fixes,
                 from: QuickEntryParser.lines(of: oldValue),
@@ -501,7 +509,7 @@ struct QuickEntryView: View {
     // MARK: - Reading
 
     private var defaultDay: DayKey {
-        DayKey(date: date, calendar: store.calendar)
+        draftDay ?? DayKey(date: date, calendar: store.calendar)
     }
 
     private var parsedItems: [QuickEntryItem] {
@@ -532,6 +540,7 @@ struct QuickEntryView: View {
             text = "점심 12000 아빠카드"
         }
         #endif
+        takeDraft()
         // 앱이 잠겨 있으면 자판이 잠금 화면 위로 올라온다. 풀린 다음에 올린다
         guard !store.isLocked else { return }
         if UIApplication.shared.applicationState == .active {
@@ -539,6 +548,18 @@ struct QuickEntryView: View {
         } else {
             // 잠금 화면·제어 센터 버튼으로 열면 앱이 앞으로 다 나오기 전에 이 창이 먼저 뜬다
             focusWhenReady()
+        }
+    }
+
+    /// 앱을 열지 않고 적다 만 글을 이어받는다. 적던 글이 있으면 그 아래 줄에 붙인다
+    private func takeDraft() {
+        guard let draft = router.quickEntryDraft else { return }
+        router.quickEntryDraft = nil
+        if EditorDefaults.trimmed(text).isEmpty {
+            draftDay = DayKey(date: draft.date, calendar: store.calendar)
+            text = draft.text + " "
+        } else {
+            text += "\n" + draft.text + " "
         }
     }
 
