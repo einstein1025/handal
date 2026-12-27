@@ -765,7 +765,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      "내일", "12.8 (화)", a multi-day all-day event that started earlier: "오늘 · 12.20까지");
      top-right `Link` "+" → `handal://add/expense`.
   4. `CalendarWidget` — `.systemLarge`: header "2026년 12월" (same order as the app) + "+" ; 7-column month grid drawn like the
-     app's calendar (`WidgetWeekRow`, shared `CalendarGridMetrics`): today circle, Sunday/holiday red, Saturday blue, event
+     app's calendar (`WidgetWeekRow`, shared `CalendarGridMetrics`): today = yellow pill (rows are too tight for the app's circle), Sunday/holiday red, Saturday blue, event
      names on soft color bands, an event over several days = one joined band, "+2" when more. No amounts and no dots
      (user request 2026-12-26: "dots do not say which event it is"; amounts under dates removed).
   4b. `WeekWidget` — `.systemMedium` "이번 주": the same row for this week only, so more names fit; header month + "일정" add link.

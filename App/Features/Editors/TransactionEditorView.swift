@@ -112,6 +112,8 @@ struct TransactionEditorView: View {
                 kind.displayName
             }
             .frame(width: 176)
+            // 위쪽 막대는 이 높이 밖을 누르면 받지 않는다. 눌리는 자리 44pt 를 여기서 확보한다
+            .frame(minHeight: 44)
         }
     }
 

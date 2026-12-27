@@ -38,10 +38,10 @@ struct CalGridMetrics: Equatable {
     var holidayFontSize: CGFloat
     var amountFontSize: CGFloat
     var amountLineHeight: CGFloat
-    var topPadding: CGFloat = 5
+    var topPadding: CGFloat = 4
     var bottomPadding: CGFloat = 4
-    /// 날짜 숫자와 첫 일정 사이
-    var badgeSpacing: CGFloat = 5
+    /// 날짜 숫자와 첫 일정 사이. 위 여백과 이 값을 1pt 만 늘려도 393pt 폭 아이폰에서 일정이 한 줄 덜 보인다
+    var badgeSpacing: CGFloat = 4
     var chipInset: CGFloat = CalGridStyle.chipInset
     var chipEdgeInset: CGFloat = CalGridStyle.chipEdgeInset
     var chipTextLeading: CGFloat = CalGridStyle.chipTextLeading
