@@ -250,6 +250,14 @@ final class ButtonUITests: XCTestCase {
         snap("\(prefix).card")
         guard tapFirst(["선택", "Choose"], exact: true) else { note("\(prefix): 선택이 안 보여요"); return false }
         sleep(5)
+        // 가상 아이폰은 목록을 늦게 불러오기도 한다. 뜰 때까지 기다린다
+        for wait in 0..<45 {
+            if element("한달", in: board, exact: true) != nil || element("바로 적기", in: board, exact: true) != nil {
+                if wait > 0 { note("\(prefix): 목록이 늦게 떴어요 (\(wait)번 기다림)") }
+                break
+            }
+            sleep(2)
+        }
         snap("\(prefix).choose")
         for turn in 0..<8 {
             // 고르고 나면 고르는 창이 닫힌다
