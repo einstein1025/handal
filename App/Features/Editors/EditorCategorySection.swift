@@ -246,13 +246,7 @@ private struct EditorCategoryManagerView: View {
                 Button {
                     route = .add
                 } label: {
-                    Label {
-                        Text("새 카테고리 추가")
-                            .foregroundStyle(Theme.accentText)
-                    } icon: {
-                        Image(systemName: "plus.circle.fill")
-                            .foregroundStyle(Theme.accentText)
-                    }
+                    ManageAddRowLabel("새 카테고리 추가")
                 }
                 .listRowBackground(Theme.card)
             }

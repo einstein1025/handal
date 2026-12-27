@@ -186,7 +186,7 @@ struct CategoryEditorView: View {
         Card(spacing: 12) {
             EditorFieldLabel("이름", trailing: String(draft.name.count) + "/" + String(Self.nameLimit))
             TextField(namePlaceholder, text: nameBinding)
-                .font(.title3.weight(.semibold))
+                .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .focused($isNameFocused)
                 .submitLabel(.done)

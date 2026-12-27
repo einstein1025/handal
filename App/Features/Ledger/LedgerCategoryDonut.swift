@@ -10,12 +10,12 @@ struct LedgerCategorySlice: Identifiable {
     let fill: Color
     /// 조각 안에 넣는 아이콘 색
     let glyph: Color
-    /// "그 외"는 nil
+    /// "그 외"는 nil. 아이콘 대신 이름을 적는다
     let symbol: String?
 }
 
 /// 카테고리 원형 그래프 (사용자 요청 2026-12-27).
-/// 조각은 목록의 동그라미 아이콘과 같은 연한 색이고, 자리가 넉넉한 조각에는 그 카테고리의 아이콘이 들어간다.
+/// 조각은 목록의 아이콘과 같은 계열의 연한 색이고(동그라미 바탕보다는 조금 진하다), 자리가 넉넉한 조각에는 그 카테고리의 아이콘이 들어간다.
 /// 가운데에는 가장 많이 쓴 곳을 적고, 조각을 누르면 그 조각의 이름과 비율로 바뀐다.
 struct LedgerCategoryDonut: View {
     let slices: [LedgerCategorySlice]
@@ -32,8 +32,8 @@ struct LedgerCategoryDonut: View {
         ZStack {
             chart(arcs)
             ForEach(Array(slices.enumerated()), id: \.element.id) { index, slice in
-                if let symbol = slice.symbol, arcs[index].length >= LedgerDonutLayout.minimumIconLength {
-                    icon(symbol, slice: slice, arc: arcs[index])
+                if arcs[index].length >= LedgerDonutLayout.minimumMarkLength(hasSymbol: slice.symbol != nil) {
+                    mark(slice, arc: arcs[index])
                 }
             }
             center
@@ -48,7 +48,7 @@ struct LedgerCategoryDonut: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("카테고리별 지출 비율")
-        .accessibilityValue(slices.map { $0.name + " " + WonFormat.percent($0.share) }.joined(separator: ", "))
+        .accessibilityValue(caption + " " + slices.map { $0.name + " " + WonFormat.percent($0.share) }.joined(separator: ", "))
     }
 
     // MARK: Pieces
@@ -71,16 +71,26 @@ struct LedgerCategoryDonut: View {
         .chartLegend(.hidden)
     }
 
-    private func icon(_ symbol: String, slice: LedgerCategorySlice, arc: LedgerDonutLayout.Arc) -> some View {
+    /// 조각 안의 아이콘. "그 외"는 이름
+    private func mark(_ slice: LedgerCategorySlice, arc: LedgerDonutLayout.Arc) -> some View {
         let radius = (diameter - ring) / 2
         let angle = arc.middle * 2 * Double.pi
-        return Image(systemName: symbol)
-            .symbolRenderingMode(.monochrome)
-            .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(slice.glyph)
-            .opacity(isDimmed(slice) ? 0.4 : 1)
-            .offset(x: radius * CGFloat(sin(angle)), y: -radius * CGFloat(cos(angle)))
-            .allowsHitTesting(false)
+        return Group {
+            if let symbol = slice.symbol {
+                Image(systemName: symbol)
+                    .symbolRenderingMode(.monochrome)
+                    .font(.system(size: 14, weight: .medium))
+            } else {
+                Text(slice.name)
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .foregroundStyle(slice.glyph)
+        .opacity(isDimmed(slice) ? 0.4 : 1)
+        .offset(x: radius * CGFloat(sin(angle)), y: -radius * CGFloat(cos(angle)))
+        .allowsHitTesting(false)
     }
 
     private var center: some View {
@@ -135,8 +145,8 @@ enum LedgerDonutLayout {
 
     /// 아주 적은 조각도 보이게 이만큼은 차지하게 한다
     static let minimumLength = 0.025
-    /// 아이콘이 들어갈 만한 조각의 길이
-    static let minimumIconLength = 0.06
+    /// 아이콘이나 이름이 들어갈 만한 조각의 길이
+    static func minimumMarkLength(hasSymbol: Bool) -> Double { hasSymbol ? 0.06 : 0.08 }
 
     static func arcs(for shares: [Double]) -> [Arc] {
         let raw = shares.map { max(minimumLength, $0) }

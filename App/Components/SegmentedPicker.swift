@@ -37,7 +37,9 @@ struct SegmentedPicker<Value: Hashable>: View {
                 segment(for: option)
             }
         }
-        .padding(4)
+        .padding(.horizontal, 4)
+        // 알약(32pt) 위아래로 바탕이 4pt 씩 보인다. 눌리는 자리(44pt)는 바탕보다 조금 더 크다
+        .padding(.vertical, -2)
         .background(trackColor, in: Capsule())
         .sensoryFeedback(.selection, trigger: selection)
     }
@@ -66,7 +68,8 @@ struct SegmentedPicker<Value: Hashable>: View {
                             .matchedGeometryEffect(id: "pill", in: pillNamespace)
                     }
                 }
-                .contentShape(Capsule())
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

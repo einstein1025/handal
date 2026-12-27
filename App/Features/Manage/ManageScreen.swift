@@ -324,6 +324,7 @@ private struct ManageBudgetSummary: View {
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .frame(width: 54, height: 54)
         .accessibilityLabel("예산 사용률")

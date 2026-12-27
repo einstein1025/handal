@@ -221,7 +221,7 @@ struct QuickEntryView: View {
                 }
                 if let text = scheduleText(of: item) {
                     Text(text)
-                        .font(.subheadline)
+                        .font(.footnote)
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

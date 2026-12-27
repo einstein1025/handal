@@ -69,6 +69,7 @@ struct BudgetSettingsView: View {
             }
             Toggle(isOn: overrideBinding(for: month)) {
                 Text(monthName + (hasDefault ? "만 다르게 정하기" : "만 예산 정하기"))
+                    .font(.callout)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)

@@ -163,7 +163,7 @@ struct PaymentMethodDetailView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
         return layout {
-            VStack(spacing: 10) {
+            VStack(spacing: 4) {
                 PaymentCardFace(method: method)
                     .frame(width: method.isCash ? 84 : 108)
                 if !method.isCash {
@@ -289,6 +289,7 @@ struct PaymentMethodDetailView: View {
                 .minimumScaleFactor(0.8)
                 .frame(width: 108, height: 32)
                 .background(Theme.elevated, in: Capsule())
+                .padding(.vertical, 6)
                 .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle())

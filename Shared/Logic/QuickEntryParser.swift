@@ -430,7 +430,7 @@ enum QuickEntryParser {
     private static let incomeWords = [
         "월급", "급여", "상여금", "상여", "보너스", "용돈", "세뱃돈", "알바비", "부수입", "장학금",
         "환급", "환급금", "환불", "캐시백", "배당금", "배당", "예금이자", "적금이자", "은행이자",
-        "입금", "받음", "받았음", "받았어", "들어옴", "들어온다", "들어와", "들어와요", "판매", "팔았음",
+        "입금", "받음", "받았음", "받았어", "들어옴", "판매", "팔았음",
     ]
     /// 이 말이 있으면 "용돈"이나 "이자"가 있어도 나간 돈이다 ("엄마 용돈 드림", "대출 이자")
     private static let expenseWords = [
@@ -461,7 +461,7 @@ enum QuickEntryParser {
     static func cleaned(_ words: [String]) -> [String] {
         var result = words
             .filter { $0 != "수입" && $0 != "지출" }
-            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ",.·/-+")) }
+            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ",.:·/-+")) }
             .filter { !$0.isEmpty }
         while let last = result.last, fillers.contains(last) {
             result.removeLast()
@@ -493,11 +493,13 @@ enum QuickEntryParser {
         return (keywordCategory(for: title, in: categories) ?? categories.first { $0.name == "기타" })?.id
     }
 
-    /// 미리 적어 둔 가게·서비스·물건 이름과 똑같은지 (두 글자부터)
+    /// 미리 적어 둔 가게·서비스·물건·카테고리 이름이나 "월급" 같은 말과 똑같은지 (두 글자부터)
     static func isKnownName(_ word: String) -> Bool {
         let name = word.lowercased()
         guard name.count >= 2 else { return false }
         return SubscriptionFinder.names.contains(name)
+            || QuickEntryWords.contained.keys.contains(name)
+            || incomeWords.contains(name)
             || QuickEntryWords.contained.values.contains { $0.contains(name) }
             || QuickEntryWords.exact.values.contains { $0.contains(name) }
     }

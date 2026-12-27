@@ -107,11 +107,11 @@ struct CardStylePicker: View {
                 .overlay {
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(inks.isLight ? Theme.textOnAccent : Color.white)
                     }
                 }
-                .frame(width: 32, height: 32)
+                .frame(width: 28, height: 28)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .contentShape(Rectangle())

@@ -43,8 +43,8 @@ extension QuickEntryParser {
     // MARK: - Form
 
     /// 매달 나가거나 들어온다는 말
-    /// ("고정 비용", "고정비용이", "정기 결제로". 긴 말은 이름에 붙여 적어도 알아듣는다: "아이클라우드고정비용")
-    static let fixedWords = #"(?:(?<![가-힣])(?:고정\s(?:지출|수입|비용|비|금액|요금|결제|납부|이체|구독료?)|고정비|정기\s(?:결제|구독료?|납부|이체|지출)|자동\s(?:결제|이체|납부)|월정액|고정(?=(?:으로|로)?(?:[\s0-9,.:]|$)))|고정(?:지출|수입|비용|금액|요금|결제|납부|이체|구독료?)|정기(?:결제|구독료?|납부|이체|지출)|자동(?:결제|이체|납부))"# + wordEnd
+    /// ("고정 비용", "고정비용이", "정기 결제로". 긴 말은 이름에 붙여 적어도 알아듣는다: "아이클라우드고정비용", "관리비자동이체". "비정기지출"은 아니다)
+    static let fixedWords = #"(?:(?<![가-힣])(?:고정\s(?:지출|수입|비용|비|금액|요금|결제|납부|이체|구독료?)|고정비|정기\s(?:결제|구독료?|납부|이체|지출)|자동\s(?:결제|이체|납부)|월정액|고정(?=(?:으로|로)?(?:[\s0-9,.:]|$)))|(?:(?<!비)|(?<=[가-힣]비))(?:고정(?:지출|수입|비용|금액|요금|결제|납부|이체|구독료?)|정기(?:결제|구독료?|납부|이체|지출)|자동(?:결제|이체|납부)))"# + wordEnd
     static let subscriptionWord = #"구독\s?(?:료|비용|비|요금|결제)?"# + wordEnd
     static let monthlyWords = #"(?<![가-힣])(?:매달|매월|달마다|다달이|월마다)(?:마다|에)?(?=[\s0-9,.:]|$)"#
     /// "월 17,000원", "한 달에 17,000원"
@@ -52,11 +52,15 @@ extension QuickEntryParser {
     /// 뒤에 붙는 토씨까지 함께 지운다 ("고정 비용이", "정기결제로")
     private static let wordEnd = #"(?:으로|로|이|가|은|는|을|를|에)?(?=[\s0-9,.:]|$)"#
 
-    /// 돈이 나가거나 들어온다는 말. 이름이 아니므로 제목에 남기지 않는다 ("아이클라우드로 고정 비용이 매달 나간다")
-    private static let movingWords: Set<String> = [
-        "나간다", "나가", "나가요", "나감", "나가는", "나가는거", "나가는것", "나갈", "빠져나간다", "빠져나가", "빠져나감", "빠져나가는",
-        "들어온다", "들어와", "들어와요", "들어옴", "들어오는", "등록해줘", "추가해줘", "해줘",
+    /// 돈이 나가거나 들어온다는 말. 이름이 아니므로 고정 지출·수입의 제목에 남기지 않는다 ("아이클라우드로 고정 비용이 매달 나간다").
+    /// 매달 되풀이되는 줄에서만 본다. "내일 7시 동생 들어와"는 일정이다
+    private static let leavingWords: Set<String> = [
+        "나간다", "나가", "나가요", "나감", "나가는", "나가는거", "나가는것", "나갈",
+        "빠져나간다", "빠져나가", "빠져나가요", "빠져나감", "빠져나가는",
     ]
+    private static let comingWords: Set<String> = ["들어온다", "들어와", "들어와요", "들어옴", "들어오는", "들어오는거", "들어오는것"]
+    private static let movingWords = leavingWords.union(comingWords)
+    private static let askingWords: Set<String> = ["등록해줘", "추가해줘", "해줘"]
     private static let addingWords: Set<String> = ["등록", "추가"]
 
     /// 금액 없이 "매달"만 적었을 때 일정이 아니라 돈으로 보는 말
@@ -92,8 +96,10 @@ extension QuickEntryParser {
         let title = words.joined(separator: " ")
 
         if isMonthly {
-            let isBill = money != nil || hasMethod || contains(billWords, in: words)
-                || kind(of: words, hasPlus: false) == .income || SubscriptionFinder.hasSubscriptionName(title)
+            // "월세가 매달 나간다"도 월세로 본다
+            let names = words.map(withoutParticle)
+            let isBill = money != nil || hasMethod || contains(billWords, in: names)
+                || kind(of: names, hasPlus: false) == .income || SubscriptionFinder.hasSubscriptionName(title)
             return isBill ? .recurring : .event
         }
         if isEachDay, let money, money.isSure { return .recurring }
@@ -120,15 +126,16 @@ extension QuickEntryParser {
         var text = QuickText(clean)
         let written = takeMethod(&text, methods: context.methods)
         let isIncomeWord = text.first(#"고정\s?수입"#) != nil
+        let hasFixedWord = text.first(fixedWords) != nil
+        // "정기구독료"는 아래에서 통째로 지워지므로 먼저 본다
+        let hasSubscriptionWord = text.first(subscriptionWord) != nil
         for pattern in [fixedWords, monthlyWords, monthlyPrice] {
             while let match = text.first(pattern) {
                 text.remove(match.range)
             }
         }
         // "유튜브 구독"은 유튜브로 적는다. 구독이라고만 적었으면 그대로 둔다
-        var hasSubscriptionWord = false
         if let match = text.first(subscriptionWord) {
-            hasSubscriptionWord = true
             text.remove(match.range)
         }
 
@@ -157,8 +164,8 @@ extension QuickEntryParser {
 
         let money = takeAmount(&text, maxAmount: context.maxAmount)
         let rawWords = text.string.split(separator: " ").map(String.init)
-        let kind = forced ?? (isIncomeWord ? .income : self.kind(of: rawWords, hasPlus: money?.hasPlus ?? false))
-        var title = recurringTitle(rawWords)
+        let kind = forced ?? recurringKind(rawWords, isIncomeWord: isIncomeWord, hasPlus: money?.hasPlus ?? false)
+        var title = recurringTitle(rawWords, hasFixedWord: hasFixedWord)
         if title.isEmpty && hasSubscriptionWord {
             title = "구독"
         }
@@ -184,18 +191,36 @@ extension QuickEntryParser {
         )
     }
 
+    /// 나간다고 적었으면 지출, 들어온다고 적었으면 수입 ("부모님 용돈 매달 20만원 나감"은 지출)
+    private static func recurringKind(_ rawWords: [String], isIncomeWord: Bool, hasPlus: Bool) -> TransactionKind {
+        let words = cleaned(rawWords)
+        if isIncomeWord || words.contains(where: { comingWords.contains($0) }) { return .income }
+        if words.contains(where: { leavingWords.contains($0) }) { return .expense }
+        // "월급은 매달 25일"도 월급이다
+        return kind(of: rawWords.map(withoutParticle), hasPlus: hasPlus)
+    }
+
     /// 이름만 남긴다: "아이클라우드로 고정 비용이 매달 나간다" → "아이클라우드"
-    private static func recurringTitle(_ rawWords: [String]) -> String {
-        var words = cleaned(rawWords).filter { $0 != "부터" && $0 != "마다" }
-        // "나가는 돈"
-        if let index = words.firstIndex(of: "돈"), index > 0, movingWords.contains(words[index - 1]) {
-            words.remove(at: index)
+    /// - Parameter hasFixedWord: "고정 비용" 같은 말이 있었는지. 없으면 "추가 데이터"의 "추가"는 이름이다
+    private static func recurringTitle(_ rawWords: [String], hasFixedWord: Bool) -> String {
+        let written = cleaned(rawWords).filter { $0 != "부터" && $0 != "마다" && !askingWords.contains($0) }
+        var words: [String] = []
+        for (index, word) in written.enumerated() where !movingWords.contains(word) {
+            // "나가는 돈", "나가는 거", "돈이 나간다"
+            if index > 0, movingWords.contains(written[index - 1]),
+               ["돈", "돈은", "돈이", "거", "거는", "건", "것", "것은", "날"].contains(word) { continue }
+            if index + 1 < written.count, movingWords.contains(written[index + 1]), ["돈", "돈이"].contains(word) { continue }
+            words.append(word)
         }
-        words.removeAll { movingWords.contains($0) }
-        while let first = words.first, words.count > 1, addingWords.contains(first) { words.removeFirst() }
+        while hasFixedWord, let first = words.first, words.count > 1, addingWords.contains(first) { words.removeFirst() }
         while let last = words.last, addingWords.contains(last) { words.removeLast() }
-        // "넷플릭스 요금"은 넷플릭스로 적는다. "통신 요금"은 그대로 둔다
-        if words.count > 1, let last = words.last, ["비용", "요금", "이용료", "사용료"].contains(last),
+        // "넷플릭스 요금이"는 넷플릭스로 적는다. "통신 요금이"는 "통신 요금"
+        let fees = ["비용", "요금", "이용료", "사용료"]
+        if let last = words.last, let fee = fees.first(where: { last.hasPrefix($0) }),
+           ["이", "가", "은", "는", "을", "를"].contains(String(last.dropFirst(fee.count))) {
+            words[words.count - 1] = fee
+        }
+        if words.count > 1, let last = words.last, fees.contains(last),
            SubscriptionFinder.hasSubscriptionName(words.dropLast().joined(separator: " ")) {
             words.removeLast()
         }
@@ -207,10 +232,10 @@ extension QuickEntryParser {
 
     /// 토씨를 떼면 아는 이름이 되는 말만 뗀다 ("아이클라우드로" → "아이클라우드", "피자 가게로"는 그대로)
     private static func withoutParticle(_ word: String) -> String {
-        if isKnownName(word) { return word }
+        if isKnownName(word) || billWords.contains(word) { return word }
         for particle in ["으로", "로", "이", "가", "은", "는", "을", "를", "에"] where word.hasSuffix(particle) {
             let name = String(word.dropLast(particle.count))
-            if isKnownName(name) { return name }
+            if isKnownName(name) || billWords.contains(name) { return name }
         }
         return word
     }

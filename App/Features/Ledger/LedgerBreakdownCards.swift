@@ -52,14 +52,15 @@ struct LedgerCategoryCard: View {
                 name: LedgerCopy.categoryName(category),
                 share: total.share,
                 fill: palette.chartFill,
-                glyph: palette.glyph,
+                // 조각은 동그라미 바탕보다 진해서 아이콘도 한 단계 진하게
+                glyph: palette.onSoft,
                 symbol: CategoryIcon.symbol(of: category, kind: .expense)
             )
         }
         let others = totals.dropFirst(limit).reduce(0) { $0 + $1.share }
         if others > 0 {
             slices.append(LedgerCategorySlice(
-                id: "others", name: "그 외", share: others, fill: Theme.track, glyph: Theme.textSecondary, symbol: nil
+                id: "others", name: "그 외", share: others, fill: PaletteColor.gray.chartFill, glyph: PaletteColor.gray.onSoft, symbol: nil
             ))
         }
         return slices
