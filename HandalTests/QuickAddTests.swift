@@ -33,7 +33,7 @@ final class QuickAddTests: XCTestCase {
     func testSavesAndTellsWhatItUnderstood() throws {
         let directory = makeDirectory()
         let store = makeStore(in: directory)
-        XCTAssertEqual(add("지에스이십오 6000원 아빠", to: store), .saved("적었어요. GS25 6,000원 · 오늘 · 식비 · 아빠카드"))
+        XCTAssertEqual(add("지에스이십오 6000원 아빠", to: store), .saved("적었어요. GS25 6,000원 (오늘 · 식비 · 아빠카드)"))
         let record = try XCTUnwrap(store.data.transactions.first)
         XCTAssertEqual(store.data.transactions.count, 1)
         XCTAssertEqual(record.title, "GS25")
@@ -109,8 +109,8 @@ final class QuickAddTests: XCTestCase {
 
     func testAnswersCompleteEvents() throws {
         let store = makeStore(in: makeDirectory())
-        XCTAssertEqual(talk(["내일 3시", "치과"], in: store), .saved("적었어요. 치과 · 12월 11일 금요일 · 오후 3:00 – 4:00"))
-        XCTAssertEqual(talk(["회식", "모르겠어", "내일"], in: store), .saved("적었어요. 회식 · 12월 11일 금요일 · 하루 종일"))
+        XCTAssertEqual(talk(["내일 3시", "치과"], in: store), .saved("적었어요. 치과 (12월 11일 금요일 · 오후 3:00 – 4:00)"))
+        XCTAssertEqual(talk(["회식", "모르겠어", "내일"], in: store), .saved("적었어요. 회식 (12월 11일 금요일 · 하루 종일)"))
         XCTAssertEqual(store.data.events.map(\.title), ["치과", "회식"])
         XCTAssertTrue(store.data.transactions.isEmpty)
     }
@@ -129,9 +129,9 @@ final class QuickAddTests: XCTestCase {
 
     func testSavesEventsAndFixedCosts() {
         let store = makeStore(in: makeDirectory())
-        XCTAssertEqual(add("내일 3시 치과", to: store), .saved("적었어요. 치과 · 12월 11일 금요일 · 오후 3:00 – 4:00"))
+        XCTAssertEqual(add("내일 3시 치과", to: store), .saved("적었어요. 치과 (12월 11일 금요일 · 오후 3:00 – 4:00)"))
         XCTAssertEqual(store.data.events.map(\.title), ["치과"])
-        XCTAssertEqual(add("매달 20일 넷플릭스 17000 아빠카드", to: store), .saved("적었어요. 넷플릭스 17,000원 · 고정 지출 · 매달 20일 · 아빠카드"))
+        XCTAssertEqual(add("매달 20일 넷플릭스 17000 아빠카드", to: store), .saved("적었어요. 넷플릭스 17,000원 (고정 지출 · 매달 20일 · 아빠카드)"))
         XCTAssertEqual(store.data.recurringRules.map(\.title), ["넷플릭스"])
         // 같은 것을 또 적으면 두 번 나가게 두지 않는다
         XCTAssertEqual(
@@ -151,19 +151,19 @@ final class QuickAddTests: XCTestCase {
         let store = makeStore(in: makeDirectory())
         XCTAssertEqual(
             add("매달 5일 월세 50만원 아빠카드", to: store),
-            .saved("적었어요. 월세 500,000원 · 고정 지출 · 매달 5일 · 아빠카드. 이번 달 5일 것도 적었어요")
+            .saved("적었어요. 월세 500,000원 (고정 지출 · 매달 5일 · 아빠카드). 이번 달 5일 것도 적었어요")
         )
         XCTAssertEqual(store.data.transactions.map(\.title), ["월세"])
         XCTAssertEqual(
             add("노트북 120만원 12개월 할부 현금", to: store),
-            .saved("적었어요. 노트북 1,200,000원 · 오늘 · 쇼핑 · 현금. 할부는 신용카드로 쓸 때만 나눠 적어요")
+            .saved("적었어요. 노트북 1,200,000원 (오늘 · 쇼핑 · 현금). 할부는 신용카드로 쓸 때만 나눠 적어요")
         )
     }
 
     func testTellsWhenTheBudgetIsNearlyUsed() {
         let store = makeStore(in: makeDirectory())
         store.setDefaultBudget(10_000)
-        XCTAssertEqual(add("점심 9000 아빠", to: store), .saved("적었어요. 점심 9,000원 · 오늘 · 식비 · 아빠카드. 이번 달 예산의 80%를 썼어요"))
+        XCTAssertEqual(add("점심 9000 아빠", to: store), .saved("적었어요. 점심 9,000원 (오늘 · 식비 · 아빠카드). 이번 달 예산의 80%를 썼어요"))
     }
 
     /// 잠금 화면에서도 보이므로, 숨기기로 한 사람에게는 내용을 말하지 않는다
