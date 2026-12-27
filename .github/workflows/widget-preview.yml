@@ -107,6 +107,7 @@ jobs:
       - name: Press the button
         continue-on-error: true
         run: |
+          set +e
           set -uo pipefail
           rm -rf /tmp/handal-ui; mkdir -p /tmp/handal-ui "$GALLERY"
           ( while sleep 2; do ps -axo comm | grep -iE "shortcut|workflow|siri|intent" | sed 's|.*/||' >> "$RUNNER_TEMP/names.txt"; done ) &
