@@ -582,30 +582,38 @@ final class ButtonUITests: XCTestCase {
         return false
     }
 
+    private func placeInCenter(_ prefix: String) -> Bool {
+        openControlCenter()
+        at(0.113, 0.043).tap()
+        sleep(2)
+        tapFirst(["제어 항목 추가", "Add a Control"], fallback: at(0.525, 0.915))
+        // 가상 아이폰은 처음에 목록을 천천히 그린다
+        sleep(15)
+        guard addShortcutControl(prefix) else { return false }
+        at(0.5, 0.8).tap()
+        sleep(2)
+        return true
+    }
+
     func test8Leftover() {
         openApp()
-        guard placeLockButton() else { return }
-        app.terminate()
+        guard placeInCenter("k0") else { return }
         // 답하지 않고 앱을 연다
-        openFromLock("q1")
-        if writeName("q1", "커피"), lookForLeftover("q1") { finishInApp("q1", "4501") }
+        if openFromCenter("q1", off: true), writeName("q1", "커피"), lookForLeftover("q1") { finishInApp("q1", "4501") }
         // 다시 열면 또 뜨지 않는다
         lookForLeftover("q2")
         // 바로 답했으면 뜨지 않는다
-        openFromLock("q3")
-        askAgain("q3", "과자", "4502")
+        if openFromCenter("q3") { askAgain("q3", "과자", "4502") }
         lookForLeftover("q3")
         // 취소하고, 꺼진 앱을 새로 켠다
-        openFromLock("q4")
-        askAgain("q4", "택시", "", cancel: true)
+        if openFromCenter("q4") { askAgain("q4", "택시", "", cancel: true) }
         app.terminate()
         sleep(2)
         if lookForLeftover("q4") { finishInApp("q4", "4504") }
         // 두 개를 적다 말았을 때 (화면을 끄면 묻는 칸이 취소된다)
-        openFromLock("q7")
-        if writeName("q7", "커피") {
-            openFromLock("q8")
-            if writeName("q8", "점심") {
+        if openFromCenter("q7"), writeName("q7", "커피") {
+            wakeLocked()
+            if openFromCenter("q8"), writeName("q8", "점심") {
                 wakeLocked()
                 if lookForLeftover("q8") { finishInApp("q8", "4508") }
             }
@@ -616,8 +624,7 @@ final class ButtonUITests: XCTestCase {
         if let url = URL(string: "handal://add/quick") { app.open(url) }
         sleep(4)
         snap("q6.open", in: app)
-        openFromLock("q6")
-        if writeName("q6", "커피"), lookForLeftover("q6") { finishInApp("q6", "4506") }
+        if openFromCenter("q6"), writeName("q6", "커피"), lookForLeftover("q6") { finishInApp("q6", "4506") }
         XCUIDevice.shared.press(.home)
         sleep(2)
     }
@@ -625,14 +632,7 @@ final class ButtonUITests: XCTestCase {
     /// 앱을 보면서 제어 센터에서 적을 때
     func test9OverApp() {
         openApp()
-        openControlCenter()
-        at(0.113, 0.043).tap()
-        sleep(2)
-        tapFirst(["제어 항목 추가", "Add a Control"], fallback: at(0.525, 0.915))
-        sleep(4)
-        guard addShortcutControl("r0") else { return }
-        at(0.5, 0.8).tap()
-        sleep(2)
+        guard element("바로 적기", in: board) != nil || placeInCenter("r0") else { return }
         XCUIDevice.shared.press(.home)
         sleep(2)
         app.activate()
@@ -661,7 +661,7 @@ final class ButtonUITests: XCTestCase {
         snap("r2.cancelled", in: app)
         at(0.5, 0.97).press(forDuration: 0.05, thenDragTo: at(0.5, 0.5))
         sleep(2)
-        lookForLeftover("r3", home: false)
+        if lookForLeftover("r3", home: false) { finishInApp("r3", "4603") }
         XCUIDevice.shared.press(.home)
         sleep(2)
     }
