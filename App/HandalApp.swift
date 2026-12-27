@@ -37,12 +37,14 @@ struct HandalApp: App {
             let saver = QuickEntrySaver(store: store)
             let answer: QuickAddAnswer
             if let question {
-                guard question.text.trimmingCharacters(in: .whitespacesAndNewlines) != QuickAddDesk.shared.resumedText else {
+                let asked = question.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !QuickAddDesk.shared.resumedTexts.contains(asked) else {
                     return .refused("한달에서 이어 적고 있어요")
                 }
                 answer = saver.add(answer: text, to: question)
             } else {
-                QuickAddDesk.shared.resumedText = nil
+                // 같은 것을 새로 적기 시작했으면 이제 그 답을 받는다
+                QuickAddDesk.shared.resumedTexts.remove(text.trimmingCharacters(in: .whitespacesAndNewlines))
                 answer = saver.add(text)
             }
             QuickAddLeftover.follow(answer, text: text, question: question)
@@ -55,9 +57,15 @@ struct HandalApp: App {
             await store.rescheduleNotificationsNow()
             return answer
         }
-        QuickAddDesk.shared.resume = { leftover in
-            QuickAddDesk.shared.resumedText = leftover.text
-            router.quickEntryDraft = leftover
+        QuickAddDesk.shared.resume = { leftovers in
+            // 다른 편집 화면에 적던 것이 있으면 빠른 입력 창을 띄울 수 없다
+            guard router.isShowingQuickEntry || !router.hasUnsavedEditor else {
+                QuickAddLeftover.putBack(leftovers)
+                store.showToast("적던 것을 먼저 저장해 주세요. 한달을 다시 열면 또 알려 드려요", systemImage: "square.and.pencil")
+                return
+            }
+            QuickAddDesk.shared.resumedTexts.formUnion(leftovers.map(\.text))
+            router.quickEntryDrafts = leftovers
             // 빠른 입력 창이 이미 떠 있으면 그 창이 이어받는다
             if !router.isShowingQuickEntry { OpenRequest.shared.open(.quickEntry) }
         }

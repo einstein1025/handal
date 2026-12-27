@@ -230,48 +230,99 @@ final class QuickAddTests: XCTestCase {
         return defaults
     }
 
+    private let noon = TestDates.date(2026, 12, 10, 12)
+
     /// 되묻고 답을 못 받으면 적은 데까지 남고, 한 번 꺼내면 비워진다
     func testKeepsWhatWasWrittenUntilTheAnswerComes() throws {
         let store = makeStore(in: makeDirectory())
         let defaults = try makeDefaults()
-        let now = TestDates.date(2026, 12, 10, 12)
-        QuickAddLeftover.follow(add("커피", to: store), text: "커피", question: nil, now: now, in: defaults)
-        let leftover = try XCTUnwrap(QuickAddLeftover.take(now: now.addingTimeInterval(600), from: defaults))
-        XCTAssertEqual(leftover, QuickAddLeftover(text: "커피", date: now))
-        XCTAssertEqual(leftover.notice, "커피, 아직 안 적었어요")
-        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+        QuickAddLeftover.follow(add("커피", to: store), text: "커피", question: nil, now: noon, in: defaults)
+        let leftovers = QuickAddLeftover.takeAll(now: noon.addingTimeInterval(600), from: defaults)
+        XCTAssertEqual(leftovers, [QuickAddLeftover(text: "커피", date: noon)])
+        XCTAssertEqual(QuickAddLeftover.notice(for: leftovers), "커피, 아직 안 적었어요")
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), [])
+
+        // 이어 적을 수 없어서 도로 넣으면 다음에 또 알린다
+        QuickAddLeftover.putBack(leftovers, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), leftovers)
     }
 
-    func testForgetsWhatWasFinished() throws {
+    func testForgetsOnlyWhatWasFinished() throws {
         let store = makeStore(in: makeDirectory())
         let defaults = try makeDefaults()
-        let now = TestDates.date(2026, 12, 10, 12)
-
-        // 되물은 것에 답했다
         let asked = add("커피", to: store)
-        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
-        guard case .needsMore(let question) = asked else { return XCTFail("금액을 물어야 한다") }
-        let answered = QuickEntrySaver(store: store).add(answer: "4500", to: question)
-        QuickAddLeftover.follow(answered, text: "4500", question: question, now: now, in: defaults)
-        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: noon, in: defaults)
 
-        // 다른 것을 적으면 남고, 처음부터 다시 적으면 지운다
-        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
-        QuickAddLeftover.follow(add("택시 8000", to: store), text: "택시 8000", question: nil, now: now, in: defaults)
-        XCTAssertEqual(QuickAddLeftover.take(now: now, from: defaults)?.text, "커피")
-        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
-        QuickAddLeftover.follow(add("커피 4500", to: store), text: "커피 4500", question: nil, now: now, in: defaults)
-        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+        // 다른 것을 되물었다가 답을 받아도 "커피"는 남는다
+        let lunch = add("점심", to: store)
+        QuickAddLeftover.follow(lunch, text: "점심", question: nil, now: noon, in: defaults)
+        guard case .needsMore(let question) = lunch else { return XCTFail("금액을 물어야 한다") }
+        let both = QuickAddLeftover.takeAll(now: noon, from: defaults)
+        XCTAssertEqual(both.map(\.text), ["커피", "점심"])
+        XCTAssertEqual(QuickAddLeftover.notice(for: both), "커피 외 1건, 아직 안 적었어요")
+        QuickAddLeftover.putBack(both, in: defaults)
+        let answered = QuickEntrySaver(store: store).add(answer: "9000", to: question)
+        QuickAddLeftover.follow(answered, text: "9000", question: question, now: noon, in: defaults)
+        QuickAddLeftover.follow(add("붕어빵 3000", to: store), text: "붕어빵 3000", question: nil, now: noon, in: defaults)
+
+        // 저장하지 못했으면 그대로 둔다
+        QuickAddLeftover.follow(.refused("저장하지 못했어요"), text: "커피 4500", question: nil, now: noon, in: defaults)
+        let kept = QuickAddLeftover.takeAll(now: noon, from: defaults)
+        XCTAssertEqual(kept.map(\.text), ["커피"])
+
+        // 처음부터 다시 적으면 지운다
+        QuickAddLeftover.putBack(kept, in: defaults)
+        QuickAddLeftover.follow(add("커피 4500", to: store), text: "커피 4500", question: nil, now: noon, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), [])
+    }
+
+    /// 금액을 가운데에 넣어 다시 적어도 같은 것으로 본다
+    func testForgetsWhenWrittenAgainWithTheAmountInTheMiddle() throws {
+        let store = makeStore(in: makeDirectory())
+        let defaults = try makeDefaults()
+        QuickAddLeftover.follow(add("점심 아빠", to: store), text: "점심 아빠", question: nil, now: noon, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults).map(\.text), ["점심 아빠"])
+        QuickAddLeftover.follow(add("점심 아빠", to: store), text: "점심 아빠", question: nil, now: noon, in: defaults)
+        QuickAddLeftover.follow(add("점심 12000 아빠", to: store), text: "점심 12000 아빠", question: nil, now: noon, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), [])
     }
 
     func testDropsOldLeftoverAndEmptyText() throws {
         let defaults = try makeDefaults()
-        let now = TestDates.date(2026, 12, 10, 12)
         let empty = QuickAddAnswer.needsMore(QuickAddQuestion(ask: "무엇을 적을까요?"))
-        QuickAddLeftover.follow(empty, text: " ", question: nil, now: now, in: defaults)
-        XCTAssertNil(QuickAddLeftover.take(now: now, from: defaults))
+        QuickAddLeftover.follow(empty, text: " ", question: nil, now: noon, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), [])
         let asked = QuickAddAnswer.needsMore(QuickAddQuestion(ask: "커피, 얼마였나요?", text: "커피"))
-        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: now, in: defaults)
-        XCTAssertNil(QuickAddLeftover.take(now: now.addingTimeInterval(4 * 24 * 60 * 60), from: defaults))
+        QuickAddLeftover.follow(asked, text: "커피", question: nil, now: noon, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon.addingTimeInterval(4 * 24 * 60 * 60), from: defaults), [])
+    }
+
+    /// 어제 적다 만 줄은 어제 적은 대로 읽고, 함께 적는 다른 줄은 그대로 읽는다
+    func testResumedLineIsReadAsOnTheDayItWasWritten() throws {
+        let store = makeStore(in: makeDirectory())
+        let yesterday = TestDates.date(2026, 12, 9, 22)
+        let drafts = ["내일 3시", "어제 택시", "병원"].map { QuickAddLeftover(text: $0, date: yesterday) }
+        let resumed = QuickEntryFix.resuming(drafts, text: "빵 3000\n", fixes: [:], calendar: store.calendar)
+        XCTAssertEqual(resumed.text, "빵 3000\n내일 3시\n어제 택시\n병원 ")
+        XCTAssertNil(resumed.fixes[0])
+
+        let context = QuickEntrySaver(store: store).context(defaultDay: store.today, memory: QuickEntryMemory(), prefersEvents: true)
+        let lines = ["빵 3000", "내일 3시 치과", "어제 택시 18000", "병원"]
+        let items = try lines.enumerated().map { index, line in
+            try XCTUnwrap(QuickEntryParser.item(from: line, line: index, context: resumed.fixes[index]?.reading(context) ?? context))
+        }
+        XCTAssertEqual(items.map(\.day), [
+            DayKey(year: 2026, month: 12, day: 10),
+            DayKey(year: 2026, month: 12, day: 10),
+            DayKey(year: 2026, month: 12, day: 8),
+            DayKey(year: 2026, month: 12, day: 9),
+        ])
+        // 단축어가 금액을 물었던 것은 캘린더에서 열어도 지출이다
+        XCTAssertEqual(items.map(\.form), [.transaction, .event, .transaction, .transaction])
+
+        // 줄이 밀려도 따라가고, 다 지우고 새로 적으면 오늘 것이다
+        let fix = QuickEntryFix(writtenOn: DayKey(year: 2026, month: 12, day: 9))
+        XCTAssertEqual(QuickEntryFix.carried([0: fix], from: ["커피"], to: ["", "커피"]), [1: fix])
+        XCTAssertEqual(QuickEntryFix.carried([0: fix], from: ["커피"], to: [""]), [0: QuickEntryFix()])
     }
 }

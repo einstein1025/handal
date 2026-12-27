@@ -62,6 +62,8 @@ final class AppStore {
     @ObservationIgnored private var lastSaveError: Error? = nil
     /// 단축어로 적은 뒤 앱을 열면 다시 보여 줄 되돌리기
     @ObservationIgnored private var shortcutToast: (toast: Toast, savedAt: Date)? = nil
+    /// 떠 있는 "이어 적기" 토스트
+    @ObservationIgnored private var leftoverToastID: UUID? = nil
 
     // MARK: - Init
 
@@ -203,12 +205,16 @@ final class AppStore {
             showToast(AppStore.corruptionMessage, systemImage: "exclamationmark.triangle.fill")
             return
         }
-        if sideEffectsEnabled, let leftover = QuickAddLeftover.take() {
-            let resume: () -> Void = { QuickAddDesk.shared.resume?(leftover) }
-            let toast = Toast(message: leftover.notice, systemImage: "square.and.pencil", undo: resume, undoTitle: "이어 적기")
-            presentToast(toast, seconds: 8)
+        let leftovers = sideEffectsEnabled ? QuickAddLeftover.takeAll() : []
+        if !leftovers.isEmpty {
+            let resume: () -> Void = { QuickAddDesk.shared.resume?(leftovers) }
+            let notice = QuickAddLeftover.notice(for: leftovers)
+            presentToast(Toast(message: notice, systemImage: "square.and.pencil", undo: resume, undoTitle: "이어 적기"), seconds: 8)
+            leftoverToastID = toast?.id
             return
         }
+        // 얼굴 인식 창이 닫히면서 한 번 더 불린다. 이어 적기가 떠 있으면 덮지 않는다
+        if let id = leftoverToastID, toast?.id == id { return }
         guard let pending = shortcutToast else { return }
         shortcutToast = nil
         // 오래 지난 것을 다시 띄우면 무엇을 되돌리는지 알기 어렵다

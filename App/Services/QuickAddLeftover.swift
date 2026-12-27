@@ -9,17 +9,23 @@ struct QuickAddLeftover: Equatable {
     let text: String
     let date: Date
 
-    /// 앱을 열었을 때 알리는 말: "커피, 아직 안 적었어요"
-    var notice: String {
-        let line = QuickEntryParser.lines(of: text).first ?? text
-        return EditorDefaults.shortened(line, limit: 12) + ", 아직 안 적었어요"
-    }
-
-    private static let key = "HandalQuickAddLeftover"
+    private static let key = "HandalQuickAddLeftovers"
     /// 며칠 지난 것은 무엇이었는지 기억하기 어렵다
     private static let lifetime: TimeInterval = 3 * 24 * 60 * 60
 
-    /// 단축어에 답할 때마다 부른다. 되물으면 적어 두고, 답을 받았으면 지운다.
+    init(text: String, date: Date) {
+        self.text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.date = date
+    }
+
+    /// 앱을 열었을 때 알리는 말: "커피, 아직 안 적었어요", "커피 외 1건, 아직 안 적었어요"
+    static func notice(for leftovers: [QuickAddLeftover]) -> String {
+        let name = leftovers.first.flatMap { QuickEntryParser.lines(of: $0.text).first } ?? ""
+        let more = leftovers.count > 1 ? " 외 " + String(leftovers.count - 1) + "건" : ""
+        return EditorDefaults.shortened(name, limit: 12) + more + ", 아직 안 적었어요"
+    }
+
+    /// 단축어에 답할 때마다 부른다. 되물으면 적어 두고, 저장했으면 지운다.
     /// - Parameters:
     ///   - text: 이번에 받은 글
     ///   - question: 되물은 것에 대한 답이면 그 물음
@@ -30,29 +36,55 @@ struct QuickAddLeftover: Equatable {
         now: Date = Date(),
         in defaults: UserDefaults = .standard
     ) {
+        var kept = load(from: defaults)
         switch answer {
         case .needsMore(let next):
-            let written = next.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !written.isEmpty else { return }
-            defaults.set(["text": written, "date": now] as [String: Any], forKey: key)
-        case .saved, .refused:
-            // 이어서 답했거나 처음부터 다시 적었으면 끝난 것이다. 다른 것을 적었으면 남겨 둔다
-            guard let kept = load(from: defaults), question != nil || text.contains(kept.text) else { return }
-            defaults.removeObject(forKey: key)
+            kept.removeAll { $0.isSame(as: text, question: question) }
+            let leftover = QuickAddLeftover(text: next.text, date: now)
+            if !leftover.text.isEmpty { kept.append(leftover) }
+        case .saved:
+            kept.removeAll { $0.isSame(as: text, question: question) }
+        case .refused:
+            // 저장하지 못했으니 그대로 둔다
+            return
         }
+        store(kept, in: defaults)
     }
 
     /// 꺼내면 비운다 (한 번만 알린다)
-    static func take(now: Date = Date(), from defaults: UserDefaults = .standard) -> QuickAddLeftover? {
-        guard let kept = load(from: defaults) else { return nil }
-        defaults.removeObject(forKey: key)
-        return now.timeIntervalSince(kept.date) < lifetime ? kept : nil
+    static func takeAll(now: Date = Date(), from defaults: UserDefaults = .standard) -> [QuickAddLeftover] {
+        let kept = load(from: defaults)
+        guard !kept.isEmpty else { return [] }
+        store([], in: defaults)
+        return kept.filter { now.timeIntervalSince($0.date) < lifetime }
     }
 
-    private static func load(from defaults: UserDefaults) -> QuickAddLeftover? {
-        guard let saved = defaults.dictionary(forKey: key),
-              let text = saved["text"] as? String,
-              let date = saved["date"] as? Date else { return nil }
-        return QuickAddLeftover(text: text, date: date)
+    /// 꺼냈지만 지금은 이어 적을 수 없을 때 도로 넣는다 (앱을 다시 열면 또 알린다)
+    static func putBack(_ leftovers: [QuickAddLeftover], in defaults: UserDefaults = .standard) {
+        store(leftovers + load(from: defaults), in: defaults)
+    }
+
+    /// 이어서 답했거나 처음부터 다시 적은 것인지. "점심 아빠"를 "점심 12000 아빠"로 다시 적기도 하므로 낱말끼리 견준다
+    private func isSame(as written: String, question: QuickAddQuestion?) -> Bool {
+        if let question { return QuickAddLeftover(text: question.text, date: date) == self }
+        let words = written.split(whereSeparator: \.isWhitespace)
+        return text.split(whereSeparator: \.isWhitespace).allSatisfy { word in
+            words.contains { $0.hasPrefix(word) }
+        }
+    }
+
+    private static func load(from defaults: UserDefaults) -> [QuickAddLeftover] {
+        (defaults.array(forKey: key) ?? []).compactMap { item in
+            guard let saved = item as? [String: Any],
+                  let text = saved["text"] as? String,
+                  let date = saved["date"] as? Date else { return nil }
+            return QuickAddLeftover(text: text, date: date)
+        }
+    }
+
+    private static func store(_ leftovers: [QuickAddLeftover], in defaults: UserDefaults) {
+        guard !leftovers.isEmpty else { return defaults.removeObject(forKey: key) }
+        let saved: [[String: Any]] = leftovers.suffix(5).map { ["text": $0.text, "date": $0.date] as [String: Any] }
+        defaults.set(saved, forKey: key)
     }
 }

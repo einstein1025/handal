@@ -55,9 +55,9 @@ final class QuickAddDesk {
     /// 적은 글을 저장한다. 되물은 뒤에는 그 답과 물었던 것을 함께 넘긴다
     var add: (@MainActor (_ text: String, _ question: QuickAddQuestion?) async -> QuickAddAnswer)?
     /// 적다 만 글을 빠른 입력 창에서 이어 적게 한다
-    var resume: (@MainActor (QuickAddLeftover) -> Void)?
+    var resume: (@MainActor ([QuickAddLeftover]) -> Void)?
     /// 앱에서 이어 적기로 한 글. 그 답이 뒤늦게 와서 두 번 저장되지 않게 기억한다
-    var resumedText: String?
+    var resumedTexts: Set<String> = []
 }
 
 /// 저장하지 못한 까닭. 아이폰이 그대로 보여 준다

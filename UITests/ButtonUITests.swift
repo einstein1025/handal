@@ -556,6 +556,15 @@ final class ButtonUITests: XCTestCase {
         snap("\(prefix).done", in: app)
     }
 
+    @discardableResult
+    private func tapInApp(_ names: [String]) -> Bool {
+        for name in names {
+            let button = app.buttons[name].firstMatch
+            if button.exists, button.isHittable { button.tap(); return true }
+        }
+        return false
+    }
+
     func test8Leftover() {
         openApp()
         guard placeLockButton() else { return }
@@ -579,6 +588,14 @@ final class ButtonUITests: XCTestCase {
         // 뜬 채로 두면 사라지고 다시 안 뜬다
         sleep(10)
         lookForLeftover("q5")
+        // 두 개를 적다 말았을 때
+        openFromLock("q7")
+        if writeName("q7", "커피") {
+            openFromLock("q8")
+            if writeName("q8", "점심"), lookForLeftover("q8") { finishInApp("q8", "4508") }
+        }
+        sleep(4)
+        if tapInApp(["취소", "닫기"]) { sleep(2); snap("q8.closing", in: app); tapInApp(["변경사항 버리기"]); sleep(2) }
         // 빠른 입력 창이 떠 있을 때
         if let url = URL(string: "handal://add/quick") { app.open(url) }
         sleep(4)
