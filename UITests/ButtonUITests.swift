@@ -416,38 +416,66 @@ final class ButtonUITests: XCTestCase {
         return false
     }
 
-    /// 금액을 빼먹고 적은 다음, 되묻는 말에 `wait` 초 뒤에 답한다. 답이 뜰 때까지 앱도 화면도 건드리지 않는다
-    private func askAgain(_ prefix: String, _ price: String, wait: UInt32) {
+    /// 첫 칸에서 `first` 초 있다가 이름만 적고, 되묻는 말에 `wait` 초 뒤에 답한다. 답이 뜰 때까지 앱도 화면도 건드리지 않는다
+    private func askAgain(_ prefix: String, _ name: String, _ price: String, first: UInt32 = 0, wait: UInt32 = 0, cancel: Bool = false) {
         guard waitFor("무엇을 적을까요", seconds: 20) else { note("\(prefix): 첫 칸이 안 떠요"); snap("\(prefix).none"); return }
-        note("\(prefix): 첫 칸")
-        typeByKeys("커피")
+        note("\(prefix): 첫 칸, \(first)초 기다림")
+        sleep(first)
+        typeByKeys(name)
         sleep(1)
         tapFirst(["완료", "Done"], exact: true)
-        note("\(prefix): 커피 완료 누름")
-        guard waitFor("였나요", seconds: 40) else { note("\(prefix): 되묻지 않아요"); snap("\(prefix).noask"); return }
-        note("\(prefix): 되물음, \(wait)초 기다림, 우리 앱 \(app.state.rawValue)")
+        note("\(prefix): \(name) 완료 누름")
+        guard waitFor("였나요", seconds: 30) else {
+            note("\(prefix): 되묻지 않아요")
+            snap("\(prefix).noask")
+            return
+        }
+        note("\(prefix): 되물음, \(wait)초 기다림")
+        if cancel { tapFirst(["취소", "Cancel"], exact: true); note("\(prefix): 취소 누름"); sleep(3); return }
         sleep(wait + 1)
-        note("\(prefix): 답하기 시작, 우리 앱 \(app.state.rawValue)")
         typeByKeys(price)
         sleep(1)
         snap("\(prefix).typed")
         tapFirst(["완료", "Done"], exact: true)
-        note("\(prefix): \(price) 완료 누름, 우리 앱 \(app.state.rawValue)")
-        if waitFor("적었어요", seconds: 60) {
-            note("\(prefix): 답이 떴어요, 우리 앱 \(app.state.rawValue)")
+        note("\(prefix): \(price) 완료 누름")
+        waitSaved(prefix)
+    }
+
+    private func waitSaved(_ prefix: String) {
+        if waitFor("적었어요", seconds: 30) {
+            note("\(prefix): 답이 떴어요")
             snap("\(prefix).saved")
         } else {
-            note("\(prefix): 60초 동안 답이 없어요, 우리 앱 \(app.state.rawValue)")
+            note("\(prefix): 30초 동안 답이 없어요")
             snap("\(prefix).lost")
-            XCUIDevice.shared.press(.home)
-            note("\(prefix): 홈으로 나간 뒤 \(waitFor("적었어요", seconds: 20) ? "답이 떴어요" : "에도 답이 없어요"), 우리 앱 \(app.state.rawValue)")
-            snap("\(prefix).home")
         }
         tapFirst(["완료", "Done"], exact: true)
         sleep(3)
     }
 
-    func test4CenterAgain() {
+    /// 한 번에 적기
+    private func writeOnce(_ prefix: String, _ text: String) {
+        guard waitFor("무엇을 적을까요", seconds: 20) else { note("\(prefix): 첫 칸이 안 떠요"); snap("\(prefix).none"); return }
+        typeByKeys(text)
+        sleep(1)
+        snap("\(prefix).typed")
+        tapFirst(["완료", "Done"], exact: true)
+        note("\(prefix): \(text) 완료 누름")
+        waitSaved(prefix)
+    }
+
+    private func openFromCenter(_ prefix: String, off: Bool = false) -> Bool {
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        if off { app.terminate(); sleep(2) }
+        openControlCenter()
+        note("\(prefix): 시작 (꺼짐 \(off))")
+        if tapFirst(["바로 적기", "ShortcutsControl"]) { return true }
+        note("\(prefix): 버튼이 안 보여요")
+        return false
+    }
+
+    func test6Center() {
         openApp()
         openControlCenter()
         at(0.113, 0.043).tap()
@@ -457,42 +485,32 @@ final class ButtonUITests: XCTestCase {
         guard addShortcutControl("k0") else { return }
         at(0.5, 0.8).tap()
         sleep(2)
+        if openFromCenter("n1", off: true) { askAgain("n1", "과자", "4701") }
+        if openFromCenter("n2") { askAgain("n2", "과자", "4702", wait: 90) }
+        if openFromCenter("n3") { askAgain("n3", "커피", "4703", first: 90) }
+        if openFromCenter("n4") { askAgain("n4", "과자", "4704", cancel: true) }
+        if openFromCenter("n5") { writeOnce("n5", "점심 4705") }
+        if openFromCenter("n6", off: true) { askAgain("n6", "커피", "4706", wait: 90) }
         XCUIDevice.shared.press(.home)
         sleep(2)
-        let turns: [(price: String, wait: UInt32, off: Bool, locked: Bool)] = [
-            ("4501", 0, true, false), ("4502", 0, false, false), ("4503", 40, false, false),
-            ("4504", 90, false, false), ("4505", 0, true, false), ("4506", 0, true, true),
-        ]
-        for (index, turn) in turns.enumerated() {
-            XCUIDevice.shared.press(.home)
-            sleep(3)
-            if turn.off { app.terminate(); sleep(2) }
-            if turn.locked { wakeLocked() }
-            openControlCenter()
-            note("k\(index + 1): 시작 (꺼짐 \(turn.off), 잠금 \(turn.locked))")
-            guard tapFirst(["바로 적기", "ShortcutsControl"]) else { note("k\(index + 1): 버튼이 안 보여요"); continue }
-            askAgain("k\(index + 1)", turn.price, wait: turn.wait)
-        }
-        XCUIDevice.shared.press(.home)
-        sleep(2)
-        showSaved("k9.saved")
+        showSaved("n9.saved")
     }
 
-    func test5LockAgain() {
+    private func openFromLock(_ prefix: String) {
+        wakeLocked()
+        note("\(prefix): 잠금 화면에서 시작")
+        if let ours = element("바로 적기", in: board) { press2(ours) } else { at(0.17, 0.905).press(forDuration: 0.8) }
+    }
+
+    func test7Lock() {
         openApp()
         guard placeLockButton() else { return }
-        let turns: [(price: String, wait: UInt32, off: Bool)] = [
-            ("4601", 0, true), ("4602", 0, false), ("4603", 40, false), ("4604", 90, false), ("4605", 0, true),
-        ]
-        for (index, turn) in turns.enumerated() {
-            if turn.off { app.terminate(); sleep(2) }
-            wakeLocked()
-            note("m\(index + 1): 시작 (꺼짐 \(turn.off))")
-            if let ours = element("바로 적기", in: board) { press2(ours) } else { at(0.17, 0.905).press(forDuration: 0.8) }
-            askAgain("m\(index + 1)", turn.price, wait: turn.wait)
-        }
+        openFromLock("p1"); askAgain("p1", "커피", "4801")
+        openFromLock("p2"); askAgain("p2", "커피", "4802", wait: 90)
+        openFromLock("p3"); askAgain("p3", "과자", "4803", wait: 90)
+        openFromLock("p4"); askAgain("p4", "커피", "4804", first: 90)
         XCUIDevice.shared.press(.home)
         sleep(2)
-        showSaved("m9.saved")
+        showSaved("p9.saved")
     }
 }
