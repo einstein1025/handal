@@ -59,9 +59,28 @@ struct QuickAddLeftover: Equatable {
         return kept.filter { now.timeIntervalSince($0.date) < lifetime }
     }
 
+    /// 앱을 열었을 때 알릴 것을 꺼낸다. 글자 칸이 아직 떠 있으면 알림이 그 뒤에 가려지므로, 한 번 더 알리게 남겨 둔다.
+    /// - Parameter asking: 답을 기다리고 있는 글
+    static func takeToShow(
+        asking: String?,
+        now: Date = Date(),
+        from defaults: UserDefaults = .standard
+    ) -> [QuickAddLeftover] {
+        let leftovers = takeAll(now: now, from: defaults)
+        if let asking, leftovers.contains(where: { $0.text == asking }) {
+            putBack(leftovers, in: defaults)
+        }
+        return leftovers
+    }
+
     /// 꺼냈지만 지금은 이어 적을 수 없을 때 도로 넣는다 (앱을 다시 열면 또 알린다)
     static func putBack(_ leftovers: [QuickAddLeftover], in defaults: UserDefaults = .standard) {
-        store(leftovers + load(from: defaults), in: defaults)
+        store(leftovers + load(from: defaults).filter { !leftovers.contains($0) }, in: defaults)
+    }
+
+    /// 이어 적기 시작한 것은 다시 알리지 않는다
+    static func forget(_ leftovers: [QuickAddLeftover], in defaults: UserDefaults = .standard) {
+        store(load(from: defaults).filter { !leftovers.contains($0) }, in: defaults)
     }
 
     /// 이어서 답했거나 처음부터 다시 적은 것인지. "점심 아빠"를 "점심 12000 아빠카드"로 다시 적기도 하므로 낱말끼리 견준다.

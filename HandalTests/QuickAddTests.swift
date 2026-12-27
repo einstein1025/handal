@@ -247,6 +247,25 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), leftovers)
     }
 
+    /// 되묻는 칸이 아직 떠 있으면 알림이 가려지므로 한 번 더 알린다
+    func testTellsAgainWhenThePromptWasStillOpen() throws {
+        let defaults = try makeDefaults()
+        for name in ["커피", "점심"] {
+            let asked = QuickAddAnswer.needsMore(QuickAddQuestion(ask: name + ", 얼마였나요?", text: name))
+            QuickAddLeftover.follow(asked, text: name, question: nil, now: noon, in: defaults)
+        }
+        let first = QuickAddLeftover.takeToShow(asking: "점심", now: noon, from: defaults)
+        XCTAssertEqual(first.map(\.text), ["커피", "점심"])
+        XCTAssertEqual(QuickAddLeftover.takeToShow(asking: nil, now: noon, from: defaults), first)
+        XCTAssertEqual(QuickAddLeftover.takeToShow(asking: nil, now: noon, from: defaults), [])
+
+        // 가려지지 않아서 바로 이어 적었으면 끝이다. 두 번 도로 넣어도 하나다
+        QuickAddLeftover.putBack(first, in: defaults)
+        QuickAddLeftover.putBack(first, in: defaults)
+        QuickAddLeftover.forget([first[1]], in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults).map(\.text), ["커피"])
+    }
+
     func testForgetsOnlyWhatWasFinished() throws {
         let store = makeStore(in: makeDirectory())
         let defaults = try makeDefaults()

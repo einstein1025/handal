@@ -205,8 +205,9 @@ final class AppStore {
             showToast(AppStore.corruptionMessage, systemImage: "exclamationmark.triangle.fill")
             return
         }
-        let leftovers = sideEffectsEnabled ? QuickAddLeftover.takeAll() : []
+        let leftovers = sideEffectsEnabled ? QuickAddLeftover.takeToShow(asking: QuickAddDesk.shared.asking) : []
         if !leftovers.isEmpty {
+            QuickAddDesk.shared.asking = nil
             let resume: () -> Void = { QuickAddDesk.shared.resume?(leftovers) }
             let notice = QuickAddLeftover.notice(for: leftovers)
             presentToast(Toast(message: notice, systemImage: "square.and.pencil", undo: resume, undoTitle: "이어 적기"), seconds: 8)

@@ -798,7 +798,8 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
     runs; no way to prevent it). So each time we ask back the text so far is kept (`QuickAddLeftover`), and the next time the
     app opens a toast says "커피, 아직 안 적었어요" with "이어 적기", which opens quick entry with that text, one line per
     leftover, read as on the day it was written ("내일 3시" written yesterday is today). An answer that arrives after that is
-    refused, so nothing is saved twice. The intent must stay in the app target: the widget
+    refused, so nothing is saved twice. The prompt stays on top when the app is opened and hides the toast, so the toast is
+    shown once more after the prompt is cancelled or on the next open. The intent must stay in the app target: the widget
     process cannot write the data file.
     Tried in simulators (Korean, app closed, locked): iOS 18.6 and 26.2 work from the Lock Screen button. Simulators from
     iOS 26.5 on refuse App Shortcuts of builds without a real signing team ("앱 단축어를 실행할 수 없음"), so test on 26.2 or a phone.
