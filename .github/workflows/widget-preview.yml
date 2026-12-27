@@ -12,8 +12,17 @@ env:
 
 jobs:
   capture:
-    runs-on: macos-26
-    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots, xcode: /Applications/Xcode.app }
+          - { os: macos-15, want: "18.6", branch: widget-preview-shots-18, xcode: /Applications/Xcode_26.3.app }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    env:
+      DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer
+      WANT: ${{ matrix.want }}
     steps:
       - uses: actions/checkout@v5
 
@@ -21,7 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild -version
-          SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          # 26.5부터는 정식 서명이 없는 앱의 단축어를 시뮬레이터가 돌려 주지 않아서 그보다 낮은 iOS 를 쓴다
+          SDK="$WANT"
+          mkdir -p "$RUNNER_TEMP/gallery"; xcrun simctl list runtimes > "$RUNNER_TEMP/gallery/runtimes.txt"
           # 선택된 Xcode 가 돌릴 수 있는 가장 높은 iOS 에서, Pro 크기 아이폰을 먼저 고른다
           PICK=$(xcrun simctl list devices available -j | python3 -c "
           import json, re, sys
@@ -126,7 +137,7 @@ jobs:
           rm -rf /tmp/handal-ui; mkdir -p /tmp/handal-ui "$GALLERY"
           ( while sleep 2; do ps -axo comm | grep -iE "shortcut|workflow|siri|intent" | sed 's|.*/||' >> "$RUNNER_TEMP/names.txt"; done ) &
           PEEK=$!
-          perl -e 'alarm shift; exec @ARGV' 1500 xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal \
+          perl -e 'alarm shift; exec @ARGV' 2100 xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/ui.log" 2>&1
           kill $PEEK || true
           sort "$RUNNER_TEMP/names.txt" | uniq -c > "$GALLERY/names.txt" || true
@@ -150,9 +161,10 @@ jobs:
           for FILE in /tmp/handal-ui/*.png; do sips -Z 1400 "$FILE" --out "$GALLERY/$(basename "$FILE")" >/dev/null; done
           cp /tmp/handal-ui/*.txt "$GALLERY/" || true
           cp /tmp/handal-ids.txt "$GALLERY/ids.txt" || true
-          xcrun simctl spawn "$UDID" log show --last 25m --style compact --info \
-            --predicate 'eventMessage CONTAINS "QuickAdd" OR (process == "Handal" AND subsystem BEGINSWITH "com.apple.appintents") OR (process == "BackgroundShortcutRunner" AND messageType >= 16) OR (process IN {"BackgroundShortcutRunner","ShortcutsViewService","siriactionsd"} AND (eventMessage CONTAINS[c] "input" OR eventMessage CONTAINS[c] "dialog" OR eventMessage CONTAINS[c] "error"))' 2>/dev/null \
-            | cut -c1-420 | tail -900 > "$GALLERY/chronod.txt" || true
+          echo "$DEVICE iOS $IOS" > "$GALLERY/device.txt"
+          xcrun simctl spawn "$UDID" log show --last 30m --style compact --info \
+            --predicate '(process == "linkd" AND eventMessage CONTAINS[c] "handal") OR eventMessage CONTAINS "requiresValidBundle" OR eventMessage CONTAINS "QuickAdd" OR (process == "Handal" AND subsystem BEGINSWITH "com.apple.appintents") OR (process == "BackgroundShortcutRunner" AND messageType >= 16)' 2>/dev/null \
+            | cut -c1-420 | tail -1200 > "$GALLERY/chronod.txt" || true
 
       - name: Publish pictures
         if: always()
@@ -161,11 +173,11 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GALLERY"
-          git init -q -b widget-preview-shots
+          git init -q -b "${{ matrix.branch }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "widget pictures (${GITHUB_SHA::7})"
           AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
           git -c http.extraheader="AUTHORIZATION: basic $AUTH" \
-            push -q -f "https://github.com/$GITHUB_REPOSITORY.git" widget-preview-shots
+            push -q -f "https://github.com/$GITHUB_REPOSITORY.git" "${{ matrix.branch }}"

@@ -168,6 +168,7 @@ final class ButtonUITests: XCTestCase {
             ours.element(boundBy: index).tap()
             sleep(4)
             snap("s1.asked\(index)", in: shortcuts)
+            if let alert = fronts.lazy.compactMap({ $0.alerts.allElementsBoundByIndex.first }).first { note("s1: 알림창 \(alert.label)") }
             if field() != nil && shortcuts.keyboards.firstMatch.exists || board.keyboards.firstMatch.exists { break }
         }
         answer("s1", "점심 12000 아빠")
@@ -190,17 +191,31 @@ final class ButtonUITests: XCTestCase {
             scrollDown()
         }
         guard opened else { note("\(prefix): 단축어 버튼을 못 찾았어요"); snap("\(prefix).bottom"); return false }
-        sleep(4)
-        snap("\(prefix).card")
-        tapFirst(["선택", "Choose"])
-        sleep(4)
-        for turn in 0..<8 {
-            snap("\(prefix).choose\(turn)")
-            if tapFirst(["바로 적기"], exact: true) { sleep(3); snap("\(prefix).chosen"); return true }
-            if tapFirst(["한달"], exact: true) { sleep(3); continue }
-            scrollDown()
+        return pickOurs(prefix)
+    }
+
+    /// '선택'을 누르고 한달 > 바로 적기
+    private func pickOurs(_ prefix: String) -> Bool {
+        for _ in 0..<40 {
+            if element("선택", in: board, exact: true) != nil { break }
+            sleep(2)
         }
-        note("\(prefix): 바로 적기를 못 찾았어요")
+        snap("\(prefix).card")
+        guard tapFirst(["선택", "Choose"], exact: true) else { note("\(prefix): 선택이 안 보여요"); return false }
+        sleep(5)
+        snap("\(prefix).choose")
+        for turn in 0..<8 {
+            // 고르고 나면 고르는 창이 닫힌다
+            if turn > 0, element("닫기", in: board, exact: true) == nil, element("단축어 검색", in: board, exact: true) == nil {
+                note("\(prefix): \(turn)번 눌러 골랐어요")
+                snap("\(prefix).chosen")
+                return true
+            }
+            if !tapFirst(["바로 적기", "한달"], exact: true) { scrollDown() }
+            sleep(4)
+            snap("\(prefix).pick\(turn)")
+        }
+        note("\(prefix): 바로 적기를 못 골랐어요")
         return false
     }
 
@@ -226,9 +241,7 @@ final class ButtonUITests: XCTestCase {
         sleep(4)
         snap("c2.gallery")
         guard addShortcutControl("c2") else { return }
-        at(0.5, 0.93).tap()
-        sleep(2)
-        at(0.5, 0.97).tap()
+        at(0.5, 0.8).tap()
         sleep(2)
         snap("c2.ready")
         XCUIDevice.shared.press(.home)
@@ -269,22 +282,60 @@ final class ButtonUITests: XCTestCase {
         tapFirst(["사용자화", "Customize"], fallback: at(0.5, 0.93))
         sleep(4)
         snap("l3.editor")
+        // iOS 18 은 잠금 화면과 홈 화면 중 하나를 먼저 고르게 한다
+        if element("완료", in: board, exact: true) == nil {
+            if !tapFirst(["잠금 화면"], exact: true) { at(0.28, 0.45).tap() }
+            sleep(4)
+            snap("l3.editor2")
+        }
         at(0.124, 0.881).tap()
         sleep(3)
         at(0.185, 0.91).tap()
         sleep(4)
         snap("l3.gallery")
-        _ = addShortcutControl("l3")
+        let added = addShortcutControl("l3")
+        at(0.5, 0.35).tap()
+        sleep(2)
         snap("l3.added")
-        for turn in 0..<3 {
-            at(0.82, 0.037).tap()
-            sleep(3)
+        for turn in 0..<4 {
+            if !tapFirst(["완료", "Done"], exact: true) { at(0.82, 0.037).tap() }
+            sleep(4)
             snap("l3.done\(turn)")
-            if element("사용자화", in: board) != nil { break }
+            if element("사용자화", in: board, exact: true) != nil { break }
         }
         at(0.5, 0.45).tap()
         sleep(3)
+        app.terminate()
         wakeLocked()
         snap("l3.locked")
+        guard added else { return }
+        // 잠금 화면 맨 아래 버튼을 손전등처럼 지그시 (꺼진 앱)
+        if let ours = element("바로 적기", in: board) {
+            note("l3: 잠금 화면 버튼 \(ours.label) \(ours.frame)")
+            press2(ours)
+        } else {
+            note("l3: 이름으로 못 찾아 자리로 눌러요")
+            at(0.17, 0.905).press(forDuration: 0.8)
+        }
+        sleep(4)
+        snap("l3.asked")
+        answer("l3", "지에스이십오 6000원 아빠")
+        closeReply()
+        snap("l3.after")
+        // 한 번 더, 이번에는 금액을 빼먹고 (앱이 뒤에서 켜져 있는 채로)
+        wakeLocked()
+        if let ours = element("바로 적기", in: board) { press2(ours) } else { at(0.17, 0.905).press(forDuration: 0.8) }
+        sleep(4)
+        answer("l4", "커피")
+        answer("l5", "4500")
+        closeReply()
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        showSaved("l5.saved")
+    }
+
+    private func press2(_ element: XCUIElement) {
+        let frame = element.frame
+        board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).press(forDuration: 0.8)
     }
 }
