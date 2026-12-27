@@ -79,6 +79,13 @@ struct QuickEntrySaver {
         }
     }
 
+    /// 매달 적기로 한 날이 이번 달에 이미 지나서 저장하자마자 적히는 날 (없으면 nil)
+    func dueNow(for item: QuickEntryItem) -> DayKey? {
+        guard let made = rule(for: item), made.startMonth <= store.currentMonth else { return nil }
+        let due = RecurringEngine.dueDay(for: made, in: store.currentMonth, calendar: store.calendar)
+        return due <= store.today ? due : nil
+    }
+
     // MARK: - Making entries
 
     /// 한꺼번에 저장할 것들
@@ -164,6 +171,19 @@ struct QuickEntrySaver {
 
     // MARK: - Without the app on screen
 
+    /// 되물은 것에 대한 답까지 이어서 저장한다.
+    func add(answer: String, to question: QuickAddQuestion) -> QuickAddAnswer {
+        let result = add(question.joined(with: answer))
+        guard case .needsMore(let next) = result else { return result }
+        // "얼마였나요?"에 "오천"이라고만 답했을 때
+        if answer.range(of: "^[일이삼사오육칠팔구십백천만 ]*[백천만] *$", options: .regularExpression) != nil {
+            let priced = add(question.joined(with: answer.trimmingCharacters(in: .whitespaces) + "원"))
+            guard case .needsMore = priced else { return priced }
+        }
+        // 이름은 아는데 답을 못 알아들었으면 답을 버리고 다시 묻는다. 안 그러면 "점심 글쎄"가 이름이 된다
+        return question.hasName && next.line == question.line ? .needsMore(question) : .needsMore(next)
+    }
+
     /// 앱을 열지 않고 적은 한 줄을 저장한다. 모자란 것이 있으면 저장하지 않고 되묻는다.
     func add(_ text: String) -> QuickAddAnswer {
         // 재시동하고 아직 한 번도 잠금을 풀지 않았으면 파일을 읽을 수 없다. 이때 저장하면 원래 데이터를 잃는다
@@ -178,17 +198,21 @@ struct QuickEntrySaver {
             from: text,
             context: context(defaultDay: store.today, memory: memory, prefersEvents: false)
         )
-        guard !items.isEmpty else { return .needsMore("무엇을 적을까요?") }
-        if let item = items.first(where: { problem(of: $0) != nil }) {
-            return .needsMore(question(for: item))
-        }
+        guard !items.isEmpty else { return .needsMore(QuickAddQuestion(ask: "무엇을 적을까요?")) }
         // 매달 나가는 것이 두 번 들어가면 알아채기 어렵다. 앱에서 보고 적게 한다
         if let item = items.first(where: { hasSameRule(as: $0) }) {
-            return .refused("같은 이름의 " + item.kind.fixedName + "이 이미 있어요. 한달을 열어 확인해 주세요")
+            return .refused(keepsQuiet
+                ? "한달을 열어 확인해 주세요"
+                : "같은 이름의 " + item.kind.fixedName + "이 이미 있어요. 한달을 열어 확인해 주세요")
+        }
+        let lines = QuickEntryParser.lines(of: text)
+        for item in items {
+            guard lines.indices.contains(item.line), let missing = missingPart(of: item, written: lines[item.line]) else { continue }
+            return .needsMore(QuickAddQuestion(ask: missing.ask, text: text, line: item.line, hasName: missing.hasName))
         }
         let made = entries(from: items)
         guard !(made.records.isEmpty && made.rules.isEmpty && made.events.isEmpty) else {
-            return .needsMore("얼마였나요?")
+            return .needsMore(QuickAddQuestion(ask: "얼마였나요?", text: text))
         }
         do {
             let budgetNotice = try store.saveFromShortcut(
@@ -203,19 +227,58 @@ struct QuickEntrySaver {
         }
     }
 
-    private func question(for item: QuickEntryItem) -> String {
-        if item.form == .event { return "일정 이름이 뭔가요?" }
-        return item.title.isEmpty ? "얼마였나요?" : item.title + ", 얼마였나요?"
+    /// 저장하기 전에 물어볼 것 (없으면 nil). 창에서는 저장하기 전에 눈으로 보고 고치지만 여기서는 바로 저장되므로,
+    /// 지출인지 일정인지 헷갈리는 것도 묻는다.
+    private func missingPart(of item: QuickEntryItem, written: String) -> (ask: String, hasName: Bool)? {
+        var rest = QuickText(written.precomposedStringWithCanonicalMapping)
+        let found = QuickScheduleParser.take(&rest, today: store.today, calendar: store.calendar)
+        if item.form == .event {
+            if item.title.isEmpty { return (ask: "일정 이름이 뭔가요?", hasName: false) }
+            // "회식", "모임 회비"처럼 날짜도 시각도 없으면 오늘 일정인지 금액을 빠뜨린 지출인지 알 수 없다
+            let isRegular = [EventRepeat.daily, .weekly, .biweekly].contains(found.schedule.repeatRule)
+            guard found.day == nil, !found.hasTime, !isRegular else { return nil }
+            return (ask: item.title + ", 언제인가요? 쓴 돈이면 금액을 적어 주세요", hasName: true)
+        }
+        guard item.amount == nil else { return nil }
+        // "내일 3시"처럼 때만 적었으면 일정을 적는 중이다
+        if item.form == .transaction, found.hasTime, QuickScheduleParser.title(from: rest, meal: nil).isEmpty {
+            return (ask: "무슨 일정인가요?", hasName: false)
+        }
+        if item.title.isEmpty { return (ask: "얼마였나요?", hasName: false) }
+        return (ask: item.title + ", 얼마였나요?", hasName: true)
+    }
+
+    /// 잠금 화면에서도 보이므로, 앱을 잠그거나 위젯에서 금액을 숨긴 사람에게는 무엇을 적었는지 말하지 않는다
+    private var keepsQuiet: Bool {
+        store.settings.appLockEnabled || store.settings.hideAmountsInWidgets
     }
 
     /// 저장한 뒤 들려줄 말. 잘못 알아들었으면 바로 알 수 있게 어떻게 적었는지 함께 보여 준다.
-    /// 잠금 화면에서도 보이므로, 앱을 잠그거나 위젯에서 금액을 숨긴 사람에게는 적었다고만 한다.
+    /// 예산 안내는 한 달에 한 번뿐이고 금액이 없어서 언제나 붙인다.
     private func reply(_ items: [QuickEntryItem], budgetNotice: String?) -> String {
-        if store.settings.appLockEnabled || store.settings.hideAmountsInWidgets { return "적었어요" }
-        guard items.count == 1, let item = items.first else {
-            return [savedMessage(items), budgetNotice].compactMap { $0 }.joined(separator: "\n")
+        let parts: [String?]
+        if keepsQuiet {
+            parts = ["적었어요"]
+        } else if items.count == 1, let item = items.first {
+            parts = [heading(of: item), detail(of: item), note(for: item)]
+        } else {
+            parts = [savedMessage(items)]
         }
-        return [heading(of: item), detail(of: item), budgetNotice].compactMap { $0 }.joined(separator: "\n")
+        return (parts + [budgetNotice]).compactMap { $0 }.joined(separator: "\n")
+    }
+
+    /// 적은 것과 다르게 저장되는 것. 창에서는 저장하기 전에 보여 주는 안내와 같다
+    private func note(for item: QuickEntryItem) -> String? {
+        switch item.form {
+        case .event:
+            return nil
+        case .recurring:
+            return dueNow(for: item).map { "이번 달 " + String($0.day) + "일 것도 적었어요" }
+        case .transaction:
+            guard item.kind == .expense, item.installmentMonths != nil,
+                  item.installment(with: store.paymentMethod(item.paymentMethodID)) == nil else { return nil }
+            return "할부는 신용카드로 쓸 때만 나눠 적어요"
+        }
     }
 
     /// "점심 12,000원", "치과"

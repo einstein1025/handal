@@ -298,10 +298,7 @@ struct QuickEntryView: View {
         if saver.hasSameRule(as: item) {
             return "같은 이름의 " + item.kind.fixedName + "이 이미 있어요"
         }
-        guard let made = saver.rule(for: item) else { return nil }
-        let due = RecurringEngine.dueDay(for: made, in: store.currentMonth, calendar: store.calendar)
-        guard made.startMonth <= store.currentMonth, due <= store.today else { return nil }
-        return "이번 달 " + String(due.day) + "일 것도 바로 적어요"
+        return saver.dueNow(for: item).map { "이번 달 " + String($0.day) + "일 것도 바로 적어요" }
     }
 
     /// 할부는 한 달에 얼마씩인지 함께 알려 준다

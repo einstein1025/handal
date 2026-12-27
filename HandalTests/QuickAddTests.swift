@@ -46,18 +46,81 @@ final class QuickAddTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(store.toast).hasUndo)
     }
 
+    /// 되물은 말 (되묻지 않았으면 nil)
+    private func asked(_ answer: QuickAddAnswer) -> String? {
+        guard case .needsMore(let question) = answer else { return nil }
+        return question.ask
+    }
+
+    /// 처음 글을 적고, 되물을 때마다 차례로 답한다
+    private func talk(_ lines: [String], in store: AppStore) -> QuickAddAnswer {
+        let saver = QuickEntrySaver(store: store)
+        var answer = saver.add(lines[0])
+        for line in lines.dropFirst() {
+            guard case .needsMore(let question) = answer else { break }
+            answer = saver.add(answer: line, to: question)
+        }
+        return answer
+    }
+
     func testAsksWhatIsMissingAndSavesNothing() {
         let store = makeStore(in: makeDirectory())
-        XCTAssertEqual(add("점심", to: store), .needsMore("점심, 얼마였나요?"))
-        XCTAssertEqual(add("아빠카드", to: store), .needsMore("얼마였나요?"))
-        XCTAssertEqual(add("  ", to: store), .needsMore("무엇을 적을까요?"))
+        XCTAssertEqual(asked(add("점심", to: store)), "점심, 얼마였나요?")
+        XCTAssertEqual(asked(add("아빠카드", to: store)), "얼마였나요?")
+        XCTAssertEqual(asked(add("  ", to: store)), "무엇을 적을까요?")
+        XCTAssertEqual(asked(add("내일 3시", to: store)), "무슨 일정인가요?")
+        // 날짜도 금액도 없으면 일정인지 지출인지 모른다
+        XCTAssertEqual(asked(add("회식", to: store)), "회식, 언제인가요? 쓴 돈이면 금액을 적어 주세요")
+        XCTAssertEqual(asked(add("헬스장 매달", to: store)), "헬스장, 언제인가요? 쓴 돈이면 금액을 적어 주세요")
+        XCTAssertTrue(store.data.transactions.isEmpty)
+        XCTAssertTrue(store.data.events.isEmpty)
+    }
+
+    func testAnswersCompleteTheFirstText() {
+        let cases: [(lines: [String], title: String, amount: Won, method: String?)] = [
+            (["점심", "12000"], "점심", 12_000, nil),
+            (["점심", "점심 12000"], "점심", 12_000, nil),
+            // 되묻는 말에 보인 이름을 답에 또 적어도 한 번만, 처음에 적은 카드는 그대로
+            (["점심 아빠", "점심 12000"], "점심", 12_000, "아빠카드"),
+            (["지에스25 아빠", "GS25 6000"], "GS25", 6_000, "아빠카드"),
+            (["아빠카드", "점심", "12000"], "점심", 12_000, "아빠카드"),
+            // 말하듯 답해도 이름에 섞이지 않는다
+            (["점심", "12000원이요"], "점심", 12_000, nil),
+            (["점심", "만이천원이었어요"], "점심", 12_000, nil),
+            (["점심", "오천"], "점심", 5_000, nil),
+            // 알아듣지 못한 답은 버린다
+            (["점심", "글쎄", "몰라", "12000"], "점심", 12_000, nil),
+            (["월세", "50", "50만"], "월세", 500_000, nil),
+            (["회식", "3만"], "회식", 30_000, nil),
+        ]
+        for item in cases {
+            let store = makeStore(in: makeDirectory())
+            guard case .saved = talk(item.lines, in: store) else {
+                XCTFail("저장되지 않음: \(item.lines)")
+                continue
+            }
+            XCTAssertEqual(store.data.transactions.map(\.title), [item.title], "\(item.lines)")
+            XCTAssertEqual(store.data.transactions.map(\.amount), [item.amount], "\(item.lines)")
+            if let method = item.method {
+                XCTAssertEqual(store.paymentMethod(store.data.transactions.first?.paymentMethodID)?.name, method, "\(item.lines)")
+            }
+        }
+    }
+
+    func testAnswersCompleteEvents() throws {
+        let store = makeStore(in: makeDirectory())
+        XCTAssertEqual(talk(["내일 3시", "치과"], in: store), .saved("치과\n12월 11일 금요일 · 오후 3:00 – 4:00"))
+        XCTAssertEqual(talk(["회식", "모르겠어", "내일"], in: store), .saved("회식\n12월 11일 금요일 · 하루 종일"))
+        XCTAssertEqual(store.data.events.map(\.title), ["치과", "회식"])
         XCTAssertTrue(store.data.transactions.isEmpty)
     }
 
-    func testJoinsTheAnswerToTheFirstText() {
-        XCTAssertEqual(QuickAddDesk.joined("점심 ", " 12000"), "점심 12000")
-        XCTAssertEqual(QuickAddDesk.joined("점심", "점심 12000"), "점심 12000")
-        XCTAssertEqual(QuickAddDesk.joined("", "점심 12000"), "점심 12000")
+    /// 여러 줄이면 모자란 줄에 답을 잇는다
+    func testAnswersGoToTheRightLine() {
+        let store = makeStore(in: makeDirectory())
+        XCTAssertEqual(talk(["점심\n커피 4500", "12000"], in: store), .saved("2건을 저장했어요"))
+        XCTAssertEqual(store.data.transactions.map(\.title), ["점심", "커피"])
+        XCTAssertEqual(store.data.transactions.map(\.amount), [12_000, 4_500])
     }
 
     func testSavesEventsAndFixedCosts() {
@@ -71,7 +134,26 @@ final class QuickAddTests: XCTestCase {
             add("매달 20일 넷플릭스 17000", to: store),
             .refused("같은 이름의 고정 지출이 이미 있어요. 한달을 열어 확인해 주세요")
         )
+        // 금액을 물어 놓고 거절하지 않는다
+        XCTAssertEqual(
+            add("매달 20일 넷플릭스", to: store),
+            .refused("같은 이름의 고정 지출이 이미 있어요. 한달을 열어 확인해 주세요")
+        )
         XCTAssertEqual(store.data.recurringRules.count, 1)
+    }
+
+    /// 창에서는 저장하기 전에 보여 주는 안내를 저장한 뒤에라도 들려준다
+    func testTellsWhatWasSavedDifferently() {
+        let store = makeStore(in: makeDirectory())
+        XCTAssertEqual(
+            add("매달 5일 월세 50만원 아빠카드", to: store),
+            .saved("월세 500,000원\n고정 지출 · 매달 5일 · 아빠카드\n이번 달 5일 것도 적었어요")
+        )
+        XCTAssertEqual(store.data.transactions.map(\.title), ["월세"])
+        XCTAssertEqual(
+            add("노트북 120만원 12개월 할부 현금", to: store),
+            .saved("노트북 1,200,000원\n오늘 · 쇼핑 · 현금\n할부는 신용카드로 쓸 때만 나눠 적어요")
+        )
     }
 
     func testTellsWhenTheBudgetIsNearlyUsed() {
@@ -88,6 +170,9 @@ final class QuickAddTests: XCTestCase {
         store.updateSettings { $0.hideAmountsInWidgets = false; $0.appLockEnabled = true }
         XCTAssertEqual(add("커피 4500", to: store), .saved("적었어요"))
         XCTAssertEqual(store.data.transactions.count, 2)
+        // 예산 안내는 한 달에 한 번뿐이라 이때도 들려준다 (금액은 없다)
+        store.setDefaultBudget(17_000)
+        XCTAssertEqual(add("간식 1000", to: store), .saved("적었어요\n이번 달 예산의 80%를 썼어요"))
     }
 
     func testRefusesBeforeTheFirstGuideIsDone() {

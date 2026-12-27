@@ -187,7 +187,7 @@ final class NotificationService {
     /// 앱 시작 시 `UNUserNotificationCenter.current().delegate = NotificationService.shared.delegate` 로 설정한다.
     let delegate = HandalNotificationDelegate.shared
 
-    private var isRescheduling = false
+    private var runningJob: Task<Void, Never>?
     private var queuedJob: (data: AppData, now: Date)?
 
     private var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
@@ -216,20 +216,19 @@ final class NotificationService {
 
     /// 우리 알림을 모두 지우고 다시 예약한다 (최대 60개, 빠른 순).
     /// 예약할 알림이 있는데 아직 권한을 묻지 않았다면 이때 묻는다.
+    /// 이미 진행 중이면 끝난 뒤 최신 데이터로 한 번 더 하고, 그것까지 끝나야 돌아온다.
     func reschedule(using data: AppData, now: Date = Date()) async {
-        if isRescheduling {
-            // 진행 중이면 끝난 뒤 최신 데이터로 한 번 더
-            queuedJob = (data, now)
-            return
+        queuedJob = (data, now)
+        if runningJob == nil {
+            runningJob = Task {
+                while let job = self.queuedJob {
+                    self.queuedJob = nil
+                    await self.perform(data: job.data, now: job.now)
+                }
+                self.runningJob = nil
+            }
         }
-        isRescheduling = true
-        var job: (data: AppData, now: Date)? = (data, now)
-        while let current = job {
-            queuedJob = nil
-            await perform(data: current.data, now: current.now)
-            job = queuedJob
-        }
-        isRescheduling = false
+        if let runningJob { await runningJob.value }
     }
 
     /// 우리가 예약한 알림을 모두 지운다.

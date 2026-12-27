@@ -12,9 +12,38 @@ enum QuickAddAnswer: Equatable {
     /// 저장했다. 어떻게 적었는지 들려준다
     case saved(String)
     /// 모자란 것이 있다 (금액이나 일정 이름). 저장하지 않고 되묻는다
-    case needsMore(String)
+    case needsMore(QuickAddQuestion)
     /// 지금은 저장할 수 없다
     case refused(String)
+}
+
+/// 되물을 말과, 답을 이어 붙일 글
+struct QuickAddQuestion: Equatable {
+    /// "점심, 얼마였나요?"
+    let ask: String
+    /// 지금까지 적은 글
+    var text: String = ""
+    /// 몇 번째 줄이 모자란지
+    var line: Int = 0
+    /// 그 줄에서 이름은 알아들었는지. 이름까지 아는데 답을 못 알아들었으면 그 답은 버린다
+    var hasName: Bool = false
+
+    /// 답을 이은 글. 되묻는 말에는 다듬은 이름만 보이므로("GS25, 얼마였나요?") 답에 이름을 또 적어도 한 번만 남긴다
+    func joined(with answer: String) -> String {
+        var lines = QuickEntryParser.lines(of: text)
+        guard lines.indices.contains(line) else { return answer }
+        let written = lines[line].trimmingCharacters(in: .whitespacesAndNewlines)
+        let more = answer.precomposedStringWithCanonicalMapping.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !written.isEmpty, !more.contains(written) else {
+            lines[line] = more
+            return lines.joined(separator: "\n")
+        }
+        let known = Set((written + " " + ShopName.natural(written)).lowercased().split(whereSeparator: \.isWhitespace))
+        let words = ShopName.natural(more).split(whereSeparator: \.isWhitespace)
+        let added = words.filter { !known.contains(Substring($0.lowercased())) }
+        lines[line] = ([written] + added.map(String.init)).joined(separator: " ")
+        return lines.joined(separator: "\n")
+    }
 }
 
 /// 단축어와 앱의 저장소를 이어 주는 창구. 앱이 켜질 때 `HandalApp` 이 채운다 (화면 없이 뒤에서 켜질 때도).
@@ -23,15 +52,8 @@ enum QuickAddAnswer: Equatable {
 final class QuickAddDesk {
     static let shared = QuickAddDesk()
 
-    var add: (@MainActor (String) async -> QuickAddAnswer)?
-
-    /// 되물어 받은 답을 처음 글에 잇는다. 답에 처음 글까지 다시 적었으면 답만 쓴다
-    static func joined(_ text: String, _ more: String) -> String {
-        let first = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let second = more.trimmingCharacters(in: .whitespacesAndNewlines)
-        if first.isEmpty || second.contains(first) { return second }
-        return first + " " + second
-    }
+    /// 적은 글을 저장한다. 되물은 뒤에는 그 답과 물었던 것을 함께 넘긴다
+    var add: (@MainActor (_ text: String, _ question: QuickAddQuestion?) async -> QuickAddAnswer)?
 }
 
 /// 저장하지 못한 까닭. 아이폰이 그대로 보여 준다
@@ -65,19 +87,21 @@ struct QuickAddIntent: AppIntent {
         guard let add = QuickAddDesk.shared.add else {
             throw QuickAddError(reason: "적지 못했어요. 한달을 열어 적어 주세요")
         }
-        var text = line
+        var answer = await add(line, nil)
+        // 세 번까지만 되묻는다. 마지막 답도 꼭 읽어 본 다음에 그만둔다
         for _ in 0..<3 {
-            switch await add(text) {
-            case .saved(let message):
-                return .result(dialog: "\(message)")
-            case .needsMore(let question):
-                let more = try await $line.requestValue("\(question)")
-                text = QuickAddDesk.joined(text, more)
-            case .refused(let reason):
-                throw QuickAddError(reason: reason)
-            }
+            guard case .needsMore(let question) = answer else { break }
+            let more = try await $line.requestValue("\(question.ask)")
+            answer = await add(more, question)
         }
-        throw QuickAddError(reason: "알아듣지 못했어요. 한달을 열어 적어 주세요")
+        switch answer {
+        case .saved(let message):
+            return .result(dialog: "\(message)")
+        case .refused(let reason):
+            throw QuickAddError(reason: reason)
+        case .needsMore:
+            throw QuickAddError(reason: "알아듣지 못했어요. 한달을 열어 적어 주세요")
+        }
     }
 }
 
