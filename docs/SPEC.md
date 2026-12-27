@@ -793,7 +793,12 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
     be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
     month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.
     With the app lock or "위젯에서 금액 숨기기" on, the reply is only "적었어요" (plus the budget notice, which has no amounts).
-    Opening the app within three minutes shows the undo toast again. The intent must stay in the app target: the widget
+    Opening the app within three minutes shows the undo toast again. When iOS keeps the prompt open for about a minute it
+    sometimes never hands the answer to the app (seen on 26.2 from Control Center, also at the first prompt, before our code
+    runs; no way to prevent it). So each time we ask back the text so far is kept (`QuickAddLeftover`), and the next time the
+    app opens a toast says "커피, 아직 안 적었어요" with "이어 적기", which opens quick entry with that text, one line per
+    leftover, read as on the day it was written ("내일 3시" written yesterday is today). An answer that arrives after that is
+    refused, so nothing is saved twice. The intent must stay in the app target: the widget
     process cannot write the data file.
     Tried in simulators (Korean, app closed, locked): iOS 18.6 and 26.2 work from the Lock Screen button. Simulators from
     iOS 26.5 on refuse App Shortcuts of builds without a real signing team ("앱 단축어를 실행할 수 없음"), so test on 26.2 or a phone.

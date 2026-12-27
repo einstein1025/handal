@@ -75,6 +75,7 @@ private struct ShellToastHost: View {
             ToastView(
                 message: toast.message,
                 systemImage: toast.systemImage,
+                undoTitle: toast.undoTitle,
                 onUndo: undoAction(for: toast)
             )
         }

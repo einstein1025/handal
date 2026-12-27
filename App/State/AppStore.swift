@@ -62,6 +62,8 @@ final class AppStore {
     @ObservationIgnored private var lastSaveError: Error? = nil
     /// 단축어로 적은 뒤 앱을 열면 다시 보여 줄 되돌리기
     @ObservationIgnored private var shortcutToast: (toast: Toast, savedAt: Date)? = nil
+    /// 떠 있는 "이어 적기" 토스트
+    @ObservationIgnored private var leftoverToastID: UUID? = nil
 
     // MARK: - Init
 
@@ -195,7 +197,7 @@ final class AppStore {
     /// 데이터 파일이 손상되어 새로 시작했는데 아직 화면에서 알리지 못했는지
     var hasUnseenCorruptionNotice: Bool { UserDefaults.standard.bool(forKey: AppStore.corruptionNoticeKey) }
 
-    /// 화면이 보이기 시작할 때 부른다. 화면 없이 있던 일(단축어로 적은 것, 손상된 파일)을 알린다.
+    /// 화면이 보이기 시작할 때 부른다. 화면 없이 있던 일(단축어로 적은 것, 적다 만 것, 손상된 파일)을 알린다.
     func showWhatHappenedOffScreen() {
         guard !isLocked else { return }
         if hasUnseenCorruptionNotice {
@@ -203,6 +205,16 @@ final class AppStore {
             showToast(AppStore.corruptionMessage, systemImage: "exclamationmark.triangle.fill")
             return
         }
+        let leftovers = sideEffectsEnabled ? QuickAddLeftover.takeAll() : []
+        if !leftovers.isEmpty {
+            let resume: () -> Void = { QuickAddDesk.shared.resume?(leftovers) }
+            let notice = QuickAddLeftover.notice(for: leftovers)
+            presentToast(Toast(message: notice, systemImage: "square.and.pencil", undo: resume, undoTitle: "이어 적기"), seconds: 8)
+            leftoverToastID = toast?.id
+            return
+        }
+        // 얼굴 인식 창이 닫히면서 한 번 더 불린다. 이어 적기가 떠 있으면 덮지 않는다
+        if let id = leftoverToastID, toast?.id == id { return }
         guard let pending = shortcutToast else { return }
         shortcutToast = nil
         // 오래 지난 것을 다시 띄우면 무엇을 되돌리는지 알기 어렵다

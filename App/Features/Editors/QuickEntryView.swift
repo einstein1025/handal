@@ -19,6 +19,8 @@ struct QuickEntryView: View {
     /// 눌러서 바꾼 것 (줄 번호 → 바꾼 값)
     @State private var fixes: [Int: QuickEntryFix] = [:]
     @State private var memory = QuickEntryMemory()
+    /// 방금 이어받아 채운 글 (사람이 고친 것과 가려내려고)
+    @State private var filledText: String?
     @State private var didLoad = false
     @State private var isClosing = false
     @FocusState private var isFocused: Bool
@@ -71,7 +73,14 @@ struct QuickEntryView: View {
                 focusWhenReady()
             }
         }
+        .onChange(of: router.quickEntryDrafts) { _, drafts in
+            guard !drafts.isEmpty else { return }
+            takeDrafts()
+            isFocused = true
+        }
         .onChange(of: text) { oldValue, newValue in
+            defer { filledText = nil }
+            guard newValue != filledText else { return }
             fixes = QuickEntryFix.carried(
                 fixes,
                 from: QuickEntryParser.lines(of: oldValue),
@@ -328,7 +337,9 @@ struct QuickEntryView: View {
             ForEach(QuickEntryChoice.all, id: \.self) { choice in
                 Button {
                     // 종류가 바뀌면 카테고리와 날짜도 새로 읽는다
-                    change(item.line) { $0 = QuickEntryFix(choice: choice, paymentMethodID: $0.paymentMethodID) }
+                    change(item.line) {
+                        $0 = QuickEntryFix(choice: choice, paymentMethodID: $0.paymentMethodID, resumed: $0.resumed)
+                    }
                 } label: {
                     menuLabel(choice.title, isSelected: choice == item.choice)
                 }
@@ -507,14 +518,17 @@ struct QuickEntryView: View {
     private var parsedItems: [QuickEntryItem] {
         guard didLoad else { return [] }
         let context = saver.context(defaultDay: defaultDay, memory: memory, prefersEvents: router.tab == .calendar)
-        let choices = fixes.compactMapValues { $0.choice }
-        return QuickEntryParser.items(from: text, context: context, choices: choices).map { item in
-            guard let fix = fixes[item.line] else { return item }
-            return fix.applied(
-                to: item,
-                categoryKind: store.category(fix.categoryID)?.kind,
-                defaultMethodID: context.defaultMethodID
-            )
+        return QuickEntryParser.lines(of: text).enumerated().compactMap { index, line -> QuickEntryItem? in
+            guard let fix = fixes[index] else {
+                return QuickEntryParser.item(from: line, line: index, context: context)
+            }
+            return fix.read(line, at: index, context: context).map {
+                fix.applied(
+                    to: $0,
+                    categoryKind: store.category(fix.categoryID)?.kind,
+                    defaultMethodID: context.defaultMethodID
+                )
+            }
         }
     }
 
@@ -532,6 +546,7 @@ struct QuickEntryView: View {
             text = "점심 12000 아빠카드"
         }
         #endif
+        takeDrafts()
         // 앱이 잠겨 있으면 자판이 잠금 화면 위로 올라온다. 풀린 다음에 올린다
         guard !store.isLocked else { return }
         if UIApplication.shared.applicationState == .active {
@@ -540,6 +555,16 @@ struct QuickEntryView: View {
             // 잠금 화면·제어 센터 버튼으로 열면 앱이 앞으로 다 나오기 전에 이 창이 먼저 뜬다
             focusWhenReady()
         }
+    }
+
+    /// 앱을 열지 않고 적다 만 글을 이어받는다. 적던 글이 있으면 그 아래 줄에 붙인다
+    private func takeDrafts() {
+        guard !router.quickEntryDrafts.isEmpty else { return }
+        let resumed = QuickEntryFix.resuming(router.quickEntryDrafts, text: text, fixes: fixes, calendar: store.calendar)
+        router.quickEntryDrafts = []
+        filledText = resumed.text
+        text = resumed.text
+        fixes = resumed.fixes
     }
 
     /// 앱이 앞으로 나오고 앱 잠금이 풀리면 바로 적을 수 있게 자판을 올린다 (잠금 화면에서 들어왔을 때)
@@ -569,6 +594,62 @@ struct QuickEntryFix: Equatable {
     var dayOfMonth: Int? = nil
     var categoryID: UUID? = nil
     var paymentMethodID: UUID? = nil
+    /// 앱을 열지 않고 적다 만 줄을 이어받았으면
+    var resumed: Resumed? = nil
+
+    struct Resumed: Equatable {
+        /// 처음 적은 날
+        var writtenOn: DayKey
+        /// 그때 이미 날짜나 시각을 적었는지. 그러면 "내일"도 그날부터 센다 (어제 적은 "내일 3시"는 오늘 3시다)
+        var hasSchedule: Bool
+
+        init(line: String, writtenOn: DayKey, calendar: Calendar) {
+            self.writtenOn = writtenOn
+            var text = QuickText(line.precomposedStringWithCanonicalMapping)
+            var rest = text
+            let found = QuickScheduleParser.take(&text, today: writtenOn, calendar: calendar)
+            let context = QuickEntryParser.Context(today: writtenOn, defaultDay: writtenOn, calendar: calendar)
+            hasSchedule = found.day != nil || found.hasTime || QuickEntryParser.takeDay(&rest, context: context) != nil
+        }
+    }
+
+    /// 한 줄을 읽는다. 이어받은 줄은 처음 적은 날에 단축어가 읽던 대로 읽는다
+    func read(_ line: String, at index: Int, context: QuickEntryParser.Context) -> QuickEntryItem? {
+        guard let resumed else {
+            return QuickEntryParser.item(from: line, line: index, context: context, choice: choice)
+        }
+        var then = context
+        then.prefersEvents = false
+        then.defaultDay = resumed.writtenOn
+        if resumed.hasSchedule { then.today = resumed.writtenOn }
+        let item = QuickEntryParser.item(from: line, line: index, context: then, choice: choice)
+        // "회식"만 적어 두었다가 이제 "7시"를 붙였으면 지난 날이 아니라 오늘 7시다
+        guard item?.form == .event, !resumed.hasSchedule else { return item }
+        then.defaultDay = context.defaultDay
+        return QuickEntryParser.item(from: line, line: index, context: then, choice: choice)
+    }
+
+    /// 적다 만 글을 적던 글 아래에 한 줄씩 붙인다
+    static func resuming(
+        _ drafts: [QuickAddLeftover],
+        text: String,
+        fixes: [Int: QuickEntryFix],
+        calendar: Calendar
+    ) -> (text: String, fixes: [Int: QuickEntryFix]) {
+        var lines = QuickEntryParser.lines(of: text)
+        while let last = lines.last, EditorDefaults.trimmed(last).isEmpty {
+            lines.removeLast()
+        }
+        var result = fixes.filter { $0.key < lines.count }
+        for draft in drafts {
+            let day = DayKey(date: draft.date, calendar: calendar)
+            for line in QuickEntryParser.lines(of: draft.text) {
+                result[lines.count] = QuickEntryFix(resumed: Resumed(line: line, writtenOn: day, calendar: calendar))
+                lines.append(line)
+            }
+        }
+        return (text: lines.joined(separator: "\n") + " ", fixes: result)
+    }
 
     /// - Parameter categoryKind: 바꾼 카테고리의 종류. 수입 카테고리를 고르면 수입으로 바뀐다
     func applied(to item: QuickEntryItem, categoryKind: TransactionKind?, defaultMethodID: UUID?) -> QuickEntryItem {
@@ -590,7 +671,16 @@ struct QuickEntryFix: Equatable {
 
     /// 줄을 더하거나 지워도 바꾼 것이 제 줄을 따라가게 한다. 지운 줄의 것은 버린다.
     static func carried(_ fixes: [Int: QuickEntryFix], from old: [String], to new: [String]) -> [Int: QuickEntryFix] {
-        guard !fixes.isEmpty, old.count != new.count else { return fixes }
+        guard !fixes.isEmpty else { return fixes }
+        var result = old.count == new.count ? fixes : moved(fixes, from: old, to: new)
+        // 이어받은 줄을 다 지우고 새로 적으면 오늘 적는 것이다
+        for line in result.keys where new.indices.contains(line) && EditorDefaults.trimmed(new[line]).isEmpty {
+            result[line]?.resumed = nil
+        }
+        return result
+    }
+
+    private static func moved(_ fixes: [Int: QuickEntryFix], from old: [String], to new: [String]) -> [Int: QuickEntryFix] {
         let shorter = min(old.count, new.count)
         var prefix = 0
         while prefix < shorter && old[prefix] == new[prefix] {
