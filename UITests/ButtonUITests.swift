@@ -34,7 +34,10 @@ final class ButtonUITests: XCTestCase {
     private func note(_ line: String) {
         let url = folder.appendingPathComponent("result.txt")
         let old = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        try? (old + line + "\n").write(to: url, atomically: true, encoding: .utf8)
+        let clock = DateFormatter()
+        clock.dateFormat = "HH:mm:ss.SSS"
+        clock.timeZone = TimeZone(identifier: "UTC")
+        try? (old + clock.string(from: Date()) + " " + line + "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
     private func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
@@ -328,8 +331,7 @@ final class ButtonUITests: XCTestCase {
     }
 
     /// 도움말에 적은 순서대로 되는지 (메뉴 이름 확인)
-    func test3LockScreenEditor() {
-        openApp()
+    private func placeLockButton() -> Bool {
         wakeLocked()
         at(0.5, 0.45).press(forDuration: 2)
         sleep(3)
@@ -360,10 +362,15 @@ final class ButtonUITests: XCTestCase {
         }
         at(0.5, 0.45).tap()
         sleep(3)
+        return added
+    }
+
+    func test3LockScreenEditor() {
+        openApp()
+        guard placeLockButton() else { return }
         app.terminate()
         wakeLocked()
         snap("l3.locked")
-        guard added else { return }
         // 잠금 화면 맨 아래 버튼을 손전등처럼 지그시 (꺼진 앱)
         if let ours = element("바로 적기", in: board) {
             note("l3: 잠금 화면 버튼 \(ours.label) \(ours.frame)")
@@ -392,5 +399,100 @@ final class ButtonUITests: XCTestCase {
     private func press2(_ element: XCUIElement) {
         let frame = element.frame
         board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).press(forDuration: 0.8)
+    }
+
+    // MARK: - 되묻고 답하기
+
+    private func shows(_ word: String) -> Bool {
+        fronts.contains { $0.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", word)).count > 0 }
+    }
+
+    private func waitFor(_ word: String, seconds: TimeInterval) -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end {
+            if shows(word) { return true }
+            usleep(500_000)
+        }
+        return false
+    }
+
+    /// 금액을 빼먹고 적은 다음, 되묻는 말에 `wait` 초 뒤에 답한다. 답이 뜰 때까지 앱도 화면도 건드리지 않는다
+    private func askAgain(_ prefix: String, _ price: String, wait: UInt32) {
+        guard waitFor("무엇을 적을까요", seconds: 20) else { note("\(prefix): 첫 칸이 안 떠요"); snap("\(prefix).none"); return }
+        note("\(prefix): 첫 칸")
+        typeByKeys("커피")
+        sleep(1)
+        tapFirst(["완료", "Done"], exact: true)
+        note("\(prefix): 커피 완료 누름")
+        guard waitFor("였나요", seconds: 40) else { note("\(prefix): 되묻지 않아요"); snap("\(prefix).noask"); return }
+        note("\(prefix): 되물음, \(wait)초 기다림, 우리 앱 \(app.state.rawValue)")
+        sleep(wait + 1)
+        note("\(prefix): 답하기 시작, 우리 앱 \(app.state.rawValue)")
+        typeByKeys(price)
+        sleep(1)
+        snap("\(prefix).typed")
+        tapFirst(["완료", "Done"], exact: true)
+        note("\(prefix): \(price) 완료 누름, 우리 앱 \(app.state.rawValue)")
+        if waitFor("적었어요", seconds: 60) {
+            note("\(prefix): 답이 떴어요, 우리 앱 \(app.state.rawValue)")
+            snap("\(prefix).saved")
+        } else {
+            note("\(prefix): 60초 동안 답이 없어요, 우리 앱 \(app.state.rawValue)")
+            snap("\(prefix).lost")
+            XCUIDevice.shared.press(.home)
+            note("\(prefix): 홈으로 나간 뒤 \(waitFor("적었어요", seconds: 20) ? "답이 떴어요" : "에도 답이 없어요"), 우리 앱 \(app.state.rawValue)")
+            snap("\(prefix).home")
+        }
+        tapFirst(["완료", "Done"], exact: true)
+        sleep(3)
+    }
+
+    func test4CenterAgain() {
+        openApp()
+        openControlCenter()
+        at(0.113, 0.043).tap()
+        sleep(2)
+        tapFirst(["제어 항목 추가", "Add a Control"], fallback: at(0.525, 0.915))
+        sleep(4)
+        guard addShortcutControl("k0") else { return }
+        at(0.5, 0.8).tap()
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        let turns: [(price: String, wait: UInt32, off: Bool, locked: Bool)] = [
+            ("4501", 0, true, false), ("4502", 0, false, false), ("4503", 40, false, false),
+            ("4504", 90, false, false), ("4505", 0, true, false), ("4506", 0, true, true),
+        ]
+        for (index, turn) in turns.enumerated() {
+            XCUIDevice.shared.press(.home)
+            sleep(3)
+            if turn.off { app.terminate(); sleep(2) }
+            if turn.locked { wakeLocked() }
+            openControlCenter()
+            note("k\(index + 1): 시작 (꺼짐 \(turn.off), 잠금 \(turn.locked))")
+            guard tapFirst(["바로 적기", "ShortcutsControl"]) else { note("k\(index + 1): 버튼이 안 보여요"); continue }
+            askAgain("k\(index + 1)", turn.price, wait: turn.wait)
+        }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        showSaved("k9.saved")
+    }
+
+    func test5LockAgain() {
+        openApp()
+        guard placeLockButton() else { return }
+        let turns: [(price: String, wait: UInt32, off: Bool)] = [
+            ("4601", 0, true), ("4602", 0, false), ("4603", 40, false), ("4604", 90, false), ("4605", 0, true),
+        ]
+        for (index, turn) in turns.enumerated() {
+            if turn.off { app.terminate(); sleep(2) }
+            wakeLocked()
+            note("m\(index + 1): 시작 (꺼짐 \(turn.off))")
+            if let ours = element("바로 적기", in: board) { press2(ours) } else { at(0.17, 0.905).press(forDuration: 0.8) }
+            askAgain("m\(index + 1)", turn.price, wait: turn.wait)
+        }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        showSaved("m9.saved")
     }
 }
