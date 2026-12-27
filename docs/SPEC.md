@@ -729,7 +729,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
 - 데이터: 백업 내보내기 (`ShareLink`/`fileExporter`), 백업 불러오기 (`fileImporter`, confirmation
   that current data will be replaced), 모든 데이터 지우기
   (destructive confirmation).
-- 도움말: 잠금 화면에서 빠른 입력 (위젯·맨 아래 버튼·제어 센터에 넣는 방법, `LockScreenGuideView`).
+- 도움말: 잠금 화면에서 빠른 입력 (앱을 열지 않고 적는 맨 아래 버튼, 위젯, 제어 센터에 넣는 방법, `LockScreenGuideView`).
 - 정보: 버전 (CFBundleShortVersionString).
 
 ### 8.6 Ledger details — owner W2
@@ -785,6 +785,16 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
   7. `QuickEntryControl` — iOS 18+ `ControlWidget` for the bottom of the Lock Screen (flashlight / camera places),
      Control Center and the Action button. Controls cannot open a URL: `OpenQuickEntryIntent` (`OpenIntent`, in `Shared/`,
      so in both targets) runs in the app and leaves an `OpenRequest`, which `HandalApp` handles like a deep link.
+  - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control on the Lock Screen runs our App
+    Shortcut "바로 적기" (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). iOS asks for the line of text, the app runs in
+    the background without a window, `QuickEntrySaver.add` reads it with the same parser as the quick entry sheet and saves it
+    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply ("GS25 6,000원 / 오늘 · 식비 · 아빠카드").
+    A missing amount, name or day is asked for (up to three times), nothing is saved until it is known; an answer that cannot
+    be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
+    month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.
+    With the app lock or "위젯에서 금액 숨기기" on, the reply is only "적었어요" (plus the budget notice, which has no amounts).
+    Opening the app within three minutes shows the undo toast again. The intent must stay in the app target: the widget
+    process cannot write the data file.
   - Quick entry already open: today's empty sheet stays, a sheet with text stays without the "작성 중인" toast, another
     day's sheet is replaced. With the app lock on, the keyboard comes up only after unlocking.
 - `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in

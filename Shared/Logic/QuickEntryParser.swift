@@ -578,9 +578,9 @@ enum QuickEntryParser {
         guard let best else { return nil }
 
         var range = best.range
-        // 뒤에 붙은 말: "12000원에", "12000원 정도"
+        // 뒤에 붙은 말: "12000원에", "12000원 정도", 얼마였는지 물었을 때 답하는 "12000원이요", "12000원이었어"
         let after = QuickText(text.substring(from: NSMaxRange(range)))
-        if let tail = after.first(#"^(?:에|을|이|은|으로|짜리|어치|씩|\s?정도|\s?쯤)(?=\s|$)"#) {
+        if let tail = after.first(#"^(?:에|을|이|은|으로|짜리|어치|씩|(?:이|이에|이예|예|이었어|였어)?요|이야|입니다|이었어|였어|이었음|였음|임|인데|\s?정도|\s?쯤)(?=\s|$)"#) {
             range.length += tail.range.length
         }
         // 앞에 붙은 표시: "+50,000", "-₩12,000"

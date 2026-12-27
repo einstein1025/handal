@@ -60,6 +60,8 @@ final class AppStore {
     @ObservationIgnored private var writesSuspended: Bool = false
     /// 마지막으로 파일에 적을 때 난 오류 (잘 적었으면 nil). 화면 없이 저장할 때 확인한다
     @ObservationIgnored private var lastSaveError: Error? = nil
+    /// 단축어로 적은 뒤 앱을 열면 다시 보여 줄 되돌리기
+    @ObservationIgnored private var shortcutToast: (toast: Toast, savedAt: Date)? = nil
 
     // MARK: - Init
 
@@ -132,7 +134,9 @@ final class AppStore {
             shouldPersist = true
         case .recoveredFromCorruption:
             shouldPersist = true
-            launchMessage = "데이터 파일이 손상되어 새로 시작했어요"
+            launchMessage = AppStore.corruptionMessage
+            // 단축어 때문에 화면 없이 켜졌으면 이 안내를 볼 수 없다. 화면이 보일 때 다시 알린다
+            if sideEffectsEnabled { UserDefaults.standard.set(true, forKey: AppStore.corruptionNoticeKey) }
             // 이미 쓰던 앱이다. 첫 실행 안내(전체 화면)가 뜨면 이 안내 토스트가 그 뒤에 가려진다.
             data.settings.hasCompletedOnboarding = true
         case .unreadable:
@@ -183,6 +187,27 @@ final class AppStore {
             WidgetRefresher.shared.reload()
             scheduleNotificationRefresh()
         }
+    }
+
+    private static let corruptionMessage = "데이터 파일이 손상되어 새로 시작했어요"
+    private static let corruptionNoticeKey = "HandalCorruptionNotice"
+
+    /// 데이터 파일이 손상되어 새로 시작했는데 아직 화면에서 알리지 못했는지
+    var hasUnseenCorruptionNotice: Bool { UserDefaults.standard.bool(forKey: AppStore.corruptionNoticeKey) }
+
+    /// 화면이 보이기 시작할 때 부른다. 화면 없이 있던 일(단축어로 적은 것, 손상된 파일)을 알린다.
+    func showWhatHappenedOffScreen() {
+        guard !isLocked else { return }
+        if hasUnseenCorruptionNotice {
+            UserDefaults.standard.removeObject(forKey: AppStore.corruptionNoticeKey)
+            showToast(AppStore.corruptionMessage, systemImage: "exclamationmark.triangle.fill")
+            return
+        }
+        guard let pending = shortcutToast else { return }
+        shortcutToast = nil
+        // 오래 지난 것을 다시 띄우면 무엇을 되돌리는지 알기 어렵다
+        guard Date().timeIntervalSince(pending.savedAt) < 180 else { return }
+        presentToast(pending.toast, seconds: 4.5)
     }
 
     // MARK: - Basic lookups
@@ -526,7 +551,7 @@ final class AppStore {
         return alert?.message
     }
 
-    /// 앱을 열지 않고(단축어) 적은 것을 저장한다. 곧바로 앱을 열면 되돌릴 수 있게 토스트도 띄워 둔다.
+    /// 앱을 열지 않고(단축어) 적은 것을 저장한다. 곧바로 앱을 열면 되돌릴 수 있게 토스트를 남겨 둔다 (`showWhatHappenedOffScreen`).
     /// 파일에 적지 못했으면 화면에도 남기지 않고 throw 한다 (다시 적었을 때 두 번 들어가지 않게).
     /// - Returns: 이번 저장으로 예산의 80%나 100%를 넘었으면 그 안내
     func saveFromShortcut(
@@ -539,7 +564,10 @@ final class AppStore {
         let previous = data
         lastSaveError = nil
         let notice = save(newTransactions: transactions, rules: rules, events: events, message: message)
-        guard let error = lastSaveError else { return notice }
+        guard let error = lastSaveError else {
+            shortcutToast = toast.map { (toast: $0, savedAt: Date()) }
+            return notice
+        }
         data = previous
         version &+= 1
         clearCaches()
@@ -1080,6 +1108,7 @@ final class AppStore {
         let service = AppLockService.shared
         guard service.canAuthenticate else {
             isLocked = false
+            showWhatHappenedOffScreen()
             return true
         }
         isAuthenticating = true
@@ -1087,6 +1116,7 @@ final class AppStore {
         isAuthenticating = false
         if success {
             isLocked = false
+            showWhatHappenedOffScreen()
         }
         return success
     }
@@ -1229,6 +1259,7 @@ final class AppStore {
     /// 토스트의 되돌리기 실행 (되돌리기를 누르면 토스트는 닫힌다)
     func performUndo(of toast: Toast) {
         guard let undo = toast.undo else { return }
+        if shortcutToast?.toast.id == toast.id { shortcutToast = nil }
         dismissToast(id: toast.id)
         undo()
     }
@@ -1311,6 +1342,21 @@ final class AppStore {
             let snapshot = self.data
             await NotificationService.shared.reschedule(using: snapshot, now: Date())
         }
+    }
+
+    /// 미뤄 둔 알림 예약을 그만둔다. 되묻기만 했을 때 쓴다 (저장하거나 앱을 열면 다시 맞춘다).
+    func cancelNotificationRefresh() {
+        notificationTask?.cancel()
+        notificationTask = nil
+    }
+
+    /// 미뤄 둔 알림 예약을 지금 끝낸다. 답하고 나면 앱이 곧 멈추는 단축어가 쓴다.
+    /// (멈춘 채로 미뤄 두면 지우기만 하고 다시 예약하지 못할 수 있다.) 권한이 없으면 묻지 않는다.
+    func rescheduleNotificationsNow() async {
+        cancelNotificationRefresh()
+        guard sideEffectsEnabled, canSaveToDisk else { return }
+        guard await NotificationService.shared.isAuthorized() else { return }
+        await NotificationService.shared.reschedule(using: data)
     }
 
     // MARK: - Private: caches

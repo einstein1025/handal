@@ -28,16 +28,26 @@ struct HandalApp: App {
     /// 앱을 열지 않고 적는 단축어("바로 적기")가 화면과 같은 저장소에 적게 한다.
     /// 앱이 꺼져 있었으면 아이폰이 화면 없이 앱을 켠 다음 부른다.
     private static func openQuickAddDesk(store: AppStore, router: AppRouter) {
-        QuickAddDesk.shared.add = { text in
+        QuickAddDesk.shared.add = { text, question in
             // 어제부터 멈춰 있던 앱이면 '오늘'부터 바로잡는다. 못 읽었던 파일도 여기서 다시 읽는다
             HandalApp.refreshForTimeChange(store: store, router: router)
-            let answer = QuickEntrySaver(store: store).add(text)
-            guard case .saved = answer else { return answer }
-            // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다
-            WidgetRefresher.shared.reloadNow()
-            if await NotificationService.shared.isAuthorized() {
-                await NotificationService.shared.reschedule(using: store.data)
+            guard !store.hasUnseenCorruptionNotice else {
+                return .refused("데이터 파일에 문제가 있었어요. 한달을 열어 확인해 주세요")
             }
+            let saver = QuickEntrySaver(store: store)
+            let answer: QuickAddAnswer
+            if let question {
+                answer = saver.add(answer: text, to: question)
+            } else {
+                answer = saver.add(text)
+            }
+            if case .needsMore = answer {
+                store.cancelNotificationRefresh()
+                return answer
+            }
+            // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다
+            if case .saved = answer { WidgetRefresher.shared.reloadNow() }
+            await store.rescheduleNotificationsNow()
             return answer
         }
     }
@@ -132,6 +142,7 @@ struct HandalApp: App {
         switch phase {
         case .active:
             refreshForTimeChange()
+            store.showWhatHappenedOffScreen()
             // 가게·서비스 아이콘 (이미 받아 두었으면 저장한 것을 읽기만 한다)
             Task { await BrandIconStore.shared.load() }
         case .background:
