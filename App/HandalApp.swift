@@ -5,7 +5,7 @@ import UserNotifications
 
 /// 앱 시작점.
 /// - 저장소(AppStore)·라우터(AppRouter)를 만들어 환경에 넣는다.
-/// - 딥링크(handal://…) → `router.handle(url:)`
+/// - 딥링크(handal://…)와 잠금 화면·제어 센터 버튼(`OpenRequest`) → `router.handle(url:)`
 /// - 앱이 다시 활성화되면 기준 시각을 갱신하고, 백그라운드로 가면 (잠금이 켜져 있을 때) 잠근다.
 /// - 자정·시간대 변경 때도 기준 시각을 갱신한다.
 @main
@@ -41,6 +41,9 @@ struct HandalApp: App {
                 .onOpenURL { url in
                     handleDeepLink(url)
                 }
+                .modifier(OpenRequestReceiver { link in
+                    handleDeepLink(link.url)
+                })
                 .onChange(of: scenePhase) { _, newPhase in
                     handleScenePhase(newPhase)
                 }
@@ -59,6 +62,8 @@ struct HandalApp: App {
         // (안내를 마친 뒤 엉뚱한 시트가 뜨거나 router.sheet 가 띄워지지 않은 채 남지 않게)
         guard store.settings.hasCompletedOnboarding else { return }
         let serial = router.beginDeepLink()
+        // 빠른 입력 창에 적던 글이 있으면 그 창에서 이어 적게 그대로 둔다
+        if router.isShowingQuickEntry, router.hasUnsavedEditor, HandalDeepLink(url: url) == .quickEntry { return }
         // 작성 중인 편집 화면을 덮으면 입력한 내용이 사라진다. 그 화면을 그대로 두고 알려 준다.
         if keepsUnsavedEditor() { return }
         // 탭 화면이 스스로 띄운 시트(달 고르기, 예산 입력, 관리 시트 등) 위로는 전역 시트를 띄울 수 없다.
@@ -139,5 +144,18 @@ struct HandalApp: App {
         if router.selectedDay == previousToday {
             router.goToToday(now: store.now)
         }
+    }
+}
+
+/// 잠금 화면·제어 센터 버튼이 남긴 쪽지를 꺼내 연다. 앱이 꺼져 있었다면 첫 화면이 뜰 때 꺼낸다.
+private struct OpenRequestReceiver: ViewModifier {
+    let open: (HandalDeepLink) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: OpenRequest.shared.link, initial: true) { _, link in
+                guard link != nil, let request = OpenRequest.shared.take() else { return }
+                open(request)
+            }
     }
 }

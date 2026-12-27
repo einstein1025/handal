@@ -155,6 +155,36 @@ final class AppRouterTests: XCTestCase {
 
         XCTAssertTrue(router.handle(url: try url("handal://add/event"), now: now))
         XCTAssertEqual(router.sheet, .event(.create(date: now)))
+
+        XCTAssertFalse(router.isShowingQuickEntry)
+        XCTAssertTrue(router.handle(url: try url("handal://add/quick"), now: now))
+        XCTAssertEqual(router.sheet, .quickEntry(date: now))
+        XCTAssertTrue(router.isShowingQuickEntry)
+    }
+
+    /// 잠금 화면에서 다시 눌러도 오늘 열어 둔 빠른 입력 창은 그대로, 다른 날 것이면 오늘로 바꾼다
+    func testQuickEntryLinkKeepsTodaysSheet() {
+        let router = makeRouter()
+        let earlier = now.addingTimeInterval(-60)
+        router.present(.quickEntry(date: earlier))
+        router.handle(.quickEntry, now: now)
+        XCTAssertEqual(router.sheet, .quickEntry(date: earlier))
+
+        let yesterday = now.addingTimeInterval(-86_400)
+        router.present(.quickEntry(date: yesterday))
+        router.handle(.quickEntry, now: now)
+        XCTAssertEqual(router.sheet, .quickEntry(date: now))
+    }
+
+    /// 버튼이 남긴 쪽지는 한 번 꺼내면 비고, 다시 누르면 또 남는다
+    func testOpenRequestIsTakenOnce() {
+        let request = OpenRequest()
+        XCTAssertNil(request.take())
+        request.open(.quickEntry)
+        XCTAssertEqual(request.take(), .quickEntry)
+        XCTAssertNil(request.link)
+        request.open(.quickEntry)
+        XCTAssertEqual(request.take(), .quickEntry)
     }
 
     func testHandleDayLink() throws {
@@ -213,6 +243,7 @@ final class AppRouterTests: XCTestCase {
             .addExpense,
             .addIncome,
             .addEvent,
+            .quickEntry,
             .day(TestDates.day(2026, 12, 4)),
             .calendar,
             .ledger(nil),

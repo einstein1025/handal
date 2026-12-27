@@ -3,6 +3,7 @@ import Foundation
 /// 앱 딥링크 (scheme "handal"). 위젯과 알림이 만들고, 앱의 AppRouter.handle(url:) 이 처리한다.
 ///
 /// - `handal://add/expense`, `handal://add/income`, `handal://add/event`
+/// - `handal://add/quick` (빠른 입력)
 /// - `handal://day/2026-12-04`
 /// - `handal://calendar`
 /// - `handal://ledger`, `handal://ledger/2026-12`
@@ -11,6 +12,7 @@ enum HandalDeepLink: Hashable, Sendable {
     case addExpense
     case addIncome
     case addEvent
+    case quickEntry
     case day(DayKey)
     case calendar
     /// nil = 이번 달
@@ -30,6 +32,7 @@ enum HandalDeepLink: Hashable, Sendable {
         case .addExpense: return prefix + "add/expense"
         case .addIncome: return prefix + "add/income"
         case .addEvent: return prefix + "add/event"
+        case .quickEntry: return prefix + "add/quick"
         case .day(let day): return prefix + "day/" + day.description
         case .calendar: return prefix + "calendar"
         case .ledger(let month):
@@ -55,6 +58,7 @@ enum HandalDeepLink: Hashable, Sendable {
             case "expense": self = .addExpense
             case "income": self = .addIncome
             case "event": self = .addEvent
+            case "quick": self = .quickEntry
             default: return nil
             }
         case "day":

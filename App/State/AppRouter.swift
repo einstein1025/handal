@@ -46,6 +46,12 @@ final class AppRouter {
         localSheetCloseRequests &+= 1
     }
 
+    /// 빠른 입력 창이 떠 있는지
+    var isShowingQuickEntry: Bool {
+        if case .quickEntry = sheet { return true }
+        return false
+    }
+
     /// 작성 중인 편집 화면이 하나라도 있는지
     var hasUnsavedEditor: Bool {
         !dirtyEditors.isEmpty
@@ -167,7 +173,7 @@ final class AppRouter {
     // MARK: - Deep links
 
     /// 딥링크 처리. 처리했으면 true.
-    /// handal://add/expense|income|event, handal://day/yyyy-MM-dd, handal://calendar,
+    /// handal://add/expense|income|event|quick, handal://day/yyyy-MM-dd, handal://calendar,
     /// handal://ledger, handal://ledger/yyyy-MM, handal://search
     @discardableResult
     func handle(url: URL, now: Date = Date()) -> Bool {
@@ -184,6 +190,11 @@ final class AppRouter {
             sheet = AppRouter.createSheet(for: .income, date: now)
         case .addEvent:
             sheet = AppRouter.createSheet(for: .event, date: now)
+        case .quickEntry:
+            // 오늘 쓰려고 열어 둔 창이 있으면 그대로 쓴다 (닫혔다가 다시 열리지 않게)
+            if case .quickEntry(let date) = sheet,
+               DayKey(date: date, calendar: calendar) == DayKey(date: now, calendar: calendar) { return }
+            sheet = AppRouter.createSheet(for: .quick, date: now)
         case .day(let day):
             tab = .calendar
             month = day.monthKey

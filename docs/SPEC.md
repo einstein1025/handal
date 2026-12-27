@@ -303,7 +303,7 @@ today if month is current else the 1st of the displayed month; creates the prope
 `AppSheet`), `showDay(_ day: DayKey)`, `goToToday(now:)`, `goTo(month:)`, `handle(url:)`.
 
 Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
-`handal://add/event`, `handal://day/2026-12-04`, `handal://calendar`, `handal://ledger`,
+`handal://add/event`, `handal://add/quick`, `handal://day/2026-12-04`, `handal://calendar`, `handal://ledger`,
 `handal://ledger/2026-12`, `handal://search`.
 
 ---------------------------------------------------------------------------------------------------
@@ -501,8 +501,8 @@ Rules that make the pieces fit:
 
 ### 8.0.1 Deep links vs. open screens (added after verification)
 
-- `HandalApp.handleDeepLink(_:)` is the only entry point for `handal://` links (widgets and
-  notification taps). Order: ignore while onboarding is showing → if `router.hasUnsavedEditor`,
+- `HandalApp.handleDeepLink(_:)` is the only entry point for `handal://` links (widgets,
+  notification taps, and the Lock Screen / Control Center button through `OpenRequest`). Order: ignore while onboarding is showing → if `router.hasUnsavedEditor`,
   keep the editor and show the toast "작성 중인 내용이 있어요…" → if a tab screen has its own sheet
   or dialog up (`ShellPresentationProbe.hasPresentedScreen` while `router.sheet == nil`), call
   `router.closeLocalSheets()`, poll every 50 ms (at most 1.5 s) until it is gone, re-check for an
@@ -774,6 +774,14 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      then time below ("오늘 오후 8:00", today-only all-day → "오늘 하루 종일"). Two events: 14 / 12 pt
      (four lines fit the 68 pt height of 375×667 screens). Only one event: 17 / 14 pt. No icons.
      No budget here: the circular and inline widgets show it, and side by side the same amount appeared twice.
+  6. `QuickEntryWidget` — `.accessoryCircular`: pencil symbol + "입력", opens the quick entry sheet
+     (`handal://add/quick`). iOS allows no text field in a widget, and buttons do nothing while the phone is locked,
+     so it opens the app (user request 2026-12-27).
+  7. `QuickEntryControl` — iOS 18+ `ControlWidget` for the bottom of the Lock Screen (flashlight / camera places),
+     Control Center and the Action button. Controls cannot open a URL: `OpenQuickEntryIntent` (`OpenIntent`, in `Shared/`,
+     so in both targets) runs in the app and leaves an `OpenRequest`, which `HandalApp` handles like a deep link.
+  - Quick entry already open: today's empty sheet stays, a sheet with text stays without the "작성 중인" toast, another
+    day's sheet is replaced. With the app lock on, the keyboard comes up only after unlocking.
 - `HandalWidgetsBundle` (`@main`) lists all widgets. Configuration display names/descriptions in
   Korean ("남은 예산", "이번 달 예산과 남은 금액을 보여줘요", …).
 

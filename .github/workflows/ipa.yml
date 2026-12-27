@@ -102,6 +102,15 @@ jobs:
           # SideStore 는 그룹 이름으로 Apple 에 설명을 등록해요. 하이픈 같은 특수문자는 거절될 수 있어요.
           [[ "$APP_GROUP" =~ ^group\.[A-Za-z0-9.]+$ ]]             || { echo "::error::BUNDLE_ID_PREFIX 에는 영문·숫자·점(.)만 쓰세요 (Config/Base.xcconfig)"; exit 1; }
 
+          # 잠금 화면·제어 센터의 "빠른 입력" 버튼은 앱과 위젯 양쪽에 이 정보가 있어야 앱을 열 수 있어요
+          for ONE in "$APP" "$APPEX"; do
+            if grep -rqs OpenQuickEntryIntent "$ONE/Metadata.appintents"; then
+              echo "::notice::빠른 입력 버튼 정보가 들어 있어요: $(basename "$ONE")"
+            else
+              echo "::warning::빠른 입력 버튼 정보가 없어요: $(basename "$ONE")"
+            fi
+          done
+
           echo "APP=$APP" >> "$GITHUB_ENV"
           echo "APPEX=$APPEX" >> "$GITHUB_ENV"
           echo "APP_GROUP=$APP_GROUP" >> "$GITHUB_ENV"

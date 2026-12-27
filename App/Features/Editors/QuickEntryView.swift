@@ -62,6 +62,11 @@ struct QuickEntryView: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
         .onAppear(perform: loadIfNeeded)
+        .onChange(of: store.isLocked) { _, isLocked in
+            if !isLocked {
+                focusAfterUnlock()
+            }
+        }
         .onChange(of: text) { oldValue, newValue in
             fixes = QuickEntryFix.carried(
                 fixes,
@@ -660,7 +665,19 @@ struct QuickEntryView: View {
             text = "점심 12000 아빠카드"
         }
         #endif
-        isFocused = true
+        // 앱이 잠겨 있으면 자판이 잠금 화면 위로 올라온다. 풀린 다음에 올린다
+        isFocused = !store.isLocked
+    }
+
+    /// 앱 잠금이 풀리면 바로 적을 수 있게 자판을 올린다 (잠금 화면 위젯으로 들어왔을 때)
+    private func focusAfterUnlock() {
+        guard text.isEmpty else { return }
+        Task { @MainActor in
+            // 잠금 화면 창이 사라지고(0.3초) 이 창이 입력을 되찾을 때까지
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            guard !store.isLocked, !isClosing else { return }
+            isFocused = true
+        }
     }
 }
 

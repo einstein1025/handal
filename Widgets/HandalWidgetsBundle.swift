@@ -11,5 +11,9 @@ struct HandalWidgetsBundle: WidgetBundle {
         CalendarWidget()
         WeekWidget()
         AgendaAccessoryWidget()
+        QuickEntryWidget()
+        if #available(iOS 18.0, *) {
+            QuickEntryControl()
+        }
     }
 }
