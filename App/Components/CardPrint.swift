@@ -15,7 +15,8 @@ struct CardInks: Equatable {
     /// 어두운 화면에서 작은 표시·그래프에 쓰는 밝은 색
     let darkMark: String
 
-    static let cash = CardInks(base: "#CFE3CF", second: "#2F6B4B", third: "#2F6B4B", isLight: true, darkMark: "#8FC3A2")
+    /// 지폐의 초록 (`CashMark`)
+    static let cash = CardInks(base: "#2BAA70", second: "#157A4B", third: "#8FD3B1", isLight: false, darkMark: "#5DC894")
 }
 
 extension PaletteColor {
@@ -62,9 +63,7 @@ extension PaymentMethod {
 
     /// 내역 줄의 작은 표시, 작은 그래프에 쓰는 대표 색
     var markColor: Color {
-        let inks = self.inks
-        // 지폐 바탕은 흰 화면에서 흐려서 무늬 색을 쓴다
-        return Color.dynamic(light: isCash ? inks.second : inks.base, dark: inks.darkMark)
+        Color.dynamic(light: inks.base, dark: inks.darkMark)
     }
 }
 
@@ -120,8 +119,8 @@ enum CardPrint {
                 CardPrintLayer(path: wave(y: 100), ink: .third),
                 CardPrintLayer(path: wave(y: 126), ink: .second)
             ]
-        case .cash: return cash
-        case .letter, .plain: return []
+        // 현금은 카드가 아니라 지폐로 그린다 (`CashMark`)
+        case .letter, .plain, .cash: return []
         }
     }
 
@@ -219,34 +218,6 @@ enum CardPrint {
         return path
     }
 
-    /// 지폐: 테두리, 가운데 동그라미와 원 표시, 네 귀의 점
-    private static let cash: [CardPrintLayer] = {
-        var frame = Path()
-        frame.addRect(CGRect(x: 7, y: 7, width: 86, height: 144))
-        var layers = [
-            CardPrintLayer(path: frame.strokedPath(StrokeStyle(lineWidth: 1.6)), ink: .second),
-            CardPrintLayer(path: disc(50, 79, 28), ink: .second)
-        ]
-        for x in [CGFloat(18), 82] {
-            for y in [CGFloat(18), 140] {
-                layers.append(CardPrintLayer(path: disc(x, y, 3.4), ink: .second))
-            }
-        }
-        var won = Path()
-        won.move(to: CGPoint(x: 36, y: 69))
-        won.addLine(to: CGPoint(x: 43, y: 90))
-        won.addLine(to: CGPoint(x: 50, y: 69))
-        won.addLine(to: CGPoint(x: 57, y: 90))
-        won.addLine(to: CGPoint(x: 64, y: 69))
-        won.move(to: CGPoint(x: 33, y: 78))
-        won.addLine(to: CGPoint(x: 67, y: 78))
-        layers.append(CardPrintLayer(
-            path: won.strokedPath(StrokeStyle(lineWidth: 3.4, lineCap: .round, lineJoin: .round)),
-            ink: .base
-        ))
-        return layers
-    }()
-
     /// IC칩 판
     static let chipPlate = Path(roundedRect: CGRect(x: 11, y: 24, width: 19, height: 15), cornerRadius: 3)
 
@@ -299,10 +270,8 @@ struct CardPrintView: View {
                     .foregroundStyle(color(.second))
                 context.draw(glyph, at: CGPoint(x: 55, y: 105), anchor: .center)
             }
-            if art != .cash {
-                context.fill(CardPrint.chipPlate, with: .color(Color(hex: "#E9DFC4")))
-                context.stroke(CardPrint.chipLines, with: .color(Color(hex: "#8D7D55")), lineWidth: 0.8)
-            }
+            context.fill(CardPrint.chipPlate, with: .color(Color(hex: "#E9DFC4")))
+            context.stroke(CardPrint.chipLines, with: .color(Color(hex: "#8D7D55")), lineWidth: 0.8)
         }
         .accessibilityHidden(true)
     }
@@ -316,11 +285,9 @@ struct CardPrintView: View {
     }
 }
 
-/// 카드 크기에 맞춰 둥글어지는 카드 테두리. 지폐는 모서리가 거의 각지다.
+/// 카드 크기에 맞춰 둥글어지는 카드 테두리
 struct CardOutline: Shape {
-    var isCash = false
-
     func path(in rect: CGRect) -> Path {
-        Path(roundedRect: rect, cornerRadius: rect.width * (isCash ? 0.025 : 0.075), style: .continuous)
+        Path(roundedRect: rect, cornerRadius: rect.width * 0.075, style: .continuous)
     }
 }

@@ -419,12 +419,12 @@ private struct ManageBudgetAmountRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.body)
+                .font(.callout)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(amountText)
-                .font(.body.weight(.semibold))
+                .font(.callout.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .shrinksOnlyIfNeeded(0.7)
@@ -457,7 +457,7 @@ private struct ManageUpcomingBudgetRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(title)
-                        .font(.body)
+                        .font(.callout)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     if isCustom {
@@ -472,7 +472,7 @@ private struct ManageUpcomingBudgetRow: View {
             }
             Spacer(minLength: 8)
             Text(amountText)
-                .font(.body.weight(.semibold))
+                .font(.callout.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(amount > 0 ? Theme.textPrimary : Theme.textSecondary)
                 .shrinksOnlyIfNeeded(0.7)

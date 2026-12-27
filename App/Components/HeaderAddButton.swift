@@ -25,7 +25,7 @@ struct HeaderAddButton: View {
             Image(systemName: "plus")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Theme.textOnAccent)
-                .frame(width: 36, height: 36)
+                .frame(width: 34, height: 34)
                 .background(Theme.accent, in: Circle())
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())

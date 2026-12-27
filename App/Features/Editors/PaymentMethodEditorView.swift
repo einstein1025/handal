@@ -192,10 +192,10 @@ struct PaymentMethodEditorView: View {
                 art: draft.art,
                 isArchived: originalMethod?.isArchived ?? false
             )
-            .frame(width: 108)
+            .frame(width: isCash ? 84 : 96)
             VStack(alignment: .leading, spacing: 4) {
                 Text(name.isEmpty ? "새 카드" : name)
-                    .font(.title2.weight(.bold))
+                    .font(.title3.weight(.bold))
                     .foregroundStyle(name.isEmpty ? Theme.textTertiary : Theme.textPrimary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
@@ -234,7 +234,7 @@ struct PaymentMethodEditorView: View {
         Card(spacing: 12) {
             EditorFieldLabel("카드 이름", trailing: String(draft.name.count) + "/" + String(Self.nameLimit))
             TextField("예: 신한 Deep Dream", text: nameBinding)
-                .font(.title3.weight(.semibold))
+                .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .focused($focusedField, equals: .name)
                 .submitLabel(.done)
@@ -359,7 +359,7 @@ struct PaymentMethodEditorView: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("카드 끝 4자리")
-                    .font(.body)
+                    .font(.callout)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text("같은 카드사 카드끼리 구분할 때 좋아요")
@@ -369,7 +369,7 @@ struct PaymentMethodEditorView: View {
             }
             Spacer(minLength: 8)
             TextField("선택", text: digitsBinding)
-                .font(.body.monospacedDigit())
+                .font(.callout.monospacedDigit())
                 .foregroundStyle(Theme.textPrimary)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
@@ -399,7 +399,7 @@ struct PaymentMethodEditorView: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("전월 실적 목표")
-                        .font(.body)
+                        .font(.callout)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     Text("혜택을 받는 데 필요한 한 달 사용 금액")
@@ -409,7 +409,7 @@ struct PaymentMethodEditorView: View {
                 }
                 Spacer(minLength: 8)
                 Text(draft.monthlyTarget > 0 ? WonFormat.full(draft.monthlyTarget) : "없음")
-                    .font(.body.weight(.semibold))
+                    .font(.callout.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(draft.monthlyTarget > 0 ? Theme.textPrimary : Theme.textTertiary)
                     .shrinksOnlyIfNeeded(0.7)
@@ -420,7 +420,7 @@ struct PaymentMethodEditorView: View {
                     .accessibilityHidden(true)
             }
             .padding(.vertical, 10)
-            .frame(minHeight: 56)
+            .frame(minHeight: 50)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -480,7 +480,7 @@ struct PaymentMethodEditorView: View {
         Card(spacing: 8) {
             EditorFieldLabel("메모")
             TextField(memoPlaceholder, text: $draft.memo, axis: .vertical)
-                .font(.body)
+                .font(.callout)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1...5)
                 .focused($focusedField, equals: .memo)

@@ -331,23 +331,34 @@ struct LedgerCardShare: Identifiable {
 
 // MARK: - Card views
 
-/// 카테고리 아이콘과 같은 크기의 옅은 회색 동그라미 안에 작은 카드. 결제수단이 아닌 줄은 숫자나 화살표.
+/// 카테고리 아이콘과 같은 크기의 옅은 회색 동그라미 안에 작은 카드. 현금은 연한 초록 동그라미에 지폐.
+/// 결제수단이 아닌 줄은 숫자나 화살표.
 private struct LedgerCardTile: View {
     let share: LedgerCardShare
 
     var body: some View {
         mark
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(Theme.textSecondary)
-            .frame(width: 40, height: 40)
-            .background(Theme.elevated, in: Circle())
+            .frame(width: Theme.rowIconSize, height: Theme.rowIconSize)
+            .background(isCash ? PaletteColor.green.iconFill : Theme.elevated, in: Circle())
+    }
+
+    private var isCash: Bool {
+        if case .method(let method) = share.role { return method.isCash }
+        return false
     }
 
     @ViewBuilder
     private var mark: some View {
         switch share.role {
         case .method(let method):
-            PaymentMethodIcon(method: method, size: 28)
+            if method.isCash {
+                PaymentCardFace(method: method)
+                    .frame(width: 25)
+            } else {
+                PaymentMethodIcon(method: method, size: 25)
+            }
         case .noMethod:
             Image(systemName: "questionmark")
         case .others(let count):
@@ -371,18 +382,18 @@ private struct LedgerCardRow: View {
         HStack(spacing: 12) {
             LedgerCardTile(share: share)
             Text(share.name)
-                .font(.callout.weight(.medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(hasAmount ? Theme.textPrimary : Theme.textSecondary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if hasAmount {
-                AmountText(share.amount, size: 17, weight: .semibold)
+                AmountText(share.amount, size: 16, weight: .semibold)
                     .layoutPriority(1)
             }
         }
         .padding(.vertical, 6)
-        .frame(minHeight: 54)
+        .frame(minHeight: 50)
         .contentShape(Rectangle())
     }
 }

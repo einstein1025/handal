@@ -264,6 +264,7 @@ final class QuickEntryParserTests: XCTestCase {
             "매달 5일 넷플릭스 17000", "넷플릭스 17000 매달 5일", "유튜브 구독 14900", "유튜브구독 14900 15일",
             "월 17,000원 넷플릭스", "월급 250만 매달 25일", "매달 25일 월세", "월세 25일마다 50만원", "통신비 매달 말일 55000",
             "고정지출 헬스장 45000", "전기세 자동이체 35000 20일",
+            "아이클라우드 고정 비용", "아이클라우드 고정비용 4400", "아이클라우드로 고정 비용이 매달 나간다", "넷플릭스 정기 구독 17000",
         ]
         for line in recurring {
             XCTAssertEqual(try parse(line).form, .recurring, line)
@@ -271,6 +272,7 @@ final class QuickEntryParserTests: XCTestCase {
         let events = [
             "내일 3시 치과", "내일 치과", "내일 점심", "금요일 회식", "3시 스터디룸 102", "매주 화요일 7시 스터디",
             "엄마 생일", "제주 여행", "저녁 7시", "매달 15일 동아리 모임", "1월 3일~5일 제주 여행", "구독자 모임 내일",
+            "정기 검진 내일", "정기 모임 금요일",
         ]
         for line in events {
             XCTAssertEqual(try parse(line).form, .event, line)
@@ -339,6 +341,41 @@ final class QuickEntryParserTests: XCTestCase {
         XCTAssertEqual(later.startMonth, TestDates.month(2027, 1))
         XCTAssertEqual(later.dayOfMonth, 5)
         XCTAssertEqual(later.title, "넷플릭스")
+    }
+
+    /// "고정 비용"처럼 매달 나간다는 말은 이름에 남기지 않는다 (사용자 요청 2026-12-27)
+    func testFixedWordsStayOutOfTitle() throws {
+        let cases: [(String, Won?, String)] = [
+            ("아이클라우드 고정 비용", nil, "아이클라우드"),
+            ("아이클라우드 고정비용 4400", 4_400, "아이클라우드"),
+            ("아이클라우드고정비용 4400", 4_400, "아이클라우드"),
+            ("아이클라우드로 고정 비용이 매달 나간다", nil, "아이클라우드"),
+            ("아이클라우드로 한 달에 4,400원 나감", 4_400, "아이클라우드"),
+            ("매달 나가는 돈 아이클라우드 4400", 4_400, "아이클라우드"),
+            ("icloud 고정지출로 등록해줘 4400", 4_400, "icloud"),
+            ("고정 비용 등록 헬스장 45000", 45_000, "헬스장"),
+            ("넷플릭스 요금 매달 17000", 17_000, "넷플릭스"),
+            ("넷플릭스 정기구독 17000", 17_000, "넷플릭스"),
+            ("유튜브 구독이 매달 14900 나가", 14_900, "유튜브"),
+            ("월세자동이체 50만원", 500_000, "월세"),
+            // 모르는 이름은 적은 대로 둔다
+            ("통신 요금 매달 55000", 55_000, "통신 요금"),
+            ("피자 가게로 매달 3만원", 30_000, "피자 가게로"),
+            ("따릉이 정기결제 5000", 5_000, "따릉이"),
+        ]
+        for (line, amount, title) in cases {
+            let item = try parse(line)
+            XCTAssertEqual(item.form, .recurring, line)
+            XCTAssertEqual(item.title, title, line)
+            XCTAssertEqual(item.amount, amount, line)
+            XCTAssertEqual(item.kind, .expense, line)
+        }
+        XCTAssertEqual(categoryName(try parse("아이클라우드 고정 비용")), "구독")
+
+        let salary = try parse("매달 25일 월급 250만 들어온다")
+        XCTAssertEqual(salary.title, "월급")
+        XCTAssertEqual(salary.kind, .income)
+        XCTAssertEqual(salary.dayOfMonth, 25)
     }
 
     // MARK: - 일정
@@ -548,6 +585,8 @@ final class BrandTests: XCTestCase {
         XCTAssertEqual(id("처갓집 양념치킨"), 1_660_491_555)
         XCTAssertEqual(id("배민에서 치킨"), 378_084_485)
         XCTAssertEqual(id("당근에서 의자"), 1_018_769_995)
+        XCTAssertEqual(id("아이클라우드"), -34)
+        XCTAssertEqual(id("iCloud+ 200GB"), -34)
     }
 
     func testStoreNumbersAndNamesAreUnique() {

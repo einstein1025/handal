@@ -71,7 +71,7 @@ struct PaymentMethodDetailView: View {
     private func header(_ method: PaymentMethod?) -> some View {
         HStack(spacing: 4) {
             Text(screenTitle(method))
-                .font(.title2.weight(.bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -165,7 +165,7 @@ struct PaymentMethodDetailView: View {
         return layout {
             VStack(spacing: 10) {
                 PaymentCardFace(method: method)
-                    .frame(width: 124)
+                    .frame(width: method.isCash ? 84 : 108)
                 if !method.isCash {
                     styleButton
                 }
@@ -287,7 +287,7 @@ struct PaymentMethodDetailView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(width: 124, height: 32)
+                .frame(width: 108, height: 32)
                 .background(Theme.elevated, in: Capsule())
                 .contentShape(Rectangle())
         }

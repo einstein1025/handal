@@ -136,7 +136,7 @@ struct SubscriptionCalendarView: View {
     private var header: some View {
         HStack(spacing: 4) {
             Text(hasSubscription || !hasAnyRule ? "구독 달력" : "고정 지출 달력")
-                .font(.title2.weight(.bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -533,13 +533,12 @@ private struct SubscriptionRow: View {
                     title: item.title,
                     category: category,
                     kind: item.kind,
-                    size: 42,
                     isUpcoming: !item.isApplied
                 )
                     .opacity(isSkipped ? 0.45 : 1)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(LedgerCopy.title(item.title, category: category, kind: item.kind))
-                        .font(.callout.weight(.medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(isSkipped ? Theme.textSecondary : Theme.textPrimary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -565,8 +564,8 @@ private struct SubscriptionRow: View {
                 }
                 .layoutPriority(1)
             }
-            .padding(.vertical, 10)
-            .frame(minHeight: 60)
+            .padding(.vertical, 8)
+            .frame(minHeight: Theme.rowHeight)
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(RowPressButtonStyle())

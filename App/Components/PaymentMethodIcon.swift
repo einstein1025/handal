@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// 결제수단 아이콘: 카드 앞면을 그대로 줄인 작은 세로 카드. 결제수단이 없으면 회색 빈 카드.
+/// 결제수단 아이콘: 카드 앞면을 그대로 줄인 작은 세로 카드 (현금은 지폐). 결제수단이 없으면 회색 빈 카드.
 ///
 ///     PaymentMethodIcon(method: method)            // 높이 28pt 카드
-///     PaymentMethodIcon(method: method, size: 48)
+///     PaymentMethodIcon(method: method, size: 42)
 struct PaymentMethodIcon: View {
     private let method: PaymentMethod?
     private let size: CGFloat

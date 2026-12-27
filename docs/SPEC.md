@@ -96,7 +96,8 @@ for the files you own. Then read the actual code of everything you depend on bef
   with the same title, then a category name, then known words, else "기타". `QuickEntryView` shows what was understood while
   typing (kind, day, category, method can be changed by tapping) and saves only on "저장". Several lines → one undo for all.
   The same line also makes fixed expenses and events (user request 2026-12-27, `QuickEntryForms`, `QuickScheduleParser`):
-  매달/구독/고정/자동이체 → `RecurringRule` ("매달 5일 넷플릭스 17000"); no amount but a time, a coming day, a repeat or an
+  매달/구독/고정/자동이체 → `RecurringRule` ("매달 5일 넷플릭스 17000"; words that only say it is fixed stay out of the name:
+  "아이클라우드 고정 비용" → 아이클라우드); no amount but a time, a coming day, a repeat or an
   event word → `CalendarEvent` ("내일 3시 치과", "매주 월수 10시~11시 반 수업", "1월 3일~5일 여행"). An amount always means money.
   Event days look forward (금요일 = the next one), expense days look at the nearest or latest one.
 - **Subscription calendar** — `SubscriptionCalendarView`, its own sheet so nothing is mixed into the main calendar
@@ -326,7 +327,7 @@ Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
 ## 7. Design system — `Shared/Design` + `App/Components` (owner: F2)
 
 Direction (user decision 2026-12-26): **blend 머니차곡 and 돈업 with the cleanness of iOS and Toss**, in our own colors.
-Shared by all four: small gray dates above the rows, every ledger row starts with a 40 pt borderless round icon, color only in the
+Shared by all four: small gray dates above the rows, every ledger row starts with a 36 pt borderless round icon (`Theme.rowIconSize`; 40 felt too big — user request 2026-12-27), color only in the
 icon, descriptions in plain gray text. Plain white canvas, near-black text, yellow as
 the lead color (never mostly blue). The yellow duck is only the mascot: it appears on the budget bar and, as part of the logo, in the app icon (`ShellBrandMark` shows the same icon), nowhere else.
 "iOS / Toss" only means clean and easy to use. The ledger is laid straight on the white page without
@@ -390,7 +391,7 @@ Files:
   - `AmountText` (amount, kind, size/weight, pending style, numeric transition, single line,
     `minimumScaleFactor`).
   - `CategoryIcon` (clear symbol in the category color on a circle with a pale tint of that color — user request 2026-12-27; never a circle without a symbol; `solid` = the picked one in the category grid), `PaymentMethodIcon` (mini
-    card-shaped colored rectangle with kind glyph; cash = banknote).
+    card-shaped colored rectangle with kind glyph; cash = `CashMark`, two overlapping green bills — user request 2026-12-27).
   - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
     — icon, title (fallback category name, then "지출"/"수입"), subtitle
     ("카페 · 국민카드 · 할부 1/3" / "고정" / "예정" badge; one paragraph that wraps only after " · "
@@ -402,7 +403,7 @@ Files:
     ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.
   - `ProgressBar(progress:tint:)`, `RingGauge`.
   - `ChipButton` / selectable chip, `SegmentedPicker` (pill style, 2–3 items).
-  - `HeaderAddButton(onSelect: (QuickAddKind) -> Void)` — 36 pt accent circle with a plus in the
+  - `HeaderAddButton(onSelect: (QuickAddKind) -> Void)` — 34 pt accent circle with a plus in the
     header, `Menu` with 지출 입력 / 수입 입력 / 일정 추가 (`menuOrder(.fixed)`), haptic. Shared by
     calendar and ledger; there is no floating add button (it covered amounts — 2026-12-22).
   - `ToastView(message:systemImage:onUndo:)` — capsule, floating surface, "되돌리기" button.
@@ -423,11 +424,11 @@ Files:
 - **`RingGauge` and `ProgressBar` (+ `RoundStepsBar`) now live in `Shared/Design/`**, so the widget
   extension can use them too.
 - Extra tokens: `Theme.successText` / `Theme.warningText` / `Theme.dangerText` (use these for *small
-  text*; `success` / `warning` / `danger` are for shapes, icons and big bold numbers), `Theme.rowTextInset` (52, separator inset after a 40 pt icon),
+  text*; `success` / `warning` / `danger` are for shapes, icons and big bold numbers), `Theme.rowTextInset` (48, separator inset after a 36 pt icon),
   `PaletteColor.glyph` (icon color on `softFill`), `PaletteColor.solidFill` / `onSolid` (card faces).
 - Extra components (adopt them — they are the polish):
   `RowPressButtonStyle` (tap highlight for rows inside cards), `SoftPressButtonStyle`,
-  `FilledActionButtonStyle` (54 pt full-width CTA; gray fill + gray text when disabled), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
+  `FilledActionButtonStyle` (50 pt full-width CTA; gray fill + gray text when disabled), `JumpToTodayButton` ("오늘"/"이번 달" capsule),
   `GlyphCircleButton` (round icon button, one gray circle everywhere),
   `InsetHairline(leadingInset:)` (separator between rows in a card), `NoticeCallout` (soft info box,
   5 tones), `KeyFigureTile` (flat metric column for search and fixed-expense totals; lay out with `Grid`; no
@@ -610,9 +611,9 @@ custom top bar with `MonthTitleButton` (tap → picker), ‹ ›, search and `He
 edge fades so cards don't end in a hard cut. Horizontal swipe on the page also changes month. "이번 달"
 capsule when not on current month (shortens to "오늘", then an icon, on narrow phones).
 Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card removed — user request 2026-12-07):
-Everything lies on the white page without boxes (section spacing 40, titles 20 bold).
-1. **지출** (`LedgerSpendingSection`): "12월 지출" + amount (28 bold) and "수입 +…원" (future month: 예정 지출 / 예정 수입).
-   Below it one row per payment method, biggest first: small card in a 40 pt gray circle, name, amount (cards with a 실적 target are shown
+Everything lies on the white page without boxes (section spacing 34, titles 18 bold).
+1. **지출** (`LedgerSpendingSection`): "12월 지출" + amount (26 bold) and "수입 +…원" (future month: 예정 지출 / 예정 수입).
+   Below it one row per payment method, biggest first: small card in a 36 pt gray circle (cash: the bills on a pale green one), name, amount (cards with a 실적 target are shown
    even at 0원; more than 4 → 3 + "그 외 N곳", which opens in place). The amount comes first here, so the big card is
    only in the card window: tap a row → `AppSheet.paymentMethod(id:month:)`. Then up to 3 short lines, none when there is
    nothing to say: comparison vs last month through the same day ("지난달 이맘때보다 48,000원 덜 썼어요"; past month vs whole
@@ -628,9 +629,10 @@ Everything lies on the white page without boxes (section spacing 40, titles 20 b
    (만 단위) at nice steps (`LedgerFlowAxis.ticks`); the budget amount is written on the Y axis in the
    same red ("예산 100만") and a regular tick too close to it is dropped. Legend: 이번 달 / 지난달
    (no 예산 entry, the axis already says it).
-5. **카테고리** (like 머니차곡, user request 2026-12-27): one stacked bar in the icon colors, then rows by amount — icon, name,
-   amount 17pt with the % under it; the first row says "가장 많이 쓴 곳". 4 rows, "더 보기" for the rest
-   → `CategoryDetailView(categoryID:month:)` list. `CategoryIcon` 40 pt and the spacing are the same as in the 내역 rows.
+5. **카테고리** (user request 2026-12-27; the single stacked bar looked too plain): `LedgerCategoryDonut` — a donut in the pale icon
+   tints (`PaletteColor.chartFill`) with the colored symbols on the slices, up to 5 slices + "그 외"; the middle says
+   "가장 많이 쓴 곳", or the name and % of the tapped slice. Then rows by amount — icon, name with the % beside it, amount 16. 4 rows, "더 보기" for the rest
+   → `CategoryDetailView(categoryID:month:)` list. `CategoryIcon` 36 pt and the spacing are the same as in the 내역 rows.
 6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress in the category
    color (a round that is still 예정 stays empty), "남은 금액
    239,332원 · 2027년 2월에 끝나요"; context menu "남은 할부 한 번에 갚기".
@@ -689,7 +691,7 @@ Empty month → friendly empty state with add button.
   시작 월 (이번 달 / 다음 달 / pick), 종료 월 optional, 하루 전 알림, 사용 중 toggle; footer "이미 기록된
   내역은 바뀌지 않아요". Delete: dialog "기록된 내역도 삭제 / 고정 지출만 삭제" (고정 수입 for income).
 - `PaymentMethodEditorView(methodID: UUID?)` — name (max 12 chars, counter), kind segmented
-  신용/체크 (cash not creatable), card picture (`CardArtPicker`: 단색 with color swatches first and by default, or 7 pictures; cash is always the bill picture), 끝 4자리 (optional), 실적 목표 (optional amount),
+  신용/체크 (cash not creatable), card picture (`CardArtPicker`: 단색 with color swatches first and by default, or 7 pictures; cash is always the two bills), 끝 4자리 (optional), 실적 목표 (optional amount),
   memo; live card preview at top (`PaymentCardFace`). Archive /
   delete (only if unused) in edit mode.
 - `CategoryEditorView(categoryID: UUID?, kind: TransactionKind)` — name (max 6 chars), symbol

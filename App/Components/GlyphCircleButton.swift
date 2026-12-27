@@ -30,13 +30,13 @@ struct GlyphCircleButton: View {
     ///   - systemImage: SF Symbol 이름
     ///   - label: VoiceOver 가 읽을 이름 ("검색", "닫기")
     ///   - style: 바탕 모양 (기본 회색 원)
-    ///   - diameter: 보이는 원 지름 (기본 36). 눌리는 영역은 항상 44pt 이상.
+    ///   - diameter: 보이는 원 지름 (기본 34). 눌리는 영역은 항상 44pt 이상.
     ///   - action: 눌렀을 때
     init(
         _ systemImage: String,
         label: String,
         style: Style = .filled,
-        diameter: CGFloat = 36,
+        diameter: CGFloat = 34,
         action: @escaping () -> Void
     ) {
         self.systemImage = systemImage

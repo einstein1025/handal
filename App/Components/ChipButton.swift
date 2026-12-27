@@ -3,7 +3,7 @@ import SwiftUI
 /// 선택할 수 있는 캡슐 칩 (필터 "전체 / 지출 / 수입", 할부 개월, 금액 빠른 입력, 결제수단).
 ///
 /// - 선택 안 됨: 회색 면 + 기본 글자색. 선택됨: 옅은 tint 면 + tint 글자 + tint 테두리.
-/// - 보이는 높이 36pt, 누르는 영역은 위아래로 4pt 씩 더 넓다. 글자는 줄바꿈되지 않는다.
+/// - 보이는 높이 32pt, 누르는 영역은 위아래로 6pt 씩 더 넓다. 글자는 줄바꿈되지 않는다.
 /// - 선택될 때 가벼운 햅틱.
 ///
 ///     ChipButton("지출", isSelected: filter == .expense) { filter = .expense }
@@ -65,15 +65,15 @@ struct ChipButton<Leading: View>: View {
                     .lineLimit(1)
             }
             .foregroundStyle(textColor)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 36)
+            .padding(.horizontal, 13)
+            .frame(minHeight: 32)
             .background(fillColor, in: Capsule())
             .overlay {
                 Capsule()
                     .strokeBorder(isSelected ? (tint ?? Color.clear) : Color.clear, lineWidth: 1.2)
             }
             .fixedSize()
-            .padding(.vertical, 4)
+            .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle())

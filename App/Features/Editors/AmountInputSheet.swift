@@ -23,7 +23,7 @@ struct AmountInputSheet: View {
     @State private var limitToken = 0
     @State private var showsLimitNotice = false
 
-    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 34
 
     /// - Parameters:
     ///   - title: 시트 제목 ("매달 예산")
@@ -86,7 +86,7 @@ struct AmountInputSheet: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(.title2.weight(.bold))
+                    .font(.title3.weight(.bold))
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)

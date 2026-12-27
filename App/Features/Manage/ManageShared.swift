@@ -61,7 +61,6 @@ struct ManageRowLabel: View {
                 }
             }
         }
-        .padding(.vertical, 5)
         .accessibilityElement(children: .combine)
     }
 
@@ -126,7 +125,7 @@ struct ManageAddRowLabel: View {
     /// - Parameters:
     ///   - iconWidth: 같은 목록 줄의 아이콘 크기. + 를 그 가운데에 두고, 글자를 위 줄 이름과 같은 자리에서 시작한다
     ///   - spacing: 같은 목록 줄의 아이콘과 이름 사이
-    init(_ title: String, iconWidth: CGFloat = 40, spacing: CGFloat = 12) {
+    init(_ title: String, iconWidth: CGFloat = Theme.rowIconSize, spacing: CGFloat = 12) {
         self.title = title
         self.iconWidth = iconWidth
         self.spacing = spacing
@@ -141,6 +140,7 @@ struct ManageAddRowLabel: View {
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             Text(title)
+                .font(.callout)
                 .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)

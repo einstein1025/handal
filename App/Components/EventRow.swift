@@ -26,7 +26,7 @@ struct EventRow: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     // 긴 제목도 세 줄까지 다 보인다
                     Text(displayTitle)
-                        .font(.callout.weight(.medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(3)
                         .truncationMode(.tail)
@@ -60,7 +60,7 @@ struct EventRow: View {
             }
         }
         .padding(.vertical, 8)
-        .frame(minHeight: 56)
+        .frame(minHeight: 52)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

@@ -65,17 +65,17 @@ struct LedgerInstallmentCard: View {
             router.present(.transaction(.edit(id: summary.transactionID)))
         } label: {
             HStack(alignment: .top, spacing: 12) {
-                LedgerIcon(title: summary.title, category: category, kind: .expense, size: 40, isUpcoming: isPending)
+                LedgerIcon(title: summary.title, category: category, kind: .expense, isUpcoming: isPending)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(title)
-                            .font(.callout.weight(.medium))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(2)
                             .truncationMode(.tail)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("· " + roundText(summary))
-                            .font(.callout)
+                            .font(.subheadline)
                             .foregroundStyle(Theme.textSecondary)
                             .lineLimit(1)
                             .fixedSize()
@@ -94,7 +94,7 @@ struct LedgerInstallmentCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.vertical, 12)
+            .padding(.vertical, 10)
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(RowPressButtonStyle())
@@ -343,13 +343,12 @@ struct LedgerRecurringCard: View {
                     title: item.title,
                     category: category,
                     kind: item.kind,
-                    size: 40,
                     isUpcoming: !item.isApplied
                 )
                     .opacity(isInactive ? 0.5 : 1)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.callout.weight(.medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(isInactive ? Theme.textSecondary : Theme.textPrimary)
                         .lineLimit(2)
                         .truncationMode(.tail)
@@ -377,8 +376,8 @@ struct LedgerRecurringCard: View {
                 }
                 .layoutPriority(1)
             }
-            .padding(.vertical, 10)
-            .frame(minHeight: 56)
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(RowPressButtonStyle())

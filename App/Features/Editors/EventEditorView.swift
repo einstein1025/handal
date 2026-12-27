@@ -199,7 +199,7 @@ struct EventEditorView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // 제목이 여러 줄이 되어도 색 점·장소 아이콘은 첫 줄 옆에 둔다
                 HStack(alignment: .top, spacing: 12) {
-                    firstLineSlot(font: .title3.weight(.bold)) {
+                    firstLineSlot(font: .headline) {
                         Circle()
                             .fill(draft.color.color)
                             .frame(width: 12, height: 12)
@@ -207,7 +207,7 @@ struct EventEditorView: View {
                     }
                     // 길게 쓰면 옆으로 밀리지 않고 아래로 늘어나 전체가 보인다 (줄바꿈은 넣지 않는다)
                     TextField("일정 제목", text: $draft.title, axis: .vertical)
-                        .font(.title3.weight(.bold))
+                        .font(.headline)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1...4)
                         .focused($focusedField, equals: .title)
@@ -220,16 +220,16 @@ struct EventEditorView: View {
                         }
                 }
                 .padding(.vertical, 8)
-                .frame(minHeight: 60)
+                .frame(minHeight: 52)
                 InsetHairline(leadingInset: leadingGlyphWidth + 12)
                 HStack(alignment: .top, spacing: 12) {
-                    firstLineSlot(font: .body) {
+                    firstLineSlot(font: .callout) {
                         Image(systemName: "mappin.and.ellipse")
-                            .font(.body)
+                            .font(.callout)
                             .foregroundStyle(Theme.textSecondary)
                     }
                     TextField("장소", text: $draft.location, axis: .vertical)
-                        .font(.body)
+                        .font(.callout)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1...3)
                         .focused($focusedField, equals: .location)
@@ -242,7 +242,7 @@ struct EventEditorView: View {
                         }
                 }
                 .padding(.vertical, 8)
-                .frame(minHeight: 52)
+                .frame(minHeight: 48)
                 InsetHairline(leadingInset: leadingGlyphWidth + 12)
                 // 색은 제목 바로 아래에 둔다. 예전에는 맨 아래 카드라 키보드에 가려 있는 줄 몰랐다 (사용자 의견 2026-12-23)
                 ColorSwatchPicker(selection: $draft.color, layout: .strip(inset: Theme.cardPadding))
@@ -318,7 +318,7 @@ struct EventEditorView: View {
                 rowTitle(title)
                 control()
             }
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
             .padding(.vertical, 10)
         } else {
             HStack(spacing: 8) {
@@ -326,13 +326,13 @@ struct EventEditorView: View {
                 Spacer(minLength: 8)
                 control()
             }
-            .frame(minHeight: 56)
+            .frame(minHeight: 50)
         }
     }
 
     private func rowTitle(_ title: String) -> some View {
         Text(title)
-            .font(.body)
+            .font(.callout)
             .foregroundStyle(Theme.textPrimary)
             .lineLimit(1)
             .fixedSize()
@@ -461,7 +461,7 @@ struct EventEditorView: View {
                     .labelsHidden()
                     .tint(Theme.accentText)
             }
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
             .padding(.vertical, 10)
         } else {
             HStack(spacing: 8) {
@@ -474,14 +474,14 @@ struct EventEditorView: View {
                     .layoutPriority(1)
             }
             .padding(.vertical, 8)
-            .frame(minHeight: 56)
+            .frame(minHeight: 50)
         }
     }
 
     private func menuRowLabel(title: String, caption: String?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.body)
+                .font(.callout)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .fixedSize()
@@ -585,7 +585,7 @@ struct EventEditorView: View {
         Card(spacing: 8) {
             EditorFieldLabel("메모")
             TextField("남기고 싶은 말을 적어 보세요", text: $draft.note, axis: .vertical)
-                .font(.body)
+                .font(.callout)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(2...8)
                 .focused($focusedField, equals: .note)

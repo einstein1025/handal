@@ -159,7 +159,7 @@ struct CategoryEditorView: View {
 
     private var preview: some View {
         VStack(spacing: 10) {
-            CategoryIcon(symbol: draft.symbol, color: draft.color, size: 72)
+            CategoryIcon(symbol: draft.symbol, color: draft.color, size: 60)
                 .contentTransition(.symbolEffect(.replace))
             Text(trimmedName.isEmpty ? "새 카테고리" : trimmedName)
                 .font(.title3.weight(.bold))

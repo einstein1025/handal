@@ -396,7 +396,7 @@ private struct CalDaySheetHeader: View {
     private var titleRow: some View {
         HStack(alignment: .center, spacing: 4) {
             Text(DateText.dayTitle(day, calendar: calendar))
-                .font(.title2.weight(.bold))
+                .font(.title3.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
@@ -499,15 +499,15 @@ private struct CalAddPill: View {
                 Image(systemName: "plus")
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
-                    .frame(width: 22, height: 22)
+                    .frame(width: 20, height: 20)
                     .background(Theme.background, in: Circle())
             }
-            .padding(.leading, 13)
-            .padding(.trailing, 6)
-            .frame(minHeight: 34)
+            .padding(.leading, 12)
+            .padding(.trailing, 5)
+            .frame(minHeight: 30)
             .background(Theme.elevated, in: Capsule())
             // 보이는 것보다 넉넉하게 눌리게
-            .padding(.vertical, 5)
+            .padding(.vertical, 7)
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle(scale: 0.95))

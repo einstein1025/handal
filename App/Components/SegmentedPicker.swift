@@ -55,9 +55,9 @@ struct SegmentedPicker<Value: Hashable>: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 8)
-                .padding(.vertical, 7)
-                // 기본 36pt, 글자가 커지면 알약도 같이 커진다 (글자가 알약 밖으로 넘치지 않게)
-                .frame(maxWidth: .infinity, minHeight: 36)
+                .padding(.vertical, 5)
+                // 기본 32pt, 글자가 커지면 알약도 같이 커진다 (글자가 알약 밖으로 넘치지 않게)
+                .frame(maxWidth: .infinity, minHeight: 32)
                 .background {
                     if isSelected {
                         Capsule()

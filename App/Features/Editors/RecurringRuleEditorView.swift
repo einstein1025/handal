@@ -256,7 +256,7 @@ struct RecurringRuleEditorView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 // 길게 쓰면 옆으로 밀리지 않고 아래로 늘어나 전체가 보인다 (줄바꿈은 넣지 않는다)
                 TextField(titlePlaceholder, text: $draft.title, axis: .vertical)
-                    .font(.title3.weight(.semibold))
+                    .font(.headline)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1...3)
                     .focused($focusedField, equals: .title)
@@ -272,7 +272,7 @@ struct RecurringRuleEditorView: View {
                         draft.title = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.body)
+                            .font(.callout)
                             .foregroundStyle(Theme.textTertiary)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
@@ -373,7 +373,7 @@ struct RecurringRuleEditorView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Text("시작 월")
-                    .font(.body)
+                    .font(.callout)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Spacer(minLength: 8)
@@ -547,7 +547,7 @@ struct RecurringRuleEditorView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     EditorFieldLabel("메모")
                     TextField("남기고 싶은 말을 적어 보세요", text: $draft.note, axis: .vertical)
-                        .font(.body)
+                        .font(.callout)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1...4)
                         .focused($focusedField, equals: .memo)

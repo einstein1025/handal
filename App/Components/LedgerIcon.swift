@@ -19,7 +19,7 @@ struct LedgerIcon: View {
         title: String,
         category: LedgerCategory?,
         kind: TransactionKind = .expense,
-        size: CGFloat = 40,
+        size: CGFloat = Theme.rowIconSize,
         isUpcoming: Bool = false
     ) {
         self.title = title

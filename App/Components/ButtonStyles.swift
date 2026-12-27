@@ -54,7 +54,7 @@ struct RowPressButtonStyle: ButtonStyle {
 
 // MARK: - FilledActionButtonStyle
 
-/// 꽉 찬 큰 버튼 (하단 "저장", "완료", "시작하기"). 높이 54(글자가 커지면 같이 커진다), 모서리 16,
+/// 꽉 찬 큰 버튼 (하단 "저장", "완료", "시작하기"). 높이 50(글자가 커지면 같이 커진다), 모서리 16,
 /// 가로로 꽉 찬다. `.disabled(true)`면 회색으로 보인다 (금액을 입력하기 전의 저장 버튼 등).
 /// 위험한 동작은 `tint: Theme.danger`.
 ///
@@ -107,7 +107,7 @@ private struct FilledActionButtonBody: View {
             .foregroundStyle(textColor)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .background(fillColor, in: shape)
             .contentShape(shape)
             .opacity(isEnabled || isProminent ? 1 : 0.38)

@@ -75,7 +75,7 @@ struct QuickEntryView: View {
 
     private var inputBox: some View {
         TextField(placeholder, text: $text, axis: .vertical)
-            .font(.title3.weight(.medium))
+            .font(.headline.weight(.medium))
             .foregroundStyle(Theme.textPrimary)
             .lineLimit(3...8)
             .autocorrectionDisabled()
@@ -178,7 +178,7 @@ struct QuickEntryView: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 if index > 0 {
-                    InsetHairline(leadingInset: 52)
+                    InsetHairline(leadingInset: Theme.rowTextInset)
                 }
                 row(item, color: colors[item.line] ?? .blue)
             }
@@ -196,14 +196,13 @@ struct QuickEntryView: View {
                     title: item.title,
                     category: category,
                     kind: item.kind,
-                    size: 40,
                     isUpcoming: item.form == .transaction && item.day > store.today
                 )
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(title(of: item, category: category))
-                        .font(.callout.weight(.medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -216,7 +215,7 @@ struct QuickEntryView: View {
                             .fixedSize()
                             .layoutPriority(1)
                     } else if let amount = item.amount, item.form != .event {
-                        AmountText(amount, kind: item.kind, showsSign: true, size: 17, weight: .semibold, keepsSize: true)
+                        AmountText(amount, kind: item.kind, showsSign: true, size: 16, weight: .semibold, keepsSize: true)
                             .layoutPriority(1)
                     }
                 }
@@ -263,10 +262,10 @@ struct QuickEntryView: View {
     private func eventIcon(_ color: PaletteColor) -> some View {
         Circle()
             .fill(color.eventFill)
-            .frame(width: 40, height: 40)
+            .frame(width: Theme.rowIconSize, height: Theme.rowIconSize)
             .overlay {
                 Image(systemName: "calendar")
-                    .font(.system(size: 18, weight: .medium))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(color.eventText)
             }
             .accessibilityHidden(true)

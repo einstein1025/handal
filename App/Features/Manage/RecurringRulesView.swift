@@ -408,7 +408,7 @@ private struct ManageRecurringOverview: View {
                 .foregroundStyle(Theme.textSecondary)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 2)
     }
 
     private func caption(for figure: Figure, emptyText: String, doneText: String) -> String {
@@ -464,14 +464,13 @@ private struct ManageRecurringRuleRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            LedgerIcon(title: rule.title, category: category, kind: rule.kind, size: 40)
+            LedgerIcon(title: rule.title, category: category, kind: rule.kind)
                 .opacity(isDimmed ? 0.45 : 1)
             VStack(alignment: .leading, spacing: 3) {
                 titleLine
                 scheduleLine
             }
         }
-        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -488,7 +487,7 @@ private struct ManageRecurringRuleRow: View {
     private var titleLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(ManageRecurringRuleRow.displayTitle(for: rule, category: category))
-                .font(.callout.weight(.medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(isDimmed ? Theme.textSecondary : Theme.textPrimary)
                 .lineLimit(2)
                 .truncationMode(.tail)

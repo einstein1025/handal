@@ -59,12 +59,12 @@ struct TransactionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            LedgerIcon(title: entry.title, category: category, kind: entry.kind, size: 40, isUpcoming: entry.isPending)
+            LedgerIcon(title: entry.title, category: category, kind: entry.kind, isUpcoming: entry.isPending)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(title)
-                        .font(.callout.weight(.medium))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(entry.isPending ? Theme.textSecondary : Theme.textPrimary)
                         .lineLimit(2)
                         .truncationMode(.tail)
@@ -90,7 +90,7 @@ struct TransactionRow: View {
             )
             .layoutPriority(1)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
         .frame(minHeight: Theme.rowHeight)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)

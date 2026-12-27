@@ -303,7 +303,7 @@ private struct ManageBudgetSummary: View {
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)
                     .shrinksOnlyIfNeeded(0.8)
-                AmountText(headlineAmount, size: 22, weight: .bold, color: headlineColor)
+                AmountText(headlineAmount, size: 20, weight: .bold, color: headlineColor)
                 Text(detailText)
                     .font(.footnote)
                     .foregroundStyle(detailColor)
@@ -312,20 +312,20 @@ private struct ManageBudgetSummary: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }
 
     private var ring: some View {
-        RingGauge(progress: status.progress, tint: ringTint, lineWidth: 7) {
+        RingGauge(progress: status.progress, tint: ringTint, lineWidth: 6) {
             Text(WonFormat.percent(status.progress))
-                .font(.subheadline.weight(.bold))
+                .font(.footnote.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         }
-        .frame(width: 66, height: 66)
+        .frame(width: 54, height: 54)
         .accessibilityLabel("예산 사용률")
     }
 
@@ -381,9 +381,9 @@ private struct ManageBudgetPrompt: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "chart.pie.fill")
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(Theme.accentText)
-                .frame(width: 52, height: 52)
+                .frame(width: 44, height: 44)
                 .background(Theme.accentSoft, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -402,7 +402,7 @@ private struct ManageBudgetPrompt: View {
                 .foregroundStyle(Theme.textTertiary)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 2)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -415,7 +415,7 @@ private struct ManageBudgetPrompt: View {
 private struct ManageBrandFooter: View {
     var body: some View {
         VStack(spacing: 8) {
-            ShellBrandMark(size: 52)
+            ShellBrandMark(size: 44)
                 .padding(.bottom, 4)
             Text(verbatim: "한달")
                 .font(.headline)

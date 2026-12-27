@@ -138,7 +138,7 @@ struct EditorInstallmentSection: View {
     private var customMonthsRow: some View {
         HStack(spacing: 10) {
             Text("할부 개월")
-                .font(.body)
+                .font(.callout)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: 8)
@@ -154,7 +154,7 @@ struct EditorInstallmentSection: View {
             .disabled(months >= Installment.monthsRange.upperBound)
             .opacity(months >= Installment.monthsRange.upperBound ? 0.4 : 1)
         }
-        .frame(minHeight: 52)
+        .frame(minHeight: 48)
     }
 
     private var monthsMenu: some View {
@@ -167,7 +167,7 @@ struct EditorInstallmentSection: View {
             }
         } label: {
             Text(verbatim: String(months) + "개월")
-                .font(.body.weight(.semibold))
+                .font(.callout.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
@@ -198,7 +198,7 @@ struct EditorInstallmentSection: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("할부 수수료")
-                        .font(.body)
+                        .font(.callout)
                         .foregroundStyle(Theme.textPrimary)
                     Text("전체 기간 수수료 합계")
                         .font(.footnote)
@@ -207,7 +207,7 @@ struct EditorInstallmentSection: View {
                 }
                 Spacer(minLength: 8)
                 Text(fee > 0 ? WonFormat.full(fee) : "입력하기")
-                    .font(.body.weight(.semibold))
+                    .font(.callout.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(fee > 0 ? Theme.textPrimary : Theme.accentText)
                     .shrinksOnlyIfNeeded(0.7)
@@ -218,7 +218,7 @@ struct EditorInstallmentSection: View {
                     .accessibilityHidden(true)
             }
             .padding(.vertical, 10)
-            .frame(minHeight: 52)
+            .frame(minHeight: 48)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

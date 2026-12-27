@@ -77,7 +77,7 @@ final class CardArtTests: XCTestCase {
 
     func testEveryPatternHasShapesInsideTheCard() {
         let card = CGRect(origin: .zero, size: CardPrint.size)
-        for art in CardArt.allCases where art != .plain && art != .letter {
+        for art in CardArt.choices where art != .plain && art != .letter {
             let layers = CardPrint.layers(for: art)
             XCTAssertFalse(layers.isEmpty, art.rawValue)
             for layer in layers {

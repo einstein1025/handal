@@ -65,7 +65,7 @@ struct ShellOnboardingBudgetPage: View {
                 .foregroundStyle(Theme.textSecondary)
             AmountText(
                 amount,
-                size: 40,
+                size: 34,
                 weight: .bold,
                 color: amount == 0 ? Theme.textTertiary : Theme.textPrimary,
                 minimumScale: 0.5

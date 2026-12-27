@@ -294,7 +294,7 @@ struct TransactionEditorView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 // 길게 쓰면 옆으로 밀리지 않고 아래로 늘어나 전체가 보인다 (줄바꿈은 넣지 않는다)
                 TextField(titlePlaceholder, text: $draft.title, axis: .vertical)
-                    .font(.title3.weight(.semibold))
+                    .font(.headline)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1...3)
                     .focused($focusedField, equals: .title)
@@ -310,7 +310,7 @@ struct TransactionEditorView: View {
                         draft.title = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.body)
+                            .font(.callout)
                             .foregroundStyle(Theme.textTertiary)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
@@ -423,13 +423,13 @@ struct TransactionEditorView: View {
                     datePicker
                 }
             }
-            .frame(minHeight: 56)
+            .frame(minHeight: 50)
         }
     }
 
     private var dateTitle: some View {
         Text("날짜")
-            .font(.body)
+            .font(.callout)
             .foregroundStyle(Theme.textPrimary)
             .lineLimit(1)
             .fixedSize()
@@ -472,7 +472,7 @@ struct TransactionEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             EditorFieldLabel("메모")
             TextField("남기고 싶은 말을 적어 보세요", text: $draft.note, axis: .vertical)
-                .font(.body)
+                .font(.callout)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1...4)
                 .focused($focusedField, equals: .memo)

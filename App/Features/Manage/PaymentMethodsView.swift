@@ -131,7 +131,7 @@ struct PaymentMethodsView: View {
             Button {
                 sheet = ManageMethodSheet.create
             } label: {
-                ManageAddRowLabel("카드 추가", spacing: 14)
+                ManageAddRowLabel("카드 추가", iconWidth: 27, spacing: 14)
             }
             .disabled(editMode.isEditing)
         }
@@ -358,7 +358,7 @@ private struct ManagePaymentMethodRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            PaymentMethodIcon(method: method, size: 48)
+            PaymentMethodIcon(method: method, size: 42)
             VStack(alignment: .leading, spacing: 4) {
                 titleLine
                 Text(detailLine)
@@ -377,7 +377,6 @@ private struct ManagePaymentMethodRow: View {
                 }
             }
         }
-        .padding(.vertical, 6)
         .opacity(method.isArchived ? 0.7 : 1)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -386,7 +385,7 @@ private struct ManagePaymentMethodRow: View {
     private var titleLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(displayName)
-                .font(.body.weight(.medium))
+                .font(.callout.weight(.medium))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(2)
                 .truncationMode(.tail)

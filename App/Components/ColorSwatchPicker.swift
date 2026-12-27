@@ -48,7 +48,7 @@ struct ColorSwatchPicker: View {
                 HStack(spacing: 0) {
                     ForEach(colors) { color in
                         swatch(color)
-                            .frame(width: 42)
+                            .frame(width: 39)
                     }
                 }
             }
@@ -71,10 +71,10 @@ struct ColorSwatchPicker: View {
             ZStack {
                 Circle()
                     .strokeBorder(color.color, lineWidth: isSelected ? 2.5 : 0)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 33, height: 33)
                 Circle()
                     .fill(color.color)
-                    .frame(width: isSelected ? 26 : 32, height: isSelected ? 26 : 32)
+                    .frame(width: isSelected ? 24 : 28, height: isSelected ? 24 : 28)
                 if isSelected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .bold))

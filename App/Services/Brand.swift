@@ -297,6 +297,7 @@ struct Brand: Identifiable, Hashable, Sendable {
         site(31, "https://chunlimalatang.com/wp-content/uploads/2024/03/cropped-%EC%9E%90%EC%82%B0-14%EC%B6%98%EB%A6%AC%EB%A7%88%EB%9D%BC%ED%83%95-%EB%A1%9C%EA%B3%A0-512.png", "춘리마라"),
         site(32, "https://www.ivips.co.kr/brand-assets/favicons/Vips_512.png", "빕스", "vips"),
         site(33, "https://www.italiantheplace.co.kr/brand-assets/favicons/TheP_512.png", exact: ["더플레이스"]),
+        site(34, "https://www.icloud.com/system/icloud.com/current/favicons/default-favicon-light-180x180.png", "아이클라우드", "icloud"),
     ]
 
     /// 가게 이름과 글자가 같지만 다른 뜻인 말

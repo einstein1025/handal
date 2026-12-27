@@ -153,7 +153,7 @@ struct EditorAmountHeader: View {
     private let detail: String?
     private let action: () -> Void
 
-    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 36
+    @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 32
 
     init(
         label: String,
@@ -381,9 +381,9 @@ struct EditorKeypadPanel: View {
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 36)
+                .frame(maxWidth: .infinity, minHeight: 32)
                 .background(Theme.elevated, in: Capsule())
-                .padding(.vertical, 4)
+                .padding(.vertical, 6)
                 .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle())
@@ -467,7 +467,7 @@ struct EditorToggleRow: View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.body)
+                    .font(.callout)
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let caption, !caption.isEmpty {
@@ -479,8 +479,8 @@ struct EditorToggleRow: View {
             }
         }
         .tint(Theme.accentStrong)
-        .padding(.vertical, 10)
-        .frame(minHeight: 52)
+        .padding(.vertical, 8)
+        .frame(minHeight: 48)
     }
 }
 
@@ -504,18 +504,18 @@ struct EditorActionRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: systemImage)
-                    .font(.body.weight(.semibold))
+                    .font(.callout.weight(.semibold))
                     .frame(width: 24)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.body.weight(.medium))
+                    .font(.callout.weight(.medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(tint)
             .padding(.horizontal, 12)
-            .frame(minHeight: 50)
+            .frame(minHeight: 46)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPressButtonStyle(horizontalBleed: 0))

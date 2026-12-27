@@ -76,7 +76,7 @@ struct LedgerBudgetSection: View {
                 Spacer(minLength: 0)
                 AmountText(
                     isOver ? status.overAmount : status.remaining,
-                    size: 20,
+                    size: 19,
                     weight: .bold,
                     color: isOver ? Theme.dangerText : nil,
                     minimumScale: 0.5,
@@ -121,7 +121,7 @@ private struct LedgerBudgetRoad: View {
     /// 위아래로 내려서 오리가 안 보이면 멈춘다
     @State private var isInSight = true
 
-    private let duckHeight: CGFloat = 64
+    private let duckHeight: CGFloat = 58
     private let barHeight: CGFloat = 8
     /// 발이 막대 윗면에 닿게 살짝 겹친다
     private let footOverlap: CGFloat = 2

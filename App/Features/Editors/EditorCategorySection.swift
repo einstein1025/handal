@@ -71,13 +71,16 @@ struct EditorCategorySection: View {
 
     // MARK: Cells
 
+    /// 고르는 동그라미의 지름
+    private let iconSize: CGFloat = 42
+
     private func cell(_ category: LedgerCategory) -> some View {
         let isSelected = selection == category.id
         return Button {
             toggle(category.id)
         } label: {
             VStack(spacing: 6) {
-                CategoryIcon(category: category, kind: kind, size: 48, style: isSelected ? .solid : .soft)
+                CategoryIcon(category: category, kind: kind, size: iconSize, style: isSelected ? .solid : .soft)
                     .symbolEffect(.bounce, value: bounceCounts[category.id] ?? 0)
                 Text(category.name)
                     .font(.caption.weight(isSelected ? .bold : .medium))
@@ -109,11 +112,11 @@ struct EditorCategorySection: View {
         } label: {
             VStack(spacing: 6) {
                 Image(systemName: "plus")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 48, height: 48)
+                    .frame(width: iconSize, height: iconSize)
                     .background {
-                        DashedCircle(size: 48, lineWidth: 1.5, dashCount: 20)
+                        DashedCircle(size: iconSize, lineWidth: 1.5, dashCount: 20)
                             .opacity(0.6)
                     }
                 Text("추가")
@@ -277,9 +280,9 @@ private struct EditorCategoryManagerView: View {
             route = .edit(category.id)
         } label: {
             HStack(spacing: 12) {
-                CategoryIcon(category: category, kind: kind, size: 40)
+                CategoryIcon(category: category, kind: kind)
                 Text(category.name)
-                    .font(.body)
+                    .font(.callout)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)

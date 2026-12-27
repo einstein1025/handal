@@ -10,6 +10,8 @@ struct MonthTitleButton: View {
     private let month: MonthKey
     private let action: () -> Void
 
+    @ScaledMetric(relativeTo: .title) private var monthSize: CGFloat = 24
+
     /// - Parameters:
     ///   - month: 보여 주는 달
     ///   - action: 눌렀을 때 (보통 MonthPickerSheet 열기)
@@ -22,12 +24,12 @@ struct MonthTitleButton: View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(verbatim: String(month.year) + "년")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
                     .contentTransition(.numericText(value: Double(month.year)))
                 Text(DateText.monthShort(month))
-                    .font(.title.weight(.bold))
+                    .font(.system(size: monthSize, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
                     .contentTransition(.numericText(value: Double(month.index)))

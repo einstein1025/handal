@@ -84,7 +84,7 @@ struct LedgerFlowChartCard: View {
             }
         }
         .chartLegend(.hidden)
-        .frame(height: 190)
+        .frame(height: 172)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("소비 흐름 차트")
         .accessibilityValue(model.accessibilitySummary)
@@ -340,7 +340,7 @@ struct LedgerTrendChartCard: View {
         // 점마다 금액을 적으니 금액 축은 감춘다
         .chartYAxis(.hidden)
         .chartLegend(.hidden)
-        .frame(height: 176)
+        .frame(height: 160)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("최근 6개월 월별 지출")
         .accessibilityValue(model.accessibilitySummary)

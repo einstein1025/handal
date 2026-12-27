@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 토스 송금 화면 같은 금액 키패드 (1–9, 00, 0, ⌫). 숫자만 입력되고 시스템 키보드는 쓰지 않는다.
 ///
-/// - 키 높이 56pt 이상, 누를 때마다 가벼운 햅틱.
+/// - 키 높이 52pt 이상, 누를 때마다 가벼운 햅틱.
 /// - ⌫ 를 길게 누르면 모두 지운다.
 /// - `maxAmount` 를 넘는 입력은 받지 않고 경고 햅틱 + `onExceed` 를 부른다 (금액을 흔들어 보여 줄 때).
 /// - 글자 크기는 xLarge 까지만 커진다 (키 모양이 깨지지 않게).
@@ -18,8 +18,8 @@ struct AmountKeypad: View {
     @State private var warningCount = 0
     @State private var clearCount = 0
 
-    @ScaledMetric(relativeTo: .title2) private var digitSize: CGFloat = 28
-    private let keyHeight: CGFloat = 56
+    @ScaledMetric(relativeTo: .title2) private var digitSize: CGFloat = 25
+    private let keyHeight: CGFloat = 52
 
     /// - Parameters:
     ///   - amount: 입력 중인 금액

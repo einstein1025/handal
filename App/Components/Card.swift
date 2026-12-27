@@ -121,6 +121,8 @@ struct CardHeader: View {
     }
 
     @Environment(\.cardIsPlain) private var isPlain
+    /// 흰 바탕에 바로 놓일 때의 제목 크기
+    @ScaledMetric(relativeTo: .title3) private var plainTitleSize: CGFloat = 18
 
     /// 링크의 보이지 않는 위아래 터치 여백 (글자 높이 + 2 × 12 ≈ 44pt)
     private let linkTouchPadding: CGFloat = 12
@@ -129,7 +131,7 @@ struct CardHeader: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(isPlain ? Font.title3.weight(.bold) : Font.headline)
+                    .font(isPlain ? Font.system(size: plainTitleSize, weight: .bold) : Font.headline)
                     .foregroundStyle(Theme.textPrimary)
                     .shrinksOnlyIfNeeded(0.85)
                     .accessibilityAddTraits(.isHeader)

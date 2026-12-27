@@ -181,10 +181,10 @@ struct SymbolPicker: View {
         } label: {
             Image(systemName: CategoryIcon.plainSymbol(symbol))
                 .symbolRenderingMode(.monochrome)
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(isSelected ? glyphColor : Theme.textSecondary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
+                .frame(height: 44)
                 .background(isSelected ? tint : Theme.elevated, in: Circle())
                 .contentShape(Rectangle())
         }

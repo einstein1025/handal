@@ -151,20 +151,22 @@ enum Theme {
     /// 카드 사이 간격
     static let cardSpacing: CGFloat = 12
     /// 목록 한 줄 최소 높이
-    static let rowHeight: CGFloat = 60
+    static let rowHeight: CGFloat = 54
+    /// 목록 줄 앞의 동그라미 아이콘 지름. 크다는 의견에 40에서 줄였다 (사용자 요청 2026-12-27)
+    static let rowIconSize: CGFloat = 36
     /// 흰 바탕에 상자 없이 펼치는 화면(가계부)에서 구역 사이 간격
-    static let sectionSpacing: CGFloat = 40
-    /// TransactionRow 의 글자가 시작하는 위치 (아이콘 40 + 간격 12).
+    static let sectionSpacing: CGFloat = 34
+    /// TransactionRow 의 글자가 시작하는 위치 (아이콘 36 + 간격 12).
     /// 행 사이 구분선을 글자 시작에 맞출 때: `InsetHairline(leadingInset: Theme.rowTextInset)`
-    static let rowTextInset: CGFloat = 52
+    static let rowTextInset: CGFloat = rowIconSize + 12
     /// 위젯 안쪽 여백 (시스템 기본 여백을 쓰지 않을 때)
     static let widgetPadding: CGFloat = 16
 
     // MARK: Typography (SF Pro, Dynamic Type 대응 텍스트 스타일)
 
     /// 히어로 금액 크기 (AmountText(size:)에 넘긴다)
-    /// 화면에서 가장 큰 금액이지만 너무 크지 않게 둔다 (32 → 28, 사용자 요청 2026-12-23)
-    static let heroAmountSize: CGFloat = 28
+    /// 화면에서 가장 큰 금액이지만 너무 크지 않게 둔다 (32 → 28 → 26, 사용자 요청 2026-12-23, 2026-12-27)
+    static let heroAmountSize: CGFloat = 26
     /// 화면 큰 제목 (34 bold)
     static let largeTitleFont: Font = .largeTitle.weight(.bold)
     /// 카드 제목 (17 semibold)

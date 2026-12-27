@@ -3,7 +3,7 @@ import SwiftUI
 /// 카테고리 아이콘: 카테고리 색을 연하게 깐 동그라미 안에 같은 색의 또렷한 SF Symbol (사용자 요청 2026-12-27).
 /// 가계부 내역의 `LedgerIcon` 과 바탕색도 심볼 크기도 똑같다. 심볼 없이 색만 있는 원은 쓰지 않는다.
 ///
-///     CategoryIcon(category: category, kind: entry.kind)          // 목록 40pt
+///     CategoryIcon(category: category, kind: entry.kind)          // 목록 36pt
 ///     CategoryIcon(symbol: "cup.and.saucer.fill", color: .brown, size: 52)
 ///     CategoryIcon(symbol: "fork.knife", color: .orange, style: .solid) // 꽉 찬 색 + 흰 아이콘 (고른 칸)
 struct CategoryIcon: View {
@@ -19,7 +19,7 @@ struct CategoryIcon: View {
     private let size: CGFloat
     private let style: Style
 
-    init(symbol: String, color: PaletteColor, size: CGFloat = 40, style: Style = .soft) {
+    init(symbol: String, color: PaletteColor, size: CGFloat = Theme.rowIconSize, style: Style = .soft) {
         self.symbol = symbol
         self.palette = color
         self.size = size
@@ -27,7 +27,7 @@ struct CategoryIcon: View {
     }
 
     /// 카테고리가 없으면 회색 기본 아이콘 (지출: 점 세 개, 수입: 지폐)
-    init(category: LedgerCategory?, kind: TransactionKind = .expense, size: CGFloat = 40, style: Style = .soft) {
+    init(category: LedgerCategory?, kind: TransactionKind = .expense, size: CGFloat = Theme.rowIconSize, style: Style = .soft) {
         self.init(
             symbol: CategoryIcon.symbol(of: category, kind: kind),
             color: category?.color ?? .gray,
