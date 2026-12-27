@@ -153,7 +153,12 @@ final class ButtonUITests: XCTestCase {
         }
         snap("\(prefix).typed", in: target)
         if !tapFirst(["완료", "Done", "확인", "제출", "Submit"], in: target, exact: true) { box.typeText("\n") }
-        for turn in 0..<4 { usleep(900_000); snap("\(prefix).reply\(turn)") }
+        for turn in 0..<10 {
+            sleep(1)
+            snap("\(prefix).reply\(turn)")
+            // 답이 뜨거나 다시 물으면 그만 기다린다
+            if fronts.contains(where: { $0.staticTexts.matching(NSPredicate(format: "label CONTAINS '적었어요' OR label CONTAINS '였나요'")).count > 0 }) { break }
+        }
         note("\(prefix): 적은 뒤 우리 앱 상태 \(app.state.rawValue) (4 = 앞, 3 = 뒤에서 도는 중, 2 = 멈춤, 1 = 꺼짐)")
     }
 

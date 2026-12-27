@@ -17,7 +17,6 @@ jobs:
       matrix:
         include:
           - { os: macos-26, want: "26.2", branch: widget-preview-shots, config: Release, only: HandalUITests }
-          - { os: macos-26, want: "26.5", branch: widget-preview-shots-18, config: Debug, only: HandalUITests/ButtonUITests/test1ShortcutsApp }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 70
     env:
