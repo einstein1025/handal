@@ -310,6 +310,8 @@ final class QuickEntryParserTests: XCTestCase {
         XCTAssertEqual(categoryName(try parse("지에스칼텍스 7만원")), "교통")
         XCTAssertEqual(categoryName(try parse("에스케이텔레콤 55000")), "통신")
         XCTAssertEqual(categoryName(try parse("지피티 29000")), "구독")
+        XCTAssertEqual(categoryName(try parse("netflix 17000")), "구독")
+        XCTAssertEqual(try parse("넷플릭스 17000").title, "넷플릭스")
         XCTAssertEqual(categoryName(try parse("메가 엠지씨 2000")), "카페")
         XCTAssertEqual(categoryName(try parse("에이비씨마트 89000")), "쇼핑")
         XCTAssertEqual(categoryName(try parse("GS SHOP 30000")), "쇼핑")
