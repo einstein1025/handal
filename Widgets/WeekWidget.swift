@@ -92,7 +92,11 @@ private struct WeekWidgetView: View {
                 .padding(.horizontal, 9)
                 .padding(.vertical, 3)
                 .background(ink.softFill, in: Capsule())
+                // 보이는 알약보다 사방으로 넓게 눌린다
+                .padding(10)
+                .contentShape(Rectangle())
             }
+            .padding(-10)
             .accessibilityLabel("일정 추가")
         }
     }

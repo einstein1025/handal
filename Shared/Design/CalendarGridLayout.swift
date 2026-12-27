@@ -17,6 +17,10 @@ enum CalGridStyle {
     static let chipTextLeading: CGFloat = 4
     static let chipTextTrailing: CGFloat = 2
 
+    /// 칩 글자 굵기. 제목 너비를 잴 때도 같은 굵기를 쓴다 (아이폰 캘린더처럼 조금 굵게)
+    static let chipFontWeight: Font.Weight = .semibold
+    static let chipUIFontWeight: UIFont.Weight = .semibold
+
     static func leadingInset(column: Int) -> CGFloat { column == 0 ? chipEdgeInset : chipInset }
 
     static func trailingInset(column: Int) -> CGFloat { column == 6 ? chipEdgeInset : chipInset }
@@ -35,9 +39,9 @@ struct CalGridMetrics: Equatable {
     var amountFontSize: CGFloat
     var amountLineHeight: CGFloat
     var topPadding: CGFloat = 5
-    var bottomPadding: CGFloat = 5
+    var bottomPadding: CGFloat = 4
     /// 날짜 숫자와 첫 일정 사이
-    var badgeSpacing: CGFloat = 4
+    var badgeSpacing: CGFloat = 5
     var chipInset: CGFloat = CalGridStyle.chipInset
     var chipEdgeInset: CGFloat = CalGridStyle.chipEdgeInset
     var chipTextLeading: CGFloat = CalGridStyle.chipTextLeading
@@ -510,7 +514,7 @@ enum CalLayoutBuilder {
 
     /// 칩 제목을 한 줄로 썼을 때의 너비 (CalChipView 와 같은 글꼴)
     private static func textWidth(_ title: String, fontSize: CGFloat) -> CGFloat {
-        let font = UIFont.systemFont(ofSize: fontSize, weight: .medium)
+        let font = UIFont.systemFont(ofSize: fontSize, weight: CalGridStyle.chipUIFontWeight)
         return (title as NSString).size(withAttributes: [.font: font]).width
     }
 

@@ -16,12 +16,14 @@ struct CalMonthPage: View, Equatable {
 
     @Environment(AppStore.self) private var store
 
+    // 아이폰 캘린더를 재서 맞춘 크기 (사용자 요청 2026-12-27): 숫자 18 · 오늘 동그라미 39 · 띠 16 · 띠 사이 3 · 글자 11 조금 굵게.
+    // 아이폰에는 없는 금액 줄이 칸 아래에 있어서, 숫자와 동그라미만 하루에 보이는 일정 수가 줄지 않을 만큼 작게 잡았다.
     // 격자는 상위에서 Dynamic Type 을 xLarge 까지로 묶는다.
-    @ScaledMetric(relativeTo: .footnote) private var numberFontSize: CGFloat = 14
-    @ScaledMetric(relativeTo: .footnote) private var badgeHeight: CGFloat = 21
-    @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 17
+    @ScaledMetric(relativeTo: .footnote) private var numberFontSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .footnote) private var badgeHeight: CGFloat = 24
+    @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 16
     @ScaledMetric(relativeTo: .caption2) private var chipFontSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption2) private var holidayFontSize: CGFloat = 10.5
+    @ScaledMetric(relativeTo: .caption2) private var holidayFontSize: CGFloat = 11
     @ScaledMetric(relativeTo: .caption2) private var amountFontSize: CGFloat = 11
     @ScaledMetric(relativeTo: .caption2) private var amountLineHeight: CGFloat = 14
 
@@ -61,7 +63,7 @@ struct CalMonthPage: View, Equatable {
             numberFontSize: numberFontSize,
             badgeHeight: badgeHeight,
             laneHeight: laneHeight,
-            laneSpacing: 2,
+            laneSpacing: 3,
             chipFontSize: chipFontSize,
             holidayFontSize: holidayFontSize,
             amountFontSize: amountFontSize,
@@ -320,7 +322,7 @@ private struct CalChipView: View {
 
     private func chipBody(_ title: String, lines: Int, height: CGFloat) -> some View {
         Text(title)
-            .font(.system(size: fontSize, weight: .medium))
+            .font(.system(size: fontSize, weight: CalGridStyle.chipFontWeight))
             .foregroundStyle(palette.eventText)
             .lineLimit(lines)
             .truncationMode(.tail)
@@ -351,7 +353,7 @@ private struct CalChipView: View {
     private var label: some View {
         if let title {
             Text(title)
-                .font(.system(size: fontSize, weight: .medium))
+                .font(.system(size: fontSize, weight: CalGridStyle.chipFontWeight))
                 .foregroundStyle(palette.eventText)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -494,18 +496,23 @@ private struct CalDayCellView: View {
             .foregroundStyle(numberColor)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .frame(width: metrics.badgeHeight * 1.45, height: metrics.badgeHeight)
+            .frame(width: badgeDiameter, height: metrics.badgeHeight)
             .background {
-                Capsule().fill(badgeFill)
+                // 숫자 줄보다 위아래로 2pt 씩 크다. 줄 높이에는 넣지 않아 일정 자리가 줄지 않는다
+                Circle()
+                    .fill(badgeFill)
+                    .frame(width: badgeDiameter, height: badgeDiameter)
             }
             .animation(Theme.quick, value: isSelected)
     }
+
+    private var badgeDiameter: CGFloat { metrics.badgeHeight + 4 }
 
     private var numberWeight: Font.Weight {
         isToday || isSelected ? .bold : .semibold
     }
 
-    /// 오늘: 노란 알약 + 짙은 숫자. 고른 날: 회색 알약.
+    /// 오늘: 노란 동그라미 + 짙은 숫자. 고른 날: 회색 동그라미.
     private var numberColor: Color {
         if isToday { return Theme.textOnAccent }
         return Theme.dayNumberColor(weekday: info.weekday, isHoliday: !info.holidayNames.isEmpty)

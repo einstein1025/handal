@@ -97,7 +97,7 @@ struct WidgetWeekRow: View {
             .contentShape(Rectangle())
     }
 
-    /// 앱 달력과 같은 노란 알약. 색을 뺀 위젯에서는 테두리로 바꾼다
+    /// 노란 알약. 줄 사이가 좁은 위젯에는 앱 달력의 동그라미가 들어가지 않는다. 색을 뺀 위젯에서는 테두리로 바꾼다
     @ViewBuilder
     private var todayMark: some View {
         if ink.isFullColor {
@@ -135,7 +135,7 @@ private struct WidgetEventChip: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             Text(verbatim: piece.showsTitle ? piece.item.title : "")
-                .font(.system(size: metrics.chipFontSize, weight: .medium))
+                .font(.system(size: metrics.chipFontSize, weight: CalGridStyle.chipFontWeight))
                 .foregroundStyle(ink.tinted(piece.item.palette.eventText))
                 .lineLimit(piece.extraLanes + 1)
                 .truncationMode(.tail)

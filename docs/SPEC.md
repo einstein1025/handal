@@ -581,9 +581,12 @@ Rules that make the pieces fit:
   between weeks; number and events are stacked from the top of each cell, amounts sit at its bottom. No icons, stickers or duck in the calendar: only 일정·지출·수입.
 - Grid fills all remaining height (GeometryReader): rows = 5 or 6 for that month; only days of
   the month are drawn (leading/trailing blanks empty).
-- Day cell: day number (14 pt semibold) in a 21 pt high capsule — today = yellow + dark number;
-  selected = gray (`Theme.track`); holiday/Sunday red, Saturday blue. Holiday name (10.5 pt, red,
-  1 line) under the number when space allows. Event chips (height 17, 11 pt semibold,
+- Sizes follow the iPhone Calendar app, measured from pictures (user request 2026-12-27): there the event chip is
+  16 high, 3 apart, 11 pt semibold, the day number 18, the today circle 39. Ours has amount lines at the bottom of the
+  cell, so number and circle are a little smaller; no event line is lost.
+- Day cell: day number (17 pt semibold) on a 24 pt line, over a 28 pt circle — today = yellow + dark number;
+  selected = gray (`Theme.track`); holiday/Sunday red, Saturday blue. Holiday name (11 pt, red,
+  1 line) under the number when space allows. Event chips (height 16, gap 3, 11 pt semibold,
   `PaletteColor.eventFill`/`.eventText`: pale like the iPhone calendar, never solid colors — "너무 진해"), as many as fit the cell height minus the amount
   lines, overflow "+N". Multi-day occurrences render as continuous bars across the week row: lane
   assignment per week so the same event keeps the same vertical lane; title only on the first

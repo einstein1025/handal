@@ -83,12 +83,12 @@ struct NoticeCallout: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(linkColor)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 13)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(SoftPressButtonStyle())
                     // 터치 영역(44pt)은 그대로, 상자 높이에는 넣지 않는다
-                    .padding(.vertical, -10)
+                    .padding(.vertical, -13)
                 }
             }
             Spacer(minLength: 0)

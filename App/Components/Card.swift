@@ -124,8 +124,8 @@ struct CardHeader: View {
     /// 흰 바탕에 바로 놓일 때의 제목 크기
     @ScaledMetric(relativeTo: .title3) private var plainTitleSize: CGFloat = 18
 
-    /// 링크의 보이지 않는 위아래 터치 여백 (글자 높이 + 2 × 12 ≈ 44pt)
-    private let linkTouchPadding: CGFloat = 12
+    /// 링크의 보이지 않는 위아래 터치 여백 (글자 높이 18 + 2 × 13 = 44pt)
+    private let linkTouchPadding: CGFloat = 13
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {

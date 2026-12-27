@@ -104,7 +104,8 @@ struct CalendarScreen: View {
 
     /// 구독이 언제 나가는지만 따로 보는 달력을 연다. 원래 달력에는 섞지 않는다 (사용자 요청 2026-12-27)
     private var subscriptionButton: some View {
-        Button {
+        let touchOutset = EdgeInsets(top: 5, leading: 8, bottom: 11, trailing: 8)
+        return Button {
             router.present(.subscriptions(month: router.month))
         } label: {
             HStack(spacing: 4) {
@@ -119,10 +120,13 @@ struct CalendarScreen: View {
             .padding(.horizontal, 11)
             .frame(height: 28)
             .background(Theme.elevated, in: Capsule())
-            // 눌리는 자리는 보이는 것보다 넓게
-            .contentShape(Rectangle().inset(by: -8))
+            // 눌리는 자리는 보이는 것보다 넓게 (높이 44pt). 바로 위 + 버튼을 가리지 않게 아래로 더 넓힌다
+            .padding(touchOutset)
         }
         .buttonStyle(SoftPressButtonStyle())
+        .padding(.top, -touchOutset.top)
+        .padding(.bottom, -touchOutset.bottom)
+        .padding(.horizontal, -touchOutset.leading)
         .accessibilityLabel("구독 달력")
         .accessibilityHint("구독이 며칠에 나가는지 봐요")
     }
@@ -180,7 +184,7 @@ struct CalendarScreen: View {
         HStack(spacing: 0) {
             ForEach(store.weekdayOrder, id: \.self) { weekday in
                 Text(DateText.weekdaySymbol(weekday))
-                    .font(.caption.weight(.semibold))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(weekdayColor(weekday))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity)

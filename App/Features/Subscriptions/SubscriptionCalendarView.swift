@@ -201,7 +201,7 @@ struct SubscriptionCalendarView: View {
         HStack(spacing: 0) {
             ForEach(store.weekdayOrder, id: \.self) { weekday in
                 Text(DateText.weekdaySymbol(weekday))
-                    .font(.caption.weight(.semibold))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(weekday == 1 ? Theme.sunday : (weekday == 7 ? Theme.saturday : Theme.textSecondary))
                     .frame(maxWidth: .infinity)
             }
@@ -423,7 +423,10 @@ private struct SubscriptionMonthGrid: View {
                 .frame(width: 28, height: 21)
                 .background {
                     if day == today {
-                        Capsule().fill(Theme.today)
+                        // 캘린더 탭과 같은 동그라미
+                        Circle()
+                            .fill(Theme.today)
+                            .frame(width: 25, height: 25)
                     }
                 }
             if !items.isEmpty {

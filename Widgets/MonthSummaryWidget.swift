@@ -223,7 +223,10 @@ private struct MonthSummaryWidgetView: View {
                 }
                 .foregroundStyle(ink.accent)
                 .padding(.vertical, 4)
+                .padding(8)
+                .contentShape(Rectangle())
             }
+            .padding(-8)
             .widgetAccentable()
         }
     }
