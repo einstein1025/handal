@@ -33,7 +33,7 @@ struct LedgerIcon: View {
         let mark = Brand.named(in: title).flatMap { BrandIconStore.shared.mark(for: $0.id) }
         ZStack {
             if isUpcoming {
-                dashes
+                DashedCircle(size: size, lineWidth: max(1.25, size * 0.042))
             } else {
                 Circle().fill(fill(mark))
             }
@@ -46,7 +46,7 @@ struct LedgerIcon: View {
             } else {
                 Image(systemName: CategoryIcon.symbol(of: category, kind: kind))
                     .symbolRenderingMode(.monochrome)
-                    .font(.system(size: size * 0.43, weight: .medium))
+                    .font(.system(size: size * CategoryIcon.symbolRatio, weight: .medium))
                     .foregroundStyle(palette.glyph)
             }
         }
@@ -83,17 +83,23 @@ struct LedgerIcon: View {
     }
 
     private func fill(_ mark: BrandMark?) -> Color {
-        guard let mark else { return palette.glyph.opacity(isDark ? 0.24 : 0.13) }
+        guard let mark else { return palette.iconFill }
         if isDark && mark.needsPaper { return .white }
         if mark.isBlack { return Color.primary.opacity(isDark ? 0.14 : 0.07) }
         return mark.tint.opacity(isDark ? 0.26 : 0.13)
     }
+}
 
-    /// 끊긴 자리가 고르게, 한 바퀴를 똑같이 나눈 점선
-    private var dashes: some View {
-        let line = max(1.25, size * 0.042)
-        let step = CGFloat.pi * (size - line) / 15
-        return Circle()
-            .strokeBorder(Theme.textTertiary, style: StrokeStyle(lineWidth: line, dash: [step * 0.58, step * 0.42]))
+/// 점선 동그라미. 한 바퀴를 똑같이 나눠서 끊긴 자리가 고르다.
+struct DashedCircle: View {
+    let size: CGFloat
+    let lineWidth: CGFloat
+    var dashCount = 15
+
+    var body: some View {
+        let step = CGFloat.pi * (size - lineWidth) / CGFloat(dashCount)
+        Circle()
+            .strokeBorder(Theme.textTertiary, style: StrokeStyle(lineWidth: lineWidth, dash: [step * 0.58, step * 0.42]))
+            .frame(width: size, height: size)
     }
 }

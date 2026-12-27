@@ -353,7 +353,8 @@ Tokens (`Theme`):
   reaches the edges with white around it, only the white removed (쿠팡); `whole` = the paper color is the brand color, icon
   clipped to the full circle (메가커피, CU; also white logos on black such as 무신사). Black logos turn white in dark mode, logos
   with black or navy parts keep white paper there. `Brand.exact` holds short names that only count as a separate word
-  ("메가", "배라"). The category lists (카테고리 card, category picker, settings) keep the rounded square `CategoryIcon`.
+  ("메가", "배라"). The category lists (카테고리 card, category picker, settings) draw
+  the same circle with `CategoryIcon`: same tint (`PaletteColor.iconFill`), same symbol size.
   `Brand.all` = about 250 places: `apps` (App Store number; `country` is kr, or us/jp when there is no Korean app) and
   `sites` (no app: a logo picture on the shop's own website over https, squared up by `BrandMarkMaker.squared`).
   `BrandIconStore` fetches all of them at once (never only what the user bought), with a user agent that does not name this
@@ -388,7 +389,7 @@ Files:
   - `Card` container (+ `CardHeader` title/subtitle/trailing action "전체보기 ›").
   - `AmountText` (amount, kind, size/weight, pending style, numeric transition, single line,
     `minimumScaleFactor`).
-  - `CategoryIcon` (clear symbol in the category color on a pale rounded square, never a colored circle — user request 2026-12-26), `PaymentMethodIcon` (mini
+  - `CategoryIcon` (clear symbol in the category color on a circle with a pale tint of that color — user request 2026-12-27; never a circle without a symbol; `solid` = the picked one in the category grid), `PaymentMethodIcon` (mini
     card-shaped colored rectangle with kind glyph; cash = banknote).
   - `TransactionRow(entry: LedgerEntry, category: LedgerCategory?, paymentMethod: PaymentMethod?)`
     — icon, title (fallback category name, then "지출"/"수입"), subtitle
@@ -611,7 +612,7 @@ capsule when not on current month (shortens to "오늘", then an icon, on narrow
 Cards in order (결제수단 moved above 소비 흐름 and the 인사이트 card removed — user request 2026-12-07):
 Everything lies on the white page without boxes (section spacing 40, titles 20 bold).
 1. **지출** (`LedgerSpendingSection`): "12월 지출" + amount (28 bold) and "수입 +…원" (future month: 예정 지출 / 예정 수입).
-   Below it one row per payment method, biggest first: small card in a 40 pt gray rounded square, name, amount (cards with a 실적 target are shown
+   Below it one row per payment method, biggest first: small card in a 40 pt gray circle, name, amount (cards with a 실적 target are shown
    even at 0원; more than 4 → 3 + "그 외 N곳", which opens in place). The amount comes first here, so the big card is
    only in the card window: tap a row → `AppSheet.paymentMethod(id:month:)`. Then up to 3 short lines, none when there is
    nothing to say: comparison vs last month through the same day ("지난달 이맘때보다 48,000원 덜 썼어요"; past month vs whole
@@ -629,7 +630,7 @@ Everything lies on the white page without boxes (section spacing 40, titles 20 b
    (no 예산 entry, the axis already says it).
 5. **카테고리** (like 머니차곡, user request 2026-12-27): one stacked bar in the icon colors, then rows by amount — icon, name,
    amount 17pt with the % under it; the first row says "가장 많이 쓴 곳". 4 rows, "더 보기" for the rest
-   → `CategoryDetailView(categoryID:month:)` list. `CategoryIcon` = same pale gray rounded square for every category, color only on the symbol.
+   → `CategoryDetailView(categoryID:month:)` list. `CategoryIcon` 40 pt and the spacing are the same as in the 내역 rows.
 6. **할부** (only if any active in month): rows "에어팟 · 1/3회차", segmented round progress in the category
    color (a round that is still 예정 stays empty), "남은 금액
    239,332원 · 2027년 2월에 끝나요"; context menu "남은 할부 한 번에 갚기".

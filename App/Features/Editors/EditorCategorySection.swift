@@ -113,8 +113,8 @@ struct EditorCategorySection: View {
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 48, height: 48)
                     .background {
-                        RoundedRectangle(cornerRadius: 48 * CategoryIcon.cornerRatio, style: .continuous)
-                            .strokeBorder(Theme.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                        DashedCircle(size: 48, lineWidth: 1.5, dashCount: 20)
+                            .opacity(0.6)
                     }
                 Text("추가")
                     .font(.caption.weight(.medium))

@@ -88,8 +88,8 @@ struct LedgerCategoryCard: View {
         let lead: String = isTop ? topCaption + ", " : ""
         let rowLabel: String = lead + name + ", " + WonFormat.full(total.amount) + ", " + WonFormat.percent(total.share)
         return NavigationLink(value: destination) {
-            HStack(spacing: 14) {
-                CategoryIcon(category: category, kind: .expense, size: 44)
+            HStack(spacing: 12) {
+                CategoryIcon(category: category, kind: .expense, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     if isTop {
                         Text(topCaption)

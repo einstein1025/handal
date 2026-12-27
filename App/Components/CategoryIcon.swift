@@ -1,16 +1,16 @@
 import SwiftUI
 
-/// 카테고리 아이콘: 모서리가 둥근 아주 옅은 회색 네모 안에 카테고리 색의 또렷한 SF Symbol.
-/// 네모는 모두 같은 회색이고 색은 아이콘에만 준다 (머니차곡처럼, 사용자 요청 2026-12-27). 색깔 원은 쓰지 않는다.
+/// 카테고리 아이콘: 카테고리 색을 연하게 깐 동그라미 안에 같은 색의 또렷한 SF Symbol (사용자 요청 2026-12-27).
+/// 가계부 내역의 `LedgerIcon` 과 바탕색도 심볼 크기도 똑같다. 심볼 없이 색만 있는 원은 쓰지 않는다.
 ///
 ///     CategoryIcon(category: category, kind: entry.kind)          // 목록 40pt
 ///     CategoryIcon(symbol: "cup.and.saucer.fill", color: .brown, size: 52)
 ///     CategoryIcon(symbol: "fork.knife", color: .orange, style: .solid) // 꽉 찬 색 + 흰 아이콘 (고른 칸)
 struct CategoryIcon: View {
     enum Style {
-        /// 옅은 회색 배경 + 색 아이콘 (기본)
+        /// 연한 색 동그라미 + 색 아이콘 (기본)
         case soft
-        /// 꽉 찬 색 배경 + 흰(밝은 색이면 어두운) 아이콘
+        /// 꽉 찬 색 동그라미 + 흰(밝은 색이면 어두운) 아이콘
         case solid
     }
 
@@ -36,26 +36,22 @@ struct CategoryIcon: View {
         )
     }
 
-    /// 모서리 둥글기 (크기에 대한 비율)
-    static let cornerRatio: CGFloat = 0.27
+    /// 심볼 크기 (동그라미 지름에 대한 비율)
+    static let symbolRatio: CGFloat = 0.43
 
     var body: some View {
         glyph
             .frame(width: size, height: size)
-            .background(style == .soft ? Theme.iconTile : palette.color, in: shape)
+            .background(style == .soft ? palette.iconFill : palette.color, in: Circle())
             .accessibilityHidden(true)
     }
 
     private var glyph: some View {
         Image(systemName: glyphName)
             .symbolRenderingMode(.monochrome)
-            .font(.system(size: size * 0.46, weight: .medium))
+            .font(.system(size: size * CategoryIcon.symbolRatio, weight: .medium))
             // soft: 노랑·민트처럼 밝은 색도 옅은 바탕 위에서 또렷하게 보이는 glyph 색
             .foregroundStyle(style == .soft ? palette.glyph : palette.onColor)
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: size * CategoryIcon.cornerRatio, style: .continuous)
     }
 
     private var glyphName: String { CategoryIcon.plainSymbol(symbol) }
@@ -65,8 +61,8 @@ struct CategoryIcon: View {
         plainSymbol(category?.symbol ?? (kind == .income ? "banknote.fill" : "ellipsis"))
     }
 
-    /// 바탕 안에 "원 모양 심볼"이 겹쳐 보이지 않게, 알려진 몇 개는 원 없는 심볼로 바꾼다.
-    private static func plainSymbol(_ symbol: String) -> String {
+    /// 동그라미 안에 "원 모양 심볼"이 겹쳐 보이지 않게, 알려진 몇 개는 원 없는 심볼로 바꾼다.
+    static func plainSymbol(_ symbol: String) -> String {
         circleFreeSymbols[symbol] ?? symbol
     }
 

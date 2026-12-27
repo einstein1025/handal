@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 카테고리 아이콘 고르기: 한 줄에 6개씩 SF Symbol 격자.
+/// 카테고리 아이콘 고르기: 한 줄에 6개씩 동그라미에 담은 SF Symbol 격자.
 /// 선택된 칸은 tint 로 꽉 차고 아이콘이 `glyphColor`(기본 흰색)로 바뀐다.
 ///
 ///     SymbolPicker(selection: $symbol, palette: color)          // 팔레트 색 (권장)
@@ -179,16 +179,13 @@ struct SymbolPicker: View {
                 selection = symbol
             }
         } label: {
-            Image(systemName: symbol)
+            Image(systemName: CategoryIcon.plainSymbol(symbol))
                 .symbolRenderingMode(.monochrome)
                 .font(.system(size: 19, weight: .medium))
                 .foregroundStyle(isSelected ? glyphColor : Theme.textSecondary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(
-                    isSelected ? tint : Theme.elevated,
-                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                )
+                .background(isSelected ? tint : Theme.elevated, in: Circle())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

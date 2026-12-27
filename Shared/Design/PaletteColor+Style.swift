@@ -9,6 +9,7 @@ import SwiftUI
 /// | `onSoft` | `softFill` 위 글자. 라이트(회색 바탕 위에서도)·다크 모두 4.5:1 이상 |
 /// | `eventFill` · `eventText` | 달력의 일정 칩 (앱·위젯). 아이폰 캘린더처럼 아주 옅은 바탕에 밝은 글자 (사용자 요청 2026-12-27) |
 /// | `glyph` | 옅은 바탕 위 아이콘. 라이트 모드의 노랑·민트·하늘·주황·초록·회색은 조금 진하게 (3:1 이상) |
+/// | `iconFill` | 카테고리 아이콘의 동그라미 바탕: `glyph` 를 연하게 깐 색 (라이트 ≈ 13%, 다크 ≈ 24%) |
 /// | `onColor` | `color`로 꽉 찬 작은 면 위의 아이콘 (색 견본 체크, 미니 카드 IC칩). 밝은 색이면 어두운 글자 |
 /// | `solidFill` | 카드 앞면·설정 아이콘처럼 넓게 꽉 채우는 색. 실물 카드처럼 라이트/다크 모두 같은 색 |
 /// | `onSolid` | `solidFill` 위 글자·아이콘 (흰색, 노랑·민트·하늘만 어두운 글자) |
@@ -23,6 +24,7 @@ extension PaletteColor {
     var eventFill: Color { Self.swatches[self]?.eventFill ?? Theme.elevated }
     var eventText: Color { Self.swatches[self]?.eventText ?? Theme.textSecondary }
     var glyph: Color { Self.swatches[self]?.glyph ?? Theme.textSecondary }
+    var iconFill: Color { Self.swatches[self]?.iconFill ?? Theme.elevated }
     var onColor: Color { Self.swatches[self]?.onColor ?? Color.white }
     var solidFill: Color { Self.swatches[self]?.solidFill ?? Theme.textTertiary }
     var onSolid: Color { Self.swatches[self]?.onSolid ?? Color.white }
@@ -45,6 +47,7 @@ private struct PaletteSwatch {
     let eventFill: Color
     let eventText: Color
     let glyph: Color
+    let iconFill: Color
     let onColor: Color
     let solidFill: Color
     let onSolid: Color
@@ -57,6 +60,8 @@ private struct PaletteSwatch {
         eventFill = Color.dynamic(light: spec.eventFill, dark: spec.dark + "38")
         eventText = Color.dynamic(light: spec.eventText, dark: spec.onSoftDark)
         glyph = Color.dynamic(light: spec.glyphLight, dark: spec.dark)
+        // 0x21 ≈ 13%, 0x3D ≈ 24%
+        iconFill = Color.dynamic(light: spec.glyphLight + "21", dark: spec.dark + "3D")
         onColor = Color.dynamic(
             light: spec.darkGlyphOnLight ? PaletteSpec.darkGlyph : PaletteSpec.lightGlyph,
             dark: spec.darkGlyphOnDark ? PaletteSpec.darkGlyph : PaletteSpec.lightGlyph

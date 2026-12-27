@@ -331,7 +331,7 @@ struct LedgerCardShare: Identifiable {
 
 // MARK: - Card views
 
-/// 카테고리 아이콘과 같은 크기의 옅은 둥근 네모 안에 작은 카드. 결제수단이 아닌 줄은 숫자나 화살표.
+/// 카테고리 아이콘과 같은 크기의 옅은 회색 동그라미 안에 작은 카드. 결제수단이 아닌 줄은 숫자나 화살표.
 private struct LedgerCardTile: View {
     let share: LedgerCardShare
 
@@ -340,7 +340,7 @@ private struct LedgerCardTile: View {
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(Theme.textSecondary)
             .frame(width: 40, height: 40)
-            .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.elevated, in: Circle())
     }
 
     @ViewBuilder
