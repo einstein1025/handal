@@ -121,6 +121,10 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(talk(["점심\n커피 4500", "12000"], in: store), .saved("2건을 저장했어요"))
         XCTAssertEqual(store.data.transactions.map(\.title), ["점심", "커피"])
         XCTAssertEqual(store.data.transactions.map(\.amount), [12_000, 4_500])
+        let other = makeStore(in: makeDirectory())
+        XCTAssertEqual(talk(["점심\n커피", "오천", "4500"], in: other), .saved("2건을 저장했어요"))
+        XCTAssertEqual(other.data.transactions.map(\.title), ["점심", "커피"])
+        XCTAssertEqual(other.data.transactions.map(\.amount), [5_000, 4_500])
     }
 
     func testSavesEventsAndFixedCosts() {

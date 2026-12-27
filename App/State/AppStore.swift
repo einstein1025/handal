@@ -1108,6 +1108,7 @@ final class AppStore {
         let service = AppLockService.shared
         guard service.canAuthenticate else {
             isLocked = false
+            showWhatHappenedOffScreen()
             return true
         }
         isAuthenticating = true
@@ -1343,11 +1344,16 @@ final class AppStore {
         }
     }
 
+    /// 미뤄 둔 알림 예약을 그만둔다. 되묻기만 했을 때 쓴다 (저장하거나 앱을 열면 다시 맞춘다).
+    func cancelNotificationRefresh() {
+        notificationTask?.cancel()
+        notificationTask = nil
+    }
+
     /// 미뤄 둔 알림 예약을 지금 끝낸다. 답하고 나면 앱이 곧 멈추는 단축어가 쓴다.
     /// (멈춘 채로 미뤄 두면 지우기만 하고 다시 예약하지 못할 수 있다.) 권한이 없으면 묻지 않는다.
     func rescheduleNotificationsNow() async {
-        notificationTask?.cancel()
-        notificationTask = nil
+        cancelNotificationRefresh()
         guard sideEffectsEnabled, canSaveToDisk else { return }
         guard await NotificationService.shared.isAuthorized() else { return }
         await NotificationService.shared.reschedule(using: data)

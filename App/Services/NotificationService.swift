@@ -245,6 +245,8 @@ final class NotificationService {
 
         var status = await authorizationStatus()
         if status == .notDetermined {
+            // 단축어 때문에 화면 없이 켜져 있을 때는 묻지 않는다. 앱을 열면 다시 와서 묻는다
+            guard UIApplication.shared.applicationState != .background else { return }
             let granted = await requestAuthorization()
             status = granted ? .authorized : .denied
         }

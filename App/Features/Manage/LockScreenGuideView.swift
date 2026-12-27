@@ -60,7 +60,7 @@ struct LockScreenGuideView: View {
     private var buttonSection: some View {
         Section {
             LockGuideSteps([
-                "잠금 화면을 길게 누르고 **사용자화**를 눌러요.",
+                "잠금 화면을 길게 누르고 **사용자화**를 눌러요. 고르는 화면이 나오면 **잠금 화면**을 골라요.",
                 "맨 아래 손전등이나 카메라의 \(Image(systemName: "minus.circle.fill")) 를 눌러 빼요.",
                 "빈자리의 \(Image(systemName: "plus.circle")) 를 누르고, 목록에서 **단축어**를 눌러요.",
                 "**선택**을 누르고 **한달**의 **바로 적기**를 골라요.",
@@ -78,7 +78,7 @@ struct LockScreenGuideView: View {
             LockGuideSteps([
                 "화면 오른쪽 위 끝에서 아래로 쓸어내려 제어 센터를 열어요.",
                 "왼쪽 위 \(Image(systemName: "plus")) 를 누르고, 맨 아래 **제어 항목 추가**를 눌러요.",
-                "앱을 열지 않고 적으려면 **단축어**를, 빠른 입력 창을 열려면 **한달**의 **빠른 입력**을 눌러요.",
+                "목록에서 **단축어**를 누르고, **선택**을 눌러 **한달**의 **바로 적기**를 골라요. 빠른 입력 창을 여는 버튼을 넣으려면 **단축어** 대신 **한달**의 **빠른 입력**을 눌러요.",
             ])
         } header: {
             Text("제어 센터에 넣기")
@@ -89,7 +89,7 @@ struct LockScreenGuideView: View {
         Section {
             LockGuideAnswer(
                 question: "목록에 한달이 없어요",
-                answer: "앱을 새로 설치한 뒤에는 한달을 한 번 열어 주세요. 그래도 없으면 아이폰을 껐다 켜 보세요. SideStore로 설치할 때 **Keep App Extensions**를 골라야 위젯과 버튼이 함께 들어와요."
+                answer: "앱을 새로 설치한 뒤에는 한달을 한 번 열어 주세요. 그래도 없으면 아이폰을 껐다 켜 보세요. SideStore로 설치할 때 **Keep App Extensions**를 골라야 위젯과 버튼이 함께 들어와요. **바로 적기**는 iOS 18.2부터 나와요."
             )
             LockGuideAnswer(
                 question: "잘못 적었어요",

@@ -41,7 +41,10 @@ struct HandalApp: App {
             } else {
                 answer = saver.add(text)
             }
-            if case .needsMore = answer { return answer }
+            if case .needsMore = answer {
+                store.cancelNotificationRefresh()
+                return answer
+            }
             // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다
             if case .saved = answer { WidgetRefresher.shared.reloadNow() }
             await store.rescheduleNotificationsNow()

@@ -178,7 +178,8 @@ struct QuickEntrySaver {
         // "얼마였나요?"에 "오천"이라고만 답했을 때
         if answer.range(of: "^[일이삼사오육칠팔구십백천만 ]*[백천만] *$", options: .regularExpression) != nil {
             let priced = add(question.joined(with: answer.trimmingCharacters(in: .whitespaces) + "원"))
-            guard case .needsMore = priced else { return priced }
+            // 물은 줄은 알아들었고 다른 줄이 모자란 것이면 그 줄을 이어서 묻는다
+            guard case .needsMore(let later) = priced, later.line == question.line else { return priced }
         }
         // 이름은 아는데 답을 못 알아들었으면 답을 버리고 다시 묻는다. 안 그러면 "점심 글쎄"가 이름이 된다
         return question.hasName && next.line == question.line ? .needsMore(question) : .needsMore(next)
@@ -191,7 +192,7 @@ struct QuickEntrySaver {
             return .refused("아이폰 잠금을 한 번 푼 다음에 다시 적어 주세요")
         }
         guard store.settings.hasCompletedOnboarding else {
-            return .refused("한달을 한 번 연 다음에 다시 적어 주세요")
+            return .refused("한달을 열어 처음 안내를 끝낸 다음에 다시 적어 주세요")
         }
         let memory = QuickEntryMemory(transactions: store.data.transactions)
         let items = QuickEntryParser.items(
