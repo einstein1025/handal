@@ -58,18 +58,20 @@ struct QuickEntryMemory: Sendable {
     }
 
     fileprivate static func key(_ title: String, kind: TransactionKind) -> String {
-        kind.rawValue + "|" + title.lowercased().filter { !$0.isWhitespace }
+        // 전에 "씨유"로 적어 둔 것도 "CU"와 같은 이름으로 본다
+        kind.rawValue + "|" + ShopName.natural(title).lowercased().filter { !$0.isWhitespace }
     }
 }
 
 /// 대충 적은 한 줄에서 날짜·금액·결제수단·카테고리를 찾아낸다. 남은 말이 내용이 된다.
 ///
 ///     "오늘 점심 12000원 아빠카드"          → 오늘, 점심, 12,000원, 아빠카드, 식비
+///     "지에스25 6000원 아빠"               → GS25, 6,000원, 아빠카드
 ///     "치킨 2만 3천"                       → 치킨, 23,000원
 ///     "에어팟 30만 3개월 할부 아빠카드"     → 할부 3개월
 ///     "월급 250만"                         → 수입
 ///
-/// 순서: 결제수단 → 할부 → 날짜 → 금액 (이름 안의 숫자나 "12월 3일"을 금액으로 읽지 않으려고).
+/// 순서: 결제수단 → 할부 → 날짜 → 금액 (이름 안의 숫자나 "12월 3일"을 금액으로 읽지 않으려고) → 줄여 적은 결제수단.
 enum QuickEntryParser {
     struct Context: Sendable {
         var today: DayKey
@@ -135,11 +137,11 @@ enum QuickEntryParser {
         let day = takeDay(&text, context: context) ?? context.defaultDay
         let money = takeAmount(&text, maxAmount: context.maxAmount)
 
-        var words = text.string.split(separator: " ").map(String.init)
+        var rawWords = text.string.split(separator: " ").map(String.init)
+        var words = cleaned(rawWords)
         // "30만원 들어와"처럼 금액이 있고 그 말로 끝나면 수입
-        let isComing = money != nil && comingWords.contains(cleaned(words).last ?? "")
-        var kind = forced ?? (isComing ? TransactionKind.income : self.kind(of: words, hasPlus: money?.hasPlus ?? false))
-        words = cleaned(words)
+        let isComing = money != nil && comingWords.contains(words.last ?? "")
+        var kind = forced ?? (isComing ? TransactionKind.income : self.kind(of: rawWords, hasPlus: money?.hasPlus ?? false))
         var title = words.joined(separator: " ")
         // "+"나 "받음" 같은 말이 없어도 늘 수입으로만 적던 이름이면 수입으로 본다
         if forced == nil, kind == .expense, !title.isEmpty,
@@ -147,6 +149,14 @@ enum QuickEntryParser {
            !context.memory.knownTitles.contains(QuickEntryMemory.key(title, kind: .expense)) {
             kind = .income
         }
+        var short: UUID? = nil
+        if kind == .expense, written == nil {
+            short = takeShortMethod(
+                &rawWords, amountIndex: wordIndex(of: money, in: text), endings: fillers, takesFront: true, context: context
+            )
+        }
+        words = tidied(cleaned(rawWords))
+        title = words.joined(separator: " ")
 
         let categories = context.categories.filter { $0.kind == kind }
         // "스타벅스 카페"처럼 끝에 덧붙인 카테고리 이름은 내용에서 뺀다 (빼도 같은 카테고리일 때만)
@@ -162,7 +172,7 @@ enum QuickEntryParser {
         var methodID: UUID? = nil
         var installment: Int? = nil
         if kind == .expense {
-            methodID = method(written, title: title, kind: kind, context: context)
+            methodID = method(written ?? short, title: title, kind: kind, context: context)
             if let months, Installment.monthsRange.contains(months) {
                 installment = months
             }
@@ -192,16 +202,24 @@ enum QuickEntryParser {
     /// 이름 앞: 줄의 맨 앞, 띄어쓰기, 숫자나 "원" ("12000원아빠카드")
     private static let nameStart = #"(?:^|(?<=[\s0-9원,/]))"#
     /// 이름 뒤: "아빠카드로", "아빠카드 12000", "아빠카드12000"
-    private static let nameEnd = #"(?:으로|로|에서|에|꺼|거)?(?=[\s0-9,/]|$)"#
+    private static let nameEnd = #"(?:\s?(?:것으로|걸로|껄로|꺼로|거로)|으로|로|에서|에|꺼|거)?(?=[\s0-9,/]|$)"#
 
     static func takeMethod(_ text: inout QuickText, methods: [PaymentMethod]) -> UUID? {
         var best: (length: Int, match: QuickText.Match, id: UUID)? = nil
+        // "아빠 신용카드", "내 체크카드", "카뱅카드"처럼 줄인 이름에 카드를 붙인 것. 하나로 정해지는 것만
+        var shorts: [String: Int] = [:]
+        for method in methods where method.kind != .cash {
+            for short in shortNames(of: method) { shorts[short, default: 0] += 1 }
+        }
         for method in methods {
             let name = method.name.precomposedStringWithCanonicalMapping.filter { !$0.isWhitespace }
             guard !name.isEmpty else { continue }
             var names = [name]
             if method.kind != .cash && !name.hasSuffix("카드") {
                 names.append(name + "카드")
+            }
+            if method.kind != .cash {
+                names += shortNames(of: method).filter { shorts[$0] == 1 }.map { $0 + "카드" }
             }
             for candidate in names where candidate.count > (best?.length ?? 0) {
                 // 띄어쓰기는 다르게 적어도 된다 ("내 카드" = "내카드")
@@ -232,6 +250,213 @@ enum QuickEntryParser {
         guard found.count == 1, let method = found.first else { return nil }
         text.remove(match.range)
         return method.id
+    }
+
+    // MARK: - Short payment method name
+
+    /// 카드 이름 끝에 붙는 말. 떼고 적어도 알아듣는다 ("아빠카드" → "아빠")
+    private static let methodEndings = ["신용카드", "체크카드", "카드", "통장", "계좌", "은행", "뱅크"]
+    /// "아빠로", "아빠 걸로": 그것으로 냈다는 말. 긴 것부터 본다
+    private static let payingEndings = ["것으로", "걸로", "껄로", "꺼로", "거로", "으로", "로"]
+    /// "아빠 거", "내꺼"
+    private static let owningEndings = ["거", "꺼", "것"]
+    /// 카드 이름이지만 "커피 하나", "우리 점심"처럼 흔히 쓰는 말. 금액 뒤에 적었을 때만 카드로 본다
+    private static let everydayWords: Set<String> = ["하나", "우리"]
+    private static let people: Set<String> = [
+        "아빠", "엄마", "아버지", "어머니", "부모님", "할머니", "할아버지", "형", "누나", "언니", "오빠", "동생", "남편", "아내", "와이프",
+        "신랑", "아들", "딸", "이모", "삼촌", "고모", "남친", "여친", "친구",
+    ]
+    /// 이런 말이 있으면 "아빠"는 카드가 아니라 사람이다 ("선물 5만원 아빠")
+    private static let giftWords = [
+        "선물", "용돈", "생신", "생일", "환갑", "칠순", "효도", "어버이날", "카네이션", "기프티콘", "송금", "이체", "드림", "드렸", "드려",
+        "줬음", "줬어", "보냄", "보냈", "갚", "빌려", "빌린",
+    ]
+    /// 은행·페이를 줄여 부르는 말
+    private static let nicknames = [
+        "카카오뱅크": "카뱅", "토스뱅크": "토뱅", "케이뱅크": "케뱅", "네이버페이": "네페", "카카오페이": "카페이",
+    ]
+
+    /// 이름을 줄여 적은 결제수단: "GS25 6000원 아빠" → 아빠카드 (사용자 요청 2026-12-28). 알아들은 말은 지운다.
+    ///
+    /// "아빠 선물"의 아빠까지 카드로 보지 않게, 내는 말이 붙은 것("아빠로")과 줄의 마지막 낱말, 가게 바로 앞에 적은 것만 본다.
+    /// - Parameters:
+    ///   - amountIndex: 금액 뒤에 적은 말이 시작하는 자리 (nil = 금액이 없다)
+    ///   - endings: 끝에 붙어 있어도 이름으로 세지 않는 말
+    ///   - takesFront: "아빠 GS25"처럼 가게 앞에 적은 것도 볼지
+    static func takeShortMethod(
+        _ words: inout [String],
+        amountIndex: Int?,
+        endings: Set<String>,
+        takesFront: Bool,
+        context: Context
+    ) -> UUID? {
+        // "6000원(아빠)", "아빠!"도 알아듣는다
+        let marks = edgeMarks.union(CharacterSet(charactersIn: "()[]!~&"))
+        let plain = words.map { $0.trimmingCharacters(in: marks).lowercased() }
+        let places = plain.indices.filter { !plain[$0].isEmpty && plain[$0] != "지출" }
+        var named = places.filter { !endings.contains(plain[$0]) }
+        // "GS25 6000원 아빠 식비"처럼 끝에 덧붙인 카테고리 이름
+        if let tail = named.last, isAfter(tail, amountIndex), !["선물", "여행"].contains(plain[tail]),
+           context.categories.contains(where: { $0.kind == .expense && $0.name == plain[tail] }) {
+            named.removeLast()
+        }
+        guard let last = named.last else { return nil }
+
+        // 내는 말이 붙은 것: "아빠로", "아빠 걸로", "아빠가 긁음", "생활비에서"
+        for (order, place) in places.enumerated().reversed() {
+            let next: Int? = order + 1 < places.count ? places[order + 1] : nil
+            let isLate = isAfter(place, amountIndex)
+            var written = ""
+            var allowsPart = true
+            var used = [place]
+            if let next, payingEndings.contains(plain[next]) {
+                written = plain[place]
+                used.append(next)
+            } else if let ending = payingEndings.first(where: { plain[place].hasSuffix($0) }) {
+                written = String(plain[place].dropLast(ending.count))
+            } else if isLate, plain[place].hasSuffix("에서") {
+                written = String(plain[place].dropLast(2))
+                allowsPart = false
+            } else if isLate, plain[place].hasSuffix("가"), let next, fillers.contains(plain[next]) {
+                written = String(plain[place].dropLast())
+                allowsPart = false
+            }
+            guard !written.isEmpty, isLate || !everydayWords.contains(written),
+                  let id = shortMethod(written, allowsPart: allowsPart, context: context) else { continue }
+            for index in used { words[index] = "" }
+            return id
+        }
+
+        // 금액 바로 뒤에 "카드"라고만 적은 것은 이름이 아니다
+        if named.count > 1, last == amountIndex, plain[last] == "카드" || plain[last] == "카드로" {
+            words[last] = ""
+            return nil
+        }
+
+        // 두 낱말로 적은 것: "GS25 6000원 아빠 신한", "점심 6000 신한 체크"
+        if named.count > 2 {
+            let previous = named[named.count - 2]
+            if isAfter(previous, amountIndex),
+               let id = shortMethod(plain[previous] + plain[last], allowsPart: false, context: context) {
+                words[previous] = ""
+                words[last] = ""
+                return id
+            }
+        }
+
+        // 마지막 낱말: "GS25 6000원 아빠", "GS25 아빠 6000원", "GS25 6000원 아빠 거"
+        var place = last
+        var used = [last]
+        var name = plain[last]
+        if isAfter(last, amountIndex) {
+            if owningEndings.contains(name), named.count > 1 {
+                place = named[named.count - 2]
+                used.append(place)
+                name = plain[place]
+            } else if let ending = owningEndings.first(where: { name.hasSuffix($0) && name.count > $0.count }),
+                      shortMethod(name, allowsPart: false, context: context) == nil {
+                name = String(name.dropLast(ending.count))
+            }
+        }
+        let rest = named.filter { !used.contains($0) }
+        // "엄마 생활비 50만원"의 생활비는 통장이 아니라 보낸 돈이다
+        let isLivingCost = name == "생활비" && !isAfter(place, amountIndex)
+        if !rest.isEmpty, !isLivingCost, isMethodWord(name, at: place, among: rest, in: plain, amountIndex: amountIndex, context: context),
+           let id = shortMethod(name, allowsPart: isAfter(place, amountIndex), context: context) {
+            for index in used { words[index] = "" }
+            return id
+        }
+
+        // 가게 바로 앞: "아빠 GS25 6000원"
+        guard takesFront, let first = named.first, named.count > 1, !everydayWords.contains(plain[first]) else { return nil }
+        let others = Array(named.dropFirst())
+        guard startsWithShop(others.map { plain[$0] }),
+              isMethodWord(plain[first], at: first, among: others, in: plain, amountIndex: amountIndex, context: context),
+              let id = shortMethod(plain[first], allowsPart: false, context: context) else { return nil }
+        words[first] = ""
+        return id
+    }
+
+    /// 금액 뒤에 적은 낱말인지
+    private static func isAfter(_ place: Int, _ amountIndex: Int?) -> Bool {
+        amountIndex.map { place >= $0 } ?? false
+    }
+
+    /// 내는 말 없이 적은 낱말을 결제수단으로 봐도 되는지
+    private static func isMethodWord(
+        _ name: String,
+        at place: Int,
+        among rest: [Int],
+        in plain: [String],
+        amountIndex: Int?,
+        context: Context
+    ) -> Bool {
+        if everydayWords.contains(name), !isAfter(place, amountIndex) { return false }
+        // "티셔츠 3만 무신사"의 무신사는 가게, "택시 9000 교통"의 교통은 카테고리다
+        if Brand.named(in: name) != nil || context.categories.contains(where: { $0.name == name }) { return false }
+        guard people.contains(name) else { return true }
+        // "친구 선물 20000 아빠"는 받는 사람이 따로 있으니 아빠가 낸 것이다
+        let hasReceiver = isAfter(place, amountIndex)
+            && rest.contains { !isAfter($0, amountIndex) && people.contains(plain[$0]) }
+        let isGift = rest.contains { index in giftWords.contains { plain[index].contains($0) } || plain[index] == "줌" }
+        if isGift && !hasReceiver { return false }
+        // "외식 엄마 아빠", "저녁 엄마랑 아빠": 함께 간 사람
+        guard let before = rest.last(where: { $0 < place }), isAfter(before, amountIndex) == isAfter(place, amountIndex) else { return true }
+        let company = plain[before]
+        if people.contains(company) || company.hasSuffix("랑") || company.hasSuffix("하고") { return false }
+        return !((company.hasSuffix("와") || company.hasSuffix("과")) && people.contains(String(company.dropLast())))
+    }
+
+    /// "스타벅스 라떼", "파리 바게뜨 빵"은 맞고 "점심 스타벅스"는 아니다
+    private static func startsWithShop(_ words: [String]) -> Bool {
+        guard let first = words.first else { return false }
+        if Brand.named(in: ShopName.natural(first)) != nil { return true }
+        guard words.count > 1, Brand.named(in: ShopName.natural(words[1])) == nil else { return false }
+        return Brand.named(in: ShopName.natural(first + " " + words[1])) != nil
+    }
+
+    /// 줄인 이름이 가리키는 결제수단. 여럿이면 그 가운데 가장 최근에 쓴 것이 있을 때만 고른다.
+    /// - Parameter allowsPart: "국민" → "KB국민 톡톡"처럼 이름의 가운데만 적은 것도 볼지
+    private static func shortMethod(_ name: String, allowsPart: Bool, context: Context) -> UUID? {
+        let methods = context.methods.filter { $0.kind != .cash }
+        var found = methods.filter { shortNames(of: $0).contains(name) }
+        // "축의금 5만원 드림"의 드림은 "신한 딥드림"이 아니다
+        if found.isEmpty, allowsPart, name.count >= 2, !methodEndings.contains(name), !expenseWords.contains(name) {
+            switch name {
+            case "신용": found = methods.filter { $0.kind == .credit }
+            case "체크": found = methods.filter { $0.kind == .debit }
+            default:
+                found = methods.filter {
+                    $0.name.precomposedStringWithCanonicalMapping.lowercased().filter { !$0.isWhitespace }.contains(name)
+                }
+            }
+        }
+        if found.count > 1 {
+            return found.first { $0.id == context.defaultMethodID }?.id
+        }
+        return found.first?.id
+    }
+
+    /// "아빠카드" → 아빠, "신한 딥드림 체크카드" → 신한딥드림·신한 (뒤에 체크·신용을 붙인 것도: 아빠체크)
+    private static func shortNames(of method: PaymentMethod) -> Set<String> {
+        let parts = method.name.precomposedStringWithCanonicalMapping.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
+        let whole = parts.joined()
+        var names: Set<String> = []
+        if let ending = methodEndings.first(where: { whole.hasSuffix($0) && whole.count > $0.count }) {
+            names.insert(String(whole.dropLast(ending.count)))
+        }
+        if parts.count > 1 {
+            names.insert(parts[0])
+        }
+        for (name, nickname) in nicknames where whole.hasPrefix(name) {
+            names.insert(nickname)
+        }
+        return names.union(names.flatMap { [$0 + "체크", $0 + "신용"] })
+    }
+
+    /// 금액 뒤에 적은 첫 낱말의 자리
+    static func wordIndex(of money: Money?, in text: QuickText) -> Int? {
+        money.map { text.substring(to: $0.location).split(separator: " ").count }
     }
 
     // MARK: - Installment
@@ -326,6 +551,8 @@ enum QuickEntryParser {
         var hasPlus: Bool
         /// "원·만·천"이 붙었거나 천 원이 넘는 수. 아니면 방 번호 같은 것일 수도 있다
         var isSure: Bool
+        /// 글에서 금액을 지운 자리
+        var location: Int
     }
 
     private struct AmountCandidate {
@@ -335,7 +562,10 @@ enum QuickEntryParser {
         var range: NSRange
     }
 
-    private static let numberStart = #"(?<![0-9A-Za-z.,])"#
+    /// 앞에 다른 수나 영어가 붙지 않은 숫자의 시작. "지에스25 만원"의 25처럼 가게 이름에 든 수는 뺀다
+    private static let numberStart = #"(?<![0-9A-Za-z.,])(?!(?:24(?<=(?:이마트|예스)\s?24)|25(?<=(?:지에스|쥐에스|gs)\s?25)|31(?<=라빈스\s?31)|39(?<=디저트\s?39))\s)"#
+    /// 이름 끝에 +가 붙는 서비스 ("디즈니+", "LG U+", "애플TV+"). 들어온 돈이라는 표시가 아니다
+    private static let plusNames = ["디즈니", "disney", "클라우드", "cloud", "티비", "tv", "마운트", "mount", "u"]
     /// 금액이 아니라 개수·시각인 숫자 ("2잔", "7시", "2026년")
     private static let counters = #"^(?:개|잔|병|명|인|호|층|시|분|번|차|살|회|년|월|일|권|장|팩|동|평|석|주|박|%|k|g|m|l)(?![A-Za-z가-힣])"#
 
@@ -356,12 +586,13 @@ enum QuickEntryParser {
         // 앞에 붙은 표시: "+50,000", "-₩12,000"
         var hasPlus = false
         let before = QuickText(text.substring(to: range.location))
-        if let head = before.first(#"[+\-]?\s?[₩\\]?\s?[+\-]?$"#) {
+        let sign = "(?:(?<!" + plusNames.joined(separator: "|") + #")[+\-])?"#
+        if let head = before.first(sign + #"\s?[₩\\]?\s?"# + sign + "$") {
             hasPlus = before.substring(from: head.range.location).contains("+")
             range = NSRange(location: head.range.location, length: NSMaxRange(range) - head.range.location)
         }
         text.remove(range)
-        return Money(value: best.value, hasPlus: hasPlus, isSure: best.rank > 1 || best.value >= 1_000)
+        return Money(value: best.value, hasPlus: hasPlus, isSure: best.rank > 1 || best.value >= 1_000, location: range.location)
     }
 
     private static func candidates(in text: QuickText) -> [AmountCandidate] {
@@ -385,7 +616,7 @@ enum QuickEntryParser {
             add(2, match.number(0) * 1e3 + match.number(1) * 100 + match.number(2), match.range)
         }
         // 만이천원, 오천원, 만원
-        for match in text.all(#"(?<![가-힣0-9A-Za-z.,])((?:[일이삼사오육칠팔구0-9]?\s?[십백천만]\s?)+)원"#) {
+        for match in text.all(#"(?<![가-힣0-9A-Za-z.,])(?!이십오(?<=(?:지에스|쥐에스|gs)\s이십오)\s)((?:[일이삼사오육칠팔구0-9]?\s?[십백천만]\s?)+)원"#) {
             add(2, Double(koreanNumber(match.groups[0] ?? "")), match.range)
         }
         // 12000, 12,000원
@@ -460,17 +691,39 @@ enum QuickEntryParser {
     /// 낱말 끝에 붙은 부호. 이름이 아니다 ("월세: 50만원")
     private static let edgeMarks = CharacterSet(charactersIn: ",.:·/-+")
 
-    private static let fillers: Set<String> = [
-        "결제", "결제함", "결제했음", "씀", "썼음", "썼어", "냄", "냈음", "긁음", "사용",
+    static let fillers: Set<String> = [
+        "결제", "결제함", "결제했음", "결제했어", "결제했다", "씀", "썼음", "썼어", "썼다", "냄", "냈음", "긁음", "사용", "샀음", "샀어", "샀다",
+        "결제했어요", "썼어요", "냈어", "냈어요", "냈다", "긁었어", "긁었어요", "긁었음", "긁었다", "샀어요", "계산", "계산함", "계산했어", "일시불", "일시불로",
         "에", "에서", "로", "으로", "을", "를",
     ]
 
     static func cleaned(_ words: [String]) -> [String] {
         var result = words
-            .map { $0.trimmingCharacters(in: edgeMarks) }
+            .map { word -> String in
+                let name = word.trimmingCharacters(in: edgeMarks)
+                // "디즈니+"의 +는 이름이다
+                let hasPlus = word.hasSuffix(name + "+") && plusNames.contains { name.lowercased().hasSuffix($0) }
+                return hasPlus ? name + "+" : name
+            }
             .filter { !$0.isEmpty && $0 != "수입" && $0 != "지출" }
         while let last = result.last, fillers.contains(last) {
             result.removeLast()
+        }
+        return result
+    }
+
+    /// 가게 이름을 자연스럽게 적는다: "지에스이십오에서" → "GS25", "씨유에서 도시락" → "CU 도시락"
+    static func tidied(_ words: [String]) -> [String] {
+        var result = ShopName.natural(words.joined(separator: " ")).split(separator: " ").map(String.init)
+        for index in result.indices {
+            guard let particle = ["에서", "에"].first(where: { result[index].hasSuffix($0) && result[index].count > $0.count }) else { continue }
+            let name = String(result[index].dropLast(particle.count))
+            let isLast = index == result.count - 1
+            let isShop = Brand.named(in: name) != nil || (index > 0 && Brand.named(in: result[index - 1] + " " + name) != nil)
+            // "식당에서 12000"은 식당, "집에서 치킨"은 그대로
+            if isShop || (isLast && particle == "에서") {
+                result[index] = name
+            }
         }
         return result
     }
@@ -558,6 +811,7 @@ private enum QuickEntryWords {
             "후라이드참잘", "순살만공격", "치폴레", "퀴즈노스", "지미존스", "스쿨푸드", "얌샘", "강강술래", "셰이크쉑", "하겐다스",
         ],
         "카페": [
+            "메가mgc",
             "커피", "스타벅스", "스벅", "이디야", "투썸", "메가커피", "컴포즈", "빽다방", "할리스", "폴바셋", "공차", "아메리카노", "라떼", "디저트", "케이크",
             "도넛", "더벤티", "매머드", "탐앤탐스", "바나프레소", "텐퍼센트", "테라로사", "아티제", "요거프레소", "네스프레소", "팀홀튼", "쥬씨", "버블티", "밀크티",
             "설빙", "빙수", "던킨", "크리스피크림", "노티드", "와플", "마카롱", "백다방", "콤포즈", "파스쿠찌", "엔제리너스", "블루보틀", "런던베이글", "런베뮤",
@@ -565,27 +819,33 @@ private enum QuickEntryWords {
             "엔티앤스", "크리스피도너츠", "덩킨", "케익",
         ],
         "교통": [
+            "itx", "gtx", "세차", "주유소 gs", "기름 gs",
             "택시", "버스", "지하철", "티머니", "교통카드", "기차", "ktx", "srt", "주유", "기름값", "주차", "톨비", "하이패스", "따릉이", "킥보드",
-            "대리운전", "카카오t", "코스트코 주유", "코스트코주유", "코스트코 기름", "코스트코에서 주유",
+            "대리운전", "칼텍스", "주유 gs", "카카오t", "코스트코 주유", "코스트코주유", "코스트코 기름", "코스트코에서 주유",
         ],
         "쇼핑": [
+            "abc마트", "h&m", "ssg", "ak플라자", "w컨셉", "ssf샵", "lf몰", "gs shop",
             "옷", "신발", "운동화", "무신사", "쿠팡", "네이버", "11번가", "지마켓", "g마켓", "옥션", "올리브영", "올영", "화장품", "가방", "에이블리",
             "지그재그", "백화점", "유니클로", "테무", "알리익스프레스", "29cm", "당근", "에어팟", "노트북", "의자", "스마트폰", "스마트스토어", "하이마트",
-            "번개장터", "곱창밴드", "곱창끈", "머리끈", "티셔츠", "곱창 밴드", "곱창 끈", "곱창 헤어", "잠옷", "필라멘트", "만두카",
+            "번개장터", "곱창밴드", "곱창끈", "머리끈", "티셔츠", "곱창 밴드", "곱창 끈", "곱창 헤어", "잠옷", "필라멘트", "만두카", "홈쇼핑",
+            "gs샵", "gs 샵",
         ],
         "생활": [
+            "kt&g",
             "월세", "관리비", "전기세", "전기요금", "수도세", "가스비", "가스요금", "다이소", "세탁", "휴지", "세제", "미용실", "이발", "머리", "오늘의집",
             "이케아", "청소", "웨이브펌", "웨이브 펌", "코스트코 휴지", "코스트코 세제", "이불", "수건", "와플팬", "와플 팬", "와플메이커", "와플 메이커", "웨이브파마",
             "웨이브 파마", "웨이브 세팅", "웨이브 셋팅", "웨이브 머리", "웨이브 고데기", "컬리 펌", "컬리 파마",
         ],
         "구독": [
+            "gpt", "애플tv",
             "넷플릭스", "넷플", "유튜브", "유투브", "스포티파이", "멜론", "지니뮤직", "디즈니", "티빙", "웨이브", "왓챠",
             "쿠팡플레이", "로켓와우", "네이버플러스", "챗gpt", "chatgpt", "챗지피티", "지피티", "클로드", "claude", "제미나이",
             "gemini", "구글원", "아이클라우드", "icloud", "애플뮤직", "어도비", "노션",
         ],
-        "통신": ["통신비", "핸드폰", "휴대폰", "폰요금", "인터넷", "skt", "kt", "유플러스", "알뜰폰"],
+        "통신": ["u+", "통신비", "텔레콤", "핸드폰", "휴대폰", "폰요금", "인터넷", "skt", "kt", "유플러스", "알뜰폰"],
         "의료": ["병원", "약국", "치과", "안과", "내과", "외과", "피부과", "이비인후과", "한의원", "진료", "영양제", "감기약", "두통약", "렌즈", "코스트코 영양제"],
         "문화": [
+            "ssg 야구", "ssg 랜더스", "ssg랜더스",
             "영화", "cgv", "롯데시네마", "메가박스", "공연", "콘서트", "뮤지컬", "전시", "노래방", "피시방", "pc방", "피씨방", "게임", "스팀", "헬스",
             "필라테스", "운동", "볼링", "야구", "메가 박스", "포케몬", "플라멘코",
         ],
@@ -610,7 +870,7 @@ private enum QuickEntryWords {
     static let exact: [String: [String]] = [
         "식비": [
             "술", "술값", "두찜", "두끼", "배라", "파바", "빠바", "네네", "이삭", "호식이", "컬리", "신전", "배떡", "응떡", "유가네", "오빠닭", "미소야",
-            "역할맥", "육회", "더플레이스", "코스코",
+            "역할맥", "육회", "더플레이스", "코스코", "gs",
         ],
         "카페": ["메가", "커반", "블보", "런베"],
         "쇼핑": ["알리", "번장", "니트"],

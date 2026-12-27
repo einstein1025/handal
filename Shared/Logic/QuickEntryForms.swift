@@ -63,6 +63,8 @@ extension QuickEntryParser {
     private static let movingWords = leavingWords.union(comingWords)
     private static let askingWords: Set<String> = ["등록해줘", "추가해줘", "해줘"]
     private static let addingWords: Set<String> = ["등록", "추가"]
+    /// 줄 끝에 붙어 있어도 이름으로 세지 않는 말
+    private static let recurringEndings = fillers.union(movingWords).union(askingWords).union(addingWords).union(["부터", "마다"])
 
     /// 금액 없이 "매달"만 적었을 때 일정이 아니라 돈으로 보는 말
     private static let billWords = [
@@ -172,9 +174,16 @@ extension QuickEntryParser {
         }
 
         let money = takeAmount(&text, maxAmount: context.maxAmount)
-        let rawWords = text.string.split(separator: " ").map(String.init)
+        var rawWords = text.string.split(separator: " ").map(String.init)
         let kind = forced ?? spoken ?? recurringKind(rawWords, hasPlus: money?.hasPlus ?? false)
-        var title = recurringTitle(rawWords, hasFixedWord: hasFixedWord)
+        var short: UUID? = nil
+        if kind == .expense, written == nil {
+            // "아빠 넷플릭스"는 아빠가 보는 넷플릭스일 수 있어서 앞에 적은 것은 보지 않는다
+            short = takeShortMethod(
+                &rawWords, amountIndex: wordIndex(of: money, in: text), endings: recurringEndings, takesFront: false, context: context
+            )
+        }
+        var title = tidied(recurringTitle(rawWords, hasFixedWord: hasFixedWord).split(separator: " ").map(String.init)).joined(separator: " ")
         if title.isEmpty && hasSubscriptionWord {
             title = "구독"
         }
@@ -193,7 +202,7 @@ extension QuickEntryParser {
             title: title,
             day: day,
             categoryID: categoryID,
-            paymentMethodID: kind == .expense ? method(written, title: title, kind: kind, context: context) : nil,
+            paymentMethodID: kind == .expense ? method(written ?? short, title: title, kind: kind, context: context) : nil,
             form: .recurring,
             dayOfMonth: dayOfMonth,
             startMonth: startMonth
@@ -263,7 +272,7 @@ extension QuickEntryParser {
             line: line,
             kind: .expense,
             amount: nil,
-            title: QuickScheduleParser.title(from: text, meal: found.meal),
+            title: ShopName.natural(QuickScheduleParser.title(from: text, meal: found.meal)),
             day: found.day ?? context.defaultDay,
             form: .event,
             schedule: found.schedule

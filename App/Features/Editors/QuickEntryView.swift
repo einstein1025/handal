@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 빠른 입력: "오늘 점심 12000원 아빠카드"처럼 한 줄로 적으면 날짜·금액·카테고리·결제수단을 알아서 나눠 적는다
 /// (사용자 요청 2026-12-26, 머니차곡의 빠른 입력 참고).
@@ -64,7 +65,7 @@ struct QuickEntryView: View {
         .onAppear(perform: loadIfNeeded)
         .onChange(of: store.isLocked) { _, isLocked in
             if !isLocked {
-                focusAfterUnlock()
+                focusWhenReady()
             }
         }
         .onChange(of: text) { oldValue, newValue in
@@ -339,7 +340,8 @@ struct QuickEntryView: View {
     private func recurringNote(_ item: QuickEntryItem) -> String? {
         let name = item.title.lowercased().filter { !$0.isWhitespace }
         let isKnown = !name.isEmpty && store.data.recurringRules.contains { rule in
-            rule.isActive && rule.kind == item.kind && rule.title.lowercased().filter { !$0.isWhitespace } == name
+            rule.isActive && rule.kind == item.kind
+                && ShopName.natural(rule.title).lowercased().filter { !$0.isWhitespace } == name
         }
         if isKnown {
             return "같은 이름의 " + item.kind.fixedName + "이 이미 있어요"
@@ -596,7 +598,7 @@ struct QuickEntryView: View {
         var known = store.data.events
         var result: [Int: PaletteColor] = [:]
         for item in items where item.form == .event {
-            let same = known.filter { $0.title == item.title }.max { $0.createdAt < $1.createdAt }
+            let same = known.filter { ShopName.natural($0.title) == item.title }.max { $0.createdAt < $1.createdAt }
             let color = same?.color ?? EventColorRotation.next(after: known)
             result[item.line] = color
             known.append(CalendarEvent(title: item.title, start: store.now, end: store.now, color: color))
@@ -658,7 +660,7 @@ struct QuickEntryView: View {
         #if DEBUG
         // 화면 캡처용: 몇 줄 적어 둔 모습 (자판은 올리지 않는다)
         if ScreenshotMode.scene == .quick {
-            text = "점심 12000원 아빠카드\n매달 20일 티빙 구독 13,900원\n내일 3시 치과\n매주 월수 10시~11시 반 영어 수업\n에어팟 30만 3개월 할부 국민카드"
+            text = "지에스이십오 6000원 아빠\n매달 20일 티빙 구독 13,900원\n내일 3시 치과\n매주 월수 10시~11시 반 영어 수업\n에어팟 30만 3개월 할부 국민카드"
             return
         }
         if ScreenshotMode.scene == .quickTyping {
@@ -666,11 +668,17 @@ struct QuickEntryView: View {
         }
         #endif
         // 앱이 잠겨 있으면 자판이 잠금 화면 위로 올라온다. 풀린 다음에 올린다
-        isFocused = !store.isLocked
+        guard !store.isLocked else { return }
+        if UIApplication.shared.applicationState == .active {
+            isFocused = true
+        } else {
+            // 잠금 화면·제어 센터 버튼으로 열면 앱이 앞으로 다 나오기 전에 이 창이 먼저 뜬다
+            focusWhenReady()
+        }
     }
 
-    /// 앱 잠금이 풀리면 바로 적을 수 있게 자판을 올린다 (잠금 화면 위젯으로 들어왔을 때)
-    private func focusAfterUnlock() {
+    /// 앱이 앞으로 나오고 앱 잠금이 풀리면 바로 적을 수 있게 자판을 올린다 (잠금 화면에서 들어왔을 때)
+    private func focusWhenReady() {
         guard text.isEmpty else { return }
         Task { @MainActor in
             // 잠금 화면 창이 다 사라져야 이 창이 입력을 되찾는다. 얼굴 인식 창이 늦게 닫히면 더 걸린다 (최대 5초)
@@ -678,7 +686,8 @@ struct QuickEntryView: View {
             repeat {
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 tries += 1
-            } while ShellSecurityWindow.shared.isCovering && !store.isLocked && tries < 50
+            } while (ShellSecurityWindow.shared.isCovering || UIApplication.shared.applicationState != .active)
+                && !store.isLocked && tries < 50
             guard !store.isLocked, !isClosing else { return }
             isFocused = true
         }

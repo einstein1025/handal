@@ -100,6 +100,10 @@ for the files you own. Then read the actual code of everything you depend on bef
   "아이클라우드 고정 비용" → 아이클라우드); no amount but a time, a coming day, a repeat or an
   event word → `CalendarEvent` ("내일 3시 치과", "매주 월수 10시~11시 반 수업", "1월 3일~5일 여행"). An amount always means money.
   Event days look forward (금요일 = the next one), expense days look at the nearest or latest one.
+  A card's short name is enough ("GS25 6000원 아빠" → GS25, 아빠카드; user request 2026-12-28): with a paying particle ("아빠로")
+  anywhere, as the last word, or right before a known shop. It stays in the title when it means the person ("아빠 선물", "엄마 아빠",
+  income). `ShopName` writes names spelled by sound the usual way (지에스이십오 → GS25, 씨유 → CU); names people write in Korean
+  (유튜브, 스타벅스) are not in its list. Only quick entry does this; what is typed in the normal editors is kept as typed.
 - **Subscription calendar** — `SubscriptionCalendarView`, its own sheet so nothing is mixed into the main calendar
   (user request 2026-12-27): "구독" pill in the Calendar header line, "달력으로 보기" in the ledger's 고정 지출·수입 card.
   `SubscriptionFinder` decides what counts as a subscription (category 구독 or a known service name).
@@ -725,6 +729,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
 - 데이터: 백업 내보내기 (`ShareLink`/`fileExporter`), 백업 불러오기 (`fileImporter`, confirmation
   that current data will be replaced), 모든 데이터 지우기
   (destructive confirmation).
+- 도움말: 잠금 화면에서 빠른 입력 (위젯·맨 아래 버튼·제어 센터에 넣는 방법, `LockScreenGuideView`).
 - 정보: 버전 (CFBundleShortVersionString).
 
 ### 8.6 Ledger details — owner W2

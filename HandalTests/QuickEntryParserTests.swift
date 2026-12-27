@@ -154,7 +154,7 @@ final class QuickEntryParserTests: XCTestCase {
             ("헬스장 30만원 국민카드", bank.id, "헬스장"),
             ("스타벅스 6,100원 체크카드로 결제", mine.id, "스타벅스"),
             ("엄마카드 점심 9000", mine.id, "엄마카드 점심"),
-            // "아빠"만으로는 카드가 아니다
+            // 여기서 아빠는 카드가 아니라 사람이다
             ("아빠 선물 5만원", mine.id, "아빠 선물"),
             ("교통카드 충전 1만원", mine.id, "교통카드 충전"),
         ]
@@ -163,6 +163,184 @@ final class QuickEntryParserTests: XCTestCase {
             XCTAssertEqual(item.paymentMethodID, method, line)
             XCTAssertEqual(item.title, title, line)
         }
+    }
+
+    /// "아빠"라고만 적어도 아빠카드로 알아듣고 이름에는 남기지 않는다 (사용자 요청 2026-12-28)
+    func testShortPaymentMethodNames() throws {
+        let cases: [(String, UUID, String)] = [
+            ("GS25 6000원 아빠", dad.id, "GS25"),
+            ("GS25 6,000원 아빠로", dad.id, "GS25"),
+            ("GS25 아빠 6000원", dad.id, "GS25"),
+            ("아빠 GS25 6000원", dad.id, "GS25"),
+            ("아빠로 GS25 6000원", dad.id, "GS25"),
+            ("GS25 6000 아빠 걸로", dad.id, "GS25"),
+            ("GS25 6000 아빠꺼", dad.id, "GS25"),
+            ("GS25 6000원 아빠 결제", dad.id, "GS25"),
+            ("GS25 6000원 아빠 어제", dad.id, "GS25"),
+            ("아빠 카드로 GS25에서 6,000원으로 결제했다", dad.id, "GS25"),
+            ("CU 2500 내꺼로", mine.id, "CU"),
+            ("점심 12000 아빠", dad.id, "점심"),
+            ("사과 5000 아빠", dad.id, "사과"),
+            ("아빠 파리 바게뜨 빵 8000", dad.id, "파리 바게뜨 빵"),
+            ("헬스장 30만원 국민", bank.id, "헬스장"),
+            ("스타벅스 6100원 카드로", mine.id, "스타벅스"),
+            ("GS25 6000원(아빠)", dad.id, "GS25"),
+            ("GS25 6000 아빠!", dad.id, "GS25"),
+            ("GS25 6000 아빠 식비", dad.id, "GS25"),
+            ("GS25 6000 아빠 신용카드로", dad.id, "GS25"),
+            ("GS25 6000 아빠 체크", dad.id, "GS25"),
+            ("GS25 6000 아빠 카드 걸로", dad.id, "GS25"),
+            ("GS25 6000 아빠 긁었어", dad.id, "GS25"),
+            ("치킨 23000 아빠가 결제", dad.id, "치킨"),
+            ("친구 선물 20000 아빠", dad.id, "친구 선물"),
+            ("노트북 120만원 아빠 일시불", dad.id, "노트북"),
+            // 사람이나 다른 뜻이면 그대로 둔다
+            ("선물 5만원 아빠", mine.id, "선물 아빠"),
+            ("아빠 약 12000", mine.id, "아빠 약"),
+            ("아빠 5만원", mine.id, "아빠"),
+            ("아빠랑 점심 12000", mine.id, "아빠랑 점심"),
+            ("외식 10만원 엄마 아빠", mine.id, "외식 엄마 아빠"),
+            ("아빠 스타벅스 기프티콘 30000", mine.id, "아빠 스타벅스 기프티콘"),
+            ("저녁 30000 엄마와 아빠", mine.id, "저녁 엄마와 아빠"),
+            ("돈 갚음 20000 아빠", mine.id, "돈 갚음 아빠"),
+            ("GS25 6000 엄마", mine.id, "GS25 엄마"),
+            ("국민 연금 9만원", mine.id, "국민 연금"),
+            ("기프트 카드 5만원", mine.id, "기프트 카드"),
+        ]
+        for (line, method, title) in cases {
+            let item = try parse(line)
+            XCTAssertEqual(item.paymentMethodID, method, line)
+            XCTAssertEqual(item.title, title, line)
+            XCTAssertEqual(item.kind, .expense, line)
+        }
+        // 들어온 돈이면 보낸 사람이다
+        let income = try parse("+50000 아빠")
+        XCTAssertEqual(income.title, "아빠")
+        XCTAssertEqual(income.kind, .income)
+        XCTAssertEqual(try parse("내일 아빠 만나기").title, "아빠 만나기")
+        XCTAssertEqual(try parse("에어팟 30만 3개월 할부 아빠").installment(with: dad)?.months, 3)
+        // 고정 지출도 같다
+        let rule = try parse("매달 5일 넷플릭스 17000 아빠")
+        XCTAssertEqual(rule.title, "넷플릭스")
+        XCTAssertEqual(rule.paymentMethodID, dad.id)
+        XCTAssertEqual(try parse("넷플릭스 17000 아빠로 매달 나가").paymentMethodID, dad.id)
+        XCTAssertEqual(try parse("아빠 보험 매달 10만원").title, "아빠 보험")
+    }
+
+    /// 줄인 이름이 여러 카드에 맞으면 가장 최근에 쓴 카드일 때만 고른다
+    func testShortNameWithSeveralCards() throws {
+        let shinhan = PaymentMethod(name: "아빠 신한카드", kind: .credit)
+        let samsung = PaymentMethod(name: "아빠 삼성카드", kind: .credit)
+        let hana = PaymentMethod(name: "하나카드", kind: .debit)
+        var several = context()
+        several.methods = [DefaultData.cashMethod, shinhan, samsung, hana]
+        several.defaultMethodID = hana.id
+        XCTAssertEqual(QuickEntryParser.item(from: "GS25 6000 아빠", context: several)?.title, "GS25 아빠")
+        XCTAssertEqual(QuickEntryParser.item(from: "GS25 6000 신한", context: several)?.paymentMethodID, shinhan.id)
+        several.defaultMethodID = samsung.id
+        let item = try XCTUnwrap(QuickEntryParser.item(from: "GS25 6000 아빠", context: several))
+        XCTAssertEqual(item.title, "GS25")
+        XCTAssertEqual(item.paymentMethodID, samsung.id)
+        // "커피 하나"의 하나는 개수다
+        XCTAssertEqual(QuickEntryParser.item(from: "커피 하나 4500", context: several)?.title, "커피 하나")
+        XCTAssertEqual(QuickEntryParser.item(from: "커피 4500 하나", context: several)?.paymentMethodID, hana.id)
+        // 두 낱말로 적으면 여럿 가운데서도 찾는다
+        let both = try XCTUnwrap(QuickEntryParser.item(from: "GS25 6000 아빠 신한", context: several))
+        XCTAssertEqual(both.title, "GS25")
+        XCTAssertEqual(both.paymentMethodID, shinhan.id)
+        // "드림"은 준 것이고, "엄마 생활비"의 생활비는 보낸 돈이다
+        let account = PaymentMethod(name: "생활비 통장", kind: .debit)
+        let dream = PaymentMethod(name: "신한 딥드림 체크카드", kind: .debit)
+        several.methods = [DefaultData.cashMethod, hana, account, dream]
+        several.defaultMethodID = hana.id
+        XCTAssertEqual(QuickEntryParser.item(from: "축의금 5만원 드림", context: several)?.paymentMethodID, hana.id)
+        XCTAssertEqual(QuickEntryParser.item(from: "엄마 생활비 50만원", context: several)?.title, "엄마 생활비")
+        XCTAssertEqual(QuickEntryParser.item(from: "장보기 45000 생활비에서", context: several)?.paymentMethodID, account.id)
+    }
+
+    // MARK: - 가게 이름
+
+    /// 소리 나는 대로 적은 이름은 평소에 쓰는 이름으로 적는다 (사용자 요청 2026-12-28)
+    func testNaturalShopNames() throws {
+        let cases: [(String, Won, String)] = [
+            ("지에스25 6000원 아빠", 6_000, "GS25"),
+            ("지에스 25 6000원", 6_000, "GS25"),
+            ("지에스이십오 6000원", 6_000, "GS25"),
+            ("지에스 이십오 육천 원", 6_000, "GS25"),
+            ("gs25 6000", 6_000, "GS25"),
+            ("씨유 3000", 3_000, "CU"),
+            ("씨유에서 도시락 5500원", 5_500, "CU 도시락"),
+            ("cu 이천원", 2_000, "CU"),
+            ("케이에프씨 12000", 12_000, "KFC"),
+            ("씨지브이 영화 15000", 15_000, "CGV 영화"),
+            ("케이티엑스 59800", 59_800, "KTX"),
+            ("엘지유플러스 66000", 66_000, "LG유플러스"),
+            ("에이비씨 마트 신발 89000", 89_000, "ABC마트 신발"),
+            ("챗지피티 29000", 29_000, "챗GPT"),
+            ("헬스 피티 50만원", 500_000, "헬스 PT"),
+            ("이마트이십사 4000", 4_000, "이마트24"),
+            // 이름에 든 수를 금액으로 읽지 않는다
+            ("지에스25 만원", 10_000, "GS25"),
+            ("지에스 이십오 만원", 10_000, "GS25"),
+            ("지에스25 만이천원", 12_000, "GS25"),
+            ("이마트24 만원", 10_000, "이마트24"),
+            ("지에스 25만원", 250_000, "GS"),
+            ("카카오 티 12000", 12_000, "카카오T"),
+            ("케이티 엑스 부산 59800", 59_800, "KTX 부산"),
+            ("피시 방 5000", 5_000, "PC방"),
+            ("엠엘비 모자 45000", 45_000, "MLB 모자"),
+            // 한글로 쓰는 게 자연스러운 이름과 다른 말은 그대로
+            ("유튜브 14900", 14_900, "유튜브"),
+            ("스타벅스 4500", 4_500, "스타벅스"),
+            ("포도씨유 8000", 8_000, "포도씨유"),
+            ("포도 씨유 8000", 8_000, "포도 씨유"),
+            ("에스케이프룸 20000", 20_000, "에스케이프룸"),
+            ("해피티켓 9000", 9_000, "해피티켓"),
+            // 어디에서 썼는지만 남긴다
+            ("GS25에서 6000원 썼어", 6_000, "GS25"),
+            ("식당에서 12000", 12_000, "식당"),
+            ("집에서 치킨 20000", 20_000, "집에서 치킨"),
+        ]
+        for (line, amount, title) in cases {
+            let item = try parse(line)
+            XCTAssertEqual(item.title, title, line)
+            XCTAssertEqual(item.amount, amount, line)
+        }
+        XCTAssertEqual(categoryName(try parse("씨유 3000")), "식비")
+        XCTAssertEqual(categoryName(try parse("지에스칼텍스 7만원")), "교통")
+        XCTAssertEqual(categoryName(try parse("에스케이텔레콤 55000")), "통신")
+        XCTAssertEqual(categoryName(try parse("지피티 29000")), "구독")
+        XCTAssertEqual(categoryName(try parse("메가 엠지씨 2000")), "카페")
+        XCTAssertEqual(categoryName(try parse("에이비씨마트 89000")), "쇼핑")
+        XCTAssertEqual(categoryName(try parse("GS SHOP 30000")), "쇼핑")
+        XCTAssertEqual(categoryName(try parse("기름 지에스 5만원")), "교통")
+        XCTAssertEqual(try parse("챗지피티 구독 29000").title, "챗GPT")
+        XCTAssertEqual(try parse("내일 7시 씨지브이 영화").title, "CGV 영화")
+        XCTAssertEqual(ShopName.natural("케이티 페리 콘서트"), "케이티 페리 콘서트")
+        XCTAssertEqual(ShopName.natural("강남cu 앞 엘지 케이티 경기"), "강남CU 앞 LG KT 경기")
+    }
+
+    /// 이름 끝의 +는 들어온 돈이라는 표시가 아니다
+    func testPlusInName() throws {
+        for (line, title) in [("디즈니+ 9900", "디즈니+"), ("LG U+ 55,000원", "LG U+"), ("애플티비+ 6500", "애플TV+")] {
+            let item = try parse(line)
+            XCTAssertEqual(item.kind, .expense, line)
+            XCTAssertEqual(item.title, title, line)
+        }
+        for line in ["아빠+50000", "아빠 +50000", "+50,000원 아빠"] {
+            let item = try parse(line)
+            XCTAssertEqual(item.kind, .income, line)
+            XCTAssertEqual(item.title, "아빠", line)
+            XCTAssertEqual(item.amount, 50_000, line)
+        }
+    }
+
+    /// 전에 "씨유"로 적어 둔 것도 "CU"와 같은 가게로 기억한다
+    func testRemembersShopWrittenInKorean() throws {
+        let memory = QuickEntryMemory(transactions: [
+            TestFactory.expense(5_000, on: TestDates.date(2026, 12, 1), title: "씨유", payment: dad.id),
+        ])
+        XCTAssertEqual(try parse("cu 3000", memory: memory).paymentMethodID, dad.id)
     }
 
     func testInstallmentOnlyWithCreditCard() throws {
@@ -539,6 +717,14 @@ final class BrandTests: XCTestCase {
     func testEnglishNamesNeedToStandAlone() {
         XCTAssertEqual(id("CU 삼각김밥"), 573_144_133)
         XCTAssertEqual(id("CU에서 간식"), 573_144_133)
+        XCTAssertEqual(id("GS 도시락"), 426_644_449)
+        XCTAssertNil(id("GS 칼텍스"))
+        XCTAssertNil(id("GS칼텍스"))
+        XCTAssertNil(id("KT&G"))
+        XCTAssertNil(id("주유 GS"))
+        XCTAssertNil(id("GS 셀프주유소"))
+        XCTAssertNil(id("GS SHOP"))
+        XCTAssertNil(id("포도 씨유"))
         XCTAssertNil(id("focus 문구"))
         XCTAssertEqual(id("KTX 부산"), 1_000_558_562)
         XCTAssertEqual(id("KT 요금"), 355_838_434)
