@@ -41,6 +41,34 @@ final class NotificationSettingsTests: XCTestCase {
         XCTAssertFalse(plans(data, thread: recurringThread).isEmpty)
     }
 
+    /// 이미 걸려 있는 알림은 그대로 두고, 바뀐 것만 지우거나 새로 건다
+    func testOnlyChangedNotificationsAreScheduledAgain() {
+        var data = makeAlertData()
+        let before = NotificationPlanner.plan(data: data, now: now, calendar: TestDates.calendar)
+        XCTAssertGreaterThan(before.count, 1)
+
+        let same = NotificationPlanner.changes(pending: before, plans: before)
+        XCTAssertTrue(same.removed.isEmpty)
+        XCTAssertTrue(same.added.isEmpty)
+
+        // 이름을 바꾸면 그 일정의 알림만 새로 건다 (같은 이름표라 지우지 않아도 바뀐다)
+        data.events[0].title = "점심 회의"
+        let renamed = NotificationPlanner.plan(data: data, now: now, calendar: TestDates.calendar)
+        let change = NotificationPlanner.changes(pending: before, plans: renamed)
+        XCTAssertTrue(change.removed.isEmpty)
+        XCTAssertEqual(change.added.map(\.title), ["점심 회의"])
+
+        // 일정을 지우면 그 알림만 지운다
+        data.events = []
+        let removed = NotificationPlanner.plan(data: data, now: now, calendar: TestDates.calendar)
+        let removal = NotificationPlanner.changes(pending: before, plans: removed)
+        XCTAssertEqual(removal.removed, before.filter { $0.threadIdentifier == eventThread }.map(\.identifier))
+        XCTAssertTrue(removal.added.isEmpty)
+
+        XCTAssertEqual(NotificationPlanner.changes(pending: [], plans: before).added, before)
+        XCTAssertEqual(NotificationPlanner.changes(pending: before, plans: []).removed, before.map(\.identifier))
+    }
+
     func testMasterSwitchOffPlansNothing() {
         var data = makeAlertData()
         data.settings.notificationsEnabled = false

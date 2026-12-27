@@ -255,14 +255,14 @@ struct QuickEntrySaver {
     }
 
     /// 저장한 뒤 들려줄 말. 잘못 알아들었으면 바로 알 수 있게 어떻게 적었는지 함께 보여 준다.
-    /// 아이폰이 줄바꿈을 없애고 한 줄로 보여 주므로 문장과 가운뎃점으로 나눈다.
+    /// 아이폰이 줄바꿈을 없애고 이어서 보여 주므로 문장과 괄호로 나눈다.
     /// 예산 안내는 한 달에 한 번뿐이고 금액이 없어서 언제나 붙인다.
     private func reply(_ items: [QuickEntryItem], budgetNotice: String?) -> String {
         let parts: [String?]
         if keepsQuiet {
             parts = ["적었어요"]
         } else if items.count == 1, let item = items.first {
-            parts = ["적었어요", heading(of: item) + " · " + detail(of: item), note(for: item)]
+            parts = ["적었어요", heading(of: item) + " (" + detail(of: item) + ")", note(for: item)]
         } else {
             parts = [savedMessage(items)]
         }

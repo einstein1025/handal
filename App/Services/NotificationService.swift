@@ -129,6 +129,20 @@ enum NotificationPlanner {
         return Array(plans.prefix(maxPending))
     }
 
+    /// 이미 걸려 있는 알림과 견주어 지울 것과 새로 걸 것만 고른다. 같은 것은 그대로 둔다.
+    /// (지출을 하나 적을 때마다 60개를 다시 걸면, 단축어로 적을 때 답이 몇 초씩 늦는다.)
+    static func changes(
+        pending: [PlannedNotification],
+        plans: [PlannedNotification]
+    ) -> (removed: [String], added: [PlannedNotification]) {
+        let wanted = Set(plans.map(\.identifier))
+        let kept = Set(pending)
+        return (
+            removed: pending.map(\.identifier).filter { !wanted.contains($0) },
+            added: plans.filter { !kept.contains($0) }
+        )
+    }
+
     // MARK: - 문구
 
     /// "오늘 오후 2:00 · 강남역", "내일 하루 종일"
@@ -214,7 +228,7 @@ final class NotificationService {
         }
     }
 
-    /// 우리 알림을 모두 지우고 다시 예약한다 (최대 60개, 빠른 순).
+    /// 우리 알림을 데이터에 맞춘다 (최대 60개, 빠른 순). 바뀐 것만 지우고 새로 건다.
     /// 예약할 알림이 있는데 아직 권한을 묻지 않았다면 이때 묻는다.
     /// 이미 진행 중이면 끝난 뒤 최신 데이터로 한 번 더 하고, 그것까지 끝나야 돌아온다.
     func reschedule(using data: AppData, now: Date = Date()) async {
@@ -239,9 +253,19 @@ final class NotificationService {
     // MARK: - Private
 
     private func perform(data: AppData, now: Date) async {
-        let plans = NotificationPlanner.plan(data: data, now: now)
-        await removeOurPendingRequests()
-        guard !plans.isEmpty else { return }
+        let calendar = Calendar.app
+        // 걸어 둔 알림은 초까지만 남으므로 초 아래를 버리고 견준다
+        let plans = NotificationPlanner.plan(data: data, now: now).map { plan in
+            var plan = plan
+            plan.fireDate = Date(timeIntervalSinceReferenceDate: plan.fireDate.timeIntervalSinceReferenceDate.rounded(.down))
+            return plan
+        }
+        let pending = await ourPendingRequests().map { Self.plan(from: $0, calendar: calendar) }
+        let changes = NotificationPlanner.changes(pending: pending, plans: plans)
+        if !changes.removed.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: changes.removed)
+        }
+        guard !changes.added.isEmpty else { return }
 
         var status = await authorizationStatus()
         if status == .notDetermined {
@@ -252,8 +276,7 @@ final class NotificationService {
         }
         guard status == .authorized || status == .provisional || status == .ephemeral else { return }
 
-        let calendar = Calendar.app
-        for plan in plans {
+        for plan in changes.added {
             let content = UNMutableNotificationContent()
             content.title = plan.title
             content.body = plan.body
@@ -264,6 +287,7 @@ final class NotificationService {
             }
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: plan.fireDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            // 같은 이름으로 걸려 있던 것은 새것으로 바뀐다
             let request = UNNotificationRequest(identifier: plan.identifier, content: content, trigger: trigger)
             do {
                 try await center.add(request)
@@ -273,14 +297,29 @@ final class NotificationService {
         }
     }
 
-    private func removeOurPendingRequests() async {
+    private func ourPendingRequests() async -> [UNNotificationRequest] {
         let pending = await center.pendingNotificationRequests()
-        let identifiers = pending
-            .map { $0.identifier }
-            .filter { $0.hasPrefix(NotificationPlanner.identifierPrefix) }
+        return pending.filter { $0.identifier.hasPrefix(NotificationPlanner.identifierPrefix) }
+    }
+
+    private func removeOurPendingRequests() async {
+        let identifiers = await ourPendingRequests().map { $0.identifier }
         if !identifiers.isEmpty {
             center.removePendingNotificationRequests(withIdentifiers: identifiers)
         }
+    }
+
+    /// 걸려 있는 알림을 계산 결과와 견줄 수 있는 모양으로. 언제인지 알 수 없으면 아주 옛날로 두어 다시 걸리게 한다
+    private static func plan(from request: UNNotificationRequest, calendar: Calendar) -> PlannedNotification {
+        let components = (request.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+        return PlannedNotification(
+            identifier: request.identifier,
+            title: request.content.title,
+            body: request.content.body,
+            fireDate: components.flatMap { calendar.date(from: $0) } ?? .distantPast,
+            threadIdentifier: request.content.threadIdentifier,
+            url: request.content.userInfo["url"] as? String
+        )
     }
 }
 

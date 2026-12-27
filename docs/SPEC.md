@@ -315,7 +315,7 @@ Deep links (scheme **`handal`**): `handal://add/expense`, `handal://add/income`,
 ## 6. Services — `App/Services` (owner: F1)
 
 - `NotificationService` (`@MainActor`): authorization request; `reschedule(using data: AppData, now:)`
-  — removes our pending requests and schedules at most 60, soonest first: event alerts for the
+  — keeps at most 60 pending, soonest first, and only removes or adds what changed: event alerts for the
   next 90 days (`EventAlert.fireDate`), recurring reminders (rules with `remindDayBefore`, when
   `settings.recurringRemindersEnabled`) at 20:00 the day before the due date
   ("내일 넷플릭스 17,000원이 나가요"). Identifier prefix `handal.`. Foreground presentation via a
@@ -788,7 +788,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
   - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control on the Lock Screen runs our App
     Shortcut "바로 적기" (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). iOS asks for the line of text, the app runs in
     the background without a window, `QuickEntrySaver.add` reads it with the same parser as the quick entry sheet and saves it
-    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply ("적었어요. GS25 6,000원 · 오늘 · 식비 · 아빠카드"; iOS drops line breaks, so none are used).
+    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply ("적었어요. GS25 6,000원 (오늘 · 식비 · 아빠카드)"; iOS drops line breaks, so none are used).
     A missing amount, name or day is asked for (up to three times), nothing is saved until it is known; an answer that cannot
     be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
     month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.
