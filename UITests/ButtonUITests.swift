@@ -144,10 +144,52 @@ final class ButtonUITests: XCTestCase {
         snap("\(prefix).box", in: target)
         box.typeText(text)
         sleep(1)
+        // iOS 26 에서는 단축어 앱 밖에 뜬 글자 칸에 시험 도구의 글자가 안 들어간다. 그때는 자판을 하나씩 누른다
+        let written = (box.value as? String) ?? ""
+        if !written.contains(text.prefix(1)) {
+            note("\(prefix): 자판을 눌러 적어요 (칸에는 '\(written)')")
+            typeByKeys(text)
+            sleep(1)
+        }
         snap("\(prefix).typed", in: target)
         if !tapFirst(["완료", "Done", "확인", "제출", "Submit"], in: target, exact: true) { box.typeText("\n") }
         for turn in 0..<4 { usleep(900_000); snap("\(prefix).reply\(turn)") }
         note("\(prefix): 적은 뒤 우리 앱 상태 \(app.state.rawValue) (4 = 앞, 3 = 뒤에서 도는 중, 2 = 멈춤, 1 = 꺼짐)")
+    }
+
+    /// 한글 자판(두벌식)을 자리로 눌러 적는다. 숫자는 맨 뒤에 한 번만 온다고 본다
+    private func typeByKeys(_ text: String) {
+        let size = board.frame.size
+        let ys: [CGFloat] = [0.699, 0.761, 0.824, 0.886]
+        let rows = ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"].map(Array.init)
+        let unit = (size.width - 12) / 10
+        func hit(_ x: CGFloat, _ row: Int) {
+            board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: size.height * ys[row])).tap()
+            usleep(150_000)
+        }
+        func key(_ letter: Character) {
+            for (row, letters) in rows.enumerated() {
+                guard let column = letters.firstIndex(of: letter) else { continue }
+                hit(size.width / 2 + (CGFloat(column) - CGFloat(letters.count - 1) / 2) * unit, row)
+            }
+        }
+        let first = Array("ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ")
+        let middle = ["ㅏ", "ㅐ", "ㅑ", "ㅒ", "ㅓ", "ㅔ", "ㅕ", "ㅖ", "ㅗ", "ㅗㅏ", "ㅗㅐ", "ㅗㅣ", "ㅛ", "ㅜ", "ㅜㅓ", "ㅜㅔ", "ㅜㅣ", "ㅠ", "ㅡ", "ㅡㅣ", "ㅣ"]
+        let last = ["", "ㄱ", "ㄲ", "ㄱㅅ", "ㄴ", "ㄴㅈ", "ㄴㅎ", "ㄷ", "ㄹ", "ㄹㄱ", "ㄹㅁ", "ㄹㅂ", "ㄹㅅ", "ㄹㅌ", "ㄹㅍ", "ㄹㅎ", "ㅁ", "ㅂ", "ㅂㅅ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"]
+        var showsNumbers = false
+        for letter in text {
+            if letter == " " {
+                hit(size.width * 0.45, 3)
+            } else if let digit = Array("1234567890").firstIndex(of: letter) {
+                if !showsNumbers { hit(size.width * 0.07, 3); showsNumbers = true; usleep(500_000) }
+                hit(size.width / 2 + (CGFloat(digit) - 4.5) * unit, 0)
+            } else if let code = letter.unicodeScalars.first?.value, (0xAC00...0xD7A3).contains(code) {
+                let index = Int(code - 0xAC00)
+                key(first[index / 588])
+                middle[index % 588 / 28].forEach(key)
+                last[index % 28].forEach(key)
+            }
+        }
     }
 
     private func closeReply() {
@@ -263,7 +305,7 @@ final class ButtonUITests: XCTestCase {
         snap("c4.locked")
         openControlCenter()
         if pressOurs("c4") {
-            answer("c4", "지에스이십오 6000원 아빠")
+            answer("c4", "택시 8000")
             closeReply()
             snap("c4.after")
         }
@@ -319,7 +361,7 @@ final class ButtonUITests: XCTestCase {
         }
         sleep(4)
         snap("l3.asked")
-        answer("l3", "지에스이십오 6000원 아빠")
+        answer("l3", "점심 12000")
         closeReply()
         snap("l3.after")
         // 한 번 더, 이번에는 금액을 빼먹고 (앱이 뒤에서 켜져 있는 채로)

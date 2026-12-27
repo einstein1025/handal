@@ -16,12 +16,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, want: "26.2", branch: widget-preview-shots, xcode: /Applications/Xcode.app }
-          - { os: macos-15, want: "18.6", branch: widget-preview-shots-18, xcode: /Applications/Xcode_26.3.app }
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots, config: Release, only: HandalUITests }
+          - { os: macos-26, want: "26.5", branch: widget-preview-shots-18, config: Debug, only: HandalUITests/ButtonUITests/test1ShortcutsApp }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 70
     env:
-      DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer
+      CONFIG: ${{ matrix.config }}
       WANT: ${{ matrix.want }}
     steps:
       - uses: actions/checkout@v5
@@ -78,13 +78,13 @@ jobs:
           xcodegen generate --quiet
           mkdir -p "$GALLERY"
           LOG="$RUNNER_TEMP/build.log"
-          if ! xcodebuild build-for-testing -project Handal.xcodeproj -scheme Handal -configuration Debug \
+          if ! xcodebuild build-for-testing -project Handal.xcodeproj -scheme Handal -configuration "$CONFIG" \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -quiet \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" > "$LOG" 2>&1; then
             grep -E "error:" "$LOG" | sort -u | head -20 | while read -r L; do echo "::error::$L"; done
             exit 1
           fi
-          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Handal.app"
+          APP="$RUNNER_TEMP/dd/Build/Products/$CONFIG-iphonesimulator/Handal.app"
           test -d "$APP"
           grep -rlE "OpenQuickEntryIntent|QuickAddIntent" "$APP" --include=extract.actionsdata > "$GALLERY/metadata.txt" || true
           echo "APP=$APP" >> "$GITHUB_ENV"
@@ -137,7 +137,7 @@ jobs:
           rm -rf /tmp/handal-ui; mkdir -p /tmp/handal-ui "$GALLERY"
           ( while sleep 2; do ps -axo comm | grep -iE "shortcut|workflow|siri|intent" | sed 's|.*/||' >> "$RUNNER_TEMP/names.txt"; done ) &
           PEEK=$!
-          perl -e 'alarm shift; exec @ARGV' 2100 xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal \
+          perl -e 'alarm shift; exec @ARGV' 2100 xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal -configuration "$CONFIG" -only-testing:"${{ matrix.only }}" \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/ui.log" 2>&1
           kill $PEEK || true
           sort "$RUNNER_TEMP/names.txt" | uniq -c > "$GALLERY/names.txt" || true
@@ -156,12 +156,12 @@ jobs:
                       items = data.get("transactions") if isinstance(data, dict) else None
                       if not items: continue
                       print(path, len(items))
-                      for item in items[-6:]: print(json.dumps(item, ensure_ascii=False))
+                      for item in items[-12:]: print(json.dumps(item, ensure_ascii=False))
           PY
           for FILE in /tmp/handal-ui/*.png; do sips -Z 1400 "$FILE" --out "$GALLERY/$(basename "$FILE")" >/dev/null; done
           cp /tmp/handal-ui/*.txt "$GALLERY/" || true
           cp /tmp/handal-ids.txt "$GALLERY/ids.txt" || true
-          echo "$DEVICE iOS $IOS" > "$GALLERY/device.txt"
+          echo "$DEVICE iOS $IOS $CONFIG" > "$GALLERY/device.txt"
           xcrun simctl spawn "$UDID" log show --last 30m --style compact --info \
             --predicate '(process == "linkd" AND eventMessage CONTAINS[c] "handal") OR eventMessage CONTAINS "requiresValidBundle" OR eventMessage CONTAINS "QuickAdd" OR (process == "Handal" AND subsystem BEGINSWITH "com.apple.appintents") OR (process == "BackgroundShortcutRunner" AND messageType >= 16)' 2>/dev/null \
             | cut -c1-420 | tail -1200 > "$GALLERY/chronod.txt" || true
