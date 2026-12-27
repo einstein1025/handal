@@ -3,7 +3,7 @@ import UserNotifications
 
 /// 설정 탭 (코드 이름은 manage). 회색 상자로 묶은 목록, 회색 선 아이콘, 제목과 설명 두 줄 (머니차곡 설정 참고).
 /// 맨 위에 이번 달 예산 요약, 그 아래 가계부(예산·결제수단·고정 지출·수입·카테고리)로 들어가는 줄과
-/// 화면·알림·보안·데이터 설정, 앱 정보.
+/// 화면·알림·보안·데이터 설정, 도움말, 앱 정보.
 struct ManageScreen: View {
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
@@ -26,6 +26,7 @@ struct ManageScreen: View {
                     ManageNotificationSection(notificationsDenied: $notificationsDenied)
                     ManageSecuritySection()
                     ManageDataSection()
+                    helpSection
                     infoSection
                 }
                 .listRowBackground(Theme.card)
@@ -66,6 +67,7 @@ struct ManageScreen: View {
         case .payments?: path.append(ManageRoute.paymentMethods)
         case .recurring?: path.append(ManageRoute.recurring)
         case .categories?: path.append(ManageRoute.categories)
+        case .lockGuide?: path.append(ManageRoute.lockGuide)
         default: break
         }
         #endif
@@ -218,6 +220,18 @@ struct ManageScreen: View {
         )
     }
 
+    // MARK: - 도움말
+
+    private var helpSection: some View {
+        Section {
+            NavigationLink(value: ManageRoute.lockGuide) {
+                ManageRowLabel("잠금 화면에서 빠른 입력", detail: "위젯이나 버튼을 넣는 방법", symbol: "questionmark.circle")
+            }
+        } header: {
+            Text("도움말")
+        }
+    }
+
     // MARK: - 정보
 
     private var infoSection: some View {
@@ -264,6 +278,8 @@ struct ManageScreen: View {
             RecurringRulesView()
         case .categories:
             CategoriesView()
+        case .lockGuide:
+            LockScreenGuideView()
         }
     }
 
@@ -287,6 +303,7 @@ private enum ManageRoute: Hashable {
     case paymentMethods
     case recurring
     case categories
+    case lockGuide
 }
 
 // MARK: - Budget summary (맨 위 카드)

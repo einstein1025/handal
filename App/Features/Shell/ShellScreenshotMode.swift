@@ -21,6 +21,8 @@ enum ScreenshotMode {
         case payments
         case recurring
         case categories
+        /// 설정 > 도움말: 잠금 화면에서 빠른 입력
+        case lockGuide
         case search
         case expense
         case event
@@ -57,7 +59,7 @@ enum ScreenshotMode {
             case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping,
                  .overBudget:
                 return .ledger
-            case .manage, .budget, .payments, .recurring, .categories, .recurringAdd:
+            case .manage, .budget, .payments, .recurring, .categories, .lockGuide, .recurringAdd:
                 return .manage
             }
         }
@@ -92,7 +94,7 @@ enum ScreenshotMode {
                 return latest.map { .transaction(.edit(id: $0.id)) }
             case .card, .cardStyle:
                 return store.activeCards.first.map { .paymentMethod(id: $0.id, month: store.currentMonth) }
-            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .saved, .overBudget:
+            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .lockGuide, .saved, .overBudget:
                 return nil
             }
         }

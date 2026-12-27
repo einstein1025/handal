@@ -30,6 +30,7 @@ final class ScreenshotModeTests: XCTestCase {
         let store = AppStore.screenshot(now: now, showsOnboarding: false)
         XCTAssertEqual(ScreenshotMode.Scene.ledger.tab, .ledger)
         XCTAssertEqual(ScreenshotMode.Scene.budget.tab, .manage)
+        XCTAssertEqual(ScreenshotMode.Scene.lockGuide.tab, .manage)
         XCTAssertEqual(ScreenshotMode.Scene.calendar.tab, .calendar)
         XCTAssertEqual(ScreenshotMode.Scene.day.sheet(store: store), .day(TestDates.day(2026, 12, 4)))
         XCTAssertEqual(ScreenshotMode.Scene.search.sheet(store: store), .search)
