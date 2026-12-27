@@ -32,6 +32,9 @@ final class AppStore {
     private let fileStore: DataFileStore
     private let sideEffectsEnabled: Bool
 
+    /// 지금 파일에 저장할 수 있는지. 재시동 뒤 잠금을 풀기 전처럼 파일을 읽지 못했으면 false
+    var canSaveToDisk: Bool { !isPreview && !writesSuspended }
+
     /// 위젯과 데이터를 함께 쓰는지 (App Group 폴더에 저장하는지). false 면 위젯에 내용이 보이지 않는다.
     var sharesDataWithWidgets: Bool { fileStore.usesAppGroup }
 
@@ -55,6 +58,8 @@ final class AppStore {
     @ObservationIgnored private var isAuthenticating: Bool = false
     /// 파일을 읽지 못했을 때는 원래 파일을 덮어쓰지 않는다
     @ObservationIgnored private var writesSuspended: Bool = false
+    /// 마지막으로 파일에 적을 때 난 오류 (잘 적었으면 nil). 화면 없이 저장할 때 확인한다
+    @ObservationIgnored private var lastSaveError: Error? = nil
 
     // MARK: - Init
 
@@ -485,17 +490,19 @@ final class AppStore {
 
     /// 빠른 입력으로 적은 여러 건을 한 번에 저장한다. "되돌리기"를 누르면 모두 지운다.
     /// - Parameter message: 저장한 뒤의 안내 (nil 이면 "3건을 저장했어요")
+    /// - Returns: 이번 저장으로 예산의 80%나 100%를 넘었으면 그 안내
+    @discardableResult
     func save(
         newTransactions records: [TransactionRecord],
         rules newRules: [RecurringRule] = [],
         events newEvents: [CalendarEvent] = [],
         message: String? = nil
-    ) {
+    ) -> String? {
         let added = records.map { sanitized($0) }.filter { $0.amount > 0 }
         let rules = newRules.map { sanitized($0) }.filter { $0.amount > 0 }
         let events = newEvents.map { normalizedEvent($0) }
         let count = added.count + rules.count + events.count
-        guard count > 0 else { return }
+        guard count > 0 else { return nil }
         var copy = data
         copy.transactions.append(contentsOf: added)
         copy.recurringRules.append(contentsOf: rules)
@@ -516,6 +523,28 @@ final class AppStore {
                 self?.removeAdded(ids, budgetMark: alert != nil ? (key: markKey, value: previousMark) : nil)
             }
         )
+        return alert?.message
+    }
+
+    /// 앱을 열지 않고(단축어) 적은 것을 저장한다. 곧바로 앱을 열면 되돌릴 수 있게 토스트도 띄워 둔다.
+    /// 파일에 적지 못했으면 화면에도 남기지 않고 throw 한다 (다시 적었을 때 두 번 들어가지 않게).
+    /// - Returns: 이번 저장으로 예산의 80%나 100%를 넘었으면 그 안내
+    func saveFromShortcut(
+        transactions: [TransactionRecord],
+        rules: [RecurringRule],
+        events: [CalendarEvent],
+        message: String
+    ) throws -> String? {
+        guard canSaveToDisk else { throw DataFileStore.StoreError.unreadableFile }
+        let previous = data
+        lastSaveError = nil
+        let notice = save(newTransactions: transactions, rules: rules, events: events, message: message)
+        guard let error = lastSaveError else { return notice }
+        data = previous
+        version &+= 1
+        clearCaches()
+        dismissToast()
+        throw error
     }
 
     /// "고정 지출로 등록"(수입이면 "고정 수입으로 등록")을 켜고 저장: 규칙을 만들고 내역을 그 규칙의 첫 달 기록으로 연결해 한 번에 저장한다.
@@ -1245,7 +1274,9 @@ final class AppStore {
         guard !isPreview, !writesSuspended else { return }
         do {
             try fileStore.save(data)
+            lastSaveError = nil
         } catch {
+            lastSaveError = error
             showToast("저장하지 못했어요. 저장 공간을 확인해 주세요", systemImage: "exclamationmark.triangle.fill")
         }
     }

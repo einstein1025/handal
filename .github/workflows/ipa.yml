@@ -110,6 +110,15 @@ jobs:
               echo "::warning::빠른 입력 버튼 정보가 없어요: $(basename "$ONE")"
             fi
           done
+          # 앱을 열지 않고 적는 단축어("바로 적기")는 앱에만 있어야 해요 (위젯 쪽에서는 저장할 수 없어요)
+          if grep -rqs QuickAddIntent "$APP/Metadata.appintents"; then
+            echo "::notice::바로 적기 단축어 정보가 들어 있어요"
+          else
+            echo "::warning::바로 적기 단축어 정보가 없어요"
+          fi
+          if grep -rqs QuickAddIntent "$APPEX/Metadata.appintents"; then
+            echo "::error::바로 적기 단축어가 위젯에도 들어 있어요"; exit 1
+          fi
 
           echo "APP=$APP" >> "$GITHUB_ENV"
           echo "APPEX=$APPEX" >> "$GITHUB_ENV"

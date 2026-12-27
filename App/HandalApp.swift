@@ -18,8 +18,28 @@ struct HandalApp: App {
     init() {
         // 앱이 켜져 있을 때도 알림 배너를 보여 주고, 알림을 누르면 해당 화면으로 간다.
         UNUserNotificationCenter.current().delegate = NotificationService.shared.delegate
-        _store = State(initialValue: HandalApp.makeStore())
-        _router = State(initialValue: AppRouter())
+        let store = HandalApp.makeStore()
+        let router = AppRouter()
+        _store = State(initialValue: store)
+        _router = State(initialValue: router)
+        HandalApp.openQuickAddDesk(store: store, router: router)
+    }
+
+    /// 앱을 열지 않고 적는 단축어("바로 적기")가 화면과 같은 저장소에 적게 한다.
+    /// 앱이 꺼져 있었으면 아이폰이 화면 없이 앱을 켠 다음 부른다.
+    private static func openQuickAddDesk(store: AppStore, router: AppRouter) {
+        QuickAddDesk.shared.add = { text in
+            // 어제부터 멈춰 있던 앱이면 '오늘'부터 바로잡는다. 못 읽었던 파일도 여기서 다시 읽는다
+            HandalApp.refreshForTimeChange(store: store, router: router)
+            let answer = QuickEntrySaver(store: store).add(text)
+            guard case .saved = answer else { return answer }
+            // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다
+            WidgetRefresher.shared.reloadNow()
+            if await NotificationService.shared.isAuthorized() {
+                await NotificationService.shared.reschedule(using: store.data)
+            }
+            return answer
+        }
     }
 
     /// 평소에는 디스크의 데이터를 쓴다. 화면 캡처 모드(Debug 빌드)에서는 예시 데이터를 쓴다.
@@ -137,6 +157,10 @@ struct HandalApp: App {
 
     /// 기준 시각을 갱신한다. 날짜가 바뀌었는데 '어제'를 오늘로 선택해 두고 있었다면 새 오늘로 옮긴다.
     private func refreshForTimeChange() {
+        HandalApp.refreshForTimeChange(store: store, router: router)
+    }
+
+    private static func refreshForTimeChange(store: AppStore, router: AppRouter) {
         let previousToday = store.today
         store.refreshNow()
         let newToday = store.today
