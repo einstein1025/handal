@@ -256,7 +256,7 @@ final class QuickEntryParserTests: XCTestCase {
         let transactions = [
             "점심", "오늘 점심", "점심 12", "7시 영화 14000원", "25일 월세 50만원", "넷플릭스 17000", "금요일 회식 45000",
             "3시 1만원 주차", "어제 치과", "용돈", "월급 250만", "매주 용돈 5만원", "넷플릭스 구독 해지", "회의 아빠카드",
-            "비정기지출 3만원", "집 들어와 치킨 2만원",
+            "비정기지출 3만원", "집 들어와 치킨 2만원", "커피 한 달에 5만원 썼어",
         ]
         for line in transactions {
             XCTAssertEqual(try parse(line).form, .transaction, line)
@@ -375,6 +375,11 @@ final class QuickEntryParserTests: XCTestCase {
             ("매달 나가는 거 넷플릭스 17000", 17_000, "넷플릭스"),
             ("넷플릭스로 매달 돈이 나가 17000", 17_000, "넷플릭스"),
             ("부모님 용돈 매달 20만원 나감", 200_000, "부모님 용돈"),
+            ("고정지출 부모님 용돈 20만원", 200_000, "부모님 용돈"),
+            ("아이클라우드로 매달 4400원이 나가요", 4_400, "아이클라우드"),
+            ("적금이 매달 10만원 빠져요", 100_000, "적금"),
+            ("매달 나가는 돈 등록 헬스장 45000", 45_000, "헬스장"),
+            ("용돈으로 매달 넷플릭스 17000", 17_000, "용돈으로 넷플릭스"),
         ]
         for (line, amount, title) in cases {
             let item = try parse(line)
@@ -391,6 +396,12 @@ final class QuickEntryParserTests: XCTestCase {
         XCTAssertEqual(salary.kind, .income)
         XCTAssertEqual(salary.dayOfMonth, 25)
         XCTAssertEqual(try parse("월급은 매달 25일").kind, .income)
+        XCTAssertEqual(try parse("월급: 매달 25일").kind, .income)
+        XCTAssertEqual(try parse("30만원 들어와").kind, .income)
+        XCTAssertEqual(try parse("집 들어와 치킨 2만원").kind, .expense)
+        let side = try parse("수입: 과외 40만원")
+        XCTAssertEqual(side.title, "과외")
+        XCTAssertEqual(side.kind, .income)
         let lesson = try parse("매달 들어오는 돈 과외비 40만")
         XCTAssertEqual(lesson.title, "과외비")
         XCTAssertEqual(lesson.kind, .income)

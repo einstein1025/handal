@@ -56,9 +56,10 @@ extension QuickEntryParser {
     /// 매달 되풀이되는 줄에서만 본다. "내일 7시 동생 들어와"는 일정이다
     private static let leavingWords: Set<String> = [
         "나간다", "나가", "나가요", "나감", "나가는", "나가는거", "나가는것", "나갈",
-        "빠져나간다", "빠져나가", "빠져나가요", "빠져나감", "빠져나가는",
+        "빠져나간다", "빠져나가", "빠져나가요", "빠져나감", "빠져나가는", "빠져", "빠져요", "빠진다", "빠짐",
+        "드려", "드려요", "드린다",
     ]
-    private static let comingWords: Set<String> = ["들어온다", "들어와", "들어와요", "들어옴", "들어오는", "들어오는거", "들어오는것"]
+    static let comingWords: Set<String> = ["들어온다", "들어와", "들어와요", "들어옴", "들어오는", "들어오는거", "들어오는것"]
     private static let movingWords = leavingWords.union(comingWords)
     private static let askingWords: Set<String> = ["등록해줘", "추가해줘", "해줘"]
     private static let addingWords: Set<String> = ["등록", "추가"]
@@ -83,7 +84,9 @@ extension QuickEntryParser {
         if takeInstallment(&text) != nil { return .transaction }
 
         let isStopping = text.first("해지|취소|환불") != nil
-        let isFixed = [fixedWords, subscriptionWord, monthlyPrice].contains { text.first($0) != nil }
+        // "이번 한 달에 30만원 썼어"는 이미 쓴 돈이다
+        let patterns = [fixedWords, subscriptionWord] + (text.first("썼") == nil ? [monthlyPrice] : [])
+        let isFixed = patterns.contains { text.first($0) != nil }
         if isFixed && !isStopping { return .recurring }
         let isMonthly = text.first(monthlyWords) != nil
         // "월세 25일마다 50만원"
@@ -97,7 +100,7 @@ extension QuickEntryParser {
 
         if isMonthly {
             // "월세가 매달 나간다"도 월세로 본다
-            let names = words.map(withoutParticle)
+            let names = withoutParticles(words)
             let isBill = money != nil || hasMethod || contains(billWords, in: names)
                 || kind(of: names, hasPlus: false) == .income || SubscriptionFinder.hasSubscriptionName(title)
             return isBill ? .recurring : .event
@@ -125,7 +128,13 @@ extension QuickEntryParser {
     static func recurringItem(_ clean: String, line: Int, context: Context, kind forced: TransactionKind?) -> QuickEntryItem {
         var text = QuickText(clean)
         let written = takeMethod(&text, methods: context.methods)
-        let isIncomeWord = text.first(#"고정\s?수입"#) != nil
+        // "고정 수입", "고정 지출", "고정 비용"은 적은 그대로 따른다
+        var spoken: TransactionKind? = nil
+        if text.first(#"고정\s?수입"#) != nil {
+            spoken = .income
+        } else if text.first(#"고정\s?(?:지출|비)"#) != nil {
+            spoken = .expense
+        }
         let hasFixedWord = text.first(fixedWords) != nil
         // "정기구독료"는 아래에서 통째로 지워지므로 먼저 본다
         let hasSubscriptionWord = text.first(subscriptionWord) != nil
@@ -164,7 +173,7 @@ extension QuickEntryParser {
 
         let money = takeAmount(&text, maxAmount: context.maxAmount)
         let rawWords = text.string.split(separator: " ").map(String.init)
-        let kind = forced ?? recurringKind(rawWords, isIncomeWord: isIncomeWord, hasPlus: money?.hasPlus ?? false)
+        let kind = forced ?? spoken ?? recurringKind(rawWords, hasPlus: money?.hasPlus ?? false)
         var title = recurringTitle(rawWords, hasFixedWord: hasFixedWord)
         if title.isEmpty && hasSubscriptionWord {
             title = "구독"
@@ -192,12 +201,17 @@ extension QuickEntryParser {
     }
 
     /// 나간다고 적었으면 지출, 들어온다고 적었으면 수입 ("부모님 용돈 매달 20만원 나감"은 지출)
-    private static func recurringKind(_ rawWords: [String], isIncomeWord: Bool, hasPlus: Bool) -> TransactionKind {
+    private static func recurringKind(_ rawWords: [String], hasPlus: Bool) -> TransactionKind {
         let words = cleaned(rawWords)
-        if isIncomeWord || words.contains(where: { comingWords.contains($0) }) { return .income }
+        if words.contains(where: { comingWords.contains($0) }) { return .income }
         if words.contains(where: { leavingWords.contains($0) }) { return .expense }
         // "월급은 매달 25일"도 월급이다
-        return kind(of: rawWords.map(withoutParticle), hasPlus: hasPlus)
+        return kind(of: withoutParticles(rawWords), hasPlus: hasPlus)
+    }
+
+    /// "용돈으로 넷플릭스"의 "용돈으로"는 들어오는 돈이 아니라 그 돈으로 낸다는 말이라 그대로 둔다
+    private static func withoutParticles(_ words: [String]) -> [String] {
+        words.map { $0.hasSuffix("로") && words.count > 1 ? $0 : withoutParticle($0) }
     }
 
     /// 이름만 남긴다: "아이클라우드로 고정 비용이 매달 나간다" → "아이클라우드"
@@ -208,11 +222,11 @@ extension QuickEntryParser {
         for (index, word) in written.enumerated() where !movingWords.contains(word) {
             // "나가는 돈", "나가는 거", "돈이 나간다"
             if index > 0, movingWords.contains(written[index - 1]),
-               ["돈", "돈은", "돈이", "거", "거는", "건", "것", "것은", "날"].contains(word) { continue }
+               ["돈", "돈은", "돈이", "거", "거는", "건", "게", "것", "것은", "날", "날은", "날이", "비용", "비용은", "금액"].contains(word) { continue }
             if index + 1 < written.count, movingWords.contains(written[index + 1]), ["돈", "돈이"].contains(word) { continue }
             words.append(word)
         }
-        while hasFixedWord, let first = words.first, words.count > 1, addingWords.contains(first) { words.removeFirst() }
+        while let first = words.first, words.count > 1, first == "등록" || (hasFixedWord && first == "추가") { words.removeFirst() }
         while let last = words.last, addingWords.contains(last) { words.removeLast() }
         // "넷플릭스 요금이"는 넷플릭스로 적는다. "통신 요금이"는 "통신 요금"
         let fees = ["비용", "요금", "이용료", "사용료"]

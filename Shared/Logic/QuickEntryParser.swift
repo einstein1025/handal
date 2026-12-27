@@ -136,7 +136,9 @@ enum QuickEntryParser {
         let money = takeAmount(&text, maxAmount: context.maxAmount)
 
         var words = text.string.split(separator: " ").map(String.init)
-        var kind = forced ?? self.kind(of: words, hasPlus: money?.hasPlus ?? false)
+        // "30만원 들어와"처럼 금액이 있고 그 말로 끝나면 수입
+        let isComing = money != nil && comingWords.contains(cleaned(words).last ?? "")
+        var kind = forced ?? (isComing ? TransactionKind.income : self.kind(of: words, hasPlus: money?.hasPlus ?? false))
         words = cleaned(words)
         var title = words.joined(separator: " ")
         // "+"나 "받음" 같은 말이 없어도 늘 수입으로만 적던 이름이면 수입으로 본다
@@ -348,7 +350,7 @@ enum QuickEntryParser {
         var range = best.range
         // 뒤에 붙은 말: "12000원에", "12000원 정도"
         let after = QuickText(text.substring(from: NSMaxRange(range)))
-        if let tail = after.first(#"^(?:에|을|으로|짜리|어치|씩|\s?정도|\s?쯤)(?=\s|$)"#) {
+        if let tail = after.first(#"^(?:에|을|이|은|으로|짜리|어치|씩|\s?정도|\s?쯤)(?=\s|$)"#) {
             range.length += tail.range.length
         }
         // 앞에 붙은 표시: "+50,000", "-₩12,000"
@@ -437,7 +439,9 @@ enum QuickEntryParser {
         "지출", "드림", "드렸음", "줌", "줬음", "보냄", "보냈음", "납부", "냄", "냈음", "대출", "대출이자", "갚음",
     ]
 
-    static func kind(of words: [String], hasPlus: Bool) -> TransactionKind {
+    static func kind(of rawWords: [String], hasPlus: Bool) -> TransactionKind {
+        // "월급: 250만"
+        let words = rawWords.map { $0.trimmingCharacters(in: edgeMarks) }
         if hasPlus || words.contains("수입") { return .income }
         if contains(expenseWords, in: words) { return .expense }
         // "피자"의 "이자"를 잡지 않게 "이자"는 따로 떨어져 있을 때만
@@ -453,6 +457,9 @@ enum QuickEntryParser {
 
     // MARK: - Title
 
+    /// 낱말 끝에 붙은 부호. 이름이 아니다 ("월세: 50만원")
+    private static let edgeMarks = CharacterSet(charactersIn: ",.:·/-+")
+
     private static let fillers: Set<String> = [
         "결제", "결제함", "결제했음", "씀", "썼음", "썼어", "냄", "냈음", "긁음", "사용",
         "에", "에서", "로", "으로", "을", "를",
@@ -460,9 +467,8 @@ enum QuickEntryParser {
 
     static func cleaned(_ words: [String]) -> [String] {
         var result = words
-            .filter { $0 != "수입" && $0 != "지출" }
-            .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ",.:·/-+")) }
-            .filter { !$0.isEmpty }
+            .map { $0.trimmingCharacters(in: edgeMarks) }
+            .filter { !$0.isEmpty && $0 != "수입" && $0 != "지출" }
         while let last = result.last, fillers.contains(last) {
             result.removeLast()
         }
