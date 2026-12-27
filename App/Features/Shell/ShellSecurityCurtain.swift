@@ -103,6 +103,12 @@ final class ShellSecurityWindow {
 
     private init() {}
 
+    /// 잠금 화면이나 가림막이 아직 덮고 있는지 (사라지는 동안도 포함)
+    var isCovering: Bool {
+        guard let window else { return false }
+        return !window.isHidden
+    }
+
     /// 앱 활성 상태가 바뀌었을 때 (RootView 의 scenePhase).
     /// 비활성이 되는 순간 잠금이 켜져 있을 때만 가림막을 덮는다.
     func sceneDidChange(isActive: Bool, isLocked: Bool, isLockEnabled: Bool, store: AppStore) {

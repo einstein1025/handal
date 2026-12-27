@@ -673,8 +673,12 @@ struct QuickEntryView: View {
     private func focusAfterUnlock() {
         guard text.isEmpty else { return }
         Task { @MainActor in
-            // 잠금 화면 창이 사라지고(0.3초) 이 창이 입력을 되찾을 때까지
-            try? await Task.sleep(nanoseconds: 500_000_000)
+            // 잠금 화면 창이 다 사라져야 이 창이 입력을 되찾는다. 얼굴 인식 창이 늦게 닫히면 더 걸린다 (최대 5초)
+            var tries = 0
+            repeat {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                tries += 1
+            } while ShellSecurityWindow.shared.isCovering && !store.isLocked && tries < 50
             guard !store.isLocked, !isClosing else { return }
             isFocused = true
         }
