@@ -247,6 +247,25 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), leftovers)
     }
 
+    /// 되묻는 칸이 아직 떠 있으면 알림이 가려지므로 한 번 더 알린다
+    func testTellsAgainWhenThePromptWasStillOpen() throws {
+        let defaults = try makeDefaults()
+        for name in ["커피", "점심"] {
+            let asked = QuickAddAnswer.needsMore(QuickAddQuestion(ask: name + ", 얼마였나요?", text: name))
+            QuickAddLeftover.follow(asked, text: name, question: nil, now: noon, in: defaults)
+        }
+        let first = QuickAddLeftover.takeToShow(asking: "점심", now: noon, from: defaults)
+        XCTAssertEqual(first.map(\.text), ["커피", "점심"])
+        XCTAssertEqual(QuickAddLeftover.takeToShow(asking: nil, now: noon, from: defaults), first)
+        XCTAssertEqual(QuickAddLeftover.takeToShow(asking: nil, now: noon, from: defaults), [])
+
+        // 가려지지 않아서 바로 이어 적었으면 끝이다. 두 번 도로 넣어도 하나다
+        QuickAddLeftover.putBack(first, in: defaults)
+        QuickAddLeftover.putBack(first, in: defaults)
+        QuickAddLeftover.forget([first[1]], in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults).map(\.text), ["커피"])
+    }
+
     func testForgetsOnlyWhatWasFinished() throws {
         let store = makeStore(in: makeDirectory())
         let defaults = try makeDefaults()
@@ -287,6 +306,20 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), [])
     }
 
+    /// "책"과 "책상"은 다른 것이다
+    func testKeepsAnotherThingThatStartsWithTheSameLetter() throws {
+        let store = makeStore(in: makeDirectory())
+        let defaults = try makeDefaults()
+        let asked = QuickAddAnswer.needsMore(QuickAddQuestion(ask: "책, 얼마였나요?", text: "책"))
+        QuickAddLeftover.follow(asked, text: "책", question: nil, now: noon, in: defaults)
+        QuickAddLeftover.follow(add("책상 50000", to: store), text: "책상 50000", question: nil, now: noon, in: defaults)
+        let kept = QuickAddLeftover.takeAll(now: noon, from: defaults)
+        XCTAssertEqual(kept.map(\.text), ["책"])
+        QuickAddLeftover.putBack(kept, in: defaults)
+        QuickAddLeftover.follow(add("책12000", to: store), text: "책12000", question: nil, now: noon, in: defaults)
+        XCTAssertEqual(QuickAddLeftover.takeAll(now: noon, from: defaults), [])
+    }
+
     func testDropsOldLeftoverAndEmptyText() throws {
         let defaults = try makeDefaults()
         let empty = QuickAddAnswer.needsMore(QuickAddQuestion(ask: "무엇을 적을까요?"))
@@ -309,7 +342,7 @@ final class QuickAddTests: XCTestCase {
         let context = QuickEntrySaver(store: store).context(defaultDay: store.today, memory: QuickEntryMemory(), prefersEvents: true)
         let lines = ["빵 3000", "내일 3시 치과", "어제 택시 18000", "병원"]
         let items = try lines.enumerated().map { index, line in
-            try XCTUnwrap(QuickEntryParser.item(from: line, line: index, context: resumed.fixes[index]?.reading(context) ?? context))
+            try XCTUnwrap((resumed.fixes[index] ?? QuickEntryFix()).read(line, at: index, context: context))
         }
         XCTAssertEqual(items.map(\.day), [
             DayKey(year: 2026, month: 12, day: 10),
@@ -321,8 +354,24 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(items.map(\.form), [.transaction, .event, .transaction, .transaction])
 
         // 줄이 밀려도 따라가고, 다 지우고 새로 적으면 오늘 것이다
-        let fix = QuickEntryFix(writtenOn: DayKey(year: 2026, month: 12, day: 9))
-        XCTAssertEqual(QuickEntryFix.carried([0: fix], from: ["커피"], to: ["", "커피"]), [1: fix])
-        XCTAssertEqual(QuickEntryFix.carried([0: fix], from: ["커피"], to: [""]), [0: QuickEntryFix()])
+        let fix = try XCTUnwrap(resumed.fixes[3])
+        XCTAssertEqual(QuickEntryFix.carried([0: fix], from: ["병원"], to: ["", "병원"]), [1: fix])
+        XCTAssertEqual(QuickEntryFix.carried([0: fix], from: ["병원"], to: [""]), [0: QuickEntryFix()])
+    }
+
+    /// 이어 적으면서 새로 붙인 날짜는 지금 적는 것이다
+    func testWordsAddedLaterAreReadAsToday() throws {
+        let store = makeStore(in: makeDirectory())
+        let context = QuickEntrySaver(store: store).context(defaultDay: store.today, memory: QuickEntryMemory(), prefersEvents: false)
+        let yesterday = DayKey(year: 2026, month: 12, day: 9)
+        func day(_ written: String, _ completed: String) throws -> DayKey {
+            let resumed = QuickEntryFix.Resumed(line: written, writtenOn: yesterday, calendar: store.calendar)
+            return try XCTUnwrap(QuickEntryFix(resumed: resumed).read(completed, at: 0, context: context)).day
+        }
+        XCTAssertEqual(try day("회식", "회식 내일 7시"), DayKey(year: 2026, month: 12, day: 11))
+        XCTAssertEqual(try day("회식", "회식 7시"), store.today)
+        XCTAssertEqual(try day("커피", "커피 4500"), yesterday)
+        XCTAssertEqual(try day("커피", "커피 오늘 4500"), store.today)
+        XCTAssertEqual(try day("이틀 전 택시", "이틀 전 택시 18000"), DayKey(year: 2026, month: 12, day: 7))
     }
 }

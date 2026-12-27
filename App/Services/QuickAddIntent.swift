@@ -54,6 +54,10 @@ final class QuickAddDesk {
 
     /// 적은 글을 저장한다. 되물은 뒤에는 그 답과 물었던 것을 함께 넘긴다
     var add: (@MainActor (_ text: String, _ question: QuickAddQuestion?) async -> QuickAddAnswer)?
+    /// 되묻는 칸을 취소했다. 앱을 보고 있었으면 이어 적겠는지 바로 알린다
+    var gaveUp: (@MainActor () -> Void)?
+    /// 되묻고 답을 기다리는 글. 이 글자 칸은 앱을 열어도 그 위에 그대로 떠 있다
+    var asking: String?
     /// 적다 만 글을 빠른 입력 창에서 이어 적게 한다
     var resume: (@MainActor ([QuickAddLeftover]) -> Void)?
     /// 앱에서 이어 적기로 한 글. 그 답이 뒤늦게 와서 두 번 저장되지 않게 기억한다
@@ -86,6 +90,22 @@ struct QuickAddIntent: AppIntent {
         Summary("한달에 \(\.$line) 적기")
     }
 
+    /// 되묻고 답을 받는다. 취소하면 throw 한다
+    @MainActor
+    private func ask(_ question: QuickAddQuestion) async throws -> String {
+        let desk = QuickAddDesk.shared
+        desk.asking = question.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            let more = try await $line.requestValue("\(question.ask)")
+            desk.asking = nil
+            return more
+        } catch {
+            desk.asking = nil
+            desk.gaveUp?()
+            throw error
+        }
+    }
+
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let add = QuickAddDesk.shared.add else {
@@ -95,7 +115,7 @@ struct QuickAddIntent: AppIntent {
         // 세 번까지만 되묻는다. 마지막 답도 꼭 읽어 본 다음에 그만둔다
         for _ in 0..<3 {
             guard case .needsMore(let question) = answer else { break }
-            let more = try await $line.requestValue("\(question.ask)")
+            let more = try await ask(question)
             answer = await add(more, question)
         }
         switch answer {

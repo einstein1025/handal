@@ -337,7 +337,9 @@ struct QuickEntryView: View {
             ForEach(QuickEntryChoice.all, id: \.self) { choice in
                 Button {
                     // 종류가 바뀌면 카테고리와 날짜도 새로 읽는다
-                    change(item.line) { $0 = QuickEntryFix(choice: choice, paymentMethodID: $0.paymentMethodID) }
+                    change(item.line) {
+                        $0 = QuickEntryFix(choice: choice, paymentMethodID: $0.paymentMethodID, resumed: $0.resumed)
+                    }
                 } label: {
                     menuLabel(choice.title, isSelected: choice == item.choice)
                 }
@@ -520,8 +522,7 @@ struct QuickEntryView: View {
             guard let fix = fixes[index] else {
                 return QuickEntryParser.item(from: line, line: index, context: context)
             }
-            let item = QuickEntryParser.item(from: line, line: index, context: fix.reading(context), choice: fix.choice)
-            return item.map {
+            return fix.read(line, at: index, context: context).map {
                 fix.applied(
                     to: $0,
                     categoryKind: store.category(fix.categoryID)?.kind,
@@ -593,17 +594,39 @@ struct QuickEntryFix: Equatable {
     var dayOfMonth: Int? = nil
     var categoryID: UUID? = nil
     var paymentMethodID: UUID? = nil
-    /// 앱을 열지 않고 적다 만 줄을 이어받았으면 처음 적은 날
-    var writtenOn: DayKey? = nil
+    /// 앱을 열지 않고 적다 만 줄을 이어받았으면
+    var resumed: Resumed? = nil
 
-    /// 이어받은 줄은 처음 적은 날에 단축어가 읽던 대로 읽는다 (어제 적은 "내일 3시"는 오늘 3시다)
-    func reading(_ context: QuickEntryParser.Context) -> QuickEntryParser.Context {
-        guard let writtenOn else { return context }
-        var result = context
-        result.today = writtenOn
-        result.defaultDay = writtenOn
-        result.prefersEvents = false
-        return result
+    struct Resumed: Equatable {
+        /// 처음 적은 날
+        var writtenOn: DayKey
+        /// 그때 이미 날짜나 시각을 적었는지. 그러면 "내일"도 그날부터 센다 (어제 적은 "내일 3시"는 오늘 3시다)
+        var hasSchedule: Bool
+
+        init(line: String, writtenOn: DayKey, calendar: Calendar) {
+            self.writtenOn = writtenOn
+            var text = QuickText(line.precomposedStringWithCanonicalMapping)
+            var rest = text
+            let found = QuickScheduleParser.take(&text, today: writtenOn, calendar: calendar)
+            let context = QuickEntryParser.Context(today: writtenOn, defaultDay: writtenOn, calendar: calendar)
+            hasSchedule = found.day != nil || found.hasTime || QuickEntryParser.takeDay(&rest, context: context) != nil
+        }
+    }
+
+    /// 한 줄을 읽는다. 이어받은 줄은 처음 적은 날에 단축어가 읽던 대로 읽는다
+    func read(_ line: String, at index: Int, context: QuickEntryParser.Context) -> QuickEntryItem? {
+        guard let resumed else {
+            return QuickEntryParser.item(from: line, line: index, context: context, choice: choice)
+        }
+        var then = context
+        then.prefersEvents = false
+        then.defaultDay = resumed.writtenOn
+        if resumed.hasSchedule { then.today = resumed.writtenOn }
+        let item = QuickEntryParser.item(from: line, line: index, context: then, choice: choice)
+        // "회식"만 적어 두었다가 이제 "7시"를 붙였으면 지난 날이 아니라 오늘 7시다
+        guard item?.form == .event, !resumed.hasSchedule else { return item }
+        then.defaultDay = context.defaultDay
+        return QuickEntryParser.item(from: line, line: index, context: then, choice: choice)
     }
 
     /// 적다 만 글을 적던 글 아래에 한 줄씩 붙인다
@@ -619,8 +642,9 @@ struct QuickEntryFix: Equatable {
         }
         var result = fixes.filter { $0.key < lines.count }
         for draft in drafts {
+            let day = DayKey(date: draft.date, calendar: calendar)
             for line in QuickEntryParser.lines(of: draft.text) {
-                result[lines.count] = QuickEntryFix(writtenOn: DayKey(date: draft.date, calendar: calendar))
+                result[lines.count] = QuickEntryFix(resumed: Resumed(line: line, writtenOn: day, calendar: calendar))
                 lines.append(line)
             }
         }
@@ -651,7 +675,7 @@ struct QuickEntryFix: Equatable {
         var result = old.count == new.count ? fixes : moved(fixes, from: old, to: new)
         // 이어받은 줄을 다 지우고 새로 적으면 오늘 적는 것이다
         for line in result.keys where new.indices.contains(line) && EditorDefaults.trimmed(new[line]).isEmpty {
-            result[line]?.writtenOn = nil
+            result[line]?.resumed = nil
         }
         return result
     }

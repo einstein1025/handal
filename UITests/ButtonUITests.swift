@@ -528,11 +528,25 @@ final class ButtonUITests: XCTestCase {
         return true
     }
 
-    /// 앱을 앞으로 띄우고 이어 적기 알림이 뜨는지 본다
+    private func promptShows() -> Bool { shows("얼마였나요") }
+
+    private func cancelPrompt(_ prefix: String) {
+        let found = tapFirst(["취소", "Cancel"], exact: true)
+        note("\(prefix): 묻는 칸 취소 \(found)")
+    }
+
+    /// 앱을 앞으로 띄우고 이어 적기 알림이 뜨는지 본다. 묻는 칸이 떠 있으면 취소하고 본다
     @discardableResult
     private func lookForLeftover(_ prefix: String, home: Bool = true) -> Bool {
         if home { XCUIDevice.shared.press(.home); sleep(3) }
         app.activate()
+        sleep(2)
+        if promptShows() {
+            note("\(prefix): 묻는 칸이 앱 위에 떠 있어요, 뒤에 이어 적기 \(app.buttons["이어 적기"].exists)")
+            sleep(9)
+            note("\(prefix): 9초 뒤, 이어 적기 \(app.buttons["이어 적기"].exists)")
+            cancelPrompt(prefix)
+        }
         let button = app.buttons["이어 적기"]
         let found = button.waitForExistence(timeout: 7)
         note("\(prefix): 이어 적기 \(found ? "떴어요" : "안 떴어요")")
@@ -541,19 +555,22 @@ final class ButtonUITests: XCTestCase {
     }
 
     private func finishInApp(_ prefix: String, _ price: String) {
-        app.buttons["이어 적기"].tap()
+        app.buttons["이어 적기"].firstMatch.tap()
         sleep(3)
         let box = [app.textViews.firstMatch, app.textFields.firstMatch].first { $0.exists }
         note("\(prefix): 창의 글 '\((box?.value as? String) ?? "-")', 자판 \(app.keyboards.firstMatch.exists)")
         snap("\(prefix).sheet", in: app)
         box?.typeText(price)
         sleep(2)
+        if let text = box?.value as? String, !text.contains(price) { typeByKeys(price); sleep(1) }
+        note("\(prefix): 적은 뒤 '\((box?.value as? String) ?? "-")'")
         snap("\(prefix).filled", in: app)
         let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '저장' OR label ENDSWITH '저장'")).firstMatch
-        note("\(prefix): 저장 버튼 \(save.exists ? save.label : "없음")")
-        if save.exists { save.tap() }
-        sleep(2)
+        note("\(prefix): 저장 버튼 \(save.exists ? save.label + (save.isEnabled ? " 켜짐" : " 꺼짐") : "없음")")
+        if save.exists, save.isEnabled { save.tap() }
+        usleep(1_200_000)
         snap("\(prefix).done", in: app)
+        sleep(3)
     }
 
     @discardableResult
@@ -573,7 +590,6 @@ final class ButtonUITests: XCTestCase {
         openFromLock("q1")
         if writeName("q1", "커피"), lookForLeftover("q1") { finishInApp("q1", "4501") }
         // 다시 열면 또 뜨지 않는다
-        sleep(5)
         lookForLeftover("q2")
         // 바로 답했으면 뜨지 않는다
         openFromLock("q3")
@@ -584,22 +600,22 @@ final class ButtonUITests: XCTestCase {
         askAgain("q4", "택시", "", cancel: true)
         app.terminate()
         sleep(2)
-        lookForLeftover("q4")
-        // 뜬 채로 두면 사라지고 다시 안 뜬다
-        sleep(10)
-        lookForLeftover("q5")
-        // 두 개를 적다 말았을 때
+        if lookForLeftover("q4") { finishInApp("q4", "4504") }
+        // 두 개를 적다 말았을 때 (화면을 끄면 묻는 칸이 취소된다)
         openFromLock("q7")
         if writeName("q7", "커피") {
             openFromLock("q8")
-            if writeName("q8", "점심"), lookForLeftover("q8") { finishInApp("q8", "4508") }
+            if writeName("q8", "점심") {
+                wakeLocked()
+                if lookForLeftover("q8") { finishInApp("q8", "4508") }
+            }
         }
-        sleep(4)
         if tapInApp(["취소", "닫기"]) { sleep(2); snap("q8.closing", in: app); tapInApp(["변경사항 버리기"]); sleep(2) }
+        lookForLeftover("q9")
         // 빠른 입력 창이 떠 있을 때
         if let url = URL(string: "handal://add/quick") { app.open(url) }
         sleep(4)
-        snap("q6.sheet", in: app)
+        snap("q6.open", in: app)
         openFromLock("q6")
         if writeName("q6", "커피"), lookForLeftover("q6") { finishInApp("q6", "4506") }
         XCUIDevice.shared.press(.home)
@@ -632,6 +648,20 @@ final class ButtonUITests: XCTestCase {
         tapFirst(["완료", "Done"], exact: true)
         waitSaved("r1")
         snap("r1.end", in: app)
+        // 앱을 보면서 적다가 취소하면 바로 알린다
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        sleep(3)
+        openControlCenter()
+        guard tapFirst(["바로 적기", "ShortcutsControl"]), writeName("r2", "커피") else { return }
+        cancelPrompt("r2")
+        sleep(2)
+        note("r2: 취소한 뒤 이어 적기 \(app.buttons["이어 적기"].exists)")
+        snap("r2.cancelled", in: app)
+        at(0.5, 0.97).press(forDuration: 0.05, thenDragTo: at(0.5, 0.5))
+        sleep(2)
+        lookForLeftover("r3", home: false)
         XCUIDevice.shared.press(.home)
         sleep(2)
     }

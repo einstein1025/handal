@@ -43,12 +43,12 @@ struct HandalApp: App {
                 }
                 answer = saver.add(answer: text, to: question)
             } else {
-                // 같은 것을 새로 적기 시작했으면 이제 그 답을 받는다
-                QuickAddDesk.shared.resumedTexts.remove(text.trimmingCharacters(in: .whitespacesAndNewlines))
                 answer = saver.add(text)
             }
             QuickAddLeftover.follow(answer, text: text, question: question)
-            if case .needsMore = answer {
+            if case .needsMore(let next) = answer {
+                // 같은 것을 새로 적기 시작했으면 이제 그 답을 받는다
+                QuickAddDesk.shared.resumedTexts.remove(next.text.trimmingCharacters(in: .whitespacesAndNewlines))
                 store.cancelNotificationRefresh()
                 return answer
             }
@@ -57,6 +57,11 @@ struct HandalApp: App {
             await store.rescheduleNotificationsNow()
             return answer
         }
+        QuickAddDesk.shared.gaveUp = {
+            // 앞에 없으면 다음에 열 때 알린다
+            guard UIApplication.shared.applicationState == .active else { return }
+            store.showWhatHappenedOffScreen()
+        }
         QuickAddDesk.shared.resume = { leftovers in
             // 다른 편집 화면에 적던 것이 있으면 빠른 입력 창을 띄울 수 없다
             guard router.isShowingQuickEntry || !router.hasUnsavedEditor else {
@@ -64,6 +69,7 @@ struct HandalApp: App {
                 store.showToast("적던 것을 먼저 저장해 주세요. 한달을 다시 열면 또 알려 드려요", systemImage: "square.and.pencil")
                 return
             }
+            QuickAddLeftover.forget(leftovers)
             QuickAddDesk.shared.resumedTexts.formUnion(leftovers.map(\.text))
             router.quickEntryDrafts = leftovers
             // 빠른 입력 창이 이미 떠 있으면 그 창이 이어받는다
