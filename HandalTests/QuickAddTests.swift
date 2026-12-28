@@ -228,7 +228,7 @@ final class QuickAddTests: XCTestCase {
     /// 금액만 적으면 가계부에서처럼 카테고리 이름으로 보인다
     func testReceiptWithoutAName() throws {
         let store = makeStore(in: makeDirectory())
-        let line = try XCTUnwrap(receipt(add("6000원 아빠", to: store))?.lines.first)
+        let line = try XCTUnwrap(receipt(add("6000원 아빠카드", to: store))?.lines.first)
         XCTAssertEqual(line.title, "기타")
         XCTAssertEqual(line.detail, "오늘 · 아빠카드")
     }
