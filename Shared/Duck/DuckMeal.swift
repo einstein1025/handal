@@ -20,12 +20,12 @@ enum DuckMealStep: Int, CaseIterable, Sendable {
     case done
 
     /// 먹기 시작한 뒤 몇 초에 넘어가는지. 위젯은 장면이 1초보다 촘촘하면 건너뛰기도 해서 그만큼 띄운다.
-    /// 앞 장면이 조금 늦게 떠도 먹는 도중에 끊기지 않게, 다 먹는 때(1.35초)보다 여유를 둔다.
+    /// 다 먹는 때(1.35초) 바로 뒤에 폴짝한다. 앞 장면이 늦게 떠서 덜 먹었으면 남은 만큼을 얼른 삼킨다.
     var delay: TimeInterval {
         switch self {
         case .waiting, .eating: return 0
-        case .cheering: return 1.6
-        case .done: return 2.65
+        case .cheering: return 1.4
+        case .done: return 2.45
         }
     }
 
