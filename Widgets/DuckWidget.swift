@@ -92,7 +92,7 @@ struct DuckTimelineProvider: TimelineProvider {
             let now = Date()
             let store = DuckMealStore()
             let entries = timeline.entries.map { DuckEntry(date: $0.date, snapshot: $0.snapshot) }
-            guard let first = entries.first, let meal = store.load(), meal.month == first.snapshot.month else {
+            guard let first = entries.first, let meal = store.load(for: place), meal.month == first.snapshot.month else {
                 completion(Timeline(entries: entries, policy: timeline.policy))
                 return
             }

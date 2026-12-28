@@ -63,7 +63,6 @@ final class DuckMealTests: XCTestCase {
         XCTAssertFalse(store.serve(at: now))
         store.save(DuckMeal(month: month, before: 100, recorded: now))
         XCTAssertTrue(store.serve(at: now))
-        XCTAssertFalse(store.serve(at: now.addingTimeInterval(5)))
         let meal = try XCTUnwrap(store.load())
         XCTAssertEqual(try XCTUnwrap(meal.served).timeIntervalSince(now), 0, accuracy: 0.001)
 
@@ -73,10 +72,52 @@ final class DuckMealTests: XCTestCase {
         XCTAssertEqual(start.timeIntervalSince(now), 1 + DuckMeal.lead, accuracy: 0.001)
         let again = try XCTUnwrap(store.start(of: meal, for: DuckMealStore.home, at: now.addingTimeInterval(3)))
         XCTAssertEqual(again.timeIntervalSince(start), 0, accuracy: 0.001)
+        XCTAssertFalse(store.serve(at: now.addingTimeInterval(3)))
         // 한참 뒤에야 새로 고쳐지면 그냥 지금 모습
         XCTAssertNil(store.start(of: meal, for: DuckMealStore.lock, at: now.addingTimeInterval(DuckMeal.patience + 1)))
         store.save(nil)
         XCTAssertNil(store.load())
+    }
+
+    /// 화면이 가려지고 나서 앱이 뒤로 가면 두 번 불린다. 아직 아무도 받아 가지 않았으면 그때부터 다시 기다린다
+    func testReceiptIsServedAgainUntilSomeoneTakesIt() throws {
+        let store = DuckMealStore(directory: folder)
+        store.save(DuckMeal(month: month, before: 100, recorded: now))
+        XCTAssertTrue(store.serve(at: now))
+        XCTAssertTrue(store.serve(at: now.addingTimeInterval(5)))
+        XCTAssertEqual(try XCTUnwrap(store.load()?.served).timeIntervalSince(now), 5, accuracy: 0.001)
+        // 기다리다 만 영수증을 한참 뒤에 다시 꺼내지 않는다
+        XCTAssertFalse(store.serve(at: now.addingTimeInterval(5 + DuckMeal.patience)))
+    }
+
+    /// 앱 화면이 가려지기만 하면 잠금 화면 오리만 먹고, 홈 화면 오리는 앱이 뒤로 갈 때까지 기다린다
+    func testCoveredScreenFeedsOnlyTheLockScreen() throws {
+        let store = DuckMealStore(directory: folder)
+        store.save(DuckMeal(month: month, before: 100, recorded: now))
+        XCTAssertTrue(store.serve(onlyLock: true, at: now))
+        let home = try XCTUnwrap(store.load(for: DuckMealStore.home))
+        XCTAssertNil(home.served)
+        XCTAssertNil(store.start(of: home, for: DuckMealStore.home, at: now))
+        let lock = try XCTUnwrap(store.load(for: DuckMealStore.lock))
+        XCTAssertNotNil(store.start(of: lock, for: DuckMealStore.lock, at: now))
+        // 앱으로 돌아왔다가 나가면 홈 화면 오리도 먹는다
+        store.takeBack(at: now.addingTimeInterval(3))
+        XCTAssertTrue(store.serve(at: now.addingTimeInterval(200)))
+        let later = try XCTUnwrap(store.load(for: DuckMealStore.home))
+        XCTAssertNotNil(store.start(of: later, for: DuckMealStore.home, at: now.addingTimeInterval(201)))
+        // 앱이 뒤로 가서 다 내보낸 것을 다시 잠금 화면에만 내보내지 않는다
+        XCTAssertFalse(store.serve(onlyLock: true, at: now.addingTimeInterval(202)))
+        XCTAssertNotNil(store.load(for: DuckMealStore.home)?.served)
+    }
+
+    /// 잠깐 가려졌다가 아무도 받아 가지 않았으면 처음으로 돌아간다
+    func testUncoveringTakesBackTheLockScreenReceipt() throws {
+        let store = DuckMealStore(directory: folder)
+        store.save(DuckMeal(month: month, before: 100, recorded: now))
+        store.serve(onlyLock: true, at: now)
+        store.takeBack(at: now.addingTimeInterval(3))
+        XCTAssertEqual(store.load(), store.load(for: DuckMealStore.home))
+        XCTAssertNil(try XCTUnwrap(store.load()).isForLockOnly)
     }
 
     /// 위젯이 벌써 지금 모습으로 바뀌었으면 옛 모습으로 되돌려 먹지 않는다

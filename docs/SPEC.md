@@ -790,7 +790,9 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      slurped in like a noodle; the look changes at the bite (only fainting waits until it has eaten) and the ring grows; then a
      small hop with four little lines (copied from the user's animated picture, 2026-12-28). How: `AppStore.commit` leaves a `DuckMeal` (spending before) in the App
      Group folder; while the app is in front the widget keeps the old look; `AppStore.showWidgets()` (app goes to the background,
-     or "바로 적기" has saved) serves it and reloads; the provider then puts four entries at least 1 s apart (`DuckMealStep`) in front
+     or "바로 적기" has saved) serves it and reloads. `coverScreen()` (app turns inactive) already serves it to the Lock
+     Screen duck only (`isForLockOnly`), because after a quick lock and wake the app may stay "in front" under the Lock Screen;
+     the Home Screen duck waits for the background, or it would eat unseen behind Control Center. The provider then puts four entries at least 1 s apart (`DuckMealStep`) in front
      of the normal timeline. The flight and the bite share one entry and start at their own beat (`DuckMealBeat`, `.delay`), because two
      entries would leave the receipt hanging at the beak for a second. In a widget each picture obeys only its innermost
      `.animation`, and `value:` must be a number or a Bool (an enum silently falls back to the default speed). Hide with a mask, not with

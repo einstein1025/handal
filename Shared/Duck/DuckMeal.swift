@@ -54,6 +54,8 @@ struct DuckMeal: Codable, Equatable, Sendable {
     var recorded: Date
     /// 위젯이 보이기 시작한 때. 앱이 앞에 있는 동안은 nil
     var served: Date? = nil
+    /// 잠금 화면 위젯에만 내보냈는지. 앱 화면이 가려지기만 했을 때는 홈 화면이 아직 보이지 않는다
+    var isForLockOnly: Bool? = nil
 
     /// 위젯이 늦게 새로 고쳐져도 이 시간 안이면 보여 준다
     static let patience: TimeInterval = 120
@@ -112,6 +114,13 @@ struct DuckMealStore {
         return try? JSONDecoder().decode(DuckMeal.self, from: data)
     }
 
+    /// 이 위젯이 볼 영수증. 잠금 화면에만 내보낸 것은 홈 화면에서는 아직 기다리는 중이다
+    func load(for widget: String) -> DuckMeal? {
+        guard var meal = load() else { return nil }
+        if widget == DuckMealStore.home, meal.isForLockOnly == true { meal.served = nil }
+        return meal
+    }
+
     func save(_ meal: DuckMeal?) {
         guard let meal, let data = try? JSONEncoder().encode(meal) else {
             try? FileManager.default.removeItem(at: mealURL)
@@ -120,16 +129,27 @@ struct DuckMealStore {
         try? data.write(to: mealURL, options: .atomic)
     }
 
-    /// 위젯이 보이기 시작했다. 기다리던 영수증이 있으면 true
+    /// 위젯이 보이기 시작했다. 위젯이 받아 갈 영수증이 있으면 true.
+    /// 잇달아 불려도, 아무도 받아 가지 않았으면 그때부터 다시 기다린다.
+    /// - Parameter onlyLock: 앱 화면이 가려지기만 했다. 잠금 화면 위젯에만 내보내고, 앱이 뒤로 가면 홈 화면에도 내보낸다.
     @discardableResult
-    func serve(at now: Date = Date()) -> Bool {
-        guard var meal = load(), meal.served == nil else { return false }
+    func serve(onlyLock: Bool = false, at now: Date = Date()) -> Bool {
+        guard var meal = load() else { return false }
+        if let served = meal.served {
+            let wasOnlyLock = meal.isForLockOnly == true
+            if onlyLock == wasOnlyLock {
+                guard now.timeIntervalSince(served) < DuckMeal.patience, !hasStarted(meal) else { return false }
+            } else if onlyLock {
+                return false
+            }
+        }
         // 위젯이 벌써 지금 모습으로 바뀌었으면 옛 모습으로 되돌리지 않는다
         guard now < meal.recorded.addingTimeInterval(DuckMeal.longestWait) else {
             save(nil)
             return false
         }
         meal.served = now
+        meal.isForLockOnly = onlyLock ? true : nil
         save(meal)
         return true
     }
@@ -139,6 +159,7 @@ struct DuckMealStore {
         guard var meal = load(), let served = meal.served,
               now.timeIntervalSince(served) < DuckMeal.patience, !hasStarted(meal) else { return }
         meal.served = nil
+        meal.isForLockOnly = nil
         save(meal)
     }
 

@@ -1312,6 +1312,8 @@ final class AppStore {
     /// 이번 달 지출이 늘었으면 위젯의 오리가 먹을 영수증을 남긴다 (`DuckMeal`)
     private func leaveReceiptForDuck(month: MonthKey, before: Won) {
         let store = DuckMealStore(directory: fileStore.directoryURL)
+        // 내보냈지만 아직 받아 가지 않은 영수증에 이어 붙인다 (단축어로 잇달아 적을 때)
+        store.takeBack()
         let meal = store.load()
         var next = DuckMeal.following(meal, month: month, before: before, after: budgetStatus(for: month).spent)
         if isPuttingBack, next?.id != meal?.id { next = nil }
@@ -1321,11 +1323,25 @@ final class AppStore {
 
     /// 앱을 닫아 위젯이 보이게 될 때 부른다. 바뀐 것이 있으면 위젯을 한 번 더 새로 고치고, 오리에게 영수증을 먹인다.
     func showWidgets() {
+        refreshWidgets(onlyLock: false)
+        widgetsAreStale = false
+    }
+
+    /// 앱 화면이 가려질 때 부른다. 잠갔다가 바로 켜면 아이폰은 앱이 아직 앞에 있다고 보는데 잠금 화면 위젯은 보인다.
+    /// 그때 위젯이 스스로 새로 고쳐지기도 해서 영수증은 먼저 내보내고, 그대로 가려져 있으면 한 번 더 부탁한다.
+    /// 앱이 앞에 있을 때 한 부탁은 아이폰이 미루기도 하므로, 앱이 뒤로 가면 `showWidgets` 가 다시 부탁한다.
+    func coverScreen() {
+        guard sideEffectsEnabled else { return }
+        let hasReceipt = DuckMealStore(directory: fileStore.directoryURL).serve(onlyLock: true)
+        guard hasReceipt || widgetsAreStale else { return }
+        WidgetRefresher.shared.ifStillCovered { [weak self] in self?.refreshWidgets(onlyLock: true) }
+    }
+
+    private func refreshWidgets(onlyLock: Bool) {
         guard sideEffectsEnabled else { return }
         let store = DuckMealStore(directory: fileStore.directoryURL)
-        let hasReceipt = store.serve()
+        let hasReceipt = store.serve(onlyLock: onlyLock)
         guard hasReceipt || widgetsAreStale else { return }
-        widgetsAreStale = false
         WidgetRefresher.shared.reloadNow()
         if hasReceipt, let meal = store.load() {
             WidgetRefresher.shared.remindDuck { store.hasStarted(meal) }
