@@ -46,7 +46,12 @@ final class ButtonUITests: XCTestCase {
     }
 
     private func isOnScreen(_ element: XCUIElement) -> Bool {
-        let frame = element.frame
+        // 화면이 바뀌는 사이에 사라진 것은 frame 을 묻기만 해도 시험이 멈춘다
+        guard let frame = (try? element.snapshot())?.frame else { return false }
+        return isOnScreen(frame)
+    }
+
+    private func isOnScreen(_ frame: CGRect) -> Bool {
         return frame.width > 0 && frame.height > 0 && frame.midY > 0 && frame.midY < board.frame.height && frame.midX > 0 && frame.midX < board.frame.width
     }
 
@@ -57,6 +62,24 @@ final class ButtonUITests: XCTestCase {
             if let found = all.last(where: { isOnScreen($0) }) { return found }
         }
         return nil
+    }
+
+    /// 찾은 그때의 이름과 자리. 나중에 다시 물어보지 않는다
+    private struct Spot { let label: String; let frame: CGRect }
+
+    private func spots(_ predicate: NSPredicate) -> [Spot] {
+        board.descendants(matching: .any).matching(predicate).allElementsBoundByIndex.compactMap { item in
+            guard let shot = try? item.snapshot(), isOnScreen(shot.frame) else { return nil }
+            return Spot(label: shot.label, frame: shot.frame)
+        }
+    }
+
+    private func spot(_ name: String, exact: Bool = true) -> Spot? {
+        spots(NSPredicate(format: exact ? "label == %@" : "label CONTAINS[c] %@", name)).last
+    }
+
+    private func press(_ spot: Spot) {
+        board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: spot.frame.midX, dy: spot.frame.midY)).tap()
     }
 
     private func press(_ element: XCUIElement) {
@@ -654,10 +677,10 @@ final class ButtonUITests: XCTestCase {
         note("mark \(name) \(Int(size.width)) \(Int(size.height)) \(place)")
     }
 
-    private func wait(_ names: [String], _ seconds: Int, exact: Bool = true) -> XCUIElement? {
+    private func wait(_ names: [String], _ seconds: Int, exact: Bool = true) -> Spot? {
         let end = Date().addingTimeInterval(TimeInterval(seconds))
         repeat {
-            for name in names { if let found = element(name, in: board, exact: exact) { return found } }
+            for name in names { if let found = spot(name, exact: exact) { return found } }
             sleep(1)
         } while Date() < end
         return nil
@@ -665,8 +688,9 @@ final class ButtonUITests: XCTestCase {
 
     /// 사용자화를 눌러 잠금 화면을 고치는 화면까지 간다
     private func enterEditor(_ prefix: String) -> Bool {
-        if let custom = wait(["사용자화"], 25) {
+        if let first = wait(["사용자화"], 25) {
             sleep(3)
+            let custom = spot("사용자화") ?? first
             shot("\(prefix).customize", custom.frame)
             press(custom)
         } else {
@@ -674,8 +698,9 @@ final class ButtonUITests: XCTestCase {
             snap("\(prefix).nocustomize")
             at(0.5, 0.93).tap()
         }
-        if let choice = wait(["완료", "잠금 화면 배경 사용자화"], 40), choice.label != "완료" {
+        if let first = wait(["완료", "잠금 화면 배경 사용자화"], 40), first.label != "완료" {
             sleep(2)
+            let choice = spot(first.label) ?? first
             shot("\(prefix).which", choice.frame)
             press(choice)
         }
@@ -690,7 +715,7 @@ final class ButtonUITests: XCTestCase {
         press(box)
         sleep(6)
         snap("w.sheet")
-        var cell: XCUIElement?
+        var cell: Spot?
         for _ in 0..<8 {
             cell = wait(["한달"], 3)
             if let found = cell, found.frame.midY < board.frame.height * 0.95 { break }
@@ -742,61 +767,63 @@ final class ButtonUITests: XCTestCase {
         sleep(4)
         // 한 번에 안 빠지기도 한다
         for turn in 0..<5 {
-            guard let left = element("손전등 제거", in: board, exact: true) else { break }
+            guard let left = spot("손전등 제거") else { break }
             note("b: 아직 안 빠졌어요 \(turn) \(left.frame)")
-            if turn % 2 == 0 { left.tap() } else {
+            if turn % 2 == 0 { press(left) } else {
                 board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: left.frame.minX + 9, dy: left.frame.minY + 9)).press(forDuration: 0.12)
             }
             sleep(4)
         }
-        let empty = board.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "빠른 동작 추가")).allElementsBoundByIndex
-            .filter { isOnScreen($0) }.min { $0.frame.minX < $1.frame.minX }
+        let empty = spots(NSPredicate(format: "label == %@", "빠른 동작 추가")).min { $0.frame.minX < $1.frame.minX }
         shot("b.plus", empty?.frame)
         if let empty { press(empty) } else { at(0.185, 0.91).tap() }
         sleep(15)
-        var spot: XCUIElement?
+        let ours = NSPredicate(format: "identifier CONTAINS %@", "ShortcutsControl")
+        var found: Spot?
         for _ in 0..<6 {
-            spot = board.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS %@", "ShortcutsControl"))
-                .allElementsBoundByIndex.first { isOnScreen($0) }
-            if spot != nil { break }
+            found = spots(ours).first
+            if found != nil { break }
             sleep(3)
         }
-        guard let control = spot else { note("b: 단축어 버튼을 못 찾았어요"); snap("b.nocontrol"); return }
+        guard let first = found else { note("b: 단축어 버튼을 못 찾았어요"); snap("b.nocontrol"); return }
         sleep(25)
+        let control = spots(ours).first ?? first
         shot("b.list", control.frame)
         press(control)
-        guard let choose = wait(["선택"], 80) else { note("b: 선택이 안 보여요"); snap("b.nocard"); return }
+        guard let early = wait(["선택"], 80) else { note("b: 선택이 안 보여요"); snap("b.nocard"); return }
         sleep(3)
+        let choose = spot("선택") ?? early
         shot("b.card", choose.frame)
         press(choose)
         sleep(4)
         guard wait(["한달"], 90) != nil else { note("b: 한달이 안 보여요"); snap("b.nochoose"); return }
         sleep(5)
         for _ in 0..<5 {
-            if let row = element("한달", in: board, exact: true), row.frame.midY < board.frame.height * 0.95, row.frame.midY > board.frame.height * 0.15 { break }
+            if let row = spot("한달"), row.frame.midY < board.frame.height * 0.95, row.frame.midY > board.frame.height * 0.15 { break }
             scrollDown()
         }
-        guard let row = element("한달", in: board, exact: true) else { snap("b.norow"); return }
+        guard let row = spot("한달") else { snap("b.norow"); return }
         shot("b.choose", row.frame)
         press(row)
         sleep(3)
-        guard let ours = wait(["바로 적기"], 40) else { note("b: 바로 적기가 안 보여요"); snap("b.nopick"); return }
+        guard let before = wait(["바로 적기"], 40) else { note("b: 바로 적기가 안 보여요"); snap("b.nopick"); return }
         sleep(3)
-        shot("b.pick", ours.frame)
-        press(ours)
+        let write = spot("바로 적기") ?? before
+        shot("b.pick", write.frame)
+        press(write)
         sleep(6)
         for _ in 0..<8 {
-            if element("닫기", in: board, exact: true) == nil, element("단축어 검색", in: board, exact: true) == nil { break }
-            tapFirst(["바로 적기"], exact: true)
+            if spot("닫기") == nil, spot("단축어 검색") == nil { break }
+            if let again = spot("바로 적기") { press(again) }
             sleep(4)
         }
-        shot("b.done", element("완료", in: board, exact: true)?.frame)
+        shot("b.done", spot("완료")?.frame)
         at(0.5, 0.35).tap()
         sleep(8)
-        shot("b.done2", element("완료", in: board, exact: true)?.frame)
-        tapFirst(["완료"], exact: true)
+        shot("b.done2", spot("완료")?.frame)
+        if let done = spot("완료") { press(done) }
         sleep(5)
-        shot("b.end", element("사용자화", in: board, exact: true)?.frame)
+        shot("b.end", spot("사용자화")?.frame)
         at(0.5, 0.45).tap()
         sleep(3)
         wakeLocked()

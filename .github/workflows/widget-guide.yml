@@ -8,44 +8,6 @@ permissions:
   contents: write
 
 jobs:
-  lock26-1:
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
-  lock26-2:
-    needs: lock26-1
-    if: ${{ always() && needs.lock26-1.result != 'skipped' && needs.lock26-1.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
-  lock26-3:
-    needs: lock26-2
-    if: ${{ always() && needs.lock26-2.result != 'skipped' && needs.lock26-2.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
-  lock26-4:
-    needs: lock26-3
-    if: ${{ always() && needs.lock26-3.result != 'skipped' && needs.lock26-3.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
-  lock26-5:
-    needs: lock26-4
-    if: ${{ always() && needs.lock26-4.result != 'skipped' && needs.lock26-4.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
-  lock26-6:
-    needs: lock26-5
-    if: ${{ always() && needs.lock26-5.result != 'skipped' && needs.lock26-5.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
-  lock26-7:
-    needs: lock26-6
-    if: ${{ always() && needs.lock26-6.result != 'skipped' && needs.lock26-6.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
-  lock26-8:
-    needs: lock26-7
-    if: ${{ always() && needs.lock26-7.result != 'skipped' && needs.lock26-7.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-d, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
   guide26-1:
     uses: ./.github/workflows/widget-capture.yml
     with: { os: macos-26, want: "26.2", branch: widget-preview-shots-b, xcode: /Applications/Xcode.app, variant: guide, only: HandalUITests/ButtonUITests/test14Guide }
