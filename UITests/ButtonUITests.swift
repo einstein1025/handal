@@ -843,7 +843,7 @@ final class ButtonUITests: XCTestCase {
         sleep(3)
     }
 
-    private func addHomeWidget() -> Bool {
+    private func addHomeWidget(_ title: String = "오리 예산") -> Bool {
         XCUIDevice.shared.press(.home); sleep(2)
         XCUIDevice.shared.press(.home); sleep(2)
         at(0.5, 0.72).press(forDuration: 2.5)
@@ -852,6 +852,11 @@ final class ButtonUITests: XCTestCase {
         if element("위젯 추가", in: board, exact: true) == nil { tapFirst(["편집", "Edit"], exact: true); sleep(2); snap("m.menu") }
         guard tapFirst(["위젯 추가", "Add Widget"], exact: true) else { note("m: 위젯 추가가 안 보여요"); return false }
         sleep(8)
+        // 목록이 한참 비어 있기도 한다
+        for _ in 0..<30 {
+            if board.descendants(matching: .any).matching(NSPredicate(format: "label == '한달'")).count > 1 { break }
+            sleep(2)
+        }
         snap("m.gallery")
         var cell: XCUIElement?
         for _ in 0..<12 {
@@ -860,11 +865,20 @@ final class ButtonUITests: XCTestCase {
             cell = nil
             scrollDown()
         }
+        if cell == nil, let search = element("위젯 검색", in: board) {
+            press(search)
+            sleep(2)
+            board.typeText("한달")
+            sleep(6)
+            snap("m.search")
+            cell = board.descendants(matching: .any).matching(NSPredicate(format: "label == '한달'")).allElementsBoundByIndex
+                .last { isOnScreen($0) && $0.frame.minY > 120 && $0.frame.midY < board.frame.height * 0.6 }
+        }
         guard let ours = cell else { note("m: 한달이 안 보여요"); snap("m.nolist"); return false }
         press(ours)
         sleep(8)
         for turn in 0..<8 {
-            if element("오리 예산", in: board, exact: true) != nil { break }
+            if element(title, in: board, exact: true) != nil { break }
             at(0.85, 0.33).press(forDuration: 0.05, thenDragTo: at(0.12, 0.33))
             sleep(3)
             snap("m.page\(turn)")
@@ -915,6 +929,18 @@ final class ButtonUITests: XCTestCase {
         record(nil)
     }
 
+    func test15Lab() {
+        openApp()
+        guard addHomeWidget("시험판") else { return }
+        openQuickInApp()
+        typeAndSave("m0", "점심 12000")
+        record("lab")
+        XCUIDevice.shared.press(.home)
+        sleep(42)
+        snap("m.lab")
+        record(nil)
+    }
+
     private func addLockWidgets() {
         guard let box = wait(["위젯 추가"], 20) else { note("w: 위젯 추가가 안 보여요"); snap("w.nobox"); return }
         shot("w.box", box.frame)
@@ -930,15 +956,10 @@ final class ButtonUITests: XCTestCase {
         press(ours)
         sleep(8)
         snap("w.first")
-        let names = [("agenda", "오늘과 내일 일정"), ("duck", "오리 예산"), ("quick", "빠른 입력")]
-        for (id, name) in names {
-            for _ in 0..<5 {
-                sleep(2)
-                if element(name, in: board, exact: true) != nil { break }
-                at(0.85, 0.72).press(forDuration: 0.05, thenDragTo: at(0.15, 0.72))
-                sleep(3)
-            }
-            sleep(10)
+        // 이 순서로 한 장씩 넘어간다
+        for (page, id) in ["agenda", "duck", "quick"].enumerated() {
+            if page > 0 { at(0.85, 0.72).press(forDuration: 0.05, thenDragTo: at(0.15, 0.72)) }
+            sleep(8)
             // 고르는 화면에서 위젯은 늘 같은 자리에 있다
             let size = CGSize(width: id == "agenda" ? 160 : 72, height: 72)
             let frame = CGRect(
