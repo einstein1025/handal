@@ -89,7 +89,7 @@ struct LockScreenGuideView: View {
         Section {
             LockGuideAnswer(
                 question: "목록에 한달이 없어요",
-                answer: "앱을 새로 설치한 뒤에는 한달을 한 번 열어 주세요. 그래도 없으면 아이폰을 껐다 켜 보세요. SideStore로 설치할 때 **Keep App Extensions**를 골라야 위젯과 버튼이 함께 들어와요. **바로 적기**는 iOS 18.2부터 나와요."
+                answer: "앱을 새로 설치한 뒤에는 한달을 한 번 열어 주세요. 바로 안 뜰 수도 있으니 잠시 뒤에 다시 보고, 그래도 없으면 아이폰을 껐다 켜 보세요. SideStore로 설치할 때 **Keep App Extensions**를 골라야 위젯과 버튼이 함께 들어와요. **바로 적기**는 iOS 18.2부터 나와요."
             )
             LockGuideAnswer(
                 question: "적었는데 답이 안 떠요",
