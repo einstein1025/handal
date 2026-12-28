@@ -16,6 +16,7 @@ struct HandalApp: App {
     @State private var router: AppRouter
 
     init() {
+        Lab.watch()
         // 앱이 켜져 있을 때도 알림 배너를 보여 주고, 알림을 누르면 해당 화면으로 간다.
         UNUserNotificationCenter.current().delegate = NotificationService.shared.delegate
         let store = HandalApp.makeStore()

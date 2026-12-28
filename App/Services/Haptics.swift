@@ -5,7 +5,7 @@ import UIKit
 enum Haptics {
     /// 저장 완료
     static func success() {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Lab.time("haptic success") { UINotificationFeedbackGenerator().notificationOccurred(.success) }
     }
 
     /// 삭제·경고
@@ -20,7 +20,7 @@ enum Haptics {
 
     /// 선택 변경 (달 넘김, 칩 선택)
     static func selection() {
-        UISelectionFeedbackGenerator().selectionChanged()
+        Lab.time("haptic selection") { UISelectionFeedbackGenerator().selectionChanged() }
     }
 
     /// 가벼운 탭

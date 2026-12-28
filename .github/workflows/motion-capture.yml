@@ -98,6 +98,7 @@ jobs:
           LOG="$RUNNER_TEMP/build.log"
           if ! xcodebuild build-for-testing -project Handal.xcodeproj -scheme Handal -configuration "$CONFIG" \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -quiet \
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" > "$LOG" 2>&1; then
             grep -E "error:" "$LOG" | sort -u | head -20 | while read -r L; do echo "::error::$L"; done
             exit 1
@@ -165,6 +166,8 @@ jobs:
                 if [ -n "$NAME" ]; then
                   xcrun simctl io "$UDID" recordVideo --codec h264 --force "$GALLERY/$NAME.mp4" > /tmp/handal-rec.log 2>&1 & REC=$!
                   for N in $(seq 1 120); do grep -q "started" /tmp/handal-rec.log && break; sleep 0.2; done
+                  APPPID=$(pgrep -f "Handal.app/Handal" | tail -1)
+                  { [ -n "$APPPID" ] && perl -e 'alarm shift; exec @ARGV' 90 sudo sample "$APPPID" 40 3 -mayDie -file "$GALLERY/sample-$NAME.txt" > /dev/null 2>&1; } &
                 fi
                 CUR="$NAME"; echo "$NAME" > /tmp/handal-rec-now
               fi

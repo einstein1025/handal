@@ -30,7 +30,7 @@ final class MotionUITests: XCTestCase {
     private func note(_ line: String) {
         let url = folder.appendingPathComponent("result.txt")
         let old = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        try? (old + String(format: "%6.2f ", Date().timeIntervalSince(clipStart)) + line + "\n").write(to: url, atomically: true, encoding: .utf8)
+        try? (old + String(format: "%.3f %6.2f ", Date().timeIntervalSince1970, Date().timeIntervalSince(clipStart)) + line + "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
     private func rest(_ seconds: Double) {

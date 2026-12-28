@@ -78,10 +78,14 @@ struct CalendarScreen: View {
 
     private func show(_ style: CalendarStyle) {
         guard style != calendarStyle else { return }
+        Lab.mark("style tap " + style.rawValue)
         Haptics.selection()
-        withAnimation(reduceMotion ? Theme.quick : Motion.settle) {
-            store.updateSettings { $0.calendarStyle = style }
+        Lab.time("style update") {
+            withAnimation(reduceMotion ? Theme.quick : Motion.settle) {
+                store.updateSettings { $0.calendarStyle = style }
+            }
         }
+        Lab.mark("style done")
     }
 
     // MARK: Header

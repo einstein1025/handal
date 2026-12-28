@@ -47,7 +47,8 @@ struct CalMonthPage: View, Equatable {
     }
 
     var body: some View {
-        let weeks = makeWeeks()
+        let weeks = Lab.time("weeks " + month.id) { makeWeeks() }
+        let _ = Lab.mark("page body " + month.id + " " + style.rawValue)
         return GeometryReader { proxy in
             ZStack(alignment: .top) {
                 if style == .list {

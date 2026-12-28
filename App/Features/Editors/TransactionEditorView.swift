@@ -817,6 +817,7 @@ struct TransactionEditorView: View {
 
     private func save() {
         guard !isClosing else { return }
+        Lab.mark("save tap")
         guard draft.amount > 0 else {
             showKeypad()
             withAnimation(.linear(duration: 0.4)) {
@@ -839,9 +840,12 @@ struct TransactionEditorView: View {
         isClosing = true
         Haptics.success()
         EditorClosing.close(dismiss) { [store] in
-            store.save(record)
+            Lab.mark("save begin")
+            Lab.time("save store") { store.save(record) }
             store.showToast(message, systemImage: "checkmark.circle.fill", receipt: toastReceipt)
+            Lab.mark("save end")
         }
+        Lab.mark("save closing")
     }
 
     /// 새로 적은 내역은 영수증으로 확인해 준다
