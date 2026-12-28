@@ -5,7 +5,7 @@ name: iOS build & test
 
 on:
   push:
-    branches: [main, master]
+    branches: [try-build]
     paths-ignore:
       - '**.md'
       - 'docs/**'
