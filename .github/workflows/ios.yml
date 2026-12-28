@@ -66,3 +66,4 @@ jobs:
             python3 .github/scripts/show_errors.py "$LOG" "$GITHUB_WORKSPACE"
             exit 1
           fi
+# 다시 2
