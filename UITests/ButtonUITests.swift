@@ -948,7 +948,7 @@ final class ButtonUITests: XCTestCase {
         typeAndSave("m0", "점심 12000")
         record("lab")
         XCUIDevice.shared.press(.home)
-        sleep(42)
+        sleep(48)
         snap("m.lab")
         record(nil)
     }

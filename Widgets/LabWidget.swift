@@ -1,24 +1,29 @@
 import SwiftUI
 import WidgetKit
 
-// 임시 시험판: 어떻게 그려야 위젯이 앞뒤 장면을 이어 그리는지 한눈에 본다. 앱에는 넣지 않는다.
+// 임시 시험판 2: 빠르기가 다른 움직임을 한 그림에 어떻게 나눠 맡기는지 본다. 앱에는 넣지 않는다.
 
 struct LabEntry: TimelineEntry {
     let date: Date
-    let index: Int
-    var b: Bool { index % 2 == 1 }
+    let turn: Int
+    let step: DuckMealStep
+    var b: Bool { step != .waiting && step != .done }
 }
 
 struct LabProvider: TimelineProvider {
-    func placeholder(in context: Context) -> LabEntry { LabEntry(date: Date(), index: 0) }
-    func getSnapshot(in context: Context, completion: @escaping (LabEntry) -> Void) { completion(LabEntry(date: Date(), index: 0)) }
+    func placeholder(in context: Context) -> LabEntry { LabEntry(date: Date(), turn: 0, step: .waiting) }
+    func getSnapshot(in context: Context, completion: @escaping (LabEntry) -> Void) { completion(LabEntry(date: Date(), turn: 0, step: .waiting)) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<LabEntry>) -> Void) {
         let now = Date()
-        var entries = [LabEntry(date: now, index: 0)]
-        var when: TimeInterval = 4
-        // 3초 간격 여섯 번, 그다음 1초 간격 열 번
-        for index in 1...6 { entries.append(LabEntry(date: now.addingTimeInterval(when), index: index)); when += 3 }
-        for index in 7...16 { entries.append(LabEntry(date: now.addingTimeInterval(when), index: index)); when += 1 }
+        var entries = [LabEntry(date: now, turn: 0, step: .waiting)]
+        var start = now.addingTimeInterval(5)
+        for turn in 0..<6 {
+            if turn > 0 { entries.append(LabEntry(date: start.addingTimeInterval(-1.4), turn: turn, step: .waiting)) }
+            for step in [DuckMealStep.flying, .eating, .cheering, .done] {
+                entries.append(LabEntry(date: start.addingTimeInterval(step.delay), turn: turn, step: step))
+            }
+            start = start.addingTimeInterval(DuckMealStep.done.delay + 3)
+        }
         completion(Timeline(entries: entries, policy: .never))
     }
 }
@@ -26,7 +31,7 @@ struct LabProvider: TimelineProvider {
 struct LabWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "HandalLabWidget", provider: LabProvider()) { entry in
-            LabView(entry: entry).containerBackground(for: .widget) { Color(red: 0.2, green: 0.27, blue: 0.33) }
+            LabView(entry: entry).containerBackground(for: .widget) { SlatePanel.fill }
         }
         .configurationDisplayName("시험판")
         .description("시험판")
@@ -45,57 +50,51 @@ private struct LabView: View {
         Image("DuckReceipt").resizable().interpolation(.high).keepsColor().frame(width: 16, height: 24)
     }
 
-    private var drawn: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 2).fill(Color.white)
-            VStack(spacing: 3) {
-                Capsule().fill(Color.gray).frame(width: 10, height: 2)
-                Capsule().fill(Color.gray).frame(width: 7, height: 2)
-            }
-        }
-        .frame(width: 16, height: 24)
-    }
-
     private var arc: some View {
         let angle: Double = b ? -55 : 55
         return paper
-            .scaleEffect(b ? 1 : 0.3)
-            .animation(.easeOut(duration: 0.25), value: entry.index)
+            .scaleEffect(b ? 1 : 0.09)
+            .scaleEffect(b ? 1 : 1.83)
+            .scaleEffect(b ? 1 : 1.83)
             .rotationEffect(.degrees((b ? -8 : -40) - angle))
             .offset(y: -26)
             .rotationEffect(.degrees(angle))
             .offset(CGSize(width: 0, height: 14))
-            .animation(.timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9), value: entry.index)
+            .animation(b ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: b)
     }
 
-    private func slurp(_ index: Int) -> some View {
+    private var slurp: some View {
         paper
             .offset(y: b ? -26 : 0)
             .rotationEffect(.degrees(-8), anchor: .top)
-            .animation(slow, value: entry.index)
+            .animation(b ? slow : nil, value: b)
             .frame(width: 24, height: 26, alignment: .top)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 12))
+    }
+
+    private func shown(_ fade: Double) -> some View {
+        Rectangle().frame(width: 300, height: 300).opacity(b ? 1 : 0)
+            .animation(b && fade > 0 ? .linear(duration: fade) : nil, value: b)
     }
 
     @ViewBuilder
     private func cell(_ number: Int) -> some View {
         switch number {
-        case 1: paper.offset(x: x).animation(slow, value: entry.index)
-        case 2: paper.offset(x: x)
-        case 3: paper.scaleEffect(b ? 1 : 0.3).offset(x: x).animation(slow, value: entry.index)
-        case 4: arc
-        case 5: Circle().fill(Color.white).frame(width: 14, height: 14).offset(x: x).animation(slow, value: entry.index)
-        case 6: drawn.offset(x: x).animation(slow, value: entry.index)
-        case 7: paper.offset(x: x).animation(slow, value: entry.index).opacity(b ? 1 : 0).animation(.linear(duration: 0.15), value: entry.index)
-        case 8: paper.offset(x: x).animation(slow, value: entry.index).opacity(b ? 1 : 0.02).animation(.linear(duration: 0.15), value: entry.index)
-        case 9: slurp(9).clipShape(UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 12))
-        case 10: slurp(10).clipShape(UnevenRoundedRectangle(topLeadingRadius: 12, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 12))
-                .opacity(b ? 1 : 0).animation(.linear(duration: 0.05), value: entry.index)
-        case 11: slurp(11).mask(alignment: .top) { Rectangle() }
-        case 12: arc.opacity(b ? 1 : 0).animation(.linear(duration: 0.15), value: entry.index)
-        case 13: arc.scaleEffect(b ? 1 : 0.01)
-        case 14: paper.offset(x: x).animation(b ? slow : nil, value: entry.index).opacity(b ? 1 : 0.02).animation(b ? .linear(duration: 0.15) : nil, value: entry.index)
-        case 15: Circle().stroke(Color.white, lineWidth: 1.5).frame(width: 40, height: 40).scaleEffect(b ? 1 : 0.01).opacity(b ? 0 : 0.9).animation(b ? .easeOut(duration: 0.5) : nil, value: entry.index)
-        default: drawn.geometryGroup().offset(x: x).animation(slow, value: entry.index)
+        case 1: arc
+        case 2: arc.mask { shown(0.12) }
+        case 3: slurp.mask { shown(0) }
+        case 4: ZStack {
+            slurp.opacity(b ? 1 : 0)
+            slurp.opacity(b ? 1 : 0)
+            slurp.opacity(b ? 1 : 0)
+            slurp.opacity(b ? 1 : 0)
+            slurp.opacity(b ? 1 : 0)
+            slurp.opacity(b ? 1 : 0)
+        }
+        case 5: slurp.opacity(b ? 8 : 0)
+        case 6: slurp.mask { Rectangle().frame(width: 30, height: 30).scaleEffect(b ? 40 : 0.001, anchor: .top).animation(b ? slow : nil, value: b) }
+        case 7: paper.scaleEffect(b ? 1 : 0.3).animation(.easeOut(duration: 0.2), value: b).geometryGroup().offset(x: x).animation(slow, value: b)
+        default: paper.offset(x: x).animation(slow, value: b).compositingGroup().opacity(b ? 1 : 0.1).animation(.linear(duration: 0.1), value: b)
         }
     }
 
@@ -108,13 +107,68 @@ private struct LabView: View {
         .overlay(alignment: .topLeading) { Text("\(number)").font(.system(size: 9)).foregroundStyle(.yellow).padding(2) }
     }
 
+    // MARK: 진짜 오리
+
+    /// 적기 전과 뒤의 지출 (예산 100만)
+    private var spending: (before: Won, after: Won) {
+        switch entry.turn {
+        case 0: return (100_000, 200_000)
+        case 1: return (300_000, 600_000)
+        case 2: return (650_000, 700_000)
+        case 3: return (700_000, 860_000)
+        case 4: return (900_000, 1_150_000)
+        default: return (1_100_000, 1_300_000)
+        }
+    }
+
+    private var scene: DuckScene {
+        let month = MonthKey(year: 2026, month: 12)
+        let budget = BudgetStatus(
+            month: month, phase: .current, budget: 1_000_000, spent: spending.after, pendingExpense: 0,
+            remaining: 0, remainingAfterPending: 0, progress: 0, progressIncludingPending: 0,
+            daysInMonth: 31, daysElapsed: 28, daysLeft: 4, dailyAllowance: 0, expectedPace: 0, projectedTotal: 0, paceState: .onTrack
+        )
+        return DuckScene(step: entry.step, budget: budget, before: spending.before, isServed: true)
+    }
+
+    private var home: some View {
+        let diameter: CGFloat = 96
+        let gap: CGFloat = 11.5
+        return HStack(spacing: gap) {
+            ZStack {
+                Circle().fill(Color.white.opacity(0.15))
+                DuckRingView(scene: scene, diameter: diameter, isLock: false,
+                             flight: ReceiptFlight(start: CGSize(width: diameter + gap, height: -diameter * 0.12), rise: diameter * 0.33))
+            }
+            .frame(width: diameter, height: diameter)
+            .zIndex(1)
+            ZStack {
+                Circle().fill(Color.white.opacity(0.15))
+                RecordMark(plusSize: diameter * 0.3, textSize: diameter * 0.185).foregroundStyle(.white)
+            }
+            .frame(width: diameter, height: diameter)
+        }
+    }
+
+    private var lock: some View {
+        let diameter: CGFloat = 96
+        return ZStack {
+            Circle().fill(Color.white.opacity(0.15))
+            DuckRingView(scene: scene, diameter: diameter, isLock: true,
+                         flight: ReceiptFlight(start: CGSize(width: diameter * 0.74, height: -diameter * 0.08), rise: diameter * 0.2))
+        }
+        .frame(width: diameter, height: diameter)
+        .clipped()
+    }
+
     var body: some View {
-        VStack(spacing: 2) {
-            HStack(spacing: 2) { box(1); box(2); box(3); box(4) }
-            HStack(spacing: 2) { box(5); box(6); box(7); box(8) }
-            HStack(spacing: 2) { box(9); box(10); box(11); box(12) }
-            HStack(spacing: 2) { box(13); box(14); box(15); box(16) }
-            Text("장면 \(entry.index)").font(.system(size: 12, weight: .bold)).foregroundStyle(.white).frame(height: 14)
+        VStack(spacing: 6) {
+            VStack(spacing: 2) {
+                HStack(spacing: 2) { box(1); box(2); box(3); box(4) }
+                HStack(spacing: 2) { box(5); box(6); box(7); box(8) }
+            }
+            HStack(spacing: 14) { home; lock }
+            Text("\(entry.turn) - \(entry.step.rawValue)").font(.system(size: 12, weight: .bold)).foregroundStyle(.white).frame(height: 14)
         }
     }
 }
