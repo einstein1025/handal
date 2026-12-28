@@ -1090,11 +1090,16 @@ final class ButtonUITests: XCTestCase {
             openQuickInApp()
             typeAndSave("x\(index)", text)
             record("lock-\(index)")
-            // 앱에서 바로 잠갔다가 곧 다시 켠다
+            // 앱에서 바로 잠갔다가 다시 켠다. 처음에는 곧바로, 다음에는 화면이 다 꺼진 뒤에
             XCUIDevice.shared.perform(lock)
-            usleep(700_000)
+            note("잠금 \(index)")
+            usleep(index == 0 ? 700_000 : 4_000_000)
             XCUIDevice.shared.perform(lock)
-            sleep(14)
+            note("켬 \(index)")
+            for second in [1, 2, 3, 4, 4] {
+                sleep(UInt32(second))
+                note("앱 상태 \(index) \(app.state.rawValue)")
+            }
             snap("x\(index).after")
             record(nil)
         }
