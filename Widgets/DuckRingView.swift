@@ -189,8 +189,8 @@ struct DuckRingView: View {
         ))
         let angle = hasLanded ? arc.end : arc.start
         return receiptPicture
-            // 셋을 곱하면 0.3배에서 금세 커지고, 가운데쯤 조금 더 컸다가 제 크기로 닿는다
-            .scaleEffect(hasLanded ? 1 : 0.09)
+            // 셋을 곱하면 절반 크기에서 금세 커지고, 가운데쯤 조금 더 컸다가 제 크기로 닿는다
+            .scaleEffect(hasLanded ? 1 : 0.15)
             .scaleEffect(hasLanded ? 1 : 1.83)
             .scaleEffect(hasLanded ? 1 : 1.83)
             // 원을 따라 도는 만큼 되돌려서 종이는 정해 둔 만큼만 기운다
