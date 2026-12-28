@@ -250,7 +250,7 @@ private struct RecordRipple: View {
                 .opacity(isSmall ? 0.9 : 0)
                 .offset(y: -diameter * 0.12)
                 // 처음 모습으로 돌아갈 때는 보이지 않게 바로 돌아간다
-                .animation(step == .flying ? .easeOut(duration: 0.5) : nil, value: step)
+                .animation(step == .flying ? .easeOut(duration: 0.5) : nil, value: step.rawValue)
         }
         .accessibilityHidden(true)
     }

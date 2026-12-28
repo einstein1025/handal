@@ -9,6 +9,8 @@ import WidgetKit
 ///
 /// 위젯에서는 그림 하나에 가장 안쪽의 `.animation` 하나만 듣는다 (가상 아이폰 시험판으로 확인, 2026-12-28).
 /// 바깥에 다른 빠르기를 겹쳐도 무시되므로, 빠르기가 달라야 하는 것은 `shown` 처럼 다른 조각에 맡긴다.
+/// 언제 움직일지는 숫자나 참/거짓으로만 알린다 (`step.rawValue`). 장면 이름을 그대로 넘기면
+/// 위젯이 정해 둔 빠르기를 못 읽고 기본 빠르기(0.5초쯤)로 움직인다.
 struct DuckRingView: View {
     let scene: DuckScene
     /// 원 전체의 지름
@@ -33,7 +35,7 @@ struct DuckRingView: View {
             }
             .offset(y: isCheering ? -diameter * 0.024 : 0)
             // 영수증을 무는 순간에는 바로 바뀌고, 폴짝할 때는 조금 부드럽게
-            .animation(scene.step == .eating ? .linear(duration: 0.1) : .easeOut(duration: 0.25), value: scene.step)
+            .animation(scene.step == .eating ? .linear(duration: 0.1) : .easeOut(duration: 0.25), value: scene.step.rawValue)
             cheer
             bittenReceipt
             flyingReceipt
@@ -137,7 +139,7 @@ struct DuckRingView: View {
         .offset(y: mouth.height)
         .scaleEffect(isCheering ? 1 : 0.85)
         .opacity(isCheering ? 1 : 0)
-        .animation(.easeOut(duration: 0.25), value: scene.step)
+        .animation(.easeOut(duration: 0.25), value: scene.step.rawValue)
         .accessibilityHidden(true)
     }
 
@@ -198,7 +200,7 @@ struct DuckRingView: View {
             .offset(y: -arc.radius)
             .rotationEffect(.degrees(angle))
             .offset(arc.pivot)
-            .animation(scene.step == .flying ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: scene.step)
+            .animation(scene.step == .flying ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: scene.step.rawValue)
             .mask { shown(scene.step == .flying, fade: 0.12) }
             .accessibilityHidden(true)
     }
@@ -221,7 +223,7 @@ struct DuckRingView: View {
             .offset(y: isGone ? -side * room.height * 1.02 : 0)
             // 기운 채로 부리 쪽으로 끌려 들어간다
             .rotationEffect(.degrees(DuckRingView.hang), anchor: isLying ? .bottom : .top)
-            .animation(scene.step == .eating ? .timingCurve(0.35, 0.2, 0.7, 1, duration: 0.8) : nil, value: scene.step)
+            .animation(scene.step == .eating ? .timingCurve(0.35, 0.2, 0.7, 1, duration: 0.8) : nil, value: scene.step.rawValue)
             .frame(width: room.width, height: room.height, alignment: isLying ? .bottom : .top)
             .clipShape(UnevenRoundedRectangle(
                 topLeadingRadius: isLying ? 0 : round,
