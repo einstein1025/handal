@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// 임시: 단축어 앱, 제어 센터, 잠금 화면에서 "바로 적기"를 실제로 눌러 본다. 걸음마다 사진과 보이는 글자를 남긴다.
@@ -53,7 +54,7 @@ final class ButtonUITests: XCTestCase {
     private func element(_ name: String, in target: XCUIApplication, exact: Bool = false) -> XCUIElement? {
         for format in exact ? ["label == %@"] : ["label == %@", "label CONTAINS[c] %@", "identifier CONTAINS[c] %@"] {
             let all = target.descendants(matching: .any).matching(NSPredicate(format: format, name)).allElementsBoundByIndex
-            if let found = all.last(where: { $0.isHittable }) ?? all.last(where: { isOnScreen($0) }) { return found }
+            if let found = all.last(where: { isOnScreen($0) }) { return found }
         }
         return nil
     }
@@ -107,6 +108,25 @@ final class ButtonUITests: XCTestCase {
         sleep(2)
         XCUIDevice.shared.perform(lock)
         sleep(3)
+        // 늘 켜진 화면(어두운 상태)으로 남아 있으면 한 번 더 깨운다
+        for turn in 0..<3 {
+            let light = brightness()
+            note("밝기 \(turn) \(light)")
+            if light > 215 { break }
+            XCUIDevice.shared.perform(lock)
+            sleep(3)
+        }
+    }
+
+    /// 화면 위쪽에서 가장 밝은 점 (0~255). 어두워진 화면에서는 시계도 180쯤이다
+    private func brightness() -> Int {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return 255 }
+        let width = 200, height = 434
+        var dots = [UInt8](repeating: 0, count: width * height)
+        guard let context = CGContext(data: &dots, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return 255 }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return Int(dots.prefix(width * height * 3 / 10).max() ?? 255)
     }
 
     /// 잠금 화면에 뜬 영어 알림이 사진에 끼지 않게 지운다
@@ -742,6 +762,7 @@ final class ButtonUITests: XCTestCase {
             sleep(3)
         }
         guard let control = spot else { note("b: 단축어 버튼을 못 찾았어요"); snap("b.nocontrol"); return }
+        sleep(25)
         shot("b.list", control.frame)
         press(control)
         guard let choose = wait(["선택"], 80) else { note("b: 선택이 안 보여요"); snap("b.nocard"); return }
