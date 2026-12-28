@@ -25,6 +25,9 @@ struct DuckWidget: Widget {
 struct DuckScene {
     let step: DuckMealStep
     let look: DuckLook
+    /// 영수증을 받아먹는 오리. 단계를 넘으면 무는 순간 이 오리로 바뀐다.
+    /// 예산을 넘길 때만은 먹던 오리가 다 먹고 나서 기절한다.
+    let eater: DuckLook
     /// 고리가 찬 정도 (쓴 돈 / 예산)
     let ratio: Double
     let hasBudget: Bool
@@ -36,9 +39,15 @@ struct DuckScene {
         func share(_ spent: Won?) -> Double {
             budget.hasBudget ? Double(spent ?? budget.spent) / Double(budget.budget) : 0
         }
-        // 고리가 먼저 늘고, 다 삼킨 다음에 오리가 바뀐다
-        ratio = share(step.isBeforeSwallowing ? before : nil)
-        look = DuckLook(spent: share(step == .done ? nil : before))
+        ratio = share(step.isBeforeEating ? before : nil)
+        let first = DuckLook(spent: share(before))
+        let last = DuckLook(spent: share(nil))
+        eater = last == .fainted ? first : last
+        switch step {
+        case .waiting, .flying: look = first
+        case .eating: look = eater
+        case .cheering, .done: look = last
+        }
     }
 }
 
@@ -144,7 +153,8 @@ private struct DuckLockView: View {
                     scene: entry.scene,
                     diameter: diameter,
                     isLock: true,
-                    receiptStart: CGSize(width: diameter * 0.2, height: -diameter * 0.23)
+                    // 위젯끼리는 건너갈 수 없어서, 옆에 놓인 기록 위젯 쪽에서 원 안으로 들어온다
+                    flight: ReceiptFlight(start: CGSize(width: diameter * 0.74, height: -diameter * 0.08), rise: diameter * 0.2)
                 )
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
@@ -181,7 +191,7 @@ private struct DuckHomeView: View {
                             scene: entry.scene,
                             diameter: diameter,
                             isLock: false,
-                            receiptStart: CGSize(width: diameter + gap, height: -diameter * 0.12)
+                            flight: ReceiptFlight(start: CGSize(width: diameter + gap, height: -diameter * 0.12), rise: diameter * 0.33)
                         )
                     }
                     .frame(width: diameter, height: diameter)
@@ -192,6 +202,7 @@ private struct DuckHomeView: View {
                 Link(destination: HandalDeepLink.quickEntry.url) {
                     ZStack {
                         disc
+                        RecordRipple(step: entry.scene.step, diameter: diameter)
                         RecordMark(plusSize: diameter * 0.3, textSize: diameter * 0.185)
                             .foregroundStyle(.white)
                     }
@@ -207,6 +218,34 @@ private struct DuckHomeView: View {
     private var disc: some View {
         Circle()
             .fill(Color.white.opacity(0.15))
+    }
+}
+
+/// 영수증이 나올 때 기록 버튼이 눌렸다 놓이면서 퍼지는 동그라미.
+/// 동그라미는 작을 때 진하고 커지면서 사라지므로, 장면이 한 번 바뀌는 것만으로 퍼졌다가 없어진다.
+private struct RecordRipple: View {
+    let step: DuckMealStep
+    let diameter: CGFloat
+
+    private var isPressed: Bool { step == .waiting }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color.white)
+                .frame(width: diameter, height: diameter)
+                .opacity(isPressed ? 0.12 : 0)
+                .animation(.easeOut(duration: 0.3), value: step)
+            Circle()
+                .stroke(Color.white, lineWidth: diameter * 0.014)
+                .frame(width: diameter * 0.56, height: diameter * 0.56)
+                .scaleEffect(isPressed ? 0.01 : 1)
+                .opacity(isPressed ? 0.9 : 0)
+                .offset(y: -diameter * 0.12)
+                // 처음 모습으로 돌아갈 때는 보이지 않게 바로 돌아간다
+                .animation(step == .flying ? .easeOut(duration: 0.5) : nil, value: step)
+        }
+        .accessibilityHidden(true)
     }
 }
 

@@ -166,8 +166,8 @@ struct StandingDuck: View {
     }
 }
 
-private extension Image {
-    /// 홈 화면을 색조·투명 모양으로 꾸며도 오리는 제 색으로 그린다 (그냥 두면 하얀 덩어리가 된다)
+extension Image {
+    /// 홈 화면을 색조·투명 모양으로 꾸며도 오리와 영수증은 제 색으로 그린다 (그냥 두면 하얀 덩어리가 된다)
     @ViewBuilder
     func keepsColor() -> some View {
         if #available(iOS 18.0, *) {
