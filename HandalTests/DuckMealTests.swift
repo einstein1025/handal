@@ -78,4 +78,27 @@ final class DuckMealTests: XCTestCase {
         store.save(nil)
         XCTAssertNil(store.load())
     }
+
+    /// 위젯이 벌써 지금 모습으로 바뀌었으면 옛 모습으로 되돌려 먹지 않는다
+    func testReceiptIsDroppedAfterTheLongestWait() {
+        let store = DuckMealStore(directory: folder)
+        store.save(DuckMeal(month: month, before: 100, recorded: now))
+        XCTAssertFalse(store.serve(at: now.addingTimeInterval(DuckMeal.longestWait)))
+        XCTAssertNil(store.load())
+    }
+
+    /// 앱을 금방 다시 열면 위젯이 받아 가지 않은 영수증만 거둔다
+    func testReopeningTakesBackOnlyWhatNobodyTook() throws {
+        let store = DuckMealStore(directory: folder)
+        store.save(DuckMeal(month: month, before: 100, recorded: now))
+        store.serve(at: now)
+        store.takeBack(at: now.addingTimeInterval(2))
+        XCTAssertNil(try XCTUnwrap(store.load()).served)
+
+        XCTAssertTrue(store.serve(at: now.addingTimeInterval(20)))
+        let meal = try XCTUnwrap(store.load())
+        XCTAssertNotNil(store.start(of: meal, for: DuckMealStore.lock, at: now.addingTimeInterval(21)))
+        store.takeBack(at: now.addingTimeInterval(22))
+        XCTAssertNotNil(try XCTUnwrap(store.load()).served)
+    }
 }

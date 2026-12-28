@@ -16,16 +16,17 @@ struct DuckRingView: View {
 
     /// 가장 큰 잠금 화면 원(76pt)에서 47pt
     private var duckHeight: CGFloat { diameter * 0.615 }
-    private var lineWidth: CGFloat { diameter * 0.058 }
+    private var lineWidth: CGFloat { diameter * 0.054 }
 
     var body: some View {
         ZStack {
             ring
             ZStack {
-                ForEach(DuckLook.allCases, id: \.self) { look in
-                    duck(look)
-                        .opacity(scene.look == look ? 1 : 0)
-                }
+                // 되풀이(ForEach)로 그리면 위젯이 앞뒤 장면의 같은 오리를 못 알아봐서 이어 그리지 못한다
+                layer(.calm)
+                layer(.full)
+                layer(.tired)
+                layer(.fainted)
             }
             .scaleEffect(x: bodyScale.width, y: bodyScale.height, anchor: UnitPoint(x: 0.5, y: 0.8))
             .animation(.easeInOut(duration: 0.45), value: scene.step)
@@ -65,6 +66,11 @@ struct DuckRingView: View {
         }
     }
 
+    private func layer(_ look: DuckLook) -> some View {
+        duck(look)
+            .opacity(scene.look == look ? 1 : 0)
+    }
+
     private var isMouthOpen: Bool { scene.step == .showing || scene.step == .eating }
 
     @ViewBuilder
@@ -100,10 +106,11 @@ struct DuckRingView: View {
         ZStack {
             switch look {
             case .calm:
-                lockPicture("DuckLockCalm").opacity(isMouthOpen ? 0 : 1)
+                // 벌린 그림을 그대로 덮는다. 둘을 엇갈려 바꾸면 그 사이에 몸이 비쳐 깜빡인다
+                lockPicture("DuckLockCalm")
                 lockPicture("DuckLockCalmOpen").opacity(isMouthOpen ? 1 : 0)
             case .full:
-                lockPicture("DuckLockFull").opacity(isMouthOpen ? 0 : 1)
+                lockPicture("DuckLockFull")
                 lockPicture("DuckLockFullOpen").opacity(isMouthOpen ? 1 : 0)
             case .tired:
                 lockPicture("DuckLockTired")
@@ -131,7 +138,7 @@ struct DuckRingView: View {
         case .calm: place = (-0.01, -0.09)
         case .full: place = (0.01, -0.13)
         case .tired: place = (0, -0.11)
-        case .fainted: place = (-0.19, 0)
+        case .fainted: place = (-0.19, 0.04)
         }
         return CGSize(width: duckHeight * place.x, height: duckHeight * place.y)
     }
@@ -144,12 +151,9 @@ struct DuckRingView: View {
             .frame(width: diameter * 0.24, height: diameter * 0.31)
             .rotationEffect(.degrees(hasArrived ? -20 : 10))
             .scaleEffect(scene.step == .showing ? 1 : 0.2)
-            .animation(scene.step == .eating ? .easeIn(duration: 1) : .easeOut(duration: 0.4), value: scene.step)
-            // 위로 살짝 떠올랐다가 입으로 떨어지게 가로와 세로의 빠르기를 달리한다
-            .offset(x: spot.width)
-            .animation(.easeOut(duration: 1), value: scene.step)
-            .offset(y: spot.height)
-            .animation(.easeIn(duration: 1), value: scene.step)
+            .offset(spot)
+            // 작아지면서 곧장 부리로 간다. 돌아가면 얼굴을 가린다
+            .animation(scene.step == .eating ? .easeInOut(duration: 1) : .easeOut(duration: 0.4), value: scene.step)
             .opacity(isShown ? 1 : 0)
             .animation(.easeOut(duration: 0.25), value: scene.step)
             .accessibilityHidden(true)
@@ -160,7 +164,19 @@ struct DuckRingView: View {
 private struct ReceiptPaper: View {
     let isLock: Bool
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
+        if renderingMode == .accented {
+            // 홈 화면을 색조나 투명으로 쓰면 모두 한 색이 되므로 글줄을 뚫어서 보인다
+            PunchedReceipt()
+                .fill(Color.white, style: FillStyle(eoFill: true))
+        } else {
+            paper
+        }
+    }
+
+    private var paper: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let height = proxy.size.height
@@ -204,6 +220,23 @@ private struct ReceiptShape: Shape {
             path.addLine(to: CGPoint(x: right - step, y: rect.maxY - depth))
         }
         path.closeSubpath()
+        return path
+    }
+}
+
+/// 글줄 자리가 뚫린 영수증
+private struct PunchedReceipt: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = ReceiptShape().path(in: rect)
+        let lines: [(top: CGFloat, width: CGFloat)] = [(0.22, 0.62), (0.4, 0.44), (0.58, 0.62)]
+        for line in lines {
+            path.addRect(CGRect(
+                x: rect.minX + rect.width * 0.19,
+                y: rect.minY + rect.height * line.top,
+                width: rect.width * line.width,
+                height: max(rect.height * 0.075, 0.8)
+            ))
+        }
         return path
     }
 }

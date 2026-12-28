@@ -23,6 +23,8 @@ struct AgendaListView: View {
                 section(next, isToday: false)
             }
         }
+        // 링크 안의 글은 가운데로 모이므로, 잘린 제목이 오른쪽으로 밀리지 않게 한다
+        .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -49,12 +51,29 @@ struct AgendaListView: View {
                     line(row)
                 }
             }
+            if section.hiddenCount > 0, !showsCountBelow(section) {
+                hiddenMark(section)
+                    .fixedSize()
+                    .padding(.leading, 4)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(section))
     }
 
-    /// 날 이름. 자리가 모자라 못 적은 일정이 있으면 그 아래에 "+2"
+    /// 자리가 모자라 못 적은 일정 수 "+2" 를 날 이름 아래에 적을 자리가 있는지. 없으면 줄 끝에 적는다
+    private func showsCountBelow(_ section: AgendaList.Section) -> Bool {
+        section.rows.count > 1 || metrics.hasSpareLine
+    }
+
+    private func hiddenMark(_ section: AgendaList.Section) -> some View {
+        Text(verbatim: "+" + String(section.hiddenCount))
+            .font(.system(size: metrics.labelSize, weight: .medium))
+            .foregroundStyle(ink.secondary)
+            .lineLimit(1)
+            .frame(height: metrics.rowHeight)
+    }
+
     private func labels(_ section: AgendaList.Section, isToday: Bool) -> some View {
         VStack(spacing: 0) {
             Group {
@@ -69,12 +88,8 @@ struct AgendaListView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(height: metrics.rowHeight)
-            if section.hiddenCount > 0, section.rows.count > 1 {
-                Text(verbatim: "+" + String(section.hiddenCount))
-                    .font(.system(size: metrics.labelSize, weight: .medium))
-                    .foregroundStyle(ink.secondary)
-                    .lineLimit(1)
-                    .frame(height: metrics.rowHeight)
+            if section.hiddenCount > 0, showsCountBelow(section) {
+                hiddenMark(section)
             }
         }
         .frame(width: metrics.labelWidth)
@@ -93,6 +108,7 @@ struct AgendaListView: View {
                 .font(.system(size: metrics.titleSize, weight: .semibold))
                 .foregroundStyle(ink.primary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .truncationMode(.tail)
         }
         .frame(height: metrics.rowHeight)
@@ -173,9 +189,11 @@ struct AgendaMetrics {
     let sectionGap: CGFloat
     let railGap: CGFloat
     let timeGap: CGFloat
+    /// 줄을 다 채워도 한 줄 더 적을 높이가 남는지
+    var hasSpareLine = false
 
     /// "오늘" 알약이 들어가는 폭
-    var labelWidth: CGFloat { labelSize * 2.95 }
+    var labelWidth: CGFloat { labelSize * 2.75 }
     /// "16:00"이 들어가는 폭
     var timeWidth: CGFloat { timeSize * 2.72 }
 
@@ -183,11 +201,11 @@ struct AgendaMetrics {
     static func lock(rows: Int) -> AgendaMetrics {
         switch rows {
         case ...2:
-            return AgendaMetrics(titleSize: 15, timeSize: 13.5, labelSize: 12, rowHeight: 22, sectionGap: 4, railGap: 3.5, timeGap: 6)
+            return AgendaMetrics(titleSize: 15, timeSize: 13, labelSize: 12, rowHeight: 22, sectionGap: 4, railGap: 4, timeGap: 7)
         case 3:
-            return AgendaMetrics(titleSize: 14, timeSize: 12.5, labelSize: 11.5, rowHeight: 18.5, sectionGap: 3.5, railGap: 3.5, timeGap: 5)
+            return AgendaMetrics(titleSize: 14, timeSize: 12, labelSize: 11.5, rowHeight: 18.5, sectionGap: 3.5, railGap: 4, timeGap: 7)
         default:
-            return AgendaMetrics(titleSize: 12.5, timeSize: 11.5, labelSize: 10.5, rowHeight: 15.4, sectionGap: 2.4, railGap: 3.5, timeGap: 5)
+            return AgendaMetrics(titleSize: 12.5, timeSize: 11, labelSize: 10.5, rowHeight: 15.4, sectionGap: 2.4, railGap: 4, timeGap: 7)
         }
     }
 
@@ -195,13 +213,14 @@ struct AgendaMetrics {
     static func home(rows: Int) -> AgendaMetrics {
         let isLoose = rows <= 4
         return AgendaMetrics(
-            titleSize: isLoose ? 14 : 13,
-            timeSize: isLoose ? 12.5 : 12,
+            titleSize: isLoose ? 13.5 : 13,
+            timeSize: isLoose ? 12 : 11.5,
             labelSize: 11.5,
             rowHeight: isLoose ? 23 : 19.5,
             sectionGap: isLoose ? 6 : 5,
             railGap: 4,
-            timeGap: 6
+            timeGap: 9,
+            hasSpareLine: true
         )
     }
 }

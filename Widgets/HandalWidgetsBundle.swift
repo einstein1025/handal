@@ -5,14 +5,15 @@ import WidgetKit
 @main
 struct HandalWidgetsBundle: WidgetBundle {
     var body: some Widget {
+        // 고르는 화면에 이 순서로 나온다. 잠금 화면에 나란히 놓는 셋을 먼저 둔다
+        AgendaAccessoryWidget()
+        DuckWidget()
+        QuickEntryWidget()
         BudgetWidget()
         TodayWidget()
         MonthSummaryWidget()
         CalendarWidget()
         WeekWidget()
-        AgendaAccessoryWidget()
-        DuckWidget()
-        QuickEntryWidget()
         if #available(iOS 18.0, *) {
             QuickEntryControl()
         }
