@@ -53,7 +53,7 @@ struct HandalApp: App {
                 return answer
             }
             // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다
-            if case .saved = answer { WidgetRefresher.shared.reloadNow() }
+            if case .saved = answer { store.showWidgets() }
             await store.rescheduleNotificationsNow()
             return answer
         }
@@ -172,6 +172,7 @@ struct HandalApp: App {
             Task { await BrandIconStore.shared.load() }
         case .background:
             store.lockIfNeeded()
+            store.showWidgets()
         case .inactive:
             // Face ID 창이 떠도 inactive 가 되므로 여기서는 잠그지 않는다.
             break

@@ -6,7 +6,7 @@ import WidgetKit
 // 위젯과 우리 버튼 안에는 글자 칸을 넣을 수 없어서(아이폰 제한) 누르면 앱의 빠른 입력 창을 연다.
 // 앱을 열지 않고 적는 길은 아이폰의 '단축어' 버튼으로 쓰는 "바로 적기"다 (App/Services/QuickAddIntent.swift).
 
-/// 앱의 + 메뉴에 있는 빠른 입력과 같은 그림
+/// 앱의 + 메뉴에 있는 빠른 입력과 같은 그림 (맨 아래 버튼)
 private let quickEntrySymbol = "square.and.pencil"
 
 // MARK: - Lock Screen widget
@@ -44,26 +44,14 @@ private struct QuickEntryProvider: TimelineProvider {
     }
 }
 
-/// 그림 + 작은 이름. 옆에 놓이는 남은 예산 위젯("남음 / 34.8만")과 글자 크기를 맞춘다.
+/// 더하기 + "기록". 오리 위젯과 나란히 놓이는 모양이다 (사용자가 그린 잠금 화면 2026-12-28).
 private struct QuickEntryAccessoryView: View {
-    @Environment(\.widgetRenderingMode) private var renderingMode
-
-    private var ink: WidgetInk { WidgetInk(renderingMode) }
-
     var body: some View {
         ZStack {
             AccessoryWidgetBackground()
-            VStack(spacing: 2) {
-                Image(systemName: quickEntrySymbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    // 연필이 오른쪽 위로 삐져나온 그림이라 살짝 옮겨야 가운데로 보인다
-                    .offset(x: 1)
-                Text("입력")
-                    .font(.system(size: 11, weight: .semibold))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(ink.primary)
-            .widgetAccentable()
+            RecordMark(plusSize: 23, textSize: 13)
+                .foregroundStyle(.primary)
+                .widgetAccentable()
         }
         .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityElement(children: .ignore)

@@ -1,0 +1,158 @@
+import Foundation
+
+// 지출을 적으면 위젯의 오리가 영수증을 한 번 받아먹는다 (사용자 요청 2026-12-28).
+// 앱이 "적기 전 지출"을 남겨 두고, 앱을 닫아 위젯이 보이게 되면 위젯이 그 값에서 시작해 장면을 넘긴다.
+// 위젯은 스스로 움직이지 못한다. 정해 둔 시각마다 다음 장면으로 바뀌고, 아이폰이 그 사이를 2초 안에서 이어 그린다.
+
+// MARK: - Steps
+
+/// 위젯이 넘기는 장면
+enum DuckMealStep: Int, CaseIterable, Sendable {
+    /// 적기 전 모습 그대로
+    case waiting
+    /// 영수증이 나오고 오리가 입을 벌린다
+    case showing
+    /// 영수증이 입으로 들어간다
+    case eating
+    /// 꿀꺽: 입을 다물고 배가 불룩해지면서 고리가 늘어난다
+    case swallowing
+    /// 지금 모습. 단계를 넘었으면 이때 다른 오리로 바뀐다
+    case done
+
+    /// 영수증이 나온 뒤 몇 초에 넘어가는지. 장면이 촘촘하면 아이폰이 건너뛰기도 해서 2초 가까이 띄운다.
+    var delay: TimeInterval {
+        switch self {
+        case .waiting, .showing: return 0
+        case .eating: return 1.8
+        case .swallowing: return 3.6
+        case .done: return 5.4
+        }
+    }
+
+    /// 고리가 아직 적기 전인지
+    var isBeforeSwallowing: Bool { rawValue < DuckMealStep.swallowing.rawValue }
+}
+
+// MARK: - Meal
+
+/// 오리가 아직 못 먹은 영수증
+struct DuckMeal: Codable, Equatable, Sendable {
+    var id = UUID()
+    var month: MonthKey
+    /// 적기 전의 그달 지출
+    var before: Won
+    /// 적은 때
+    var recorded: Date
+    /// 위젯이 보이기 시작한 때. 앱이 앞에 있는 동안은 nil
+    var served: Date? = nil
+
+    /// 위젯이 늦게 새로 고쳐져도 이 시간 안이면 보여 준다
+    static let patience: TimeInterval = 120
+    /// 위젯이 새 그림을 띄우고 나서 영수증이 나오기까지
+    static let lead: TimeInterval = 1.2
+    /// 앱을 닫았다는 소식이 이만큼 지나도 없으면 기다리지 않고 지금 모습으로 바꾼다
+    static let longestWait: TimeInterval = 180
+
+    /// 지출이 바뀐 뒤 남길 영수증. 여러 번 이어 적으면 맨 처음 모습에서 시작하고,
+    /// 지우거나 되돌려서 그만큼 줄면 영수증도 없앤다.
+    static func following(_ meal: DuckMeal?, month: MonthKey, before: Won, after: Won, at now: Date = Date()) -> DuckMeal? {
+        if var meal, meal.month == month, meal.served == nil {
+            guard after > meal.before else { return nil }
+            if after > before { meal.recorded = now }
+            return meal
+        }
+        return after > before ? DuckMeal(month: month, before: before, recorded: now) : nil
+    }
+
+    /// 위젯이 넘길 장면과 시각. 다 먹었거나 너무 늦었으면 비어 있다.
+    /// - Parameter start: 이 위젯이 영수증을 내보내기로 한 때 (`DuckMealStore.start`)
+    func plan(at now: Date, start: Date?) -> [(date: Date, step: DuckMealStep)] {
+        guard served != nil else {
+            let limit = recorded.addingTimeInterval(DuckMeal.longestWait)
+            return now < limit ? [(now, .waiting), (limit, .done)] : []
+        }
+        guard let start, now < start.addingTimeInterval(DuckMealStep.done.delay) else { return [] }
+        let steps: [DuckMealStep] = [.showing, .eating, .swallowing, .done]
+        let current = steps.last { start.addingTimeInterval($0.delay) <= now } ?? .waiting
+        let later = steps.filter { start.addingTimeInterval($0.delay) > now }
+        return [(now, current)] + later.map { (start.addingTimeInterval($0.delay), $0) }
+    }
+}
+
+// MARK: - Store
+
+/// 영수증을 앱과 위젯이 함께 쓰는 폴더에 적어 둔다.
+struct DuckMealStore {
+    /// 오리 위젯이 놓이는 곳
+    static let home = "home"
+    static let lock = "lock"
+    static let widgetNames = [home, lock]
+    /// 오리 위젯의 종류 이름 (앱이 새로 고칠 때도 쓴다)
+    static let widgetKind = "HandalDuckWidget"
+
+    let directory: URL
+
+    init(directory: URL = DataFileStore.shared.directoryURL) {
+        self.directory = directory
+    }
+
+    private var mealURL: URL { directory.appendingPathComponent("duck-meal.json") }
+
+    func load() -> DuckMeal? {
+        guard let data = try? Data(contentsOf: mealURL) else { return nil }
+        return try? JSONDecoder().decode(DuckMeal.self, from: data)
+    }
+
+    func save(_ meal: DuckMeal?) {
+        guard let meal, let data = try? JSONEncoder().encode(meal) else {
+            try? FileManager.default.removeItem(at: mealURL)
+            return
+        }
+        try? data.write(to: mealURL, options: .atomic)
+    }
+
+    /// 위젯이 보이기 시작했다. 기다리던 영수증이 있으면 true
+    @discardableResult
+    func serve(at now: Date = Date()) -> Bool {
+        guard var meal = load(), meal.served == nil else { return false }
+        meal.served = now
+        save(meal)
+        return true
+    }
+
+    // MARK: Starts
+
+    private struct Start: Codable {
+        let meal: UUID
+        let date: Date
+    }
+
+    /// 이름마다 시작한 때를 적는 파일
+    private func startURL(_ widget: String) -> URL {
+        directory.appendingPathComponent("duck-meal-\(widget).json")
+    }
+
+    private func savedStart(of meal: DuckMeal, for widget: String) -> Date? {
+        guard let data = try? Data(contentsOf: startURL(widget)),
+              let saved = try? JSONDecoder().decode(Start.self, from: data),
+              saved.meal == meal.id else { return nil }
+        return saved.date
+    }
+
+    /// 오리 위젯이 이 영수증을 받아 갔는지 (잠금 화면이든 홈 화면이든)
+    func hasStarted(_ meal: DuckMeal) -> Bool {
+        DuckMealStore.widgetNames.contains { savedStart(of: meal, for: $0) != nil }
+    }
+
+    /// 이 위젯이 영수증을 내보낼 때. 처음 물었을 때 정해서 적어 두어, 아이폰이 두 번 물어도 처음부터 다시 하지 않는다.
+    func start(of meal: DuckMeal, for widget: String, at now: Date) -> Date? {
+        guard let served = meal.served else { return nil }
+        if let saved = savedStart(of: meal, for: widget) { return saved }
+        guard now.timeIntervalSince(served) < DuckMeal.patience else { return nil }
+        let start = max(now, served).addingTimeInterval(DuckMeal.lead)
+        if let data = try? JSONEncoder().encode(Start(meal: meal.id, date: start)) {
+            try? data.write(to: startURL(widget), options: .atomic)
+        }
+        return start
+    }
+}

@@ -4,11 +4,13 @@
 
 - DuckCalm…    0~49%    머리, 몸, 팔 둘, 다리 둘, 감은 눈
 - DuckFull…    50~79%   머리, 몸, 배를 두드리는 팔, 다리 둘 (걸어가는 쪽을 보게 좌우를 뒤집었다)
+- DuckCalmMouth · DuckFullMouth   벌린 입 (머리 위에 겹친다. 위젯에서 영수증을 먹을 때)
 - DuckTired…   80~100%  머리(땀은 지우고 따로), 몸, 다리 둘, 큰 땀, 작은 땀
 - DuckFaint…   100% 넘음  머리, 몸, 팔, 가까운 발, 먼 다리
+- DuckLock…    잠금 화면 위젯용. 아이폰이 한 가지 색으로 칠하므로 명암만 또렷하게 살린 통그림
 
 한 마리의 조각은 모두 크기가 같아서 그대로 겹치면 원래 그림이 된다 (땀만 따로 작은 그림).
-네 마리의 축척도 같다. 움직임은 App/Components/DuckMotion.swift 가 계산하고 StandingDuck.swift 가 그린다.
+네 마리의 축척도 같다. 움직임은 Shared/Duck/DuckMotion.swift 가 계산하고 StandingDuck.swift 가 그린다.
 자르는 선의 점은 그림을 2.5배로 키워서 읽은 자리다 (at() 이 원래 자리로 바꾼다).
 """
 import json
@@ -20,7 +22,7 @@ from scipy import ndimage
 from scipy.interpolate import splev, splprep
 
 DOCS = Path(__file__).resolve().parent
-ASSETS = DOCS.parent / 'App' / 'Assets.xcassets' / 'Duck'
+ASSETS = DOCS.parent / 'Shared' / 'DuckPictures.xcassets'
 SCALE = 0.49          # 화면에서 58pt 로 그리므로 3배 화면보다 넉넉하게
 
 sheet = np.asarray(Image.open(DOCS / 'duck-stages.webp').convert('RGBA')).astype(float)
@@ -260,6 +262,33 @@ save('DuckTiredBody', body_rgb, body_alpha, BOX)
 leg_rgb, left, right = legs(RGB, ALPHA, belly, 306, across(O, (158, 282), (644, 768)), depth=22)
 save('DuckTiredLegLeft', leg_rgb, left, BOX); save('DuckTiredLegRight', leg_rgb, right, BOX)
 
+# ---------------------------------------------------------------- 벌린 입 (위젯에서 영수증을 먹을 때)
+
+# 다문 부리를 살색으로 메우고, 힘든 오리의 벌린 부리를 머리가 기운 만큼 돌려서 얹는다
+wide_open = curve(at((120, 650), [(478, 444), (510, 452), (532, 474), (552, 500), (561, 522), (552, 544), (532, 556), (533, 590), (524, 612), (500, 619),
+                                  (478, 617), (456, 619), (432, 611), (424, 590), (425, 556), (408, 552), (397, 528), (404, 500), (424, 474), (446, 452)]), closed=True)
+beak, beak_from = area(wide_open), at((120, 650), [(478, 532)])[0]
+
+
+def mouth(name, box, closed_line, center, scale, turn, flip=False):
+    shut = ndimage.binary_dilation(area(curve(closed_line, closed=True)) > 0.02, iterations=5)
+    skin = fill(RGB, shut)
+    cover = ndimage.gaussian_filter(ndimage.binary_dilation(shut, iterations=2).astype(float), 1.2)
+    c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+    dx, dy = xx - center[0], yy - center[1]
+    u, v = (c * dx + s * dy) / scale[0] + beak_from[0], (-s * dx + c * dy) / scale[1] + beak_from[1]
+    take = lambda a: ndimage.map_coordinates(a, [v, u], order=1, mode='constant')
+    on = take(beak)[..., None]
+    save(name, skin * (1 - on) + np.dstack([take(RGB[..., i]) for i in range(3)]) * on, np.maximum(cover, on[..., 0]) * ALPHA, box, flip=flip)
+
+
+mouth('DuckCalmMouth', (132, 38, 492, 608),
+      at((150, 30), [(405, 478), (440, 490), (470, 515), (499, 552), (490, 578), (468, 588), (440, 616), (405, 630), (370, 616), (342, 588), (320, 578), (311, 552), (340, 515), (370, 490)]),
+      at((150, 30), [(405, 566)])[0], (1.16, 1.0), 0)
+mouth('DuckFullMouth', (740, 38, 1100, 608),
+      at((740, 40), [(445, 407), (478, 422), (500, 455), (518, 488), (508, 510), (478, 516), (452, 536), (415, 540), (384, 526), (370, 495), (352, 470), (350, 448), (372, 430), (410, 414)]),
+      at((740, 40), [(434, 482)])[0], (0.98, 0.94), 13, flip=True)
+
 # ---------------------------------------------------------------- 100% 넘어 기절한 오리
 
 O = (640, 820); BOX = (650, 834, 1232, 1100)
@@ -296,3 +325,49 @@ for y in range(int(at(O, [(0, 405)])[0][1]), int(at(O, [(0, 590)])[0][1])):
     x = int(np.interp(y, [p[1] for p in rump], [p[0] for p in rump])) + 4
     leg_rgb[y, x - 24:x - 4 - KEEP] = RGB[y, x]; leg_alpha[y, x - 24:x] = np.maximum(leg_alpha[y, x - 24:x], ALPHA[y, x])
 save('DuckFaintLeg', leg_rgb, leg_alpha, BOX)
+
+# ---------------------------------------------------------------- 잠금 화면 (한 가지 색)
+
+LOCK = 47 * 3 / 562                 # 가장 큰 아이폰의 원형 위젯에서 오리 키 47pt
+
+
+def piece(name):
+    return Image.open(ASSETS / f'{name}.imageset' / f'{name}.png').convert('RGBA')
+
+
+def lock(name, parts, drops=()):
+    duck = Image.new('RGBA', piece(parts[0]).size)
+    for part in parts:
+        duck.alpha_composite(piece(part))
+    size = [max(1, round(side / SCALE * LOCK)) for side in duck.size]
+    a = np.asarray(duck.resize(size, Image.LANCZOS)).astype(float) / 255
+    # 밝은 몸은 하얗게, 눈·부리·발은 어둡게
+    light = np.clip(((a[..., :3] * [0.2126, 0.7152, 0.0722]).sum(-1) - 0.35) / 0.55, 0, 1) ** 1.6
+    cover = a[..., 3]
+    for drop, center, scale in drops:
+        shape = piece(drop).getchannel('A')
+        shape = shape.resize([max(1, round(side / SCALE * LOCK * scale)) for side in shape.size], Image.LANCZOS)
+        spot = Image.new('L', size, 0)
+        spot.paste(shape, (round(center[0] * LOCK - shape.width / 2), round(center[1] * LOCK - shape.height / 2)))
+        spot = np.asarray(spot).astype(float) / 255
+        rim = np.clip(ndimage.gaussian_filter(ndimage.grey_dilation(spot, size=(5, 5)), 0.5), 0, 1)
+        light = light * (1 - rim * cover) + spot
+        light = np.clip(light, 0, 1); cover = np.maximum(cover, spot)
+    grey = np.dstack([light] * 3 + [cover])
+    folder = ASSETS / f'{name}.imageset'; folder.mkdir(parents=True, exist_ok=True)
+    Image.fromarray((np.clip(grey, 0, 1) * 255).round().astype('uint8')).save(folder / f'{name}.png', optimize=True)
+    (folder / 'Contents.json').write_text(json.dumps({
+        'images': [{'idiom': 'universal', 'scale': '1x'}, {'idiom': 'universal', 'scale': '2x'},
+                   {'filename': f'{name}.png', 'idiom': 'universal', 'scale': '3x'}],
+        'info': {'author': 'xcode', 'version': 1}}, indent=2) + '\n', encoding='utf-8', newline='\n')
+
+
+CALM = ['DuckCalm' + part for part in ('LegLeft', 'LegRight', 'Body', 'ArmLeft', 'ArmRight', 'Head')]
+FULL = ['DuckFull' + part for part in ('LegLeft', 'LegRight', 'Body', 'Arm', 'Head')]
+lock('DuckLockCalm', CALM)
+lock('DuckLockCalmOpen', CALM + ['DuckCalmMouth'])
+lock('DuckLockFull', FULL)
+lock('DuckLockFullOpen', FULL + ['DuckFullMouth'])
+lock('DuckLockTired', ['DuckTired' + part for part in ('LegLeft', 'LegRight', 'Body', 'Head')],
+     drops=[('DuckSweatBig', (62, 118), 1.5), ('DuckSweatSmall', (302, 172), 1.5)])
+lock('DuckLockFaint', ['DuckFaint' + part for part in ('Leg', 'Body', 'Foot', 'Head', 'Arm')])

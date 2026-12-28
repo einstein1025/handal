@@ -1,13 +1,13 @@
 import CoreGraphics
 import Foundation
 
-// 예산 막대 위 오리의 움직임을 시간으로 계산한다. 그리는 일은 StandingDuck 이 한다.
+// 예산 막대 위 오리의 움직임을 시간으로 계산한다. 그리는 일은 StandingDuck 이 한다. 위젯에서는 멈춘 모습만 쓴다 (DuckMeal).
 // 쓴 만큼 걸어가면서 배가 불러 온다: 순둥한 오리 → 배가 볼록한 오리 → 땀 흘리는 오리 → 기절한 오리 (사용자 요청 2026-12-28).
 
 // MARK: - Look
 
 /// 예산을 쓴 만큼 달라지는 오리의 모습
-enum DuckLook: Equatable {
+enum DuckLook: CaseIterable, Hashable {
     /// 0~49%: 평소의 순둥한 오리
     case calm
     /// 50~79%: 배가 볼록해지고 만족스러운 오리
@@ -19,6 +19,11 @@ enum DuckLook: Equatable {
 
     /// 모습이 바뀌는 자리
     static let marks: [Double] = [0.5, 0.8]
+
+    /// 쓴 비율의 모습. 예산을 넘으면 기절한다.
+    init(spent ratio: Double) {
+        self = ratio > 1 ? .fainted : DuckLook(walkedTo: ratio)
+    }
 
     /// 서 있거나 걷는 동안의 모습. 기절은 다 온 뒤에만 한다.
     init(walkedTo ratio: Double) {
@@ -56,6 +61,8 @@ struct DuckPose: Equatable {
     var rightArm: Double = 0
     /// 눈을 감았는지 (순둥한 오리만. 나머지는 그림의 눈 그대로)
     var isBlinking = false
+    /// 입을 벌렸는지 (순둥한 오리와 배가 볼록한 오리만. 힘든 오리는 늘 벌리고 있다). 위젯에서 영수증을 먹을 때 쓴다.
+    var isMouthOpen = false
     /// 땀방울이 흘러내린 정도 0...1 (nil 이면 없다)
     var bigSweat: Double? = nil
     var smallSweat: Double? = nil

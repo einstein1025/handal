@@ -1,7 +1,9 @@
 import SwiftUI
+import WidgetKit
 
 /// 우리 앱의 마스코트 오리. 머리·몸·팔·다리를 따로 그려서 `DuckPose` 대로 움직인다.
-/// 마스코트일 뿐이라 가계부의 예산 막대 한 곳에만 둔다. 다른 화면에 더 넣지 않는다 (사용자 요청 2026-12-26).
+/// 마스코트일 뿐이라 앱에서는 가계부의 예산 막대 한 곳에만 둔다 (사용자 요청 2026-12-26).
+/// 앱 밖에서는 사용자가 따로 부탁한 오리 위젯에만 나온다 (2026-12-28).
 /// 한 모습의 조각은 모두 같은 크기의 투명한 그림이라 그대로 겹치면 한 마리가 된다 (`docs/make_duck.py`).
 ///
 ///     StandingDuck(pose: DuckMotion.resting(2, look: .calm), height: 58)
@@ -71,6 +73,7 @@ struct StandingDuck: View {
         Image(name)
             .resizable()
             .interpolation(.high)
+            .keepsColor()
             .frame(width: pixels(360), height: pixels(570))
     }
 
@@ -103,6 +106,9 @@ struct StandingDuck: View {
             if pose.isBlinking, pose.look == .calm {
                 picture("DuckCalmBlink")
             }
+            if pose.isMouthOpen, pose.look == .calm || pose.look == .full {
+                picture(joints.name + "Mouth")
+            }
         }
         .overlay(alignment: .topLeading) {
             if let drop = pose.bigSweat {
@@ -123,6 +129,7 @@ struct StandingDuck: View {
         Image(name)
             .resizable()
             .interpolation(.high)
+            .keepsColor()
             .frame(width: pixels(size.width), height: pixels(size.height))
             .scaleEffect(0.5 + 0.5 * DuckMotion.smooth(progress, 0, 0.25), anchor: .top)
             .position(x: pixels(x), y: pixels(y + 62 * progress * progress))
@@ -152,7 +159,20 @@ struct StandingDuck: View {
         Image(name)
             .resizable()
             .interpolation(.high)
+            .keepsColor()
             .frame(width: pixels(582), height: pixels(266))
+    }
+}
+
+private extension Image {
+    /// 홈 화면을 색조·투명 모양으로 꾸며도 오리는 제 색으로 그린다 (그냥 두면 하얀 덩어리가 된다)
+    @ViewBuilder
+    func keepsColor() -> some View {
+        if #available(iOS 18.0, *) {
+            widgetAccentedRenderingMode(.fullColor)
+        } else {
+            self
+        }
     }
 }
 

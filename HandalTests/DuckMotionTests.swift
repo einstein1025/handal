@@ -79,6 +79,10 @@ final class DuckMotionTests: XCTestCase {
         XCTAssertFalse(whole.isFainted(at: start.addingTimeInterval(20)))
     }
 
+    func testLookForTheShareSpent() {
+        XCTAssertEqual([0, 0.49, 0.5, 0.79, 0.8, 1, 1.01].map { DuckLook(spent: $0) }, [.calm, .calm, .full, .full, .tired, .tired, .fainted])
+    }
+
     func testDuckGetsUpBeforeWalkingBack() {
         let start = Date(timeIntervalSince1970: 1_000)
         let lying = DuckMotion.resting(8, look: .fainted)
