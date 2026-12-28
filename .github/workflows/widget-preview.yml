@@ -16,8 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, want: "26.2", branch: widget-preview-shots, config: Release, xcode: /Applications/Xcode.app, variant: row, only: HandalUITests/ButtonUITests/test10Reply }
-          - { os: macos-15, want: "18.6", branch: widget-preview-shots-18, config: Release, xcode: /Applications/Xcode_26.3.app, variant: row, only: HandalUITests/ButtonUITests/test10Reply }
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots-c, config: Release, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots-d, config: Release, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
+          - { os: macos-15, want: "18.6", branch: widget-preview-shots-e, config: Release, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+          - { os: macos-15, want: "18.6", branch: widget-preview-shots-f, config: Release, xcode: /Applications/Xcode_26.3.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
@@ -139,9 +141,21 @@ jobs:
           rm -rf /tmp/handal-ui; mkdir -p /tmp/handal-ui "$GALLERY"
           ( while sleep 2; do ps -axo comm | grep -iE "shortcut|workflow|siri|intent" | sed 's|.*/||' >> "$RUNNER_TEMP/names.txt"; done ) &
           PEEK=$!
+          # 시험이 /tmp/handal-rec 에 이름을 적으면 그 이름으로 화면을 찍는다
+          : > /tmp/handal-rec
+          ( CUR=""; REC=""; while sleep 0.2; do
+              NAME=$(cat /tmp/handal-rec 2>/dev/null)
+              if [ "$NAME" != "$CUR" ]; then
+                if [ -n "$REC" ]; then kill -INT $REC; wait $REC; REC=""; fi
+                if [ -n "$NAME" ]; then xcrun simctl io "$UDID" recordVideo --codec h264 --force "$GALLERY/$NAME.mp4" >/dev/null 2>&1 & REC=$!; fi
+                CUR="$NAME"
+              fi
+            done ) &
+          FILM=$!
           perl -e 'alarm shift; exec @ARGV' 3300 xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal -configuration "$CONFIG" -only-testing:${{ matrix.only }} \
             -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/ui.log" 2>&1
-          kill $PEEK || true
+          : > /tmp/handal-rec; sleep 6
+          kill $PEEK $FILM || true
           sort "$RUNNER_TEMP/names.txt" | uniq -c > "$GALLERY/names.txt" || true
           tail -c 900000 "$RUNNER_TEMP/ui.log" > "$GALLERY/ui-log.txt"
           # 실제로 파일에 적혔는지: 최근에 적은 내역
@@ -165,8 +179,8 @@ jobs:
           cp /tmp/handal-ids.txt "$GALLERY/ids.txt" || true
           echo "$DEVICE iOS $IOS $CONFIG" > "$GALLERY/device.txt"
           xcrun simctl spawn "$UDID" log show --last 60m --style compact --info \
-            --predicate '(process == "linkd" AND eventMessage CONTAINS[c] "handal") OR eventMessage CONTAINS "requiresValidBundle" OR eventMessage CONTAINS "QuickAdd" OR (process == "Handal" AND subsystem BEGINSWITH "com.apple.appintents") OR (process == "BackgroundShortcutRunner" AND messageType >= 16) OR (process == "runningboardd" AND (eventMessage CONTAINS "com.yourname.handal" OR eventMessage CONTAINS "BackgroundShortcutRunner")) OR (subsystem == "com.apple.shortcuts" AND process == "BackgroundShortcutRunner") OR (subsystem == "com.apple.shortcuts" AND process == "SpringBoard")' 2>/dev/null \
-            | grep -v "Failed to load a definition\|RuntimeIssues\|requiresRemoteExecution\|ToolKit\|Interchange" | cut -c1-420 | tail -30000 > "$GALLERY/chronod.txt" || true
+            --predicate '(process == "chronod" AND (eventMessage CONTAINS "DuckWidget" OR eventMessage CONTAINS[c] "too large")) OR (process == "HandalWidgets" AND messageType >= 16)' 2>/dev/null \
+            | cut -c1-420 | tail -20000 > "$GALLERY/chronod.txt" || true
 
       - name: Publish pictures
         if: always()

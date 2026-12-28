@@ -162,7 +162,7 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(store.data.recurringRules.count, 1)
     }
 
-    /// 창에서는 저장하기 전에 보여 주는 안내를 저장한 뒤에라도 들려준다
+    /// 창에서는 저장하기 전에 보여 주는 안내를 저장한 뒤에라도 보여 준다
     func testTellsWhatWasSavedDifferently() {
         let store = makeStore(in: makeDirectory())
         XCTAssertEqual(

@@ -71,7 +71,7 @@ struct QuickAddReceiptView: View {
                 .background(Color.primary.opacity(0.08), in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                title("아직 적지 않았어요")
+                title("이번에는 적지 않았어요")
                 ForEach(receipt.notes, id: \.self) { note in
                     small(note)
                 }

@@ -31,6 +31,8 @@ final class AppStore {
     let calendar: Calendar
     private let fileStore: DataFileStore
     private let sideEffectsEnabled: Bool
+    /// 적은 뒤로 위젯이 아직 보이지 않았는지
+    @ObservationIgnored private var widgetsAreStale = false
 
     /// 지금 파일에 저장할 수 있는지. 재시동 뒤 잠금을 풀기 전처럼 파일을 읽지 못했으면 false
     var canSaveToDisk: Bool { !isPreview && !writesSuspended }
@@ -1285,13 +1287,40 @@ final class AppStore {
         if materialize {
             materializeRecurring(into: &next)
         }
+        let month = today.monthKey
+        let spentBefore = budgetStatus(for: month).spent
         data = next
         version &+= 1
         clearCaches()
         persist()
         if sideEffectsEnabled {
+            leaveReceiptForDuck(month: month, before: spentBefore)
             WidgetRefresher.shared.reload()
             scheduleNotificationRefresh()
+        }
+    }
+
+    // MARK: - Duck widget
+
+    /// 이번 달 지출이 늘었으면 위젯의 오리가 먹을 영수증을 남긴다 (`DuckMeal`)
+    private func leaveReceiptForDuck(month: MonthKey, before: Won) {
+        let store = DuckMealStore(directory: fileStore.directoryURL)
+        let meal = store.load()
+        let next = DuckMeal.following(meal, month: month, before: before, after: budgetStatus(for: month).spent)
+        if next != meal { store.save(next) }
+        widgetsAreStale = true
+    }
+
+    /// 앱을 닫아 위젯이 보이게 될 때 부른다. 바뀐 것이 있으면 위젯을 한 번 더 새로 고치고, 오리에게 영수증을 먹인다.
+    func showWidgets() {
+        guard sideEffectsEnabled else { return }
+        let store = DuckMealStore(directory: fileStore.directoryURL)
+        let hasReceipt = store.serve()
+        guard hasReceipt || widgetsAreStale else { return }
+        widgetsAreStale = false
+        WidgetRefresher.shared.reloadNow()
+        if hasReceipt, let meal = store.load() {
+            WidgetRefresher.shared.remindDuck { store.hasStarted(meal) }
         }
     }
 

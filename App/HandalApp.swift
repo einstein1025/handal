@@ -39,7 +39,7 @@ struct HandalApp: App {
             if let question {
                 let asked = question.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !QuickAddDesk.shared.resumedTexts.contains(asked) else {
-                    return .refused("한달에서 이어 적고 있어요")
+                    return .refused("한달에서 이어 적기로 한 거예요. 한달을 열어 확인해 주세요")
                 }
                 answer = saver.add(answer: text, to: question)
             } else {
@@ -53,7 +53,7 @@ struct HandalApp: App {
                 return answer
             }
             // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다
-            if case .saved = answer { WidgetRefresher.shared.reloadNow() }
+            if case .saved = answer { store.showWidgets() }
             await store.rescheduleNotificationsNow()
             return answer
         }
@@ -172,6 +172,7 @@ struct HandalApp: App {
             Task { await BrandIconStore.shared.load() }
         case .background:
             store.lockIfNeeded()
+            store.showWidgets()
         case .inactive:
             // Face ID 창이 떠도 inactive 가 되므로 여기서는 잠그지 않는다.
             break

@@ -110,7 +110,7 @@ for the files you own. Then read the actual code of everything you depend on bef
   Cell (user's reference picture, 2026-12-27): day number, amount ("-1.7만", without the minus while still to come), then the
   round `LedgerIcon` — dashed circle when still to come.
 - **Widgets** — Budget (small), Today (small), Month summary (medium), This week (medium), Month calendar (large),
-  Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
+  duck (medium), Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
   timelines after every change.
 - **Extras** — search, local notifications (event alerts, recurring reminder the day before),
   in-app budget alerts (80% / 100%), Face ID app lock + privacy cover in app switcher, hide
@@ -349,7 +349,7 @@ Tokens (`Theme`):
   Grays are neutral. No yellowish or warm grays: next to pure white they made the page look off-white (user, 2026-12-26).
 - sunday red (danger), saturday `#4A68D8` / `#8EA4FF`.
 - Payment cards are flat printed portrait cards drawn in code (`CardPrint` patterns + colors, picked in `CardStylePicker`).
-  Category icons are plain symbols. The only pictures are the duck (`Duck/`) and `BrandMark`. The app only; widgets do not use them.
+  Category icons are plain symbols. The only pictures are the duck (`Shared/DuckPictures.xcassets`, also used by `DuckWidget`) and `BrandMark` (app only).
 - `LedgerIcon(title:category:kind:size:isUpcoming:)` is the icon of every ledger row: a borderless circle (user request
   2026-12-27). When the title contains a known shop or service (`Brand.named(in:)`), its real App Store icon (user request
   2026-12-26: "take the real one, do not redraw it"), otherwise the category symbol on a pale tint of the category color.
@@ -629,8 +629,11 @@ Everything lies on the white page without boxes (section spacing 34, titles 18 b
 2. **예산** (`LedgerBudgetSection`, apart from the cards — user request 2026-12-26): the budget amount → budget sheet, a bar
    as long as what was spent with the duck walking to its end, 남은 예산, and one status line (`LedgerBudgetNote`; never
    repeats the amount above it, never a month-end projection — user decision 2026-12-05). No budget → "이번 달 예산 정하기".
-   This is the only place with the duck (`DuckMotion`: one pose per frame — steps, blinks, looks around; over budget its
-   belly is full and it pants — user request 2026-12-27).
+   This is the only place with the duck inside the app (outside: `DuckWidget`, section 9). It has four looks by the share of the budget spent (user's drawings and request
+   2026-12-28): 0–49 % calm (blinks, looks around, flaps), 50–79 % round belly (pats it), 80–100 % tired (pants and sweats),
+   over 100 % faints: staggers at the end of the bar, falls on its back, and the bar turns red as it lands. It walks through
+   the looks on its way (a small squash hides each change). `DuckMotion` works out one pose per frame, `StandingDuck` draws
+   the parts cut by `docs/make_duck.py` from `docs/duck-stages.webp`. With Reduce Motion it stands (or lies) still.
 4. **소비 흐름**: Swift Charts — cumulative expense this month (yellow line over a flat pale yellow area),
    last month (dashed gray), budget (red dashed `RuleMark`), today point. Y axis compact labels
    (만 단위) at nice steps (`LedgerFlowAxis.ticks`); the budget amount is written on the Y axis in the
@@ -774,12 +777,23 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      names on soft color bands, an event over several days = one joined band, "+2" when more. No amounts and no dots
      (user request 2026-12-26: "dots do not say which event it is"; amounts under dates removed).
   4b. `WeekWidget` — `.systemMedium` "이번 주": the same row for this week only, so more names fit; header month + "일정" add link.
-  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: the next event (same pick as above) and the
-     following one, both drawn exactly alike as in Apple's Calendar widgets: one bar per event, title,
-     then time below ("오늘 오후 8:00", today-only all-day → "오늘 하루 종일"). Two events: 14 / 12 pt
-     (four lines fit the 68 pt height of 375×667 screens). Only one event: 17 / 14 pt. No icons.
-     No budget here: the circular and inline widgets show it, and side by side the same amount appeared twice.
-  6. `QuickEntryWidget` — `.accessoryCircular`: pencil symbol + "입력", opens the quick entry sheet
+  Lock Screen row (user's drawing, 2026-12-28): 5 + 5b + 6 side by side under the clock. iOS paints Lock Screen widgets in one
+  color (vibrant), so the duck is white there; in color it is only on the Home Screen (5b, medium).
+  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: `AgendaListView` over `AgendaList` (`Shared/Logic`, tested): "오늘" pill,
+     then today's events that are not over ("16:00 팀 회의"), a thin line, "내일" and its events. Four rows: today first, the rest
+     for the next day; nothing tomorrow → the nearest day with events ("31일"); left-out events "+2". Timed events first, all-day
+     last ("종일"). The text gets bigger when there are fewer rows. Four rows fit the 68 pt height of 375×667 screens. The events
+     come straight from the app's calendar; the timeline changes at each start and end and at midnight.
+  5b. `DuckWidget` — ring = share of the budget spent, the duck in the look for that share (same four as the ledger bar).
+     `.accessoryCircular` with `DuckLock…` pictures (gray, strong contrast), `.systemMedium` = agenda + duck + "기록" on a slate
+     background with the color duck. When spending goes up a receipt flies into its beak, then the belly swells and the ring
+     grows, and last the look changes (user request 2026-12-28). How: `AppStore.commit` leaves a `DuckMeal` (spending before) in the App
+     Group folder; while the app is in front the widget keeps the old look; `AppStore.showWidgets()` (app goes to the background,
+     or "바로 적기" has saved) serves it and reloads; the provider then puts five entries 1.8 s apart (`DuckMealStep`) in front
+     of the normal timeline. iOS animates between two entries for at most 2 s, compares the same views, and does not animate
+     inside `compositingGroup`, so nothing in `DuckRingView` is added or removed between steps. No motion in Always On.
+     The provider writes down when it started, so a second reload goes on instead of starting over.
+  6. `QuickEntryWidget` — `.accessoryCircular`: "+" and "기록", opens the quick entry sheet
      (`handal://add/quick`). iOS allows no text field in a widget, and buttons do nothing while the phone is locked,
      so it opens the app (user request 2026-12-27).
   7. `QuickEntryControl` — iOS 18+ `ControlWidget` for the bottom of the Lock Screen (flashlight / camera places),
@@ -788,17 +802,21 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
   - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control on the Lock Screen runs our App
     Shortcut "바로 적기" (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). iOS asks for the line of text, the app runs in
     the background without a window, `QuickEntrySaver.add` reads it with the same parser as the quick entry sheet and saves it
-    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply ("적었어요. GS25 6,000원 (오늘 · 식비 · 아빠카드)"; iOS drops line breaks, so none are used).
+    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply (`QuickAddReceiptView`): one row like the ledger,
+    icon with a yellow check on the left, name and "오늘 · 식비 · 아빠카드", amount on the right, at most three rows. There is no
+    dialog text ("지출을 적었어요"): it adds a line on top and makes the window tall (user request 2026-12-28), so Siri reads
+    nothing aloud. When nothing was saved the same window says "이번에는 적지 않았어요" and why (a thrown error just closed it).
     A missing amount, name or day is asked for (up to three times), nothing is saved until it is known; an answer that cannot
     be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
     month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.
-    With the app lock or "위젯에서 금액 숨기기" on, the reply is only "적었어요" (plus the budget notice, which has no amounts).
+    With the app lock or "위젯에서 금액 숨기기" on, the reply names the card only when the user typed it.
     Opening the app within three minutes shows the undo toast again. When iOS keeps the prompt open for about a minute it
     sometimes never hands the answer to the app (seen on 26.2 from Control Center, also at the first prompt, before our code
     runs; no way to prevent it). So each time we ask back the text so far is kept (`QuickAddLeftover`), and the next time the
     app opens a toast says "커피, 아직 안 적었어요" with "이어 적기", which opens quick entry with that text, one line per
     leftover, read as on the day it was written ("내일 3시" written yesterday is today). An answer that arrives after that is
-    refused, so nothing is saved twice. The intent must stay in the app target: the widget
+    refused, so nothing is saved twice. The prompt stays on top when the app is opened and hides the toast, so the toast is
+    shown once more after the prompt is cancelled or on the next open. The intent must stay in the app target: the widget
     process cannot write the data file.
     Tried in simulators (Korean, app closed, locked): iOS 18.6 and 26.2 work from the Lock Screen button. Simulators from
     iOS 26.5 on refuse App Shortcuts of builds without a real signing team ("앱 단축어를 실행할 수 없음"), so test on 26.2 or a phone.

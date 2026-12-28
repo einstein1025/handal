@@ -786,6 +786,217 @@ final class ButtonUITests: XCTestCase {
         guideButton()
     }
 
+    // MARK: - 오리 위젯
+
+    /// 바깥에서 도는 프로그램이 이 파일을 보고 화면을 영상으로 찍는다
+    private func record(_ name: String?) {
+        try? (name ?? "").write(toFile: "/tmp/handal-rec", atomically: true, encoding: .utf8)
+        note("영상 \(name ?? "끝")")
+        sleep(3)
+    }
+
+    /// 지금 떠 있는 빠른 입력 창에 적고 저장한다
+    private func typeAndSave(_ prefix: String, _ text: String) {
+        let box = app.textFields["빠른 입력"].exists ? app.textFields["빠른 입력"] : app.textViews.firstMatch
+        guard box.waitForExistence(timeout: 20) || app.textFields.firstMatch.waitForExistence(timeout: 5) else {
+            note("\(prefix): 적는 칸이 안 보여요"); snap("\(prefix).nobox", in: app); return
+        }
+        let target = box.exists ? box : app.textFields.firstMatch
+        target.tap()
+        target.typeText(text)
+        sleep(2)
+        snap("\(prefix).typed", in: app)
+        for name in ["저장", "모두 저장", "추가"] where app.buttons[name].exists {
+            app.buttons[name].firstMatch.tap()
+            break
+        }
+        sleep(2)
+        snap("\(prefix).saved", in: app)
+    }
+
+    private func openQuickInApp() {
+        app.activate()
+        sleep(3)
+        XCUIDevice.shared.system.open(URL(string: "handal://add/quick")!)
+        sleep(2)
+        tapFirst(["열기", "Open"], exact: true)
+        sleep(3)
+    }
+
+    private func addHomeWidget() -> Bool {
+        XCUIDevice.shared.press(.home); sleep(2)
+        XCUIDevice.shared.press(.home); sleep(2)
+        at(0.5, 0.72).press(forDuration: 2.5)
+        sleep(2)
+        snap("m.jiggle")
+        if element("위젯 추가", in: board, exact: true) == nil { tapFirst(["편집", "Edit"], exact: true); sleep(2); snap("m.menu") }
+        guard tapFirst(["위젯 추가", "Add Widget"], exact: true) else { note("m: 위젯 추가가 안 보여요"); return false }
+        sleep(8)
+        snap("m.gallery")
+        var cell: XCUIElement?
+        for _ in 0..<12 {
+            cell = element("한달", in: board, exact: true)
+            if let found = cell, found.frame.midY < board.frame.height * 0.93, found.frame.midY > board.frame.height * 0.15 { break }
+            cell = nil
+            scrollDown()
+        }
+        guard let ours = cell else { note("m: 한달이 안 보여요"); snap("m.nolist"); return false }
+        press(ours)
+        sleep(8)
+        for turn in 0..<8 {
+            if element("오리 예산", in: board, exact: true) != nil { break }
+            at(0.85, 0.5).press(forDuration: 0.05, thenDragTo: at(0.12, 0.5))
+            sleep(3)
+            snap("m.page\(turn)")
+        }
+        sleep(4)
+        snap("m.duck")
+        let add = board.buttons.matching(NSPredicate(format: "label CONTAINS '위젯 추가' OR label CONTAINS 'Add Widget'")).allElementsBoundByIndex.filter { isOnScreen($0) }
+        note("m: 추가 단추 \(add.map { "\($0.label) \($0.frame)" })")
+        if let button = add.last { press(button) } else { at(0.5, 0.9).tap() }
+        sleep(4)
+        snap("m.added")
+        if !tapFirst(["완료", "Done"], exact: true) { XCUIDevice.shared.press(.home) }
+        sleep(5)
+        snap("m.home")
+        return true
+    }
+
+    func test12Home() {
+        openApp()
+        guard addHomeWidget() else { return }
+        let texts = [("small", "점심 12000"), ("cross", "운동화 160000"), ("over", "가방 220000")]
+        for (index, item) in texts.enumerated() {
+            if index == 0 {
+                // 위젯의 기록 단추로 연다
+                if !tapFirst(["기록하기", "기록"]) { note("m: 기록 단추가 안 보여요"); snap("m.norecord"); openQuickInApp() }
+                sleep(5)
+                if app.state != .runningForeground { snap("m.notopen"); openQuickInApp() }
+            } else {
+                openQuickInApp()
+            }
+            typeAndSave("m\(index)", item.1)
+            record("home-\(item.0)")
+            note("m\(index): 홈으로")
+            XCUIDevice.shared.press(.home)
+            sleep(14)
+            snap("m\(index).after")
+            record(nil)
+        }
+        // 다른 앱을 보는 동안 장면이 다 지나가면 어떻게 보이는지
+        openQuickInApp()
+        typeAndSave("m3", "커피 4500")
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.activate()
+        sleep(14)
+        record("home-late")
+        XCUIDevice.shared.press(.home)
+        sleep(6)
+        record(nil)
+    }
+
+    private func addLockWidgets() {
+        guard let box = wait(["위젯 추가"], 20) else { note("w: 위젯 추가가 안 보여요"); snap("w.nobox"); return }
+        shot("w.box", box.frame)
+        press(box)
+        sleep(6)
+        for _ in 0..<8 {
+            if let found = wait(["한달"], 3), found.frame.midY < board.frame.height * 0.95 { break }
+            scrollDown()
+        }
+        guard let ours = element("한달", in: board, exact: true) else { note("w: 한달이 안 보여요"); snap("w.nolist"); return }
+        sleep(4)
+        shot("w.list", ours.frame)
+        press(ours)
+        sleep(8)
+        snap("w.first")
+        let names = [("agenda", "오늘과 내일 일정"), ("duck", "오리 예산"), ("quick", "빠른 입력")]
+        for (id, name) in names {
+            for _ in 0..<5 {
+                if element(name, in: board, exact: true) != nil { break }
+                at(0.85, 0.72).press(forDuration: 0.05, thenDragTo: at(0.15, 0.72))
+                sleep(3)
+            }
+            sleep(10)
+            let found = board.descendants(matching: .any).allElementsBoundByIndex.filter {
+                isOnScreen($0) && $0.frame.height > 50 && $0.frame.height < 110 && $0.frame.midY > board.frame.height * 0.6 && $0.frame.midY < board.frame.height * 0.85 && $0.frame.width < board.frame.width * 0.6
+            }
+            let frame = found.first?.frame
+            note("w: \(name) \(String(describing: frame))")
+            shot("w.\(id)", frame)
+            at(0.5, 0.71).tap()
+            sleep(6)
+            snap("w.\(id)added")
+        }
+        tapFirst(["닫기", "close"], exact: true)
+        sleep(3)
+        for turn in 0..<3 {
+            if let done = element("완료", in: board, exact: true), done.isHittable { break }
+            if turn == 0 { at(0.5, 0.48).press(forDuration: 0.05, thenDragTo: at(0.5, 0.99)) } else { at(0.5, 0.43).tap() }
+            sleep(3)
+            snap("w.closing\(turn)")
+        }
+        sleep(12)
+        shot("w.done", element("완료", in: board, exact: true)?.frame)
+        tapFirst(["완료"], exact: true)
+        sleep(6)
+        snap("w.after")
+        tapFirst(["배경화면 쌍으로 설정"])
+        sleep(4)
+        at(0.5, 0.45).tap()
+        sleep(4)
+    }
+
+    func test13Lock() {
+        openApp()
+        app.terminate()
+        wakeLocked()
+        sleep(3)
+        shot("g.lock", nil)
+        at(0.5, 0.45).press(forDuration: 2)
+        sleep(3)
+        guard enterEditor("g") else { return }
+        addLockWidgets()
+        wakeLocked()
+        sleep(6)
+        snap("x.locked")
+        for (index, text) in ["점심 12000", "운동화 160000"].enumerated() {
+            XCUIDevice.shared.press(.home); sleep(2)
+            openQuickInApp()
+            typeAndSave("x\(index)", text)
+            record("lock-\(index)")
+            // 앱에서 바로 잠갔다가 곧 다시 켠다
+            XCUIDevice.shared.perform(lock)
+            usleep(700_000)
+            XCUIDevice.shared.perform(lock)
+            sleep(14)
+            snap("x\(index).after")
+            record(nil)
+        }
+        // 잠금 화면에서 앱을 열지 않고 바로 적기
+        XCUIDevice.shared.press(.home); sleep(2)
+        guard placeInCenter("k0") else { return }
+        wakeLocked()
+        openControlCenter()
+        if tapFirst(["바로 적기", "ShortcutsControl"]) {
+            guard waitFor("무엇을 적을까요", seconds: 20) else { snap("y.none"); return }
+            typeByKeys("가방 220000")
+            sleep(1)
+            record("lock-button")
+            tapFirst(["완료", "Done"], exact: true)
+            sleep(9)
+            snap("y.reply")
+            closeReply()
+            at(0.5, 0.97).press(forDuration: 0.05, thenDragTo: at(0.5, 0.6))
+            sleep(12)
+            snap("y.after")
+            record(nil)
+        }
+        XCUIDevice.shared.appearance = .dark
+        sleep(4)
+        snap("z.dark")
+    }
+
     /// 직접 설치한 앱처럼 앱 이름표(번들 이름)를 바꿨을 때도 목록에 나오는지
     func test0Renamed() {
         openApp()

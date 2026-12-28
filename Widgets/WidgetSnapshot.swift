@@ -32,10 +32,9 @@ struct WidgetSnapshot {
     let todayOccurrences: [EventOccurrence]
     /// 오늘 남은 일정과 7일 안에 시작하는 일정 (시작 순, 최대 3개)
     let upcoming: [EventOccurrence]
-    /// 다음 일정 하나 (30일 안). 오늘 남은 시간 일정 → 오늘 하루 종일 일정 → 그 뒤 일정 순으로 고른다.
-    let nextOccurrence: EventOccurrence?
-    /// 다음 일정 바로 뒤의 일정 (같은 순서, 30일 안)
-    let followingOccurrence: EventOccurrence?
+    /// 오늘과 내일 일정 (잠금 화면 네 줄, 홈 화면 오리 위젯 다섯 줄)
+    let agenda: AgendaList
+    let homeAgenda: AgendaList
     /// 이번 달 달력 격자 (그 달이 아닌 칸은 nil)
     let weeks: [[DayKey?]]
     /// 오늘이 든 한 주 (7일, 달이 바뀌어도 이어진다)
@@ -76,8 +75,6 @@ enum WidgetSnapshotBuilder {
     static let maxIntradayEntries = 30
     /// 중간 크기 위젯의 "다가오는 일정" 범위
     static let upcomingWithinDays = 7
-    /// "다음 일정" 범위
-    static let nextEventWithinDays = 30
 
     /// 특정 시각 기준 스냅샷
     static func snapshot(data: AppData, date: Date, calendar: Calendar = .app) -> WidgetSnapshot {
@@ -157,14 +154,6 @@ enum WidgetSnapshotBuilder {
             withinDays: upcomingWithinDays,
             calendar: calendar
         )
-        // 오늘 일정(하루 종일 포함)이 있으면 그날 내내 그것을 먼저 보여 준다.
-        let nextTwo = EventExpander.nextList(
-            events: data.events,
-            after: date,
-            limit: 2,
-            withinDays: nextEventWithinDays,
-            calendar: calendar
-        )
 
         return WidgetSnapshot(
             date: date,
@@ -178,8 +167,8 @@ enum WidgetSnapshotBuilder {
             todayHolidays: facts.todayHolidays,
             todayOccurrences: facts.occurrencesByDay[facts.today] ?? [],
             upcoming: upcoming,
-            nextOccurrence: nextTwo.first,
-            followingOccurrence: nextTwo.dropFirst().first,
+            agenda: AgendaList(events: data.events, now: date, limit: 4, calendar: calendar),
+            homeAgenda: AgendaList(events: data.events, now: date, limit: 5, calendar: calendar),
             weeks: facts.weeks,
             weekDays: facts.weekDays,
             occurrencesByDay: facts.occurrencesByDay,

@@ -143,8 +143,8 @@ enum ScreenshotMode {
             try? await Task.sleep(nanoseconds: 900_000_000)
             await scrollMainContent(toPage: page)
         } else if scene == .ledger || scene == .saved || scene == .overBudget {
-            // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지
-            try? await Task.sleep(nanoseconds: 4_600_000_000)
+            // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지 (예산을 넘으면 넘어질 때까지)
+            try? await Task.sleep(nanoseconds: scene == .overBudget ? 6_400_000_000 : 4_600_000_000)
         }
         if scene == .saved {
             store.showToast(
