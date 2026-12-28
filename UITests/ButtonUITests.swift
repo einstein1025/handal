@@ -442,14 +442,10 @@ final class ButtonUITests: XCTestCase {
     }
 
     private func waitSaved(_ prefix: String) {
-        if waitFor("어요", seconds: 30) {
-            note("\(prefix): 답이 떴어요")
-            sleep(1)
-            snap("\(prefix).saved")
-        } else {
-            note("\(prefix): 30초 동안 답이 없어요")
-            snap("\(prefix).lost")
-        }
+        // 답에는 말이 없어서 글자로 찾을 수 없다. 자판이 내려가고 답이 뜰 때까지 넉넉히 기다린다
+        sleep(9)
+        note("\(prefix): 사진 찍음, 자판 \(board.keyboards.firstMatch.exists)")
+        snap("\(prefix).saved")
         tapFirst(["완료", "Done"], exact: true)
         sleep(3)
     }
