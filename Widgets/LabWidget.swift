@@ -19,7 +19,7 @@ struct LabProvider: TimelineProvider {
         var start = now.addingTimeInterval(5)
         for turn in 0..<6 {
             if turn > 0 { entries.append(LabEntry(date: start.addingTimeInterval(-1.4), turn: turn, step: .waiting)) }
-            for step in [DuckMealStep.flying, .eating, .cheering, .done] {
+            for step in [DuckMealStep.eating, .cheering, .done] {
                 entries.append(LabEntry(date: start.addingTimeInterval(step.delay), turn: turn, step: step))
             }
             start = start.addingTimeInterval(DuckMealStep.done.delay + 3)
@@ -52,7 +52,7 @@ private struct LabView: View {
 
     private var arc: some View { arcBy(b) }
 
-    private func arcBy<V: Equatable>(_ value: V) -> some View {
+    private func arcBy<V: Equatable>(_ value: V, wait: Double = 0) -> some View {
         let angle: Double = b ? -55 : 55
         return paper
             .scaleEffect(b ? 1 : 0.09)
@@ -62,7 +62,7 @@ private struct LabView: View {
             .offset(y: -26)
             .rotationEffect(.degrees(angle))
             .offset(CGSize(width: 0, height: 14))
-            .animation(b ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: value)
+            .animation(b ? Animation.timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9).delay(wait) : nil, value: value)
     }
 
     private var slurp: some View {
@@ -88,7 +88,8 @@ private struct LabView: View {
         case 4: arcBy(entry.step)
         case 5: arcBy(entry.step.rawValue)
         case 6: slurp.mask { Rectangle().frame(width: 30, height: 30).scaleEffect(b ? 40 : 0.001, anchor: .top).animation(b ? slow : nil, value: b) }
-        case 7: paper.scaleEffect(b ? 1 : 0.3).animation(.easeOut(duration: 0.2), value: b).geometryGroup().offset(x: x).animation(slow, value: b)
+        case 7: arcBy(b, wait: 0.5)
+        case 9: paper.scaleEffect(b ? 1 : 0.3).animation(.easeOut(duration: 0.2), value: b).geometryGroup().offset(x: x).animation(slow, value: b)
         default: paper.offset(x: x).animation(slow, value: b).compositingGroup().opacity(b ? 1 : 0.1).animation(.linear(duration: 0.1), value: b)
         }
     }
