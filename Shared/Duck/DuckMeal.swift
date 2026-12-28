@@ -50,8 +50,8 @@ struct DuckMeal: Codable, Equatable, Sendable {
     static let patience: TimeInterval = 120
     /// 위젯이 새 그림을 띄우고 나서 영수증이 나오기까지
     static let lead: TimeInterval = 1.2
-    /// 앱을 닫았다는 소식이 이만큼 지나도 없으면 기다리지 않고 지금 모습으로 바꾼다
-    static let longestWait: TimeInterval = 180
+    /// 적고 나서 앱을 닫을 때까지 기다리는 시간. 넘으면 위젯은 지금 모습으로 바뀌고, 그 영수증은 먹지 않는다
+    static let longestWait: TimeInterval = 600
 
     /// 지출이 바뀐 뒤 남길 영수증. 여러 번 이어 적으면 맨 처음 모습에서 시작하고,
     /// 지우거나 되돌려서 그만큼 줄면 영수증도 없앤다.
@@ -115,9 +115,22 @@ struct DuckMealStore {
     @discardableResult
     func serve(at now: Date = Date()) -> Bool {
         guard var meal = load(), meal.served == nil else { return false }
+        // 위젯이 벌써 지금 모습으로 바뀌었으면 옛 모습으로 되돌리지 않는다
+        guard now < meal.recorded.addingTimeInterval(DuckMeal.longestWait) else {
+            save(nil)
+            return false
+        }
         meal.served = now
         save(meal)
         return true
+    }
+
+    /// 위젯이 다시 가려졌다. 아직 받아 가지 않은 영수증은 다음에 내보낸다
+    func takeBack(at now: Date = Date()) {
+        guard var meal = load(), let served = meal.served,
+              now.timeIntervalSince(served) < DuckMeal.patience, !hasStarted(meal) else { return }
+        meal.served = nil
+        save(meal)
     }
 
     // MARK: Starts

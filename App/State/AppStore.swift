@@ -33,6 +33,8 @@ final class AppStore {
     private let sideEffectsEnabled: Bool
     /// 적은 뒤로 위젯이 아직 보이지 않았는지
     @ObservationIgnored private var widgetsAreStale = false
+    /// 되돌리기나 백업 불러오기로 바꾸는 중인지. 새로 적은 지출이 아니라서 오리에게 영수증을 주지 않는다
+    @ObservationIgnored private var isPuttingBack = false
 
     /// 지금 파일에 저장할 수 있는지. 재시동 뒤 잠금을 풀기 전처럼 파일을 읽지 못했으면 false
     var canSaveToDisk: Bool { !isPreview && !writesSuspended }
@@ -188,6 +190,9 @@ final class AppStore {
             })
         }
         if sideEffectsEnabled {
+            // 지난번에 앱이 갑자기 꺼져서 못 내보낸 영수증은 버린다. 두면 며칠 뒤에 옛 모습으로 돌아가 먹는다
+            let meals = DuckMealStore(directory: fileStore.directoryURL)
+            if let left = meals.load(), left.served == nil { meals.save(nil) }
             WidgetRefresher.shared.reload()
             scheduleNotificationRefresh()
         }
@@ -1207,7 +1212,9 @@ final class AppStore {
         }
         let previous = data
         isLocked = false
+        isPuttingBack = true
         commit(imported)
+        isPuttingBack = false
         showToast("백업을 불러왔어요", systemImage: "checkmark.circle.fill", undo: { [weak self] in
             self?.replaceAll(with: previous, message: "불러오기 전으로 되돌렸어요")
         })
@@ -1230,7 +1237,9 @@ final class AppStore {
         sample.settings.recurringRemindersEnabled = current.recurringRemindersEnabled
         sample.settings.defaultEventAlert = current.defaultEventAlert
         sample.settings.hasCompletedOnboarding = true
+        isPuttingBack = true
         commit(sample)
+        isPuttingBack = false
         showToast("예시 데이터를 넣었어요", systemImage: "sparkles", undo: { [weak self] in
             self?.replaceAll(with: previous, message: "예시 데이터를 넣기 전으로 되돌렸어요")
         })
@@ -1276,7 +1285,9 @@ final class AppStore {
         guard let undo = toast.undo else { return }
         if shortcutToast?.toast.id == toast.id { shortcutToast = nil }
         dismissToast(id: toast.id)
+        isPuttingBack = true
         undo()
+        isPuttingBack = false
     }
 
     // MARK: - Private: commit
@@ -1306,7 +1317,8 @@ final class AppStore {
     private func leaveReceiptForDuck(month: MonthKey, before: Won) {
         let store = DuckMealStore(directory: fileStore.directoryURL)
         let meal = store.load()
-        let next = DuckMeal.following(meal, month: month, before: before, after: budgetStatus(for: month).spent)
+        var next = DuckMeal.following(meal, month: month, before: before, after: budgetStatus(for: month).spent)
+        if isPuttingBack, next?.id != meal?.id { next = nil }
         if next != meal { store.save(next) }
         widgetsAreStale = true
     }
@@ -1322,6 +1334,13 @@ final class AppStore {
         if hasReceipt, let meal = store.load() {
             WidgetRefresher.shared.remindDuck { store.hasStarted(meal) }
         }
+    }
+
+    /// 앱이 다시 앞에 왔다. 위젯이 아직 받아 가지 않은 영수증은 거두었다가 앱을 닫을 때 다시 내보낸다.
+    func hideWidgets() {
+        guard sideEffectsEnabled else { return }
+        WidgetRefresher.shared.stopReminding()
+        DuckMealStore(directory: fileStore.directoryURL).takeBack()
     }
 
     /// 시작할 때 파일을 읽지 못했으면(기기 잠금 직후 등) 다시 읽어 본다. 읽히면 그 데이터로 바꾸고 저장을 다시 허용한다.

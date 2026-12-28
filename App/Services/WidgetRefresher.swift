@@ -49,7 +49,7 @@ final class WidgetRefresher {
         }
     }
 
-    private func stopReminding() {
+    func stopReminding() {
         reminder?.cancel()
         reminder = nil
         guard extraTime != .invalid else { return }

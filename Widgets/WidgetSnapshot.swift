@@ -96,7 +96,10 @@ enum WidgetSnapshotBuilder {
         guard midnight > now else {
             return Timeline(entries: entries, policy: .after(now.addingTimeInterval(60 * 60)))
         }
-        entries.append(contentsOf: intradayEntries(data: data, facts: facts, after: now, before: midnight, calendar: calendar))
+        let todays = intradayEntries(data: data, facts: facts, after: now, before: midnight, calendar: calendar)
+        entries.append(contentsOf: todays)
+        // 하루에 바뀌는 때가 너무 많아 다 못 담았으면, 담은 데까지만 쓰고 그때 다시 받는다
+        let isCut = todays.count >= maxIntradayEntries
 
         let tomorrowFacts = WidgetDayFacts(data: data, date: midnight, calendar: calendar)
         let midnightItem = snapshot(data: data, facts: tomorrowFacts, date: midnight, calendar: calendar)
@@ -109,7 +112,7 @@ enum WidgetSnapshotBuilder {
             let dayAfterItem = snapshot(data: data, facts: dayAfterFacts, date: nextMidnight, calendar: calendar)
             entries.append(WidgetEntry(date: nextMidnight, snapshot: dayAfterItem))
         }
-        return Timeline(entries: entries, policy: .after(midnight))
+        return Timeline(entries: entries, policy: .after(isCut ? todays.last?.date ?? midnight : midnight))
     }
 
     /// 그날(facts.today) 시간 일정이 시작하거나 끝나는 시각마다 한 장면. start < 시각 < end 인 것만.

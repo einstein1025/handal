@@ -64,6 +64,39 @@ final class AgendaListTests: XCTestCase {
         XCTAssertNil(list.next)
     }
 
+    /// 오늘 밤에 시작한 일정이 내일 새벽까지 이어져도 내일의 첫 일정을 가리지 않는다
+    func testTailOfTonightComesAfterTomorrowsEvents() {
+        let events = [
+            event("아침 회의", TestDates.date(2026, 12, 28, 10)),
+            event("팀 회의", TestDates.date(2026, 12, 28, 16)),
+            event("야간 근무", TestDates.date(2026, 12, 28, 22), hours: 4),
+            event("세미나", TestDates.date(2026, 12, 29, 10)),
+        ]
+        let list = AgendaList(events: events, now: TestDates.date(2026, 12, 28, 9), limit: 4)
+        XCTAssertEqual(list.today.rows.map(\.title), ["아침 회의", "팀 회의", "야간 근무"])
+        XCTAssertEqual(list.next?.rows.map(\.title), ["세미나"])
+        XCTAssertEqual(list.next?.hiddenCount, 1)
+    }
+
+    /// 며칠 이어지는 일정은 가운데 날에 "종일"로, 시간이 있는 일정 뒤에 적는다
+    func testLongEventIsWholeDayInTheMiddle() {
+        let events = [
+            event("출장", TestDates.date(2026, 12, 27, 22), hours: 26),
+            event("팀 회의", TestDates.date(2026, 12, 28, 16)),
+        ]
+        let list = AgendaList(events: events, now: TestDates.date(2026, 12, 28, 9), limit: 4)
+        XCTAssertEqual(list.today.rows.map(\.time), ["16:00", "종일"])
+        XCTAssertEqual(list.today.rows.map(\.title), ["팀 회의", "출장"])
+    }
+
+    func testMomentLeavesWhenItComes() {
+        let events = [event("약 먹기", TestDates.date(2026, 12, 28, 14), hours: 0)]
+        let before = AgendaList(events: events, now: TestDates.date(2026, 12, 28, 13, 59), limit: 4)
+        XCTAssertEqual(before.today.rows.map(\.time), ["14:00"])
+        let after = AgendaList(events: events, now: TestDates.date(2026, 12, 28, 14), limit: 4)
+        XCTAssertTrue(after.today.rows.isEmpty)
+    }
+
     func testNothingPlanned() {
         let list = AgendaList(events: [], now: TestDates.date(2026, 12, 28, 9), limit: 4)
         XCTAssertTrue(list.today.rows.isEmpty)

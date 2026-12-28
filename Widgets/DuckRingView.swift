@@ -100,10 +100,11 @@ struct DuckRingView: View {
         ZStack {
             switch look {
             case .calm:
-                lockPicture("DuckLockCalm").opacity(isMouthOpen ? 0 : 1)
+                // 벌린 그림을 그대로 덮는다. 둘을 엇갈려 바꾸면 그 사이에 몸이 비쳐 깜빡인다
+                lockPicture("DuckLockCalm")
                 lockPicture("DuckLockCalmOpen").opacity(isMouthOpen ? 1 : 0)
             case .full:
-                lockPicture("DuckLockFull").opacity(isMouthOpen ? 0 : 1)
+                lockPicture("DuckLockFull")
                 lockPicture("DuckLockFullOpen").opacity(isMouthOpen ? 1 : 0)
             case .tired:
                 lockPicture("DuckLockTired")
@@ -160,7 +161,19 @@ struct DuckRingView: View {
 private struct ReceiptPaper: View {
     let isLock: Bool
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
+        if renderingMode == .accented {
+            // 홈 화면을 색조나 투명으로 쓰면 모두 한 색이 되므로 글줄을 뚫어서 보인다
+            PunchedReceipt()
+                .fill(Color.white, style: FillStyle(eoFill: true))
+        } else {
+            paper
+        }
+    }
+
+    private var paper: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let height = proxy.size.height
@@ -204,6 +217,23 @@ private struct ReceiptShape: Shape {
             path.addLine(to: CGPoint(x: right - step, y: rect.maxY - depth))
         }
         path.closeSubpath()
+        return path
+    }
+}
+
+/// 글줄 자리가 뚫린 영수증
+private struct PunchedReceipt: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = ReceiptShape().path(in: rect)
+        let lines: [(top: CGFloat, width: CGFloat)] = [(0.22, 0.62), (0.4, 0.44), (0.58, 0.62)]
+        for line in lines {
+            path.addRect(CGRect(
+                x: rect.minX + rect.width * 0.19,
+                y: rect.minY + rect.height * line.top,
+                width: rect.width * line.width,
+                height: max(rect.height * 0.075, 0.8)
+            ))
+        }
         return path
     }
 }

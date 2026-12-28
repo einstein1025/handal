@@ -52,8 +52,8 @@ struct HandalApp: App {
                 store.cancelNotificationRefresh()
                 return answer
             }
-            // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다
-            if case .saved = answer { store.showWidgets() }
+            // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다. 앱을 보고 있으면 닫을 때 한다
+            if case .saved = answer, UIApplication.shared.applicationState == .background { store.showWidgets() }
             await store.rescheduleNotificationsNow()
             return answer
         }
@@ -166,6 +166,7 @@ struct HandalApp: App {
     private func handleScenePhase(_ phase: ScenePhase) {
         switch phase {
         case .active:
+            store.hideWidgets()
             refreshForTimeChange()
             store.showWhatHappenedOffScreen()
             // 가게·서비스 아이콘 (이미 받아 두었으면 저장한 것을 읽기만 한다)

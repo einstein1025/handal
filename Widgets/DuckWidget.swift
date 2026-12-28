@@ -73,9 +73,9 @@ struct DuckTimelineProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DuckEntry>) -> Void) {
-        let now = Date()
         let place = context.family == .systemMedium ? DuckMealStore.home : DuckMealStore.lock
         WidgetTimelineProvider().getTimeline(in: context) { timeline in
+            let now = Date()
             let store = DuckMealStore()
             let entries = timeline.entries.map { DuckEntry(date: $0.date, snapshot: $0.snapshot) }
             guard let first = entries.first, let meal = store.load(), meal.month == first.snapshot.month else {
@@ -164,8 +164,9 @@ private struct DuckHomeView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let margin = proxy.size.width * 0.045
-            let diameter = min(proxy.size.width * 0.222, proxy.size.height - margin * 2)
+            // 사용자가 그린 위젯의 비율: 원 하나가 폭의 5분의 1
+            let margin = proxy.size.width * 0.04
+            let diameter = min(proxy.size.width * 0.2, proxy.size.height - margin * 2)
             let gap = proxy.size.width * 0.024
             HStack(spacing: gap) {
                 Link(destination: HandalDeepLink.calendar.url) {

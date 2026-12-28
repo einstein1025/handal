@@ -732,7 +732,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
 - 데이터: 백업 내보내기 (`ShareLink`/`fileExporter`), 백업 불러오기 (`fileImporter`, confirmation
   that current data will be replaced), 모든 데이터 지우기
   (destructive confirmation).
-- 도움말: 잠금 화면에서 빠른 입력 (앱을 열지 않고 적는 맨 아래 버튼, 위젯, 제어 센터에 넣는 방법, `LockScreenGuideView`).
+- 도움말: 잠금 화면에서 빠른 입력 (앱을 열지 않고 적는 맨 아래 버튼, 일정·오리·기록 위젯 셋, 제어 센터에 넣는 방법. 순서마다 아이폰 화면 사진 `LockGuideShots`, iOS 18용과 26용이 따로 있다. `LockScreenGuideView`).
 - 정보: 버전 (CFBundleShortVersionString).
 
 ### 8.6 Ledger details — owner W2
