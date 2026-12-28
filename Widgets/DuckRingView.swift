@@ -245,10 +245,7 @@ struct DuckRingView: View {
             .offset(y: isGone ? -side * room.height * 1.02 : 0)
             // 기운 채로 부리 쪽으로 끌려 들어간다
             .rotationEffect(.degrees(DuckRingView.hang), anchor: isLying ? .bottom : .top)
-            .animation(
-                scene.step == .eating ? Animation.timingCurve(0.31, 0.15, 1, 1, duration: 0.6).delay(DuckMealBeat.bite) : nil,
-                value: scene.step.rawValue
-            )
+            .animation(slurp, value: scene.step.rawValue)
             .frame(width: room.width, height: room.height, alignment: isLying ? .bottom : .top)
             .clipShape(UnevenRoundedRectangle(
                 topLeadingRadius: isLying ? 0 : round,
@@ -257,10 +254,19 @@ struct DuckRingView: View {
                 topTrailingRadius: isLying ? 0 : round
             ))
             .offset(x: mouth.width, y: mouth.height + side * room.height / 2)
-            // 날아온 영수증이 사라지는 바로 그때 같은 자리에 나타난다. 먹는 장면이 아니면 늘 감춘다:
+            // 날아온 영수증이 사라지는 바로 그때 같은 자리에 나타난다. 다 먹고 나면 늘 감춘다:
             // 선 오리에서 누운 오리로 바뀔 때 삼킨 그림이 자리를 옮기며 비칠 수 있다
-            .mask { shown(scene.step == .eating, at: DuckMealBeat.bite) }
+            .mask { shown(scene.step == .eating || scene.step == .cheering, at: DuckMealBeat.bite) }
             .accessibilityHidden(true)
+    }
+
+    /// 영수증이 빨려 들어가는 빠르기. 위젯이 늦게 떠서 먹는 도중에 다음 장면이 오면 남은 만큼을 얼른 삼킨다.
+    private var slurp: Animation? {
+        switch scene.step {
+        case .eating: return .timingCurve(0.31, 0.15, 1, 1, duration: 0.6).delay(DuckMealBeat.bite)
+        case .cheering: return .easeIn(duration: 0.3)
+        case .waiting, .done: return nil
+        }
     }
 }
 
