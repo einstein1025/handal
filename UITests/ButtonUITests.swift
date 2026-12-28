@@ -786,13 +786,33 @@ final class ButtonUITests: XCTestCase {
         guideButton()
     }
 
+    /// 맨 아래 버튼 넣기 사진만
+    func test14Guide() {
+        openApp()
+        app.terminate()
+        wakeLocked()
+        sleep(3)
+        shot("g.lock", nil)
+        at(0.5, 0.45).press(forDuration: 2)
+        sleep(3)
+        guard enterEditor("g") else { return }
+        guideButton()
+    }
+
     // MARK: - 오리 위젯
 
     /// 바깥에서 도는 프로그램이 이 파일을 보고 화면을 영상으로 찍는다
     private func record(_ name: String?) {
         try? (name ?? "").write(toFile: "/tmp/handal-rec", atomically: true, encoding: .utf8)
+        // 찍기 시작했다는(다 저장했다는) 답을 기다린다
+        let end = Date().addingTimeInterval(30)
+        while Date() < end {
+            let now = (try? String(contentsOfFile: "/tmp/handal-rec-now", encoding: .utf8)) ?? ""
+            if now.trimmingCharacters(in: .whitespacesAndNewlines) == (name ?? "") { break }
+            usleep(200_000)
+        }
         note("영상 \(name ?? "끝")")
-        sleep(3)
+        sleep(1)
     }
 
     /// 지금 떠 있는 빠른 입력 창에 적고 저장한다
@@ -845,7 +865,7 @@ final class ButtonUITests: XCTestCase {
         sleep(8)
         for turn in 0..<8 {
             if element("오리 예산", in: board, exact: true) != nil { break }
-            at(0.85, 0.5).press(forDuration: 0.05, thenDragTo: at(0.12, 0.5))
+            at(0.85, 0.33).press(forDuration: 0.05, thenDragTo: at(0.12, 0.33))
             sleep(3)
             snap("m.page\(turn)")
         }
@@ -913,16 +933,20 @@ final class ButtonUITests: XCTestCase {
         let names = [("agenda", "오늘과 내일 일정"), ("duck", "오리 예산"), ("quick", "빠른 입력")]
         for (id, name) in names {
             for _ in 0..<5 {
+                sleep(2)
                 if element(name, in: board, exact: true) != nil { break }
                 at(0.85, 0.72).press(forDuration: 0.05, thenDragTo: at(0.15, 0.72))
                 sleep(3)
             }
             sleep(10)
-            let found = board.descendants(matching: .any).allElementsBoundByIndex.filter {
-                isOnScreen($0) && $0.frame.height > 50 && $0.frame.height < 110 && $0.frame.midY > board.frame.height * 0.6 && $0.frame.midY < board.frame.height * 0.85 && $0.frame.width < board.frame.width * 0.6
-            }
-            let frame = found.first?.frame
-            note("w: \(name) \(String(describing: frame))")
+            // 고르는 화면에서 위젯은 늘 같은 자리에 있다
+            let size = CGSize(width: id == "agenda" ? 160 : 72, height: 72)
+            let frame = CGRect(
+                x: board.frame.width * 0.5 - size.width / 2,
+                y: board.frame.height * 0.712 - size.height / 2,
+                width: size.width,
+                height: size.height
+            )
             shot("w.\(id)", frame)
             at(0.5, 0.71).tap()
             sleep(6)
