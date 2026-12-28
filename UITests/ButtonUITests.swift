@@ -719,7 +719,16 @@ final class ButtonUITests: XCTestCase {
         guard let minus = wait(["손전등 제거"], 15) ?? wait(["제거"], 3, exact: false) else { note("b: 빼기가 안 보여요"); snap("b.nominus"); return }
         shot("b.minus", minus.frame)
         press(minus)
-        sleep(5)
+        sleep(4)
+        // 한 번에 안 빠지기도 한다
+        for turn in 0..<5 {
+            guard let left = element("손전등 제거", in: board, exact: true) else { break }
+            note("b: 아직 안 빠졌어요 \(turn) \(left.frame)")
+            if turn % 2 == 0 { left.tap() } else {
+                board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: left.frame.minX + 9, dy: left.frame.minY + 9)).press(forDuration: 0.12)
+            }
+            sleep(4)
+        }
         let empty = board.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "빠른 동작 추가")).allElementsBoundByIndex
             .filter { isOnScreen($0) }.min { $0.frame.minX < $1.frame.minX }
         shot("b.plus", empty?.frame)

@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, want: "26.2", branch: widget-preview-shots-d, config: Release, xcode: /Applications/Xcode.app, variant: lock, only: HandalUITests/ButtonUITests/test13Lock }
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots-b, config: Release, xcode: /Applications/Xcode.app, variant: guide, only: HandalUITests/ButtonUITests/test14Guide }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
