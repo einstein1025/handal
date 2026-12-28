@@ -109,6 +109,16 @@ final class ButtonUITests: XCTestCase {
         sleep(3)
     }
 
+    /// 잠금 화면에 뜬 영어 알림이 사진에 끼지 않게 지운다
+    private func clearNotice() {
+        guard let notice = element("Apple Intelligence", in: board) else { return }
+        let y = notice.frame.midY / board.frame.height
+        at(0.88, y).press(forDuration: 0.05, thenDragTo: at(0.35, y))
+        sleep(2)
+        if !tapFirst(["지우기", "Clear"]) { note("알림을 못 지웠어요"); snap("g.notice") }
+        sleep(3)
+    }
+
     // MARK: - 바로 적기
 
     /// 지금 앞에 보이는 것들
@@ -769,6 +779,7 @@ final class ButtonUITests: XCTestCase {
         app.terminate()
         wakeLocked()
         sleep(3)
+        clearNotice()
         shot("g.lock", nil)
         at(0.5, 0.45).press(forDuration: 2)
         sleep(3)
@@ -792,6 +803,7 @@ final class ButtonUITests: XCTestCase {
         app.terminate()
         wakeLocked()
         sleep(3)
+        clearNotice()
         shot("g.lock", nil)
         at(0.5, 0.45).press(forDuration: 2)
         sleep(3)
@@ -997,6 +1009,7 @@ final class ButtonUITests: XCTestCase {
         app.terminate()
         wakeLocked()
         sleep(3)
+        clearNotice()
         shot("g.lock", nil)
         at(0.5, 0.45).press(forDuration: 2)
         sleep(3)
