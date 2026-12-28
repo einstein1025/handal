@@ -61,7 +61,8 @@ struct CalMonthPage: View, Equatable {
 
     /// 보기 방식을 바꾸면 살짝 커지며 바뀐다
     private var styleTransition: AnyTransition {
-        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97, anchor: .top))
+        guard !reduceMotion else { return .opacity }
+        return .asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: .top)), removal: .quickFade)
     }
 
     private func agenda(weeks: [CalWeekLayout]) -> some View {
@@ -297,7 +298,8 @@ private struct CalGridPage: View {
     }
 
     private var gridTransition: AnyTransition {
-        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.98, anchor: .top))
+        guard !reduceMotion else { return .opacity }
+        return .asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.98, anchor: .top)), removal: .quickFade)
     }
 
     private var detailRowHeight: CGFloat {
@@ -340,11 +342,10 @@ private struct CalGridPage: View {
     }
 
     private var panelTransition: AnyTransition {
-        let removal: AnyTransition = .opacity.animation(.easeOut(duration: 0.12))
         guard !reduceMotion else {
-            return .asymmetric(insertion: .opacity, removal: removal)
+            return .asymmetric(insertion: .opacity, removal: .quickFade)
         }
-        return .asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: removal)
+        return .asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: .quickFade)
     }
 
     // MARK: Actions

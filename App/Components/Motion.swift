@@ -72,12 +72,15 @@ private struct PopModifier<Value: Equatable>: ViewModifier {
 /// "동작 줄이기"를 켜면 모두 제자리에서 옅어지기만 한다
 @MainActor
 extension AnyTransition {
+    /// 먼저 있던 화면이 얼른 비켜난다. 천천히 사라지면 새 화면의 글자와 겹쳐 지저분해 보인다
+    static var quickFade: AnyTransition { .opacity.animation(.easeOut(duration: 0.12)) }
+
     /// 요약·내역·분석처럼 옆으로 나란한 화면이 바뀔 때: 가는 쪽에서 조금 밀려 들어온다
     static func sideStep(forward: Bool) -> AnyTransition {
         if UIAccessibility.isReduceMotionEnabled { return .opacity }
         return .asymmetric(
             insertion: .opacity.combined(with: .offset(x: forward ? 22 : -22)),
-            removal: .opacity
+            removal: .quickFade
         )
     }
 

@@ -833,15 +833,13 @@ struct TransactionEditorView: View {
             ? "저장했어요"
             : EditorDefaults.savedMessage(kind: draft.kind, day: selectedDay, today: store.today)
         let record = buildRecord()
+        let toastReceipt = isEditMode ? nil : receipt(for: record)
         isClosing = true
-        store.save(record)
-        store.showToast(
-            message,
-            systemImage: "checkmark.circle.fill",
-            receipt: isEditMode ? nil : receipt(for: record)
-        )
         Haptics.success()
-        dismiss()
+        EditorClosing.close(dismiss) { [store] in
+            store.save(record)
+            store.showToast(message, systemImage: "checkmark.circle.fill", receipt: toastReceipt)
+        }
     }
 
     /// 새로 적은 내역은 영수증으로 확인해 준다

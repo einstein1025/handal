@@ -3,6 +3,23 @@ import UIKit
 
 // 편집 화면들이 함께 쓰는 작은 부품 (W3 전용, 이름은 모두 Editor 로 시작).
 
+// MARK: - EditorClosing
+
+/// 저장을 누른 편집 창을 닫는 방법
+@MainActor
+enum EditorClosing {
+    /// 창을 먼저 내리고 저장은 그 바로 뒤에 한다.
+    /// 저장하면 캘린더와 가계부를 함께 다시 계산하느라 화면이 잠깐 바쁘다. 먼저 저장하면 단추를 누르고 나서
+    /// 창이 한 박자 늦게 움직인다. 저장할 내용은 부르기 전에 다 만들어 두고 넘긴다.
+    static func close(_ dismiss: DismissAction, thenSave save: @escaping @MainActor () -> Void) {
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 60_000_000)
+            save()
+        }
+    }
+}
+
 // MARK: - EditorDefaults
 
 enum EditorDefaults {

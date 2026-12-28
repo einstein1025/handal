@@ -52,7 +52,7 @@ struct MonthPager<Page: View>: View {
     ///   - initialMonth: 처음 보여 줄 달
     ///   - currentMonth: 이번 달 (범위의 가운데)
     ///   - reach: 앞뒤로 미리 그려 둘 달 수
-    ///   - contentKey: 달마다 보여 주는 내용의 종류 (가계부의 요약·내역·분석). 바뀌면 보고 있는 달만 바로 그리고 옆 달은 나중에 그린다
+    ///   - contentKey: 달마다 보여 주는 내용의 종류 (가계부의 요약·내역·분석, 캘린더의 보기 방식). 바뀌면 보고 있는 달만 바로 그리고 옆 달은 나중에 그린다
     ///   - page: 한 달 화면
     init(
         tab: AppTab,
@@ -167,7 +167,8 @@ struct MonthPager<Page: View>: View {
     private func resetReady(for freshness: MonthPagerFreshness) {
         ready = Set([position].compactMap { $0 })
         readyFor = freshness
-        prepareNeighbors(after: 600)
+        // 저장한 뒤 숫자가 굴러가거나 보기 방식이 바뀌는 움직임(약 0.6초)이 다 끝난 다음에 그린다
+        prepareNeighbors(after: 850)
     }
 
     /// 앞뒤 달을 하나씩 미리 그려 둔다. 바로 옆 달을 먼저, 그다음 달은 손이 쉴 때만.

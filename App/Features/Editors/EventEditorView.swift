@@ -863,15 +863,17 @@ struct EventEditorView: View {
         let event = buildEvent()
         let day = DayKey(date: event.start, calendar: store.calendar)
         let message = isEditMode ? "저장했어요" : EditorDefaults.addedEventMessage(day: day, today: store.today)
+        let start = occurrenceStart
         isClosing = true
-        if let scope, let occurrenceStart {
-            store.save(event, scope: scope, occurrenceStart: occurrenceStart)
-        } else {
-            store.save(event)
-        }
         Haptics.success()
-        store.showToast(message, systemImage: "checkmark.circle.fill")
-        dismiss()
+        EditorClosing.close(dismiss) { [store] in
+            if let scope, let start {
+                store.save(event, scope: scope, occurrenceStart: start)
+            } else {
+                store.save(event)
+            }
+            store.showToast(message, systemImage: "checkmark.circle.fill")
+        }
     }
 
     private func deleteOccurrence(scope: EventEditScope) {

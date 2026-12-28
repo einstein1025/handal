@@ -44,7 +44,12 @@ struct CalendarScreen: View {
     private var monthPages: some View {
         GeometryReader { geometry in
             let bottomInset = geometry.safeAreaInsets.bottom
-            MonthPager(tab: .calendar, initialMonth: router.month, currentMonth: store.currentMonth) { month in
+            MonthPager(
+                tab: .calendar,
+                initialMonth: router.month,
+                currentMonth: store.currentMonth,
+                contentKey: CalendarStyle.allCases.firstIndex(of: calendarStyle) ?? 0
+            ) { month in
                 CalMonthPage(month: month, bottomInset: bottomInset, textSize: textSize)
                     .equatable()
             }

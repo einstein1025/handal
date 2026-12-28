@@ -499,23 +499,25 @@ struct QuickEntryView: View {
     private func save(_ items: [QuickEntryItem]) {
         guard !isClosing, !items.isEmpty, items.allSatisfy({ saver.problem(of: $0) == nil }) else { return }
         let made = saver.entries(from: items)
+        let message = saver.savedMessage(items)
         isClosing = true
-        if items.count == 1, let record = made.records.first {
-            let day = DayKey(date: record.date, calendar: store.calendar)
-            let title = record.title.isEmpty
-                ? (store.category(record.categoryID)?.name ?? record.kind.displayName)
-                : record.title
-            store.save(record)
-            store.showToast(
-                EditorDefaults.savedMessage(kind: record.kind, day: day, today: store.today),
-                systemImage: "checkmark.circle.fill",
-                receipt: ToastReceipt(title: title, amount: record.amount, kind: record.kind)
-            )
-        } else {
-            store.save(newTransactions: made.records, rules: made.rules, events: made.events, message: saver.savedMessage(items))
-        }
         Haptics.success()
-        dismiss()
+        EditorClosing.close(dismiss) { [store] in
+            if items.count == 1, let record = made.records.first {
+                let day = DayKey(date: record.date, calendar: store.calendar)
+                let title = record.title.isEmpty
+                    ? (store.category(record.categoryID)?.name ?? record.kind.displayName)
+                    : record.title
+                store.save(record)
+                store.showToast(
+                    EditorDefaults.savedMessage(kind: record.kind, day: day, today: store.today),
+                    systemImage: "checkmark.circle.fill",
+                    receipt: ToastReceipt(title: title, amount: record.amount, kind: record.kind)
+                )
+            } else {
+                store.save(newTransactions: made.records, rules: made.rules, events: made.events, message: message)
+            }
+        }
     }
 
     // MARK: - Reading

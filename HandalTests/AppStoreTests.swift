@@ -635,6 +635,30 @@ final class AppStoreTests: XCTestCase {
         XCTAssertEqual(store.data.events.count, 1)
     }
 
+    /// 캘린더를 보는 방식만 바꾸면 계산해 둔 것은 그대로 두고, 파일에는 바로 적는다
+    func testCalendarStyleAloneIsSavedWithoutStartingOver() {
+        let directory = makeDirectory()
+        let now = TestDates.date(2026, 12, 10, 12)
+        let store = AppStore(fileStore: DataFileStore(directory: directory), now: now, sideEffectsEnabled: false)
+        store.save(TestFactory.expense(10_000, on: TestDates.date(2026, 12, 3)))
+        let version = store.version
+        let spent = store.ledger(for: store.currentMonth).expenseTotal
+
+        store.updateSettings { $0.calendarStyle = .stack }
+        XCTAssertEqual(store.settings.calendarStyle, .stack)
+        XCTAssertEqual(store.version, version)
+        XCTAssertEqual(store.ledger(for: store.currentMonth).expenseTotal, spent)
+        XCTAssertEqual(DataFileStore(directory: directory).load().settings.calendarStyle, .stack)
+
+        // 다른 설정이 함께 바뀌면 전처럼 모두 새로 계산한다
+        store.updateSettings { settings in
+            settings.calendarStyle = .list
+            settings.weekStartsOnMonday.toggle()
+        }
+        XCTAssertGreaterThan(store.version, version)
+        XCTAssertEqual(DataFileStore(directory: directory).load().settings.calendarStyle, .list)
+    }
+
     func testLoadSampleDataKeepsDisplaySettings() {
         let store = makeStore()
         store.updateSettings { settings in

@@ -303,7 +303,8 @@ Single source of truth. Holds `private(set) var data: AppData`, `private(set) va
   `save(_ rule:)` (then materialize), `deleteRule(_:removeRecordedTransactions:)`,
   `setRuleActive(_:_:)` (re-activating sets `startMonth` = current month so paused months are not
   backfilled), `skipRecurring(_:month:)`, `setDefaultBudget(_:)`, `setBudget(_:for:)` (nil clears
-  override), `updateSettings(_ change: (inout AppSettings) -> Void)`, `refreshNow()` (date rollover,
+  override), `updateSettings(_ change: (inout AppSettings) -> Void)` (when only `calendarStyle` changed it just saves: caches,
+  widgets and notifications stay as they are, so the switch does not stutter), `refreshNow()` (date rollover,
   materialize, reload widgets), `exportBackupFile() throws -> URL`, `importBackup(from:) throws`,
   `loadSampleData()`, `eraseAllData()`.
 - Toast: `showToast(_ message: String, systemImage: String? = nil, undo: (() -> Void)? = nil)`;
@@ -402,6 +403,9 @@ Tokens (`Theme`):
   charts fill once, on first appearance, through `GrowingIn`). `.pops(on:)` for a newly picked icon or chip, `.sideStep` when
   요약 / 내역 / 분석 change, `.dropIn` for a new row, which also glows pale yellow for a moment (`store.justAdded`). Nothing loops
   except the duck, nothing overshoots more than once, and with Reduce Motion nothing moves or scales.
+  What leaves gets out of the way fast (`.quickFade`) so two pages of text never overlap for long. Editors close first and save
+  right after (`EditorClosing.close(dismiss) { … }`): saving recalculates the calendar and the ledger, and doing that first made the
+  sheet hang for a beat after the tap.
   `contentTransition(.numericText(value:))` for amounts; sensory feedback on save (success), delete (warning), month change
   (selection).
 

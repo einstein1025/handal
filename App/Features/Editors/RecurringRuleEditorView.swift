@@ -786,11 +786,13 @@ struct RecurringRuleEditorView: View {
             return
         }
         let rule = buildRule()
+        let message = isEditMode ? "저장했어요" : rule.kind.fixedName + "을 추가했어요"
         isClosing = true
-        store.save(rule)
         Haptics.success()
-        store.showToast(isEditMode ? "저장했어요" : rule.kind.fixedName + "을 추가했어요", systemImage: "checkmark.circle.fill")
-        dismiss()
+        EditorClosing.close(dismiss) { [store] in
+            store.save(rule)
+            store.showToast(message, systemImage: "checkmark.circle.fill")
+        }
     }
 
     // MARK: - Building

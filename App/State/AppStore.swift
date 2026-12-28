@@ -1240,7 +1240,21 @@ final class AppStore {
         if !copy.settings.appLockEnabled {
             isLocked = false
         }
+        if AppStore.differOnlyInCalendarStyle(data.settings, copy.settings) {
+            // 보는 방식만 바뀌면 돈과 일정은 그대로다. 계산해 둔 것을 지우거나 위젯과 알림까지
+            // 새로 고치면 화면이 바뀌는 도중에 잠깐 멈춘다
+            data = copy
+            persist()
+            return
+        }
         commit(copy, materialize: false)
+    }
+
+    private static func differOnlyInCalendarStyle(_ old: AppSettings, _ new: AppSettings) -> Bool {
+        guard old.calendarStyle != new.calendarStyle else { return false }
+        var same = new
+        same.calendarStyle = old.calendarStyle
+        return same == old
     }
 
     // MARK: - App lock
