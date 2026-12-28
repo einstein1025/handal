@@ -1,0 +1,112 @@
+ 
+ 
+단축어 실행 중
+예상 단어 입력하기
+“6000”
+Padding-Left
+Padding-Right
+Padding-Left
+Padding-Right
+Padding-Left
+Padding-Right
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+-
+/
+:
+;
+(
+)
+₩
+앤드 기호
+@
+"
+기호
+.
+
+?
+!
+
+삭제
+문자
+이모지
+ 
+완료
+다음 키보드
+English (US)
+받아쓰기
+받아쓰기
+제어 항목 추가
+전원
+사용 중인 서비스
+셀룰러
+총 4개의 막대 중 4
+Carrier
+SSID
+100%
+배터리 전원 100%
+단축어 실행
+제어
+바로 적기
+총 1페이지 중 1페이지
+무엇을 적을까요? 예) 점심 12000
+닫기
+적을 내용
+지에스이십오 6000
+Cancel
+Cancel
+Done
+Done
+예상 단어 입력하기
+“6000”
+Padding-Left
+Padding-Right
+Padding-Left
+Padding-Right
+Padding-Left
+Padding-Right
+1
+2
+3
+4
+5
+6
+7
+8
+9
+0
+-
+/
+:
+;
+(
+)
+₩
+앤드 기호
+@
+"
+기호
+.
+
+?
+!
+
+삭제
+문자
+이모지
+ 
+완료
+다음 키보드
+English (US)
+받아쓰기
+받아쓰기
+ 
+ 
