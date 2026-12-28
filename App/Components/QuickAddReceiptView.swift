@@ -127,10 +127,11 @@ struct QuickAddReceiptView: View {
         .overlay(alignment: .bottomTrailing) {
             Image(systemName: "checkmark")
                 .font(.system(size: 8, weight: .heavy))
-                .foregroundStyle(Color(hex: "#1B1C1F"))
+                .foregroundStyle(Theme.textOnAccent)
                 .frame(width: 16, height: 16)
                 .background(Theme.accent, in: Circle())
-                .offset(x: 4, y: 3)
+                // 선 아이콘은 둘레가 비어 있어 너무 떨어져 보이지 않게 붙인다
+                .offset(x: 1, y: 1)
         }
     }
 }

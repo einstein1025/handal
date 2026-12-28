@@ -13,6 +13,8 @@ struct ColorSwatchPicker: View {
         case strip(inset: CGFloat)
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @Binding private var selection: PaletteColor
     private let layout: Layout
     private let colors: [PaletteColor]
@@ -64,7 +66,8 @@ struct ColorSwatchPicker: View {
     private func swatch(_ color: PaletteColor) -> some View {
         let isSelected = color == selection
         return Button {
-            withAnimation(Theme.quick) {
+            // 바깥 링이 튕기며 자리를 잡는다
+            withAnimation(reduceMotion ? nil : Motion.bounce) {
                 selection = color
             }
         } label: {
@@ -79,13 +82,14 @@ struct ColorSwatchPicker: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(color.onColor)
+                        .transition(.popIn())
                 }
             }
             .frame(maxWidth: .infinity)
             .frame(height: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SoftPressButtonStyle(scale: 0.86))
         .accessibilityLabel(color.displayName)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

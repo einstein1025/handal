@@ -2,22 +2,34 @@ import SwiftUI
 
 // MARK: - SoftPressButtonStyle
 
-/// 누르면 살짝 작아지고 옅어지는 버튼 스타일.
+/// 누르면 살짝 작아지고 옅어졌다가, 손을 떼면 튕기며 돌아오는 버튼 스타일.
 /// 카드 전체, 칩, 작은 링크처럼 "덩어리"를 누르는 버튼에 쓴다. 라벨의 빈 공간까지 눌리도록
 /// `contentShape(Rectangle())`를 준다. 카드 안의 목록 행에는 `RowPressButtonStyle`이 더 자연스럽다.
+/// 아이폰의 "동작 줄이기"를 켜면 작아지지 않고 옅어지기만 한다.
 ///
 ///     Button { openBudget() } label: { BudgetCard(...) }
 ///         .buttonStyle(SoftPressButtonStyle())
 struct SoftPressButtonStyle: ButtonStyle {
     /// 눌렀을 때 크기 비율
-    var scale: CGFloat = 0.97
+    var scale: CGFloat = 0.95
 
     func makeBody(configuration: Configuration) -> some View {
+        SoftPressButtonBody(configuration: configuration, scale: scale)
+    }
+}
+
+private struct SoftPressButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let scale: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
         configuration.label
             .contentShape(Rectangle())
-            .scaleEffect(configuration.isPressed ? scale : 1)
-            .opacity(configuration.isPressed ? 0.82 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? scale : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(configuration.isPressed ? Motion.press : Motion.bounce, value: configuration.isPressed)
     }
 }
 
@@ -81,6 +93,7 @@ private struct FilledActionButtonBody: View {
     let isProminent: Bool
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous)
@@ -111,9 +124,9 @@ private struct FilledActionButtonBody: View {
             .background(fillColor, in: shape)
             .contentShape(shape)
             .opacity(isEnabled || isProminent ? 1 : 0.38)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
             .brightness(configuration.isPressed ? -0.04 : 0)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .animation(configuration.isPressed ? Motion.press : Motion.bounce, value: configuration.isPressed)
             .animation(.snappy(duration: 0.2), value: isEnabled)
     }
 }

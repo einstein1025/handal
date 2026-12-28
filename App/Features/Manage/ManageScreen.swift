@@ -334,14 +334,16 @@ private struct ManageBudgetSummary: View {
     }
 
     private var ring: some View {
-        RingGauge(progress: status.progress, tint: ringTint, lineWidth: 6) {
-            Text(WonFormat.percent(status.progress))
-                .font(.footnote.weight(.bold))
-                .monospacedDigit()
-                .foregroundStyle(Theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        GrowingIn { grown in
+            RingGauge(progress: status.progress * grown, tint: ringTint, lineWidth: 6) {
+                Text(WonFormat.percent(status.progress))
+                    .font(.footnote.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
         }
         .frame(width: 54, height: 54)
         .accessibilityLabel("예산 사용률")
@@ -351,10 +353,9 @@ private struct ManageBudgetSummary: View {
 
     private var monthName: String { DateText.monthShort(status.month) }
 
+    /// 가계부의 예산 막대와 같은 색. 넘기 전까지는 노랑 그대로다 (사용자가 준 시안 v4.3, 2026-12-29)
     private var ringTint: Color {
-        if status.progress >= 1 { return Theme.danger }
-        if status.progress >= 0.85 { return Theme.warning }
-        return Theme.accentStrong
+        isOver ? Theme.budgetOver : Theme.budgetBar
     }
 
     private var captionText: String {
@@ -366,7 +367,7 @@ private struct ManageBudgetSummary: View {
     }
 
     private var headlineColor: Color? {
-        isOver ? Theme.danger : nil
+        isOver ? Theme.overText : nil
     }
 
     private var spentSentence: String {

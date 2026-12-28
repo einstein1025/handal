@@ -51,12 +51,12 @@ struct EditorInstallmentSection: View {
             if isInstallment {
                 details
                     .padding(.horizontal, Theme.cardPadding)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(.dropIn)
             }
         }
-        .animation(Theme.quick, value: isInstallment)
-        .animation(Theme.quick, value: isCustom)
-        .animation(Theme.quick, value: isInterestFree)
+        .animation(Motion.settle, value: isInstallment)
+        .animation(Motion.settle, value: isCustom)
+        .animation(Motion.settle, value: isInterestFree)
         .sheet(isPresented: $isEditingFee) {
             AmountInputSheet(
                 title: "할부 수수료",
@@ -169,6 +169,8 @@ struct EditorInstallmentSection: View {
             Text(verbatim: String(months) + "개월")
                 .font(.callout.weight(.semibold))
                 .monospacedDigit()
+                .contentTransition(.numericText(value: Double(months)))
+                .animation(Theme.quick, value: months)
                 .foregroundStyle(Theme.accentText)
                 .lineLimit(1)
                 .fixedSize()
@@ -274,7 +276,7 @@ struct EditorInstallmentSection: View {
 
     private func choose(_ value: Int) {
         onInteract()
-        withAnimation(Theme.quick) {
+        withAnimation(Motion.settle) {
             isCustom = false
             months = value
         }
@@ -282,7 +284,7 @@ struct EditorInstallmentSection: View {
 
     private func chooseCustom() {
         onInteract()
-        withAnimation(Theme.quick) {
+        withAnimation(Motion.settle) {
             isCustom = true
             if months < Installment.monthsRange.lowerBound {
                 months = 24
@@ -294,7 +296,9 @@ struct EditorInstallmentSection: View {
         onInteract()
         let next = min(max(months + delta, Installment.monthsRange.lowerBound), Installment.monthsRange.upperBound)
         guard next != months else { return }
-        months = next
+        withAnimation(Theme.quick) {
+            months = next
+        }
         Haptics.selection()
     }
 }
@@ -347,6 +351,7 @@ private struct EditorInstallmentPreview: View {
                 Text((hasRemainder ? "약 " : "") + WonFormat.full(monthly))
                     .font(.subheadline.weight(.bold))
                     .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(monthly)))
                     .foregroundStyle(Theme.textPrimary)
                     .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)

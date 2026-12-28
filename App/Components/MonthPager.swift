@@ -22,6 +22,7 @@ import SwiftUI
 struct MonthPager<Page: View>: View {
     private let tab: AppTab
     private let reach: Int
+    private let contentKey: Int
     private let page: (MonthKey) -> Page
 
     @Environment(AppStore.self) private var store
@@ -51,16 +52,19 @@ struct MonthPager<Page: View>: View {
     ///   - initialMonth: 처음 보여 줄 달
     ///   - currentMonth: 이번 달 (범위의 가운데)
     ///   - reach: 앞뒤로 미리 그려 둘 달 수
+    ///   - contentKey: 달마다 보여 주는 내용의 종류 (가계부의 요약·내역·분석). 바뀌면 보고 있는 달만 바로 그리고 옆 달은 나중에 그린다
     ///   - page: 한 달 화면
     init(
         tab: AppTab,
         initialMonth: MonthKey,
         currentMonth: MonthKey,
         reach: Int = 2,
+        contentKey: Int = 0,
         @ViewBuilder page: @escaping (MonthKey) -> Page
     ) {
         self.tab = tab
         self.reach = max(1, reach)
+        self.contentKey = contentKey
         self.page = page
         let offset = currentMonth.months(to: initialMonth)
         if abs(offset) <= MonthPagerRange.radius {
@@ -75,7 +79,7 @@ struct MonthPager<Page: View>: View {
     var body: some View {
         let month = router.month
         let isActive = router.tab == tab
-        let freshness = MonthPagerFreshness(version: store.version, now: store.now)
+        let freshness = MonthPagerFreshness(version: store.version, now: store.now, contentKey: contentKey)
         return GeometryReader { geometry in
             let size = geometry.size
             // 크기를 아직 모르는 첫 배치에서는 그리지 않는다
@@ -327,10 +331,11 @@ private enum MonthPagerRange {
     static let indices = 0..<pageCount
 }
 
-/// 미리 그려 둔 달이 아직 쓸 만한지 가르는 값 (내용이 바뀐 횟수와 기준 시각)
+/// 미리 그려 둔 달이 아직 쓸 만한지 가르는 값 (내용이 바뀐 횟수, 기준 시각, 내용의 종류)
 private struct MonthPagerFreshness: Equatable {
     var version: Int
     var now: Date
+    var contentKey: Int
 }
 
 /// 넘기는 중인지와 진행 중인 일들. 바뀌어도 화면을 다시 그리지 않도록 상태가 아닌 참조로 둔다.

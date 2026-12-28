@@ -33,6 +33,7 @@ private struct ShellToastOverlayModifier: ViewModifier {
 
 private struct ShellToastHost: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let bottomPadding: CGFloat
     let isHidden: Bool
@@ -45,14 +46,20 @@ private struct ShellToastHost: View {
             if !isHidden, let toast = store.toast {
                 toastCard(toast)
                     .id(toast.id)
-                    .transition(ToastView.transition)
+                    .transition(toastTransition)
             }
         }
         .padding(.bottom, bottomPadding)
-        .animation(Theme.snappy, value: store.toast)
+        // 올라올 때는 살짝 튕기고, 사라질 때는 튕기지 않는다
+        .animation(store.toast == nil ? Motion.settle : Motion.bounce, value: store.toast)
         .onChange(of: store.toast?.id) { _, _ in
             dragOffset = 0
         }
+    }
+
+    private var toastTransition: AnyTransition {
+        if reduceMotion { return AnyTransition.opacity }
+        return dragOffset > 0 ? ToastView.pushedDownTransition : ToastView.transition
     }
 
     private func toastCard(_ toast: Toast) -> some View {
@@ -102,7 +109,7 @@ private struct ShellToastHost: View {
                 if distance > 24 || predicted > 90 {
                     store.dismissToast(id: toast.id)
                 } else {
-                    withAnimation(Theme.snappy) {
+                    withAnimation(Motion.bounce) {
                         dragOffset = 0
                     }
                 }

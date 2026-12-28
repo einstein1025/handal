@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 알약 모양 세그먼트 컨트롤 (2–3개 항목: 지출/수입, 신용/체크, 일요일/월요일).
-/// 선택된 알약이 부드럽게 미끄러지고, 바뀔 때 가벼운 햅틱이 온다.
+/// 선택된 알약이 옆으로 미끄러져 멈추고, 바뀔 때 가벼운 햅틱이 온다.
 /// 항목 이름은 한 줄이며, 좁으면 조금 줄어든다.
 ///
 ///     SegmentedPicker(selection: $kind, options: TransactionKind.allCases) { $0.displayName }
@@ -47,7 +47,8 @@ struct SegmentedPicker<Value: Hashable>: View {
     private func segment(for option: Value) -> some View {
         let isSelected = option == selection
         return Button {
-            withAnimation(.snappy(duration: 0.3)) {
+            // 튕기는 값(`Motion.bounce`)을 쓰면 알약이 바탕 밖으로 삐져나온다
+            withAnimation(Motion.settle) {
                 selection = option
             }
         } label: {

@@ -6,7 +6,7 @@ import SwiftUI
 /// | 스타일 | 바탕 | 쓰는 곳 |
 /// |---|---|---|
 /// | `.filled` | 회색 원 (`Theme.elevated`) | 달력·가계부 머리글, 카드·시트 위 |
-/// | `.tinted` | 옅은 파랑 원 + 파란 아이콘 | 강조하고 싶은 동작 |
+/// | `.tinted` | 옅은 노란 원 + 갈색 아이콘 | 강조하고 싶은 동작 |
 /// | `.plain` | 원 없음 | 내비게이션 바처럼 아이콘만 |
 /// | `.floating` | 떠 있는 표면 (iOS 26 Liquid Glass) | 스크롤 내용 위에 떠 있는 버튼 |
 ///
@@ -52,7 +52,7 @@ struct GlyphCircleButton: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(SoftPressButtonStyle(scale: 0.92))
+        .buttonStyle(SoftPressButtonStyle(scale: 0.88))
         .accessibilityLabel(label)
     }
 

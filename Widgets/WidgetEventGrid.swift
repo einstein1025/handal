@@ -97,7 +97,7 @@ struct WidgetWeekRow: View {
             .contentShape(Rectangle())
     }
 
-    /// 노란 알약. 줄 사이가 좁은 위젯에는 앱 달력의 동그라미가 들어가지 않는다. 색을 뺀 위젯에서는 테두리로 바꾼다
+    /// 빨간 알약. 줄 사이가 좁은 위젯에는 앱 달력의 동그라미가 들어가지 않는다. 색을 뺀 위젯에서는 테두리로 바꾼다
     @ViewBuilder
     private var todayMark: some View {
         if ink.isFullColor {
@@ -112,7 +112,7 @@ struct WidgetWeekRow: View {
 
     private func numberColor(_ info: CalDayInfo, isToday: Bool) -> Color {
         guard ink.isFullColor else { return ink.primary }
-        if isToday { return Theme.textOnAccent }
+        if isToday { return Theme.textOnToday }
         return Theme.dayNumberColor(weekday: info.weekday, isHoliday: !info.holidayNames.isEmpty)
     }
 }
@@ -187,8 +187,7 @@ struct WidgetWeekdayRow: View {
 
     private func color(_ weekday: Int) -> Color {
         guard ink.isFullColor else { return ink.secondary }
-        if weekday == 1 { return Theme.sunday }
-        if weekday == 7 { return Theme.saturday }
+        if weekday == 1 || weekday == 7 { return Theme.weekend }
         return Theme.textSecondary
     }
 }

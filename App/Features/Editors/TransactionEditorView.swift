@@ -6,6 +6,7 @@ import SwiftUI
 /// - 금액을 누르면 언제든 금액만 적는 화면으로 돌아간다 (숫자판이 다른 카드를 가리지 않게).
 /// - 수정: 복사해서 새로 기록, (할부) 남은 할부 한 번에 갚기, 삭제.
 /// - 고정 지출·수입으로 자동 기록된 건은 안내와 "고정 지출 보기"(수입이면 "고정 수입 보기")를 보여 준다.
+/// - 일정에 연결한 지출이면 날짜 아래에 그 일정이 한 줄 나온다. 누르면 일정을 보거나 연결을 풀 수 있다.
 struct TransactionEditorView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -186,7 +187,7 @@ struct TransactionEditorView: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: mode) { _, _ in
-                withAnimation(Theme.snappy) {
+                withAnimation(Motion.settle) {
                     proxy.scrollTo(EditorTxAnchor.top, anchor: .top)
                 }
             }
@@ -367,7 +368,7 @@ struct TransactionEditorView: View {
             }
             .padding(.vertical, Theme.cardPadding)
         }
-        .animation(Theme.quick, value: showsInstallment)
+        .animation(Motion.settle, value: showsInstallment)
     }
 
     // MARK: - Details
@@ -383,6 +384,11 @@ struct TransactionEditorView: View {
                         tone: .neutral
                     )
                     .padding(.bottom, 12)
+                    .transition(.dropIn)
+                }
+                if let event = linkedEvent {
+                    linkedEventRow(event)
+                        .transition(.opacity)
                 }
                 // "고정 지출로 등록" 스위치는 뺐다 (사용자 요청 2026-12-07).
                 // 고정 지출·수입은 가계부 "고정 지출·수입" → 관리에서 날짜를 골라 등록한다.
@@ -392,7 +398,67 @@ struct TransactionEditorView: View {
             .padding(.horizontal, Theme.cardPadding)
             .padding(.vertical, 6)
         }
-        .animation(Theme.quick, value: isFutureDate)
+        .animation(Motion.settle, value: isFutureDate)
+        .animation(Motion.settle, value: linkedEvent)
+    }
+
+    /// 이 지출을 쓴 일정. 연결한 지출을 고칠 때만 있다 (연결하는 일은 일정 창에서 한다)
+    private var linkedEvent: EventOccurrence? {
+        guard draft.kind == .expense, let id = editingID else { return nil }
+        return store.linkedOccurrence(for: id)
+    }
+
+    private func linkedEventRow(_ event: EventOccurrence) -> some View {
+        let title = EditorDefaults.trimmed(event.title)
+        let shownTitle = title.isEmpty ? "제목 없는 일정" : title
+        return VStack(spacing: 0) {
+            InsetHairline()
+            Menu {
+                Button {
+                    hideKeypad()
+                    focusedField = nil
+                    nestedSheet = AppRouter.detailSheet(for: event)
+                } label: {
+                    Label("일정 보기", systemImage: "calendar")
+                }
+                Button {
+                    unlinkEvent()
+                } label: {
+                    Label("연결 풀기", systemImage: "xmark.circle")
+                }
+            } label: {
+                linkedEventLabel(title: shownTitle, color: event.color.color)
+            }
+            .menuStyle(.button)
+            .buttonStyle(RowPressButtonStyle())
+            .accessibilityLabel("연결한 일정, " + shownTitle)
+            .accessibilityHint("두 번 탭하면 일정을 보거나 연결을 풀 수 있어요")
+        }
+    }
+
+    private func linkedEventLabel(title: String, color: Color) -> some View {
+        HStack(spacing: 7) {
+            Text("연결한 일정")
+                .font(.callout)
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .layoutPriority(1)
+            Spacer(minLength: 8)
+            Circle()
+                .fill(color)
+                .frame(width: 8, height: 8)
+            Text(title)
+                .font(.callout)
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Theme.textTertiary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 50)
+        .contentShape(Rectangle())
     }
 
     private var selectedDay: DayKey {
@@ -535,7 +601,7 @@ struct TransactionEditorView: View {
                 }
             }
             InsetHairline(leadingInset: 48)
-            EditorActionRow(title: "삭제", systemImage: "trash", tint: Theme.danger) {
+            EditorActionRow(title: "삭제", systemImage: "trash", tint: Theme.dangerText) {
                 hideKeypad()
                 Haptics.warning()
                 isConfirmingDelete = true
@@ -656,14 +722,14 @@ struct TransactionEditorView: View {
     private func showKeypad() {
         focusedField = nil
         guard !isKeypadVisible else { return }
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             isKeypadVisible = true
         }
     }
 
     private func hideKeypad() {
         guard isKeypadVisible else { return }
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             isKeypadVisible = false
         }
     }
@@ -698,7 +764,7 @@ struct TransactionEditorView: View {
     private func apply(_ template: TransactionTemplate) {
         hideKeypad()
         focusedField = nil
-        withAnimation(Theme.quick) {
+        withAnimation(Motion.settle) {
             if !template.title.isEmpty {
                 draft.title = template.title
             }
@@ -718,12 +784,20 @@ struct TransactionEditorView: View {
         focusedField = nil
         var copy = draft
         copy.date = Date()
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             mode = .duplicate(id: id)
             draft = copy
             baseline = copy
         }
         Haptics.lightImpact()
+    }
+
+    /// 연결만 푼다. 되돌리기 안내는 저장소가 띄운다
+    private func unlinkEvent() {
+        guard let id = editingID else { return }
+        hideKeypad()
+        store.link(id, to: nil)
+        Haptics.selection()
     }
 
     private func payOff() {
@@ -796,6 +870,7 @@ struct TransactionEditorView: View {
             recurringRuleID: original?.recurringRuleID,
             recurringMonth: original?.recurringMonth,
             note: EditorDefaults.trimmed(draft.note),
+            eventLink: original?.eventLink,
             createdAt: original?.createdAt ?? now,
             updatedAt: now
         )
@@ -906,7 +981,7 @@ private struct EditorTxSuggestionRow: View, Equatable {
     private func chip(_ item: TransactionTemplate) -> some View {
         let category = store.category(item.categoryID)
         return ChipButton(EditorDefaults.shortened(item.title, limit: 12)) {
-            LedgerIcon(title: item.title, category: category, kind: item.kind, size: 22)
+            LedgerIcon(title: item.title, category: category, kind: item.kind, size: 24)
         } action: {
             onSelect(item)
         }

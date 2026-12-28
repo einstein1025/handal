@@ -11,7 +11,7 @@ private let shellSearchChipLimit = 12
 ///
 /// - 열리면 검색창에 바로 커서가 간다. 입력이 잠깐 멈추면 찾는다.
 /// - 검색어가 없을 때는 이번 달 많이 쓴 카테고리·카드·다가오는 일정으로 추천 검색어를 보여 준다.
-/// - 결과는 내역 / 일정으로 나뉘고 달별로 묶인다. 누르면 그 자리에서 편집 시트가 뜬다.
+/// - 결과는 내역 / 일정으로 나뉘고 달별로 묶인다. 내역을 누르면 편집 시트가, 일정을 누르면 일정 창이 그 자리에서 뜬다.
 /// - 편집·삭제로 데이터가 바뀌면 결과를 다시 찾는다.
 struct SearchView: View {
     @Environment(AppStore.self) private var store
@@ -301,7 +301,7 @@ struct SearchView: View {
     private func eventButton(_ occurrence: EventOccurrence) -> some View {
         let day = DayKey(date: occurrence.start, calendar: store.calendar)
         return Button {
-            nestedSheet = AppRouter.editorSheet(for: occurrence)
+            nestedSheet = AppRouter.detailSheet(for: occurrence)
         } label: {
             HStack(spacing: 12) {
                 ShellSearchDateBadge(
@@ -311,7 +311,7 @@ struct SearchView: View {
                     isToday: day == store.today,
                     accessibilityText: DateText.dayTitle(day, calendar: store.calendar)
                 )
-                EventRow(occurrence: occurrence)
+                EventRow(occurrence: occurrence, spending: store.spending(for: occurrence))
             }
         }
         .buttonStyle(RowPressButtonStyle())

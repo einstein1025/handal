@@ -48,6 +48,11 @@ struct EditorCategorySection: View {
         .onTapGesture {
             onInteract()
         }
+        // 직접 고를 때뿐 아니라 추천을 누르거나 새로 만들어서 골라졌을 때도 튄다
+        .onChange(of: selection) { _, newValue in
+            guard let id = newValue else { return }
+            bounceCounts[id, default: 0] += 1
+        }
         .sheet(item: $route) { route in
             // 시트 위에도 잠금 화면·앱 전환기 가림막을 덮는다 (AppSheetView 와 같은 처리)
             destination(route)
@@ -71,7 +76,7 @@ struct EditorCategorySection: View {
 
     // MARK: Cells
 
-    /// 고르는 동그라미의 지름
+    /// 고른 칸에 깔리는 동그라미의 지름. 그림은 그 2/3 (28pt)
     private let iconSize: CGFloat = 42
 
     private func cell(_ category: LedgerCategory) -> some View {
@@ -79,9 +84,10 @@ struct EditorCategorySection: View {
         return Button {
             toggle(category.id)
         } label: {
-            VStack(spacing: 6) {
-                CategoryIcon(category: category, kind: kind, size: iconSize, style: isSelected ? .solid : .soft)
-                    .symbolEffect(.bounce, value: bounceCounts[category.id] ?? 0)
+            // 선 아이콘은 둘레가 비어 있어 이름을 조금 당겨 붙인다
+            VStack(spacing: 4) {
+                CategoryIcon(category: category, kind: kind, size: iconSize, style: isSelected ? .selected : .line)
+                    .pops(on: bounceCounts[category.id] ?? 0)
                 Text(category.name)
                     .font(.caption.weight(isSelected ? .bold : .medium))
                     .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textSecondary)
@@ -110,13 +116,14 @@ struct EditorCategorySection: View {
             onInteract()
             route = .add
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: 4) {
                 Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: iconSize, height: iconSize)
                     .background {
-                        DashedCircle(size: iconSize, lineWidth: 1.5, dashCount: 20)
+                        // 옆 칸의 선 아이콘과 크기·굵기가 비슷해 보이는 값
+                        DashedCircle(size: iconSize - 12, lineWidth: 1.5, dashCount: 14)
                             .opacity(0.6)
                     }
                 Text("추가")
@@ -137,11 +144,8 @@ struct EditorCategorySection: View {
     private func toggle(_ id: UUID) {
         onInteract()
         let isSelecting = selection != id
-        withAnimation(.snappy(duration: 0.25)) {
+        withAnimation(Motion.bounce) {
             selection = isSelecting ? id : nil
-        }
-        if isSelecting {
-            bounceCounts[id, default: 0] += 1
         }
         Haptics.selection()
     }
@@ -199,7 +203,7 @@ private struct EditorCategoryManagerView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(editMode.isEditing ? "완료" : "순서 바꾸기") {
-                            withAnimation(.snappy) {
+                            withAnimation(Motion.settle) {
                                 editMode = editMode.isEditing ? .inactive : .active
                             }
                         }

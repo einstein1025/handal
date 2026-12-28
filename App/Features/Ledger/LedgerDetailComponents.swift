@@ -25,20 +25,21 @@ struct LedgerDetailMonthBar: View {
             Spacer(minLength: 0)
             if month != currentMonth {
                 JumpToTodayButton("이번 달") {
-                    withAnimation(Theme.snappy) {
+                    withAnimation(Motion.settle) {
                         month = currentMonth
                     }
                 }
                 .transition(.opacity)
             }
         }
-        .animation(Theme.quick, value: month == currentMonth)
+        .animation(Motion.settle, value: month == currentMonth)
     }
 }
 
 // MARK: - Entries card
 
-/// 상세 화면의 "내역" 카드 (날짜별 묶음, 비었으면 안내)
+/// 상세 화면의 "내역" 카드 (날짜별 묶음, 비었으면 안내).
+/// 달을 바꿀 때 줄이 하나하나 오르내리지 않고 통째로 바뀌도록 `.id(month)` 를 붙여 쓴다.
 struct LedgerDetailEntriesCard: View {
     private let entries: [LedgerEntry]
     private let showsCategoryName: Bool
@@ -102,6 +103,7 @@ struct LedgerMiniTrendBar: Identifiable {
 }
 
 /// 최근 6개월 작은 막대 차트 (상세 화면 머리 카드 안). 보고 있는 달만 진하게, 금액은 막대 위에 짧게.
+/// 처음 보일 때 한 번 아래에서 차오른다.
 struct LedgerMiniTrendChart: View {
     private let bars: [LedgerMiniTrendBar]
     private let tint: Color
@@ -112,12 +114,23 @@ struct LedgerMiniTrendChart: View {
     }
 
     var body: some View {
+        GrowingIn { grown in
+            chart(grown: grown)
+        }
+        .frame(height: 104)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("최근 6개월")
+        .accessibilityValue(bars.map { $0.label + " " + WonFormat.full($0.amount) }.joined(separator: ", "))
+    }
+
+    /// - Parameter grown: 막대가 차오른 정도 (0...1)
+    private func chart(grown: Double) -> some View {
         Chart(bars) { bar in
             BarMark(
                 x: .value("월", bar.label),
-                y: .value("금액", bar.amount)
+                y: .value("금액", Double(bar.amount) * grown)
             )
-            .foregroundStyle(bar.isFocused ? tint : tint.opacity(0.28))
+            .foregroundStyle(bar.isFocused ? tint : tint.opacity(0.35))
             .cornerRadius(4)
             .annotation(position: .top, spacing: 3) {
                 if bar.isFocused && bar.amount > 0 {
@@ -145,59 +158,47 @@ struct LedgerMiniTrendChart: View {
             }
         }
         .chartLegend(.hidden)
-        .frame(height: 104)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("최근 6개월")
-        .accessibilityValue(bars.map { $0.label + " " + WonFormat.full($0.amount) }.joined(separator: ", "))
     }
 
     /// 가장 긴 막대 위 금액 글자가 잘리지 않게 30% 여유
-    private var yMax: Int {
+    private var yMax: Double {
         let peak = bars.map { $0.amount }.max() ?? 0
-        let padded = Double(max(peak, 1)) * 1.3
-        return max(1, Int(padded.rounded(.up)))
+        return Double(max(peak, 1)) * 1.3
     }
 }
 
 // MARK: - Header figures
 
-/// 상세 머리 카드의 "총액 + 건수 + 예정" 묶음
+/// 상세 머리 카드의 "총액 + 예정" 묶음. 건수는 아래 "내역" 제목 옆에 있으므로 여기서는 되풀이하지 않는다.
 struct LedgerDetailTotals: View {
     private let caption: String
     private let amount: Won
     private let kind: TransactionKind
-    private let count: Int
     private let pendingAmount: Won
 
-    init(caption: String, amount: Won, kind: TransactionKind, count: Int, pendingAmount: Won) {
+    init(caption: String, amount: Won, kind: TransactionKind, pendingAmount: Won) {
         self.caption = caption
         self.amount = amount
         self.kind = kind
-        self.count = count
         self.pendingAmount = pendingAmount
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(caption)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(Theme.textSecondary)
                 .shrinksOnlyIfNeeded(0.8)
             AmountText(
                 amount,
-                size: 26,
+                size: Theme.heroAmountSize,
                 weight: .bold,
                 color: kind == .income && amount > 0 ? Theme.income : nil,
                 minimumScale: 0.5
             )
             .layoutPriority(1)
-            HStack(spacing: 6) {
-                Text(String(count) + "건")
-                    .font(.footnote.weight(.medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
-                if pendingAmount > 0 {
+            if pendingAmount > 0 {
+                HStack(spacing: 6) {
                     PendingBadge()
                     Text(WonFormat.full(pendingAmount) + " 더 있어요")
                         .font(.footnote.weight(.medium))

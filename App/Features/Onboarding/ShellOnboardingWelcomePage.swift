@@ -115,7 +115,7 @@ struct ShellOnboardingWelcomePage: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(Theme.textTertiary)
+        .foregroundStyle(Theme.textSecondary)
         .frame(maxWidth: .infinity)
     }
 

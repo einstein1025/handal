@@ -24,6 +24,7 @@ enum SampleData {
         let culture = DefaultData.categoryID(named: "문화", kind: .expense, in: lookup)
         let education = DefaultData.categoryID(named: "교육", kind: .expense, in: lookup)
         let gift = DefaultData.categoryID(named: "선물", kind: .expense, in: lookup)
+        let travel = DefaultData.categoryID(named: "여행", kind: .expense, in: lookup)
         let allowance = DefaultData.categoryID(named: "용돈", kind: .income, in: lookup)
         let partTime = DefaultData.categoryID(named: "알바비", kind: .income, in: lookup)
         let sideIncome = DefaultData.categoryID(named: "부수입", kind: .income, in: lookup)
@@ -39,6 +40,7 @@ enum SampleData {
             case .culture: return culture
             case .education: return education
             case .gift: return gift
+            case .travel: return travel
             case .sideIncome: return sideIncome
             }
         }
@@ -70,6 +72,15 @@ enum SampleData {
             }
         }
 
+        // 지난주에 다녀온 여행. 그때 쓴 돈을 이어 두어 일정 창에서 함께 보인다. 월초에는 1일보다 앞으로 가지 않는다
+        let tripStart = thisMonth.day(max(1, today.day - 6), calendar: calendar)
+        let tripEnd = thisMonth.day(min(today.day, tripStart.day + 1), calendar: calendar)
+        let trip = CalendarEvent(
+            title: "전주 여행",
+            start: tripStart.date(calendar: calendar), end: tripEnd.date(calendar: calendar),
+            isAllDay: true, color: .teal, location: "전주 한옥마을", createdAt: createdAt
+        )
+
         // 직접 기록한 내역 (지지난달, 지난달, 이번 달 오늘까지)
         var transactions: [TransactionRecord] = []
         let plans: [(offset: Int, spends: [SampleSpend])] = [
@@ -78,6 +89,25 @@ enum SampleData {
             (0, SampleSpend.thisMonth),
         ]
         var stagger: TimeInterval = 0
+        func record(_ spend: SampleSpend, on day: DayKey, link: EventLink? = nil) -> TransactionRecord {
+            var date = CalendarMath.date(on: day, hour: spend.hour, minute: spend.minute, calendar: calendar)
+            if date > now {
+                // 오늘 아직 오지 않은 시각이면 조금 전으로 당긴다 (미래 내역 금지). 자정 직후라도 오늘 안에 둔다.
+                stagger += 90
+                date = max(startOfToday, now.addingTimeInterval(-stagger))
+            }
+            return TransactionRecord(
+                kind: spend.kind,
+                amount: spend.amount,
+                title: spend.title,
+                date: date,
+                categoryID: categoryID(spend.category),
+                paymentMethodID: spend.kind == .expense ? paymentID(spend.payment) : nil,
+                eventLink: link,
+                createdAt: date,
+                updatedAt: date
+            )
+        }
         for plan in plans {
             let month = thisMonth.adding(months: plan.offset)
             var spends = plan.spends
@@ -85,24 +115,11 @@ enum SampleData {
                 spends = currentMonthSpends(from: plan.spends, today: today, now: now, calendar: calendar)
             }
             for spend in spends {
-                let day = month.day(spend.day, calendar: calendar)
-                var date = CalendarMath.date(on: day, hour: spend.hour, minute: spend.minute, calendar: calendar)
-                if date > now {
-                    // 오늘 아직 오지 않은 시각이면 조금 전으로 당긴다 (미래 내역 금지). 자정 직후라도 오늘 안에 둔다.
-                    stagger += 90
-                    date = max(startOfToday, now.addingTimeInterval(-stagger))
-                }
-                transactions.append(TransactionRecord(
-                    kind: spend.kind,
-                    amount: spend.amount,
-                    title: spend.title,
-                    date: date,
-                    categoryID: categoryID(spend.category),
-                    paymentMethodID: spend.kind == .expense ? paymentID(spend.payment) : nil,
-                    createdAt: date,
-                    updatedAt: date
-                ))
+                transactions.append(record(spend, on: month.day(spend.day, calendar: calendar)))
             }
+        }
+        for spend in SampleSpend.trip {
+            transactions.append(record(spend, on: spend.day == 1 ? tripStart : tripEnd, link: EventLink(eventID: trip.id)))
         }
 
         // 할부: 에어팟 (이번 달, 3개월), 노트북 (3달 전, 6개월)
@@ -174,6 +191,7 @@ enum SampleData {
         }
 
         data.events = [
+            trip,
             CalendarEvent(
                 title: "팀 회의",
                 start: at(offsetDay(-21), 10), end: at(offsetDay(-21), 11),
@@ -256,7 +274,7 @@ enum SampleData {
 // MARK: - Sample templates
 
 private enum SampleCategory {
-    case food, cafe, transport, shopping, living, medical, culture, education, gift, sideIncome
+    case food, cafe, transport, shopping, living, medical, culture, education, gift, travel, sideIncome
 }
 
 private enum SamplePayment {
@@ -332,9 +350,17 @@ private struct SampleSpend {
         SampleSpend(15, 21, 10, "배달의민족", 26_000, .food, .kb),
         SampleSpend(17, 9, 0, "교통카드 충전", 30_000, .transport, .shinhan),
         SampleSpend(19, 19, 0, "CGV", 14_000, .culture, .dad),
-        SampleSpend(21, 18, 30, "이마트", 64_300, .living, .kb),
+        SampleSpend(21, 18, 30, "이마트", 38_400, .living, .kb),
         SampleSpend(23, 12, 0, "서브웨이", 8_900, .food, .shinhan),
         SampleSpend(25, 13, 0, "다이소", 5_000, .living, .cash),
         SampleSpend(27, 9, 0, "스타벅스", 5_900, .cafe, .kb),
+    ]
+
+    /// "전주 여행"에 이어 둔 지출. day 는 여행 며칠째인지 (1, 2)
+    static let trip: [SampleSpend] = [
+        SampleSpend(1, 8, 10, "KTX 승차권", 34_400, .transport, .kb),
+        SampleSpend(1, 17, 0, "한옥 숙소", 58_000, .travel, .kb),
+        SampleSpend(1, 18, 40, "비빔밥 저녁", 24_000, .food, .shinhan),
+        SampleSpend(2, 11, 20, "한옥마을 카페", 9_800, .cafe, .shinhan),
     ]
 }

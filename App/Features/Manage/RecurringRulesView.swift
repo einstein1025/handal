@@ -521,8 +521,8 @@ private struct ManageRecurringRuleRow: View {
             Spacer(minLength: 8)
             if let next = nextLabel {
                 if isSoon {
-                    // 오늘·내일은 눈에 띄게 파란 태그로
-                    TagLabel(next, palette: .blue)
+                    // 오늘·내일은 눈에 띄게 노란 태그로
+                    TagLabel(next, palette: .yellow)
                 } else {
                     Text(next)
                         .font(.footnote.weight(.medium))

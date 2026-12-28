@@ -11,6 +11,8 @@ struct AppSettings: Hashable, Sendable {
     var weekStartsOnMonday: Bool = false
     var showAmountsInCalendar: Bool = true
     var showHolidays: Bool = true
+    /// 캘린더 탭의 보기 방식
+    var calendarStyle: CalendarStyle = .detail
     var appLockEnabled: Bool = false
     var hideAmountsInWidgets: Bool = false
     /// 알림 받기 (전체 스위치). 끄면 아래 알림이 모두 멈추고, 다시 켜면 각 설정대로 돌아온다.
@@ -64,7 +66,7 @@ extension AppSettings: Codable {
         case defaultMonthlyBudget, budgetOverrides, weekStartsOnMonday, showAmountsInCalendar
         case showHolidays, appLockEnabled, hideAmountsInWidgets, budgetAlertsEnabled
         case recurringRemindersEnabled, defaultEventAlert, hasCompletedOnboarding, budgetAlertMarks
-        case notificationsEnabled, eventAlertsEnabled, appearance, hasSpreadEventColors, hasPlainCards
+        case notificationsEnabled, eventAlertsEnabled, appearance, calendarStyle, hasSpreadEventColors, hasPlainCards
     }
 
     init(from decoder: Decoder) throws {
@@ -76,6 +78,7 @@ extension AppSettings: Codable {
         weekStartsOnMonday = c.value(.weekStartsOnMonday, default: defaults.weekStartsOnMonday)
         showAmountsInCalendar = c.value(.showAmountsInCalendar, default: defaults.showAmountsInCalendar)
         showHolidays = c.value(.showHolidays, default: defaults.showHolidays)
+        calendarStyle = c.value(.calendarStyle, default: defaults.calendarStyle)
         appLockEnabled = c.value(.appLockEnabled, default: defaults.appLockEnabled)
         hideAmountsInWidgets = c.value(.hideAmountsInWidgets, default: defaults.hideAmountsInWidgets)
         // 예전 파일에는 없는 값이라 켜진 상태로 시작한다

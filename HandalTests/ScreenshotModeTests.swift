@@ -39,10 +39,31 @@ final class ScreenshotModeTests: XCTestCase {
         XCTAssertNotNil(ScreenshotMode.Scene.card.sheet(store: store))
         XCTAssertNotNil(ScreenshotMode.Scene.emptyDay.sheet(store: store))
         XCTAssertEqual(ScreenshotMode.Scene.subscriptions.sheet(store: store), .subscriptions(month: TestDates.month(2026, 12)))
+        // 새 창들은 월초(12/4)에도 지출을 이어 둔 일정을 찾아 연다
+        let trip = ScreenshotMode.linkedEvent(in: store)
+        XCTAssertNotNil(trip)
+        if let trip {
+            XCTAssertEqual(ScreenshotMode.Scene.eventDetail.sheet(store: store), .eventDetail(id: trip.id, start: trip.start))
+            XCTAssertEqual(ScreenshotMode.Scene.linkExpenses.sheet(store: store), .linkExpenses(eventID: trip.id, start: trip.start))
+            XCTAssertNotNil(store.occurrence(eventID: trip.id, start: trip.start))
+        }
+        XCTAssertNotNil(ScreenshotMode.Scene.linkEvent.sheet(store: store))
+        XCTAssertNil(ScreenshotMode.Scene.calendarDay.sheet(store: store))
+        XCTAssertEqual(ScreenshotMode.Scene.eventDetail.tab, .calendar)
+        XCTAssertEqual(ScreenshotMode.Scene.linkEvent.tab, .ledger)
+        // 가계부의 세 화면과 달력의 세 보기 방식을 하나씩 찍는다
+        XCTAssertEqual(ScreenshotMode.Scene.ledger.ledgerPage, .summary)
+        XCTAssertEqual(ScreenshotMode.Scene.ledgerHistory.ledgerPage, .history)
+        XCTAssertEqual(ScreenshotMode.Scene.ledgerAnalysis.ledgerPage, .analysis)
+        XCTAssertEqual(ScreenshotMode.Scene.calendar.calendarStyle, .detail)
+        XCTAssertEqual(ScreenshotMode.Scene.calendarStack.calendarStyle, .stack)
+        XCTAssertEqual(ScreenshotMode.Scene.calendarList.calendarStyle, .list)
         // 캡처 작업(screenshots.yml)이 쓰는 이름
         let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
                      "recurring", "categories", "lockGuide", "search", "expense", "event", "expenseEdit", "leave", "recurringAdd",
-                     "expenseNext", "card", "saved", "cardStyle", "emptyDay", "quick", "quickTyping", "subscriptions", "overBudget"]
+                     "expenseNext", "card", "saved", "cardStyle", "emptyDay", "quick", "quickTyping", "subscriptions", "overBudget",
+                     "ledgerHistory", "ledgerAnalysis", "calendarStack", "calendarList", "calendarDay", "eventDetail",
+                     "linkExpenses", "linkEvent"]
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
         // 캡처 작업이 찍기 전에 기다리는 신호 파일 이름
         XCTAssertEqual(ScreenshotMode.readyFileName, "handal-screenshot-ready")

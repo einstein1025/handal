@@ -7,6 +7,7 @@ import SwiftUI
 struct HeaderAddButton: View {
     private let onSelect: (QuickAddKind) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectionCount = 0
 
     init(onSelect: @escaping (QuickAddKind) -> Void) {
@@ -25,12 +26,19 @@ struct HeaderAddButton: View {
             Image(systemName: "plus")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Theme.textOnAccent)
+                // 메뉴에서 고르면 + 가 반의반 바퀴 돌며 톡 튄다 (다 돌면 처음과 같은 모양이다)
+                .rotationEffect(.degrees(Double(selectionCount) * 90))
+                .animation(reduceMotion ? nil : Motion.bounce, value: selectionCount)
                 .frame(width: 34, height: 34)
                 .background(Theme.accent, in: Circle())
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
+                .pops(on: selectionCount)
         }
         .menuOrder(.fixed)
+        // 메뉴 단추도 다른 단추처럼 눌리면 작아졌다 튕긴다
+        .menuStyle(.button)
+        .buttonStyle(SoftPressButtonStyle(scale: 0.86))
         .accessibilityLabel("추가")
         .accessibilityHint("지출, 수입, 일정을 추가할 수 있어요")
         .sensoryFeedback(.impact(weight: .light), trigger: selectionCount)

@@ -9,6 +9,8 @@ struct CardStylePicker: View {
     private let name: String
     private let inset: CGFloat
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     /// - Parameters:
     ///   - art: 고른 무늬
     ///   - color: 고른 색
@@ -61,11 +63,13 @@ struct CardStylePicker: View {
                 PaymentCardFace(name: name, kind: .credit, color: color, art: choice)
                     .frame(width: 50)
                     .overlay {
-                        if isSelected {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(Theme.textPrimary, lineWidth: 2)
-                                .padding(-4)
-                        }
+                        // 고른 테두리가 바깥에서 좁혀 들며 자리를 잡는다
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Theme.textPrimary, lineWidth: 2)
+                            .padding(-4)
+                            .scaleEffect(isSelected || reduceMotion ? 1 : 1.14)
+                            .opacity(isSelected ? 1 : 0)
+                            .animation(Motion.bounce, value: isSelected)
                     }
                 Text(choice.displayName)
                     .font(.caption.weight(isSelected ? .bold : .medium))
@@ -105,11 +109,12 @@ struct CardStylePicker: View {
                     Circle().stroke(Theme.textPrimary.opacity(0.12), lineWidth: 0.5)
                 }
                 .overlay {
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(inks.isLight ? Theme.textOnAccent : Color.white)
-                    }
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(inks.isLight ? Theme.textOnAccent : Color.white)
+                        .scaleEffect(isSelected || reduceMotion ? 1 : 0.4)
+                        .opacity(isSelected ? 1 : 0)
+                        .animation(Motion.bounce, value: isSelected)
                 }
                 .frame(width: 28, height: 28)
                 .frame(maxWidth: .infinity)

@@ -77,7 +77,7 @@ struct MonthSwitcher: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(SoftPressButtonStyle(scale: 0.9))
+        .buttonStyle(SoftPressButtonStyle(scale: 0.86))
         .disabled(!isEnabled)
         .accessibilityLabel(label)
     }
@@ -89,7 +89,7 @@ struct MonthSwitcher: View {
 
     private func step(_ delta: Int) {
         guard canStep(delta) else { return }
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             month = month.adding(months: delta)
         }
     }

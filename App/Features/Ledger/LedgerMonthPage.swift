@@ -1,132 +1,146 @@
 import SwiftUI
 
-/// 가계부 한 달 화면 (SPEC 8.3 순서). 달마다 따로 위아래로 내려 본다.
-/// 같은 달이고 필터가 그대로면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다.
+/// 가계부 한 달 화면. 요약·내역·분석 가운데 하나를 보여 주고, 달마다 따로 위아래로 내려 본다.
+/// 같은 달, 같은 화면이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다.
 /// 저장소 내용이 바뀌면 알아서 다시 그린다.
 struct LedgerMonthPage: View, Equatable {
     private let month: MonthKey
+    private let page: LedgerPage
+    private let stepsForward: Bool
     private let bottomInset: CGFloat
-    private let historyFilter: LedgerHistoryFilter
-    private let onFilter: (LedgerHistoryFilter) -> Void
+    private let historyScope: LedgerHistoryScope
+    private let onScope: (LedgerHistoryScope) -> Void
+    private let onShowPage: (LedgerPage) -> Void
     private let onEditBudget: (MonthKey) -> Void
     private let onNavigate: (LedgerDestination) -> Void
 
-    @Environment(AppStore.self) private var store
-    @Environment(AppRouter.self) private var router
     @Environment(\.monthPagerMotion) private var pagerMotion
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - month: 보여 줄 달
+    ///   - page: 요약·내역·분석
+    ///   - stepsForward: 오른쪽 화면으로 가는 중인지 (밀려 들어오는 방향)
     ///   - bottomInset: 탭 바에 가리는 높이. 마지막 줄 아래에 그만큼 더 비운다
-    ///   - historyFilter: 내역 필터 (달을 바꿔도 유지)
-    ///   - onFilter: 내역 필터를 바꿨을 때
-    ///   - onEditBudget: 예산 "수정"을 눌렀을 때
-    ///   - onNavigate: 카드 안 링크로 상세 화면을 밀어 넣을 때 (고정 지출·수입 "관리" 등)
+    ///   - historyScope: 내역에서 고른 조건 (달을 바꿔도 유지)
+    ///   - onScope: 내역 조건을 바꿨을 때
+    ///   - onShowPage: "전체 내역"처럼 다른 탭으로 보낼 때
+    ///   - onEditBudget: 예산을 눌렀을 때
+    ///   - onNavigate: 상세 화면을 밀어 넣을 때 (카테고리, 고정 지출·수입 관리)
     init(
         month: MonthKey,
+        page: LedgerPage,
+        stepsForward: Bool,
         bottomInset: CGFloat,
-        historyFilter: LedgerHistoryFilter,
-        onFilter: @escaping (LedgerHistoryFilter) -> Void,
+        historyScope: LedgerHistoryScope,
+        onScope: @escaping (LedgerHistoryScope) -> Void,
+        onShowPage: @escaping (LedgerPage) -> Void,
         onEditBudget: @escaping (MonthKey) -> Void,
         onNavigate: @escaping (LedgerDestination) -> Void
     ) {
         self.month = month
+        self.page = page
+        self.stepsForward = stepsForward
         self.bottomInset = bottomInset
-        self.historyFilter = historyFilter
-        self.onFilter = onFilter
+        self.historyScope = historyScope
+        self.onScope = onScope
+        self.onShowPage = onShowPage
         self.onEditBudget = onEditBudget
         self.onNavigate = onNavigate
     }
 
     nonisolated static func == (lhs: LedgerMonthPage, rhs: LedgerMonthPage) -> Bool {
-        lhs.month == rhs.month && lhs.bottomInset == rhs.bottomInset && lhs.historyFilter == rhs.historyFilter
+        lhs.month == rhs.month && lhs.page == rhs.page && lhs.bottomInset == rhs.bottomInset
+            && lhs.historyScope == rhs.historyScope
     }
 
     var body: some View {
-        ScrollView {
-            sections
-                .padding(.horizontal, Theme.screenPadding + 4)
-                .padding(.top, 8)
-                .padding(.bottom, 32 + bottomInset)
-        }
-        .contentMargins(.bottom, bottomInset, for: .scrollIndicators)
-        .monthPagerTracksScrolling("ledger-" + month.id, motion: pagerMotion)
-    }
-
-    private var sections: some View {
-        let ledger = store.ledger(for: month)
-        let status = store.budgetStatus(for: month)
-        let insights = store.insights(for: month)
-
-        return VStack(spacing: Theme.sectionSpacing) {
-            LedgerSpendingSection(ledger: ledger, insights: insights)
-            LedgerBudgetSection(
-                status: status,
-                isMonthOverride: store.settings.hasOverride(for: month),
-                onEdit: { onEditBudget(month) }
-            )
-            if ledger.isEmpty {
-                emptyMonthCard(phase: ledger.phase)
-            } else {
-                analysisCards(ledger: ledger, status: status)
+        ZStack {
+            ScrollView {
+                content
+                    .padding(.horizontal, Theme.screenPadding + 4)
+                    .padding(.top, 14)
+                    .padding(.bottom, 32 + bottomInset)
             }
+            .contentMargins(.bottom, bottomInset, for: .scrollIndicators)
+            .monthPagerTracksScrolling("ledger-" + month.id, motion: pagerMotion)
+            // 탭을 바꾸면 맨 위부터 보이고, 가는 쪽에서 살짝 밀려 들어온다
+            .id(page)
+            .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.sideStep(forward: stepsForward))
         }
-        .plainCards()
     }
 
-    private var filterBinding: Binding<LedgerHistoryFilter> {
-        Binding(get: { historyFilter }, set: { newValue in onFilter(newValue) })
-    }
-
-    // MARK: - Cards
-
-    /// 결제수단 카드와 예산은 소비 흐름보다 먼저 보여 준다 (사용자 요청 2026-12-07, 2026-12-26). 인사이트 카드는 뺐다.
     @ViewBuilder
-    private func analysisCards(ledger: MonthLedger, status: BudgetStatus) -> some View {
-        if ledger.phase != .future {
-            LedgerFlowChartCard(ledger: ledger, previous: store.ledger(for: month.previous), budget: status.budget)
+    private var content: some View {
+        switch page {
+        case .summary:
+            LedgerSummaryPage(
+                month: month,
+                onEditBudget: { onEditBudget(month) },
+                onShowHistory: { onShowPage(.history) },
+                onManageRecurring: { onNavigate(.recurringRules) }
+            )
+        case .history:
+            LedgerHistoryPage(month: month, scope: historyScope, onScope: onScope)
+        case .analysis:
+            LedgerAnalysisPage(month: month, onNavigate: onNavigate)
         }
-        LedgerCategoryCard(ledger: ledger)
-        LedgerInstallmentCard(month: month, summaries: store.installmentSummaries(in: month))
-        LedgerRecurringCard(month: month, items: store.recurringEntries(in: month)) {
-            onNavigate(.recurringRules)
+    }
+}
+
+/// 내역 탭에서 고른 조건. 달을 넘겨도 그대로 남는다.
+struct LedgerHistoryScope: Hashable {
+    var filter: LedgerHistoryFilter = .all
+    /// 이 결제수단으로 쓴 것만 (nil 이면 모두)
+    var paymentMethodID: UUID? = nil
+}
+
+// MARK: - Empty month
+
+/// 기록이 하나도 없는 달의 안내 (세 화면이 함께 쓴다)
+struct LedgerEmptyMonthCard: View {
+    let month: MonthKey
+    let phase: MonthPhase
+
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        EmptyStateView(
+            symbol: phase == .future ? "calendar.badge.clock" : "square.and.pencil",
+            title: title,
+            message: message,
+            actionTitle: actionTitle
+        ) {
+            if phase == .future {
+                router.present(.recurring(.create(kind: .expense)))
+            } else {
+                router.quickAdd(.expense, now: Date())
+            }
         }
-        LedgerTrendChartCard(month: month)
-        LedgerHistoryCard(ledger: ledger, filter: filterBinding)
+        .frame(maxWidth: .infinity)
     }
 
-    private func emptyMonthCard(phase: MonthPhase) -> some View {
-        let monthName = DateText.monthShort(month)
-        let title: String
-        let message: String
-        let actionTitle: String
+    private var title: String {
         switch phase {
-        case .current:
-            title = "아직 이번 달 기록이 없어요"
-            message = "지출을 기록하면 소비 흐름과 카테고리를 한눈에 보여 드려요"
-            actionTitle = "첫 지출 기록하기"
-        case .past:
-            title = monthName + "엔 기록이 없어요"
-            message = "그때 쓴 돈도 지금 기록할 수 있어요"
-            actionTitle = monthName + "에 기록하기"
-        case .future:
-            title = monthName + "에 잡힌 지출이 아직 없어요"
-            message = "구독료나 통신비를 고정 지출로 등록하면 여기에 미리 보여 드려요"
-            actionTitle = "고정 지출 추가하기"
+        case .current: return "아직 이번 달 기록이 없어요"
+        case .past: return DateText.monthShort(month) + "엔 기록이 없어요"
+        case .future: return DateText.monthShort(month) + "에 잡힌 지출이 아직 없어요"
         }
-        return Card {
-            EmptyStateView(
-                symbol: phase == .future ? "calendar.badge.clock" : "square.and.pencil",
-                title: title,
-                message: message,
-                actionTitle: actionTitle
-            ) {
-                if phase == .future {
-                    router.present(.recurring(.create(kind: .expense)))
-                } else {
-                    router.quickAdd(.expense, now: Date())
-                }
-            }
+    }
+
+    private var message: String {
+        switch phase {
+        case .current: return "지출을 기록하면 누적 지출과 카테고리를 한눈에 보여 드려요"
+        case .past: return "그때 쓴 돈도 지금 기록할 수 있어요"
+        case .future: return "구독료나 통신비를 고정 지출로 등록하면 여기에 미리 보여 드려요"
+        }
+    }
+
+    private var actionTitle: String {
+        switch phase {
+        case .current: return "첫 지출 기록하기"
+        case .past: return DateText.monthShort(month) + "에 기록하기"
+        case .future: return "고정 지출 추가하기"
         }
     }
 }

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// 가계부 탭.
-/// 위쪽 고정 줄(2026년 12월 ‹ ›, 이번 달, 검색, +) 아래로 한 달의 카드가 이어진다.
+/// 위쪽 고정 줄(2026년 12월 ‹ ›, 이번 달, 검색, +)과 요약·내역·분석 탭 아래로 그 달의 내용이 이어진다.
+/// 달을 넘겨도 보던 탭과 내역 조건은 그대로 남는다.
 /// 달은 캘린더 탭과 함께 쓰는 `router.month` 이고, 화살표·달 고르기·좌우로 넘기기로 바꾼다.
 /// 넘기는 동작은 캘린더와 같은 `MonthPager` 가 맡는다 (앞뒤 달을 미리 그려 두어 끊기지 않는다).
 struct LedgerScreen: View {
@@ -11,7 +12,7 @@ struct LedgerScreen: View {
     @State private var path: [LedgerDestination] = []
     @State private var showsMonthPicker = false
     @State private var budgetTarget: LedgerBudgetTarget? = nil
-    @State private var historyFilter: LedgerHistoryFilter = .all
+    @State private var historyScope = LedgerHistoryScope()
 
     init() {}
 
@@ -48,12 +49,21 @@ struct LedgerScreen: View {
     private var monthPages: some View {
         GeometryReader { geometry in
             let bottomInset = geometry.safeAreaInsets.bottom
-            MonthPager(tab: .ledger, initialMonth: router.month, currentMonth: store.currentMonth, reach: 1) { month in
+            MonthPager(
+                tab: .ledger,
+                initialMonth: router.month,
+                currentMonth: store.currentMonth,
+                reach: 1,
+                contentKey: router.ledgerPage.rawValue
+            ) { month in
                 LedgerMonthPage(
                     month: month,
+                    page: router.ledgerPage,
+                    stepsForward: router.ledgerPageStepsForward,
                     bottomInset: bottomInset,
-                    historyFilter: historyFilter,
-                    onFilter: { newValue in historyFilter = newValue },
+                    historyScope: historyScope,
+                    onScope: { newValue in historyScope = newValue },
+                    onShowPage: { page in show(page) },
                     onEditBudget: { target in openBudgetEditor(for: target) },
                     onNavigate: { destination in path.append(destination) }
                 )
@@ -68,13 +78,18 @@ struct LedgerScreen: View {
     /// 자리가 모자라면 "이번 달" → "오늘" → 화살표 아이콘 순서로 짧아진다.
     private var topBar: some View {
         let isCurrent = router.month == store.currentMonth
-        return ViewThatFits(in: .horizontal) {
-            topBarContent(isCurrent: isCurrent, jump: .full)
-            topBarContent(isCurrent: isCurrent, jump: .short)
-            topBarContent(isCurrent: isCurrent, jump: .icon)
+        return VStack(spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                topBarContent(isCurrent: isCurrent, jump: .full)
+                topBarContent(isCurrent: isCurrent, jump: .short)
+                topBarContent(isCurrent: isCurrent, jump: .icon)
+            }
+            .padding(.leading, 20)
+            // + 원(34, 눌리는 자리 44)의 오른쪽 끝을 아래 본문의 끝(20)에 맞춘다
+            .padding(.trailing, 15)
+            LedgerTabs(selection: router.ledgerPage) { page in show(page) }
+                .padding(.horizontal, 20)
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
         .padding(.top, 4)
         .frame(maxWidth: .infinity)
         .background {
@@ -83,20 +98,17 @@ struct LedgerScreen: View {
         .animation(Theme.quick, value: isCurrent)
     }
 
-    /// 카드가 머리글 밑에서 뚝 잘리지 않고 옅어지며 사라지게, 바탕 아래쪽을 투명하게 푼다.
-    private var topBarBackground: some View {
-        VStack(spacing: 0) {
-            Theme.background
-            LinearGradient(
-                colors: [Theme.background, Theme.background.opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 14)
+    private func show(_ page: LedgerPage) {
+        withAnimation(Motion.settle) {
+            router.showLedgerPage(page)
         }
-        .padding(.bottom, -10)
-        .ignoresSafeArea(edges: .top)
-        .allowsHitTesting(false)
+    }
+
+    /// 내용은 탭 밑의 가는 선에서 가려진다. 선 위로 글자가 비치지 않게 바탕을 꽉 채우고,
+    /// 머리글의 빈 자리를 눌렀을 때 밑에 깔린 줄이 눌리지 않게 여기서 받는다.
+    private var topBarBackground: some View {
+        Theme.background
+            .ignoresSafeArea(edges: .top)
     }
 
     private func topBarContent(isCurrent: Bool, jump: LedgerJumpStyle) -> some View {

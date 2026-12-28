@@ -87,7 +87,7 @@ struct ShellOnboardingCardsPage: View {
                         ForEach(drafts) { draft in
                             draftCard(draft)
                                 .id(draft.id)
-                                .transition(.scale(scale: 0.85).combined(with: .opacity))
+                                .transition(.popIn(from: 0.85))
                         }
                     }
                 }
@@ -177,7 +177,7 @@ struct ShellOnboardingCardsPage: View {
              ? "등록하지 않아도 괜찮아요. 설정 탭에서 언제든 추가할 수 있어요."
              : "카드를 누르면 신용카드·체크카드를 바꿀 수 있어요")
             .font(.footnote)
-            .foregroundStyle(Theme.textTertiary)
+            .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -339,7 +339,7 @@ struct ShellOnboardingCardsPage: View {
 
     private func togglePreset(_ preset: ShellCardPreset) {
         if drafts.contains(where: { $0.name == preset.name }) {
-            withAnimation(Theme.snappy) {
+            withAnimation(Motion.settle) {
                 drafts.removeAll { $0.name == preset.name }
             }
         } else {
@@ -363,14 +363,15 @@ struct ShellOnboardingCardsPage: View {
 
     private func add(name: String, color: PaletteColor) {
         let draft = ShellCardDraft(name: name, kind: newCardKind, color: color)
-        withAnimation(Theme.snappy) {
+        // 고른 카드가 선반에 톡 놓인다
+        withAnimation(Motion.bounce) {
             drafts.append(draft)
         }
     }
 
     private func remove(_ draft: ShellCardDraft) {
         Haptics.lightImpact()
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             drafts.removeAll { $0.id == draft.id }
         }
     }

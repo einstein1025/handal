@@ -193,6 +193,7 @@ struct PaymentMethodEditorView: View {
                 isArchived: originalMethod?.isArchived ?? false
             )
             .frame(width: isCash ? 84 : 96)
+            .pops(on: draft.color.rawValue + draft.art.rawValue, scale: 1.05)
             VStack(alignment: .leading, spacing: 4) {
                 Text(name.isEmpty ? "새 카드" : name)
                     .font(.title3.weight(.bold))
@@ -295,7 +296,7 @@ struct PaymentMethodEditorView: View {
 
     private func applyBrand(_ brand: EditorCardBrand) {
         focusedField = nil
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             draft.name = brand.name
             draft.color = brand.color
             // 인터넷은행 카드는 대부분 체크카드라 종류도 함께 맞춰 준다
@@ -512,7 +513,7 @@ struct PaymentMethodEditorView: View {
                 }
                 if !isInUse {
                     InsetHairline(leadingInset: 48)
-                    EditorActionRow(title: "카드 삭제", systemImage: "trash", tint: Theme.danger) {
+                    EditorActionRow(title: "카드 삭제", systemImage: "trash", tint: Theme.dangerText) {
                         focusedField = nil
                         Haptics.warning()
                         isConfirmingDelete = true

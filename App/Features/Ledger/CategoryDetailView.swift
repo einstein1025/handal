@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 카테고리 상세 (가계부 탭에서 밀어 넣는 화면).
-/// 머리 카드(총액, 건수, 지난달 비교, 최근 6개월) + 날짜별 내역. 달은 이 화면 안에서만 바꾼다.
+/// 머리 카드(총액, 지난달 비교, 최근 6개월) + 날짜별 내역. 달은 이 화면 안에서만 바꾼다.
 struct CategoryDetailView: View {
     private let categoryID: UUID?
     private let kind: TransactionKind
@@ -36,10 +36,11 @@ struct CategoryDetailView: View {
                     showsCategoryName: false,
                     emptyMessage: "위의 ‹ › 를 눌러 다른 달을 볼 수 있어요"
                 )
+                .id(month)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
-            .animation(Theme.snappy, value: month)
+            .animation(Motion.settle, value: month)
             .plainCards()
         }
         .background(Theme.background)
@@ -96,7 +97,7 @@ struct CategoryDetailView: View {
         let actual = LedgerCopy.actualTotal(of: entries)
         let pending = LedgerCopy.pendingTotal(of: entries)
         let isFuture = phase == .future
-        let palette = category?.color ?? .gray
+        let palette: PaletteColor = category?.color ?? .gray
         let bars = LedgerMiniTrendBar.bars(endingAt: month, count: 6) { key in
             trendAmount(in: key)
         }
@@ -107,7 +108,6 @@ struct CategoryDetailView: View {
                 caption: totalsCaption,
                 amount: isFuture ? pending : actual,
                 kind: kind,
-                count: entries.count,
                 pendingAmount: isFuture ? 0 : pending
             )
             if let line = comparisonLine(actual: actual) {
@@ -119,15 +119,17 @@ struct CategoryDetailView: View {
                     Text("최근 6개월")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.textSecondary)
-                    LedgerMiniTrendChart(bars: bars, tint: palette.color)
+                    LedgerMiniTrendChart(bars: bars, tint: palette.slice)
                 }
             }
         }
     }
 
     private func identityRow(category: LedgerCategory?, actual: Won) -> some View {
-        HStack(spacing: 12) {
-            CategoryIcon(category: category, kind: kind, size: 42)
+        let palette: PaletteColor = category?.color ?? .gray
+        return HStack(spacing: 12) {
+            // 바탕 없는 선 아이콘이라 빈 자리 없이 본문 왼쪽 끝에 맞춘다
+            LineIcon(CategoryIcon.symbol(of: category, kind: kind), color: palette.line, size: 30)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(displayName(category))
@@ -187,13 +189,8 @@ struct CategoryDetailView: View {
         } else {
             baseline = LedgerCopy.actualTotal(of: previousEntries)
         }
-        if actual == 0 && baseline == 0 {
-            return nil
-        }
-        let previousName = LedgerCopy.previousMonthName(of: month, phase: currentPhase)
-        if LedgerCopy.actualTotal(of: previousEntries) == 0 {
-            return LedgerComparisonLine(text: previousName + "엔 이 카테고리 기록이 없었어요")
-        }
+        // 비교할 지난달 기록이 없으면 아무 말도 하지 않는다
+        guard LedgerCopy.actualTotal(of: previousEntries) > 0, actual > 0 || baseline > 0 else { return nil }
         let prefix = LedgerCopy.comparisonPrefix(of: month, phase: currentPhase)
         let difference = actual - baseline
         if kind == .expense {

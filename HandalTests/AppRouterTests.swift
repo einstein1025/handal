@@ -21,6 +21,7 @@ final class AppRouterTests: XCTestCase {
         XCTAssertEqual(router.tab, .calendar)
         XCTAssertEqual(router.month, TestDates.month(2026, 12))
         XCTAssertEqual(router.selectedDay, TestDates.day(2026, 12, 4))
+        XCTAssertEqual(router.ledgerPage, .summary)
         XCTAssertNil(router.sheet)
         XCTAssertTrue(router.isShowingCurrentMonth(now: now))
     }
@@ -106,6 +107,24 @@ final class AppRouterTests: XCTestCase {
         XCTAssertEqual(router.selectedDay, TestDates.day(2026, 12, 4))
     }
 
+    /// 요약·내역·분석: 오른쪽으로 가는지 왼쪽으로 가는지에 맞춰 화면이 밀려 들어오고, 달을 넘겨도 보던 화면이 남는다
+    func testLedgerPagesRememberTheDirection() {
+        XCTAssertEqual(LedgerPage.allCases.map(\.title), ["요약", "내역", "분석"])
+        let router = makeRouter()
+        router.showLedgerPage(.analysis)
+        XCTAssertEqual(router.ledgerPage, .analysis)
+        XCTAssertTrue(router.ledgerPageStepsForward)
+        router.showLedgerPage(.history)
+        XCTAssertEqual(router.ledgerPage, .history)
+        XCTAssertFalse(router.ledgerPageStepsForward)
+        // 보던 화면을 다시 눌러도 방향이 바뀌지 않는다
+        router.showLedgerPage(.history)
+        XCTAssertFalse(router.ledgerPageStepsForward)
+
+        router.goTo(month: TestDates.month(2026, 11), now: now)
+        XCTAssertEqual(router.ledgerPage, .history)
+    }
+
     // MARK: - 편집 시트
 
     func testEditorSheetForLedgerEntries() throws {
@@ -143,7 +162,47 @@ final class AppRouterTests: XCTestCase {
         }
     }
 
+    /// 일정을 누르면 먼저 일정 창이 열린다. 반복 일정은 누른 회차의 시작 시각을 넘긴다
+    func testDetailSheetForOccurrences() throws {
+        let weekly = TestFactory.event("스터디", start: TestDates.date(2026, 12, 1, 20), end: TestDates.date(2026, 12, 1, 22), repeatRule: .weekly)
+        let start = TestDates.date(2026, 12, 15, 20)
+        let occurrence = try XCTUnwrap(EventExpander.occurrence(of: weekly, startingAt: start))
+        XCTAssertEqual(AppRouter.detailSheet(for: occurrence), .eventDetail(id: weekly.id, start: start))
+
+        let router = makeRouter()
+        router.present(occurrence: occurrence)
+        XCTAssertEqual(router.sheet, .eventDetail(id: weekly.id, start: start))
+    }
+
+    /// 창마다 이름이 달라야 창에서 창으로 바로 바뀐다
+    func testNewSheetsHaveTheirOwnNames() {
+        let id = UUID()
+        let start = TestDates.date(2026, 12, 15, 20)
+        let sheets: [AppSheet] = [
+            .eventDetail(id: id, start: start),
+            .eventDetail(id: id, start: start.addingTimeInterval(7 * 86_400)),
+            .linkExpenses(eventID: id, start: start),
+            .linkEvent(transactionID: id),
+            .event(.edit(id: id, occurrenceStart: start)),
+            .transaction(.edit(id: id)),
+        ]
+        XCTAssertEqual(Set(sheets.map(\.id)).count, sheets.count)
+    }
+
     // MARK: - 딥링크
+
+    /// 위젯에서 가계부를 열면 늘 요약부터 보인다
+    func testLedgerLinkStartsFromSummary() throws {
+        let router = makeRouter()
+        router.showLedgerPage(.analysis)
+        XCTAssertTrue(router.handle(url: try url("handal://calendar"), now: now))
+        XCTAssertEqual(router.ledgerPage, .analysis)
+        XCTAssertTrue(router.handle(url: try url("handal://ledger"), now: now))
+        XCTAssertEqual(router.ledgerPage, .summary)
+        router.showLedgerPage(.history)
+        XCTAssertTrue(router.handle(url: try url("handal://ledger/2026-10"), now: now))
+        XCTAssertEqual(router.ledgerPage, .summary)
+    }
 
     func testHandleAddLinks() throws {
         let router = makeRouter()

@@ -23,6 +23,8 @@ final class AppStore {
     var toast: Toast? = nil
     /// 잠금 화면을 보여줄지
     var isLocked: Bool
+    /// 방금 새로 적은 내역들. 목록에서 그 줄이 잠깐 노랗게 빛난다 (`LedgerJustAddedGlow`)
+    private(set) var justAdded: Set<UUID> = []
 
     // MARK: - Dependencies
 
@@ -52,11 +54,14 @@ final class AppStore {
     @ObservationIgnored private var occurrenceCache: [MonthKey: [DayKey: [EventOccurrence]]] = [:]
     @ObservationIgnored private var recurringCache: [MonthKey: [RecurringMonthItem]] = [:]
     @ObservationIgnored private var installmentCache: [MonthKey: [InstallmentSummary]] = [:]
+    /// 일정에 연결한 지출 (일정 id 별). 처음 물어볼 때 한 번에 만든다
+    @ObservationIgnored private var linkedRecordsCache: [UUID: [TransactionRecord]]? = nil
 
     // MARK: - Tasks & flags
 
     @ObservationIgnored private var toastTask: Task<Void, Never>? = nil
     @ObservationIgnored private var notificationTask: Task<Void, Never>? = nil
+    @ObservationIgnored private var justAddedTask: Task<Void, Never>? = nil
     /// 예산 경고 토스트가 다른 일반 토스트에 바로 덮이지 않게
     @ObservationIgnored private var priorityToastUntil: Date? = nil
     @ObservationIgnored private var isAuthenticating: Bool = false
@@ -355,6 +360,11 @@ final class AppStore {
         return result
     }
 
+    /// 카테고리별로 지난달 같은 기간과 견준 것 (분석 화면). 이번 달에 쓴 카테고리부터 큰 순
+    func categoryComparisons(for month: MonthKey) -> [CategoryComparison] {
+        CategoryComparisonCalculator.rows(current: ledger(for: month), previous: ledger(for: month.previous))
+    }
+
     /// 한 달 인사이트 (지난달 비교 포함)
     func insights(for month: MonthKey) -> MonthInsights {
         validateCaches()
@@ -506,6 +516,90 @@ final class AppStore {
         return EventExpander.occurrence(of: target, startingAt: start, calendar: calendar)
     }
 
+    // MARK: - 일정에 쓴 돈
+
+    /// 이 회차에 연결한 지출 합계 (할부로 산 것은 산 값 전체)
+    func spending(for occurrence: EventOccurrence) -> EventSpending {
+        guard let records = linkedRecords()[occurrence.eventID] else { return .empty }
+        return EventSpending(records: records.filter { EventLinks.matches($0.eventLink, occurrence, calendar: calendar) })
+    }
+
+    /// 지출에 연결한 일정 회차. 연결하지 않았거나 그 회차가 없어졌으면 nil
+    func linkedOccurrence(for transactionID: UUID) -> EventOccurrence? {
+        guard let link = transaction(transactionID)?.eventLink, let target = event(link.eventID) else { return nil }
+        guard target.isRepeating else { return EventExpander.baseOccurrence(of: target, calendar: calendar) }
+        guard let day = link.day else { return nil }
+        return EventExpander.occurrences(events: [target], on: day, calendar: calendar)
+            .first { EventExpander.firstDay(of: $0, calendar: calendar) == day }
+    }
+
+    /// 이 회차에 연결한 지출을 ids 로 바꾼다. 빠진 지출은 연결만 풀리고 내역은 그대로 남는다.
+    func setLinkedTransactions(_ ids: Set<UUID>, for occurrence: EventOccurrence) {
+        let link = EventLinks.link(to: occurrence, calendar: calendar)
+        let linked = Set(spending(for: occurrence).records.map(\.id))
+        let message = AppStore.linkMessage(added: ids.subtracting(linked).count, removed: linked.subtracting(ids).count)
+        relink(message: message) { record in
+            if ids.contains(record.id) { return link }
+            return EventLinks.matches(record.eventLink, occurrence, calendar: calendar) ? nil : record.eventLink
+        }
+    }
+
+    /// 이번에 새로 잇거나 뺀 것만 센다. 이어 둔 것까지 세면 한 건을 빼고도 "3건을 연결했어요"가 된다.
+    private static func linkMessage(added: Int, removed: Int) -> String {
+        if added == 0 { return "지출 " + WonFormat.number(removed) + "건의 연결을 풀었어요" }
+        if removed == 0 { return "지출 " + WonFormat.number(added) + "건을 연결했어요" }
+        return "연결한 지출을 바꿨어요"
+    }
+
+    /// 지출 한 건의 일정을 바꾼다 (nil 이면 연결을 푼다)
+    func link(_ transactionID: UUID, to occurrence: EventOccurrence?) {
+        let link = occurrence.map { EventLinks.link(to: $0, calendar: calendar) }
+        relink(message: link == nil ? "일정 연결을 풀었어요" : "일정에 연결했어요") { record in
+            record.id == transactionID ? link : record.eventLink
+        }
+    }
+
+    /// 지출마다 새 연결을 정해 한 번에 저장한다. 금액이나 날짜는 바뀌지 않으므로 합계도 그대로다.
+    private func relink(message: String, newLink: (TransactionRecord) -> EventLink?) {
+        var copy = data
+        var previous: [UUID: EventLink?] = [:]
+        for index in copy.transactions.indices where copy.transactions[index].kind == .expense {
+            let record = copy.transactions[index]
+            let link = newLink(record)
+            guard link != record.eventLink else { continue }
+            previous.updateValue(record.eventLink, forKey: record.id)
+            copy.transactions[index].eventLink = link
+        }
+        guard !previous.isEmpty else { return }
+        commit(copy, materialize: false)
+        let undo = previous
+        showToast(message, systemImage: "link", undo: { [weak self] in
+            self?.restoreLinks(undo)
+        })
+    }
+
+    private func restoreLinks(_ links: [UUID: EventLink?]) {
+        var copy = data
+        for index in copy.transactions.indices {
+            guard let link = links[copy.transactions[index].id] else { continue }
+            copy.transactions[index].eventLink = link
+        }
+        commit(copy, materialize: false)
+        showToast("되돌렸어요", systemImage: "arrow.uturn.backward")
+    }
+
+    private func linkedRecords() -> [UUID: [TransactionRecord]] {
+        validateCaches()
+        if let linkedRecordsCache { return linkedRecordsCache }
+        var result: [UUID: [TransactionRecord]] = [:]
+        for record in data.transactions where record.kind == .expense {
+            guard let link = record.eventLink else { continue }
+            result[link.eventID, default: []].append(record)
+        }
+        linkedRecordsCache = result
+        return result
+    }
+
     // MARK: - Transactions
 
     /// 내역 저장 (id 가 같으면 바꾸고, 없으면 추가). updatedAt 을 지금으로.
@@ -528,8 +622,20 @@ final class AppStore {
         var copy = data
         AppStore.upsert(record, into: &copy)
         commit(copy)
+        if isNew { markJustAdded([record.id]) }
         if record.kind == .expense && affects(record, month: currentMonth) {
             checkBudgetAlert()
+        }
+    }
+
+    /// 새로 적은 줄을 잠깐 표시해 둔다. 입력 창이 닫히고 목록이 보일 시간을 준 뒤 거둔다.
+    private func markJustAdded(_ ids: Set<UUID>) {
+        justAddedTask?.cancel()
+        justAdded = ids
+        justAddedTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            guard !Task.isCancelled else { return }
+            self?.justAdded = []
         }
     }
 
@@ -553,6 +659,7 @@ final class AppStore {
         copy.recurringRules.append(contentsOf: rules)
         copy.events.append(contentsOf: events)
         commit(copy)
+        markJustAdded(Set(added.map(\.id)))
         // 예산 알림이 있으면 되돌리기를 잃지 않게 한 토스트로 함께 알린다
         let markKey = currentMonth.description
         let previousMark = data.settings.budgetAlertMarks[markKey]
@@ -673,9 +780,15 @@ final class AppStore {
 
     /// 일정 저장 (id 가 같으면 바꾸고, 없으면 추가)
     func save(_ event: CalendarEvent) {
+        save(event, movedDays: nil)
+    }
+
+    /// - Parameter movedDays: 회차가 며칠 옮겨졌는지. nil 이면 일정의 첫날이 옮겨진 만큼
+    private func save(_ event: CalendarEvent, movedDays: Int?) {
         let normalized = normalizedEvent(event)
         var copy = data
         if let index = copy.events.firstIndex(where: { $0.id == normalized.id }) {
+            EventLinks.follow(from: copy.events[index], to: normalized, movedDays: movedDays, in: &copy.transactions, calendar: calendar)
             copy.events[index] = normalized
         } else {
             copy.events.append(normalized)
@@ -721,7 +834,8 @@ final class AppStore {
                 var updated = edited
                 updated.excludedDays = original.excludedDays
                 updated.createdAt = original.createdAt
-                save(updated)
+                // 앞쪽 회차가 빠져 있으면 시작일은 이 회차로 바뀌지만, 회차가 옮겨진 것은 아니다
+                save(updated, movedDays: occurrenceDay.days(to: DayKey(date: edited.start, calendar: calendar), calendar: calendar))
                 return
             }
 
@@ -742,6 +856,14 @@ final class AppStore {
                 copy.events[index] = head
             }
             copy.events.append(tail)
+            EventLinks.move(
+                from: original.id,
+                days: { $0 >= occurrenceDay },
+                to: tail,
+                shift: occurrenceDay.days(to: editedDay, calendar: calendar),
+                in: &copy.transactions,
+                calendar: calendar
+            )
             commit(copy, materialize: false)
         }
     }
@@ -756,18 +878,22 @@ final class AppStore {
         guard let index = data.events.firstIndex(where: { $0.id == id }) else { return }
         let original = data.events[index]
         var copy = data
+        // 연결한 지출은 남기고 연결만 푼다. 되돌리면 다시 잇는다
+        var unlinked: [UUID: EventLink] = [:]
         if original.isRepeating, let tappedDay = occurrenceDay {
             // excludedDays 는 회차의 "시작일" 기준이다. 2일짜리 회차의 둘째 날을 넘겨도 그 회차가 지워지게 한다.
             let day = occurrenceStartDay(of: original, covering: tappedDay)
             switch scope {
             case .thisOccurrence:
                 copy.events[index].excludedDays.insert(day)
+                unlinked = EventLinks.clear(eventID: id, days: { $0 == day }, in: &copy.transactions)
             case .thisAndFollowing:
                 let firstDay = DayKey(date: original.start, calendar: calendar)
                 if day <= firstDay {
                     copy.events.remove(at: index)
                 } else {
                     copy.events[index].repeatEnd = day.adding(days: -1, calendar: calendar).date(calendar: calendar)
+                    unlinked = EventLinks.clear(eventID: id, days: { $0 >= day }, in: &copy.transactions)
                 }
             case .all:
                 copy.events.remove(at: index)
@@ -780,9 +906,13 @@ final class AppStore {
         } else {
             copy.events.remove(at: index)
         }
+        if !copy.events.contains(where: { $0.id == id }) {
+            unlinked.merge(EventLinks.clear(eventID: id, in: &copy.transactions)) { kept, _ in kept }
+        }
         commit(copy, materialize: false)
+        let links = unlinked
         showToast("일정을 삭제했어요", systemImage: "trash", undo: { [weak self] in
-            self?.restoreEvent(original)
+            self?.restoreEvent(original, links: links)
         })
     }
 
@@ -797,8 +927,9 @@ final class AppStore {
             return
         }
         var copy = data
+        var startDay = day
         if let index = copy.events.firstIndex(where: { $0.id == eventID }) {
-            let startDay = occurrenceStartDay(of: copy.events[index], covering: day)
+            startDay = occurrenceStartDay(of: copy.events[index], covering: day)
             copy.events[index].excludedDays.insert(startDay)
             if !hasAnyOccurrence(copy.events[index]) {
                 copy.events.remove(at: index)
@@ -811,6 +942,7 @@ final class AppStore {
         single.excludedDays = []
         single.createdAt = Date()
         copy.events.append(normalizedEvent(single))
+        EventLinks.move(from: eventID, days: { $0 == startDay }, to: single, shift: 0, in: &copy.transactions, calendar: calendar)
         commit(copy, materialize: false)
     }
 
@@ -1227,6 +1359,7 @@ final class AppStore {
         sample.settings.weekStartsOnMonday = current.weekStartsOnMonday
         sample.settings.showAmountsInCalendar = current.showAmountsInCalendar
         sample.settings.showHolidays = current.showHolidays
+        sample.settings.calendarStyle = current.calendarStyle
         sample.settings.appLockEnabled = current.appLockEnabled
         sample.settings.hideAmountsInWidgets = current.hideAmountsInWidgets
         sample.settings.notificationsEnabled = current.notificationsEnabled
@@ -1322,25 +1455,28 @@ final class AppStore {
     }
 
     /// 앱을 닫아 위젯이 보이게 될 때 부른다. 바뀐 것이 있으면 위젯을 한 번 더 새로 고치고, 오리에게 영수증을 먹인다.
-    func showWidgets() {
-        refreshWidgets(onlyLock: false)
+    /// - Parameter behindCard: 앱을 열지 않고 적었다. 답장 카드를 닫을 만큼 기다렸다가 먹인다.
+    func showWidgets(behindCard: Bool = false) {
+        refreshWidgets(onlyLock: false, behindCard: behindCard)
         widgetsAreStale = false
     }
 
     /// 앱 화면이 가려질 때 부른다. 잠갔다가 바로 켜면 아이폰은 앱이 아직 앞에 있다고 보는데 잠금 화면 위젯은 보인다.
     /// 그때 위젯이 스스로 새로 고쳐지기도 해서 영수증은 먼저 내보내고, 그대로 가려져 있으면 한 번 더 부탁한다.
     /// 앱이 앞에 있을 때 한 부탁은 아이폰이 미루기도 하므로, 앱이 뒤로 가면 `showWidgets` 가 다시 부탁한다.
-    func coverScreen() {
+    func coverScreen(behindCard: Bool = false) {
         guard sideEffectsEnabled else { return }
-        let hasReceipt = DuckMealStore(directory: fileStore.directoryURL).serve(onlyLock: true)
+        let hasReceipt = DuckMealStore(directory: fileStore.directoryURL).serve(onlyLock: true, behindCard: behindCard)
         guard hasReceipt || widgetsAreStale else { return }
-        WidgetRefresher.shared.ifStillCovered { [weak self] in self?.refreshWidgets(onlyLock: true) }
+        WidgetRefresher.shared.ifStillCovered { [weak self] in
+            self?.refreshWidgets(onlyLock: true, behindCard: behindCard)
+        }
     }
 
-    private func refreshWidgets(onlyLock: Bool) {
+    private func refreshWidgets(onlyLock: Bool, behindCard: Bool) {
         guard sideEffectsEnabled else { return }
         let store = DuckMealStore(directory: fileStore.directoryURL)
-        let hasReceipt = store.serve(onlyLock: onlyLock)
+        let hasReceipt = store.serve(onlyLock: onlyLock, behindCard: behindCard)
         guard hasReceipt || widgetsAreStale else { return }
         WidgetRefresher.shared.reloadNow()
         if hasReceipt, let meal = store.load() {
@@ -1452,6 +1588,7 @@ final class AppStore {
         occurrenceCache.removeAll()
         recurringCache.removeAll()
         installmentCache.removeAll()
+        linkedRecordsCache = nil
         cacheVersion = -1
         cacheDay = nil
     }
@@ -1529,12 +1666,15 @@ final class AppStore {
         showToast("카드 무늬를 되돌렸어요", systemImage: "arrow.uturn.backward")
     }
 
-    private func restoreEvent(_ original: CalendarEvent) {
+    private func restoreEvent(_ original: CalendarEvent, links: [UUID: EventLink]) {
         var copy = data
         if let index = copy.events.firstIndex(where: { $0.id == original.id }) {
             copy.events[index] = original
         } else {
             copy.events.append(original)
+        }
+        for index in copy.transactions.indices where copy.transactions[index].eventLink == nil {
+            copy.transactions[index].eventLink = links[copy.transactions[index].id]
         }
         commit(copy, materialize: false)
         showToast("되돌렸어요", systemImage: "arrow.uturn.backward")
@@ -1681,6 +1821,7 @@ final class AppStore {
         record.title = record.title.trimmingCharacters(in: .whitespacesAndNewlines)
         if record.kind == .income {
             record.installment = nil
+            record.eventLink = nil
         }
         if var installment = record.installment {
             if installment.months < Installment.monthsRange.lowerBound {

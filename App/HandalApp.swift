@@ -55,8 +55,8 @@ struct HandalApp: App {
             // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다. 앱을 보고 있으면 닫을 때 한다
             if case .saved = answer {
                 switch UIApplication.shared.applicationState {
-                case .background: store.showWidgets()
-                case .inactive: store.coverScreen()
+                case .background: store.showWidgets(behindCard: true)
+                case .inactive: store.coverScreen(behindCard: true)
                 default: break
                 }
             }

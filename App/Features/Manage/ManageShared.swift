@@ -110,7 +110,7 @@ struct ManageRowLabel: View {
 
 // MARK: - ManageAddRowLabel
 
-/// 목록 끝의 "추가" 줄 라벨: 파란 + 아이콘과 제목 (설정 앱의 "… 추가" 줄처럼).
+/// 목록 끝의 "추가" 줄 라벨: 갈색 + 아이콘과 제목 (설정 앱의 "… 추가" 줄처럼).
 /// 버튼이 꺼져 있으면(순서 편집 중) 흐리게 보인다.
 ///
 ///     Button { add() } label: { ManageAddRowLabel("카드 추가") }

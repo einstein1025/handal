@@ -52,6 +52,44 @@ final class BudgetCalculatorTests: XCTestCase {
         XCTAssertGreaterThan(status.progress, 1)
     }
 
+    /// 시안의 검수 기준: 80만원 예산에 933,390원을 썼으면 116.7%, 133,390원 넘음
+    func testOverBudgetByThePlannedNumbers() {
+        let status = BudgetCalculator.status(
+            for: december,
+            data: data(budget: 800_000, transactions: [TestFactory.expense(933_390, on: TestDates.date(2026, 12, 20))]),
+            today: TestDates.date(2026, 12, 28)
+        )
+        XCTAssertEqual(status.progress * 100, 116.7, accuracy: 0.05)
+        XCTAssertEqual(status.percentUsed, 117)
+        XCTAssertEqual(status.overAmount, 133_390)
+        XCTAssertEqual(status.remaining, -133_390)
+        XCTAssertEqual(status.paceState, .over)
+        XCTAssertEqual(DuckLook(spent: status.progress), .fainted)
+    }
+
+    /// 딱 50%, 80%, 100% 인 날: 다 쓴 것은 넘은 것이 아니다
+    func testExactBoundaries() {
+        let cases: [(spent: Won, percent: Int, look: DuckLook)] = [
+            (499_999, 50, .calm),
+            (500_000, 50, .full),
+            (799_999, 80, .full),
+            (800_000, 80, .tired),
+            (1_000_000, 100, .tired),
+            (1_000_001, 100, .fainted),
+        ]
+        for item in cases {
+            let status = BudgetCalculator.status(
+                for: december,
+                data: data(budget: 1_000_000, transactions: [TestFactory.expense(item.spent, on: TestDates.date(2026, 12, 20))]),
+                today: TestDates.date(2026, 12, 31, 12)
+            )
+            XCTAssertEqual(status.percentUsed, item.percent, "\(item.spent)")
+            XCTAssertEqual(DuckLook(spent: status.progress), item.look, "\(item.spent)")
+            XCTAssertEqual(status.overAmount, max(0, item.spent - 1_000_000), "\(item.spent)")
+            XCTAssertEqual(status.paceState == .over, item.spent > 1_000_000, "\(item.spent)")
+        }
+    }
+
     func testFastPaceWhenProjectionExceedsBudget() {
         let status = BudgetCalculator.status(
             for: december,

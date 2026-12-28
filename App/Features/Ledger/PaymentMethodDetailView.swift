@@ -99,7 +99,7 @@ struct PaymentMethodDetailView: View {
             }
         }
         .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.trailing, 14)
         .padding(.top, 18)
         .padding(.bottom, 6)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -145,11 +145,12 @@ struct PaymentMethodDetailView: View {
                 emptyMessage: "‹ › 를 눌러 다른 달을 볼 수 있어요",
                 onPresent: { sheet in nestedSheet = sheet }
             )
+            .id(month)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 32)
-        .animation(Theme.snappy, value: month)
+        .animation(Motion.settle, value: month)
         .plainCards()
     }
 
@@ -253,9 +254,9 @@ struct PaymentMethodDetailView: View {
                 leading: DateText.monthShort(month) + " 지출의 ",
                 highlight: WonFormat.percent(Double(actual) / Double(total)),
                 trailing: "를 이걸로 썼어요",
-                symbol: "chart.pie.fill",
+                symbol: "chart.pie",
                 color: Theme.textPrimary,
-                symbolColor: Theme.accentText
+                symbolColor: Theme.textSecondary
             ))
         }
         if let line = comparisonLine(actual: actual) {
@@ -278,7 +279,7 @@ struct PaymentMethodDetailView: View {
 
     private var styleButton: some View {
         Button {
-            withAnimation(Theme.snappy) {
+            withAnimation(Motion.settle) {
                 showsStyle.toggle()
             }
         } label: {
@@ -364,13 +365,8 @@ struct PaymentMethodDetailView: View {
         } else {
             baseline = previousTotal
         }
-        if actual == 0 && baseline == 0 {
-            return nil
-        }
-        if previousTotal == 0 {
-            let previousName = LedgerCopy.previousMonthName(of: month, phase: currentPhase)
-            return LedgerComparisonLine(text: previousName + "엔 이 결제수단으로 쓴 돈이 없었어요")
-        }
+        // 비교할 지난달 기록이 없으면 아무 말도 하지 않는다
+        guard previousTotal > 0, actual > 0 || baseline > 0 else { return nil }
         let prefix = LedgerCopy.comparisonPrefix(of: month, phase: currentPhase)
         let sameText = LedgerCopy.sameAmountText(of: month, phase: currentPhase, verb: "썼어요")
         return LedgerComparisonLine.spending(difference: actual - baseline, prefix: prefix, sameText: sameText)

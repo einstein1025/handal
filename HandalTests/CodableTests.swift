@@ -34,6 +34,30 @@ final class CodableTests: XCTestCase {
         installment.totalFee = 12_000
         installment.paidOffMonth = TestDates.month(2027, 2)
 
+        let event = CalendarEvent(
+            title: "스터디",
+            start: TestDates.date(2026, 12, 1, 20),
+            end: TestDates.date(2026, 12, 1, 22),
+            isAllDay: false,
+            color: .purple,
+            location: "강남역",
+            note: "3장까지",
+            repeatRule: .weekly,
+            repeatEnd: TestDates.date(2027, 3, 1, 0),
+            excludedDays: [TestDates.day(2026, 12, 8), TestDates.day(2026, 12, 22)],
+            alert: .minutes30,
+            createdAt: fixed
+        )
+        let trip = CalendarEvent(
+            title: "제주 여행",
+            start: TestDates.date(2026, 12, 30, 0),
+            end: TestDates.date(2027, 1, 1, 0),
+            isAllDay: true,
+            color: .teal,
+            alert: .day1,
+            createdAt: fixed
+        )
+
         let plain = TransactionRecord(
             kind: .expense,
             amount: 12_500,
@@ -42,6 +66,7 @@ final class CodableTests: XCTestCase {
             categoryID: foodID,
             paymentMethodID: cardID,
             note: "점심",
+            eventLink: EventLink(eventID: event.id, day: TestDates.day(2026, 12, 1)),
             createdAt: fixed,
             updatedAt: fixed.addingTimeInterval(60)
         )
@@ -53,6 +78,7 @@ final class CodableTests: XCTestCase {
             categoryID: foodID,
             paymentMethodID: cardID,
             installment: installment,
+            eventLink: EventLink(eventID: trip.id),
             createdAt: fixed,
             updatedAt: fixed
         )
@@ -93,35 +119,12 @@ final class CodableTests: XCTestCase {
             createdAt: fixed
         )
 
-        let event = CalendarEvent(
-            title: "스터디",
-            start: TestDates.date(2026, 12, 1, 20),
-            end: TestDates.date(2026, 12, 1, 22),
-            isAllDay: false,
-            color: .purple,
-            location: "강남역",
-            note: "3장까지",
-            repeatRule: .weekly,
-            repeatEnd: TestDates.date(2027, 3, 1, 0),
-            excludedDays: [TestDates.day(2026, 12, 8), TestDates.day(2026, 12, 22)],
-            alert: .minutes30,
-            createdAt: fixed
-        )
-        let trip = CalendarEvent(
-            title: "제주 여행",
-            start: TestDates.date(2026, 12, 30, 0),
-            end: TestDates.date(2027, 1, 1, 0),
-            isAllDay: true,
-            color: .teal,
-            alert: .day1,
-            createdAt: fixed
-        )
-
         var settings = AppSettings()
         settings.defaultMonthlyBudget = 1_000_000
         settings.budgetOverrides = ["2026-12": 1_500_000]
         settings.weekStartsOnMonday = true
         settings.appearance = .dark
+        settings.calendarStyle = .stack
         settings.showAmountsInCalendar = false
         settings.showHolidays = false
         settings.appLockEnabled = true
@@ -170,6 +173,8 @@ final class CodableTests: XCTestCase {
         XCTAssertTrue(json.contains("\"startMonth\":\"2026-09\""))
         XCTAssertTrue(json.contains("\"schemaVersion\":1"))
         XCTAssertTrue(json.contains("\"repeatRule\":\"weekly\""))
+        XCTAssertTrue(json.contains("\"calendarStyle\":\"stack\""))
+        XCTAssertTrue(json.contains("\"day\":\"2026-12-01\""))
         XCTAssertTrue(json.contains("\"budgetOverrides\":{\"2026-12\":1500000}"))
         // ISO 8601 날짜 (Z 로 끝나는 문자열)
         XCTAssertTrue(json.contains("\"createdAt\":\"20"))
@@ -214,6 +219,7 @@ final class CodableTests: XCTestCase {
         XCTAssertNil(transaction.installment)
         XCTAssertNil(transaction.recurringRuleID)
         XCTAssertNil(transaction.recurringMonth)
+        XCTAssertNil(transaction.eventLink)
         XCTAssertEqual(transaction.date, ISO8601DateFormatter().date(from: "2026-12-04T03:00:00Z"))
 
         let method = try XCTUnwrap(decoded.paymentMethods.first)
@@ -244,6 +250,7 @@ final class CodableTests: XCTestCase {
         XCTAssertTrue(decoded.settings.weekStartsOnMonday)
         // 예전 파일에는 없는 값: 밝은 화면으로 시작한다
         XCTAssertEqual(decoded.settings.appearance, .light)
+        XCTAssertEqual(decoded.settings.calendarStyle, .detail)
         XCTAssertFalse(decoded.settings.hasSpreadEventColors)
         XCTAssertFalse(decoded.settings.hasPlainCards)
         XCTAssertTrue(decoded.settings.showHolidays)
@@ -268,7 +275,7 @@ final class CodableTests: XCTestCase {
           "paymentMethods": [
             { "id": "22222222-2222-2222-2222-222222222222", "name": "코인", "kind": "crypto" }
           ],
-          "settings": { "defaultEventAlert": "sometimes" }
+          "settings": { "defaultEventAlert": "sometimes", "calendarStyle": "poster" }
         }
         """
         let decoded = try DataFileStore.decode(Data(json.utf8))
@@ -285,6 +292,30 @@ final class CodableTests: XCTestCase {
 
         XCTAssertEqual(decoded.paymentMethods.first?.kind, .credit)
         XCTAssertEqual(decoded.settings.defaultEventAlert, EventAlert.none)
+        XCTAssertEqual(decoded.settings.calendarStyle, .detail)
+    }
+
+    /// 연결이 잘못 적혀 있으면 연결만 버리고 지출은 살린다
+    func testBrokenEventLinkKeepsTheExpense() throws {
+        let json = """
+        {
+          "transactions": [
+            { "id": "11111111-1111-1111-1111-111111111111", "amount": 5000, "date": "2026-12-04T03:00:00Z",
+              "eventLink": { "day": "2026-12-04" } },
+            { "id": "22222222-2222-2222-2222-222222222222", "amount": 6000, "date": "2026-12-04T03:00:00Z",
+              "eventLink": "여행" },
+            { "id": "33333333-3333-3333-3333-333333333333", "amount": 7000, "date": "2026-12-04T03:00:00Z",
+              "eventLink": { "eventID": "44444444-4444-4444-4444-444444444444", "day": "언젠가" } }
+          ]
+        }
+        """
+        let decoded = try DataFileStore.decode(Data(json.utf8))
+        XCTAssertEqual(decoded.transactions.map(\.amount), [5_000, 6_000, 7_000])
+        XCTAssertNil(decoded.transactions[0].eventLink)
+        XCTAssertNil(decoded.transactions[1].eventLink)
+        let link = try XCTUnwrap(decoded.transactions[2].eventLink)
+        XCTAssertEqual(link.eventID.uuidString, "44444444-4444-4444-4444-444444444444")
+        XCTAssertNil(link.day)
     }
 
     func testEventMissingEndUsesStart() throws {

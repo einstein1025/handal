@@ -9,15 +9,22 @@ import SwiftUI
 /// - 여러 날에 걸친 시간 일정을 특정 날(day)에서 볼 때: 첫날 "오후 2:00부터", 마지막 날 "오전 10:00까지",
 ///   가운데 날 "하루 종일"
 ///
+/// 지출을 연결한 일정이면 맨 아래에 "지출 4건 · 161,000원"을 조용히 적는다 (사용자가 준 시안 v4.3, 2026-12-29).
+///
 ///     EventRow(occurrence: occurrence, day: selectedDay)
+///     EventRow(occurrence: occurrence, day: selectedDay, spending: store.spending(for: occurrence))
 struct EventRow: View {
     private let occurrence: EventOccurrence
     private let day: DayKey?
+    private let spending: EventSpending
 
-    /// - Parameter day: 이 일정을 보고 있는 날. 주면 여러 날 일정의 "몇 번째 날"을 보여 준다.
-    init(occurrence: EventOccurrence, day: DayKey? = nil) {
+    /// - Parameters:
+    ///   - day: 이 일정을 보고 있는 날. 주면 여러 날 일정의 "몇 번째 날"을 보여 준다.
+    ///   - spending: 이 일정에 연결한 지출. 비어 있으면 아무것도 적지 않는다.
+    init(occurrence: EventOccurrence, day: DayKey? = nil, spending: EventSpending = .empty) {
         self.occurrence = occurrence
         self.day = day
+        self.spending = spending
     }
 
     var body: some View {
@@ -45,7 +52,12 @@ struct EventRow: View {
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .fixedSize(horizontal: false, vertical: true)
+                if !spending.isEmpty {
+                    spendingLine
+                        .transition(.opacity)
+                }
             }
+            .animation(Motion.settle, value: spending)
             .padding(.leading, 14)
             .overlay(alignment: .leading) {
                 Capsule()
@@ -66,7 +78,27 @@ struct EventRow: View {
         .accessibilityLabel(accessibilityText)
     }
 
+    private var spendingLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Image(systemName: "link")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Theme.textTertiary)
+            Text(spendingText)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(Theme.textSecondary)
+                .contentTransition(.numericText(value: Double(spending.total)))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+    }
+
     // MARK: Text
+
+    /// "지출 4건 · 161,000원"
+    private var spendingText: String {
+        "지출 " + WonFormat.number(spending.count) + "건 · " + WonFormat.full(spending.total)
+    }
 
     private var displayTitle: String {
         let trimmed = occurrence.title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -125,6 +157,9 @@ struct EventRow: View {
         }
         if occurrence.isRepeating {
             parts.append("반복 일정")
+        }
+        if !spending.isEmpty {
+            parts.append("연결한 " + spendingText)
         }
         return parts.joined(separator: ", ")
     }

@@ -37,6 +37,12 @@ struct AppSheetView: View {
             PaymentMethodDetailView(methodID: id, month: month)
         case .subscriptions(let month):
             SubscriptionCalendarView(month: month)
+        case .eventDetail(let id, let start):
+            EventDetailView(eventID: id, start: start)
+        case .linkExpenses(let eventID, let start):
+            EventExpensePickerView(eventID: eventID, start: start)
+        case .linkEvent(let transactionID):
+            ExpenseEventPickerView(transactionID: transactionID)
         case .search:
             SearchView()
         }

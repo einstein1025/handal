@@ -109,7 +109,8 @@ struct DuckTimelineProvider: TimelineProvider {
                     snapshot: (entries.last { $0.date <= moment } ?? first).snapshot,
                     step: plan.last { $0.date <= moment }?.step ?? .done,
                     before: meal.before,
-                    isServed: meal.served != nil
+                    // 카드를 닫기까지 오래 기다릴 때는 기록 버튼을 눌러 두지 않는다
+                    isServed: meal.served != nil && meal.isBehindCard != true
                 )
             }
             // 장면이 많으면 위젯이 늦게 뜬다. 뒤의 일정은 몇 개만 담고, 그다음 것부터는 그때 다시 받는다

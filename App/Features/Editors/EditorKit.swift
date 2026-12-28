@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // 편집 화면들이 함께 쓰는 작은 부품 (W3 전용, 이름은 모두 Editor 로 시작).
 
@@ -116,7 +117,8 @@ enum EditorDefaults {
 
 // MARK: - EditorShakeEffect
 
-/// 금액 한도를 넘었을 때 좌우로 살짝 흔든다. `animatableData` 를 1 올릴 때마다 한 번 흔들린다.
+/// 금액 한도를 넘었을 때 좌우로 살짝 흔든다. `animatableData` 를 1 올릴 때마다 한 번 흔들리고, 갈수록 잦아든다.
+/// 아이폰의 "동작 줄이기"를 켰으면 `travel: 0` 을 준다.
 ///
 ///     .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount)))
 ///     withAnimation(.linear(duration: 0.4)) { shakeCount += 1 }
@@ -133,7 +135,8 @@ struct EditorShakeEffect: GeometryEffect {
 
     func effectValue(size: CGSize) -> ProjectionTransform {
         let progress = Double(animatableData)
-        let wave = sin(progress * Double.pi * 2 * shakes)
+        let part = progress - progress.rounded(.down)
+        let wave = sin(progress * Double.pi * 2 * shakes) * (1 - part)
         let offset = travel * CGFloat(wave)
         return ProjectionTransform(CGAffineTransform(translationX: offset, y: 0))
     }
@@ -153,6 +156,7 @@ struct EditorAmountHeader: View {
     private let detail: String?
     private let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var amountSize: CGFloat = 32
 
     init(
@@ -183,7 +187,7 @@ struct EditorAmountHeader: View {
                     .foregroundStyle(Theme.textSecondary)
                     .shrinksOnlyIfNeeded(0.85)
                 amountLine
-                    .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount)))
+                    .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount), travel: reduceMotion ? 0 : 7))
                 helperLine
                 if let detail, !detail.isEmpty {
                     Text(detail)
@@ -213,7 +217,6 @@ struct EditorAmountHeader: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .contentTransition(.numericText(value: Double(amount)))
-                .animation(.snappy(duration: 0.25), value: amount)
                 .layoutPriority(1)
             if isActive {
                 EditorBlinkingCaret(height: amountSize * 0.9)
@@ -226,6 +229,8 @@ struct EditorAmountHeader: View {
             }
             Spacer(minLength: 0)
         }
+        // 숫자가 굴러가는 동안 옆의 커서도 함께 밀린다
+        .animation(Theme.quick, value: amount)
     }
 
     @ViewBuilder
@@ -296,9 +301,10 @@ enum EditorAmountStep {
     /// 금액 위 여백. 숫자판 위 남는 자리의 가운데쯤에 오게 한다 (작은 아이폰에서도 다 보이는 크기)
     static let topPadding: CGFloat = 56
 
-    /// 숫자판이 내려가면 나머지 카드가 살짝 올라오며 나타난다
-    static var fieldsTransition: AnyTransition {
-        AnyTransition.offset(y: 28).combined(with: .opacity)
+    /// 숫자판이 내려가면 나머지 카드가 살짝 올라오며 나타난다 ("동작 줄이기"를 켜면 옅어지기만 한다)
+    @MainActor static var fieldsTransition: AnyTransition {
+        if UIAccessibility.isReduceMotionEnabled { return .opacity }
+        return AnyTransition.offset(y: 28).combined(with: .opacity)
     }
 
     /// 금액 단계와 그다음 단계 모두 흰 바탕 (카드는 옅은 회색이라 구분된다)
@@ -406,7 +412,7 @@ struct EditorKeypadPanel: View {
 // MARK: - EditorSaveBar
 
 /// 화면 아래에 붙어 있는 큰 저장 버튼.
-/// `isProminent: false` 면 옅은 파랑 보조 버튼 (금액이 없을 때 "금액 입력하기"처럼 다음 할 일을 알려 줄 때).
+/// `isProminent: false` 면 회색 보조 버튼 (금액이 없을 때 "금액 입력하기"처럼 다음 할 일을 알려 줄 때).
 struct EditorSaveBar: View {
     private let title: String
     private let isEnabled: Bool
