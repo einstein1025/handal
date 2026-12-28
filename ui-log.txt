@@ -1,0 +1,601 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal -configuration Release "-only-testing:HandalUITests/ButtonUITests/test11Guide" -destination id=E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2 -derivedDataPath /Users/runner/work/_temp/dd
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2, OS:18.6, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2, OS:18.6, name:iPhone 16 Pro }
+2026-12-28 06:23:50.077983+0000 HandalUITests-Runner[12195:40636] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-28 06:23:58.904.
+Test Suite 'HandalUITests.xctest' started at 2026-12-28 06:23:58.904.
+Test Suite 'ButtonUITests' started at 2026-12-28 06:23:58.905.
+Test Case '-[HandalUITests.ButtonUITests test11Guide]' started.
+    t =     0.00s Start Test at 2026-12-28 06:23:58.905
+    t =     0.54s Set Up
+    t =     0.54s Open com.yourname.handal
+    t =     0.55s     Launch com.yourname.handal
+    t =    10.21s         Setting up automation session
+    t =    12.79s         Wait for com.yourname.handal to idle
+    t =    23.91s Waiting 8.0s for "예시 데이터로 둘러볼게요" Button to exist
+    t =    24.91s     Checking `Expect predicate `existsNoRetry == 1` for object "예시 데이터로 둘러볼게요" Button`
+    t =    24.91s         Checking existence of `"예시 데이터로 둘러볼게요" Button`
+    t =    26.07s Tap "예시 데이터로 둘러볼게요" Button
+    t =    26.07s     Wait for com.yourname.handal to idle
+    t =    26.09s     Find the "예시 데이터로 둘러볼게요" Button
+    t =    26.95s     Check for interrupting elements affecting "예시 데이터로 둘러볼게요" Button
+    t =    27.93s     Synthesize event
+    t =    28.41s     Wait for com.yourname.handal to idle
+    t =    31.66s Get all elements bound by index for: Elements matching predicate 'label == "허용"'
+    t =    31.93s Find the Any (Element at index 0)
+    t =    32.01s Find the "허용" Button
+    t =    32.06s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (268.7, 507.3)
+    t =    32.06s     Wait for com.apple.springboard to idle
+    t =    32.07s     Find the Application 'com.apple.springboard'
+    t =    32.12s     Check for interrupting elements affecting " " Application
+    t =    32.18s     Synthesize event
+    t =    32.18s         Find the Application 'com.apple.springboard'
+    t =    32.21s         Find the Application 'com.apple.springboard'
+    t =    32.24s         Find the Application 'com.apple.springboard'
+    t =    32.90s     Wait for com.apple.springboard to idle
+    t =    35.13s Requesting snapshot of accessibility hierarchy for app with pid 12844
+    t =    36.62s Requesting snapshot of accessibility hierarchy for app with pid 12844
+    t =    37.88s Pressing Home button
+    t =    41.35s Terminate com.yourname.handal:12844
+    t =    42.36s Pressing lock button
+    t =    45.51s Pressing lock button
+    t =    52.13s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    52.84s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    52.92s Find the Application 'com.apple.springboard'
+    t =    52.98s Press Application 'com.apple.springboard'[0.50, 0.45] for 2.0 seconds
+    t =    52.98s     Wait for com.apple.springboard to idle
+    t =    52.98s     Find the Application 'com.apple.springboard'
+    t =    53.02s     Check for interrupting elements affecting " " Application
+    t =    53.07s     Synthesize event
+    t =    53.07s         Find the Application 'com.apple.springboard'
+    t =    53.11s         Find the Application 'com.apple.springboard'
+    t =    53.16s         Find the Application 'com.apple.springboard'
+    t =    55.42s     Wait for com.apple.springboard to idle
+    t =    58.47s Get all elements bound by index for: Elements matching predicate 'label == "사용자화"'
+    t =    58.58s Find the Any (Element at index 1)
+    t =    61.67s Find the "사용자화" StaticText
+    t =    62.03s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    63.58s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    63.75s Find the Application 'com.apple.springboard'
+    t =    63.89s Find the "사용자화" StaticText
+    t =    64.02s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.2, 808.5)
+    t =    64.02s     Wait for com.apple.springboard to idle
+    t =    64.02s     Find the Application 'com.apple.springboard'
+    t =    64.07s     Check for interrupting elements affecting " " Application
+    t =    64.08s         Wait for com.apple.PosterBoard to idle
+    t =    64.24s     Synthesize event
+    t =    64.25s         Find the Application 'com.apple.springboard'
+    t =    64.31s         Find the Application 'com.apple.springboard'
+    t =    64.36s         Find the Application 'com.apple.springboard'
+    t =    64.68s     Wait for com.apple.springboard to idle
+    t =    64.71s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =    65.22s Get all elements bound by index for: Elements matching predicate 'label == "잠금 화면 배경 사용자화"'
+    t =    65.35s Find the Any (Element at index 0)
+    t =    65.50s Find the "posterboard-posteruuid-937A6B33-113D-443E-97A2-A3BE8A47EB45" Cell
+    t =    67.59s Find the "posterboard-posteruuid-937A6B33-113D-443E-97A2-A3BE8A47EB45" Cell
+    t =    67.98s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    68.65s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    68.75s Find the Application 'com.apple.springboard'
+    t =    68.82s Find the "posterboard-posteruuid-937A6B33-113D-443E-97A2-A3BE8A47EB45" Cell
+    t =    68.93s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (99.0, 437.2)
+    t =    68.93s     Wait for com.apple.springboard to idle
+    t =    68.93s     Find the Application 'com.apple.springboard'
+    t =    68.99s     Check for interrupting elements affecting " " Application
+    t =    69.00s         Wait for com.apple.PosterBoard to idle
+    t =    69.03s     Synthesize event
+    t =    69.04s         Find the Application 'com.apple.springboard'
+    t =    69.14s         Find the Application 'com.apple.springboard'
+    t =    69.40s         Find the Application 'com.apple.springboard'
+    t =    69.94s     Wait for com.apple.springboard to idle
+    t =    70.21s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =    71.32s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =    72.55s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =    73.86s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =    73.94s Find the Any (Element at index 0)
+    t =    82.03s Get all elements bound by index for: Elements matching predicate 'label == "위젯 추가"'
+    t =    82.11s Find the Any (Element at index 0)
+    t =    82.42s Find the "grouped-widgets-reticle-view" Button
+    t =    82.51s Find the Application 'com.apple.springboard'
+    t =    82.57s Find the Application 'com.apple.springboard'
+    t =    82.65s Find the "grouped-widgets-reticle-view" Button
+    t =    83.03s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    83.53s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    83.64s Find the Application 'com.apple.springboard'
+    t =    83.70s Find the "grouped-widgets-reticle-view" Button
+    t =    83.79s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 255.0)
+    t =    83.79s     Wait for com.apple.springboard to idle
+    t =    83.79s     Find the Application 'com.apple.springboard'
+    t =    83.86s     Check for interrupting elements affecting " " Application
+    t =    83.87s         Wait for com.apple.PosterBoard to idle
+    t =    83.93s     Synthesize event
+    t =    83.94s         Find the Application 'com.apple.springboard'
+    t =    84.07s         Find the Application 'com.apple.springboard'
+    t =    84.16s         Find the Application 'com.apple.springboard'
+    t =    84.61s     Wait for com.apple.springboard to idle
+    t =    90.86s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    91.27s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =    91.34s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =    92.39s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =    93.44s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =    94.50s Press Application 'com.apple.springboard'[0.50, 0.75] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    94.50s     Wait for com.apple.springboard to idle
+    t =    94.50s     Find the Application 'com.apple.springboard'
+    t =    94.54s     Check for interrupting elements affecting " " Application
+    t =    94.55s         Wait for com.apple.PosterBoard to idle
+    t =    94.63s     Synthesize event
+    t =    94.64s         Find the Application 'com.apple.springboard'
+    t =    94.69s         Find the Application 'com.apple.springboard'
+    t =    94.73s         Find the Application 'com.apple.springboard'
+    t =    94.76s         Find the Application 'com.apple.springboard'
+    t =    94.81s         Find the Application 'com.apple.springboard'
+    t =    95.86s     Wait for com.apple.springboard to idle
+    t =    96.80s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =    96.87s Find the Any (Element at index 1)
+    t =    96.94s Find the "한달" Other
+    t =    96.99s Find the Application 'com.apple.springboard'
+    t =   101.05s Find the "한달" Other
+    t =   101.32s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   101.72s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   101.78s Find the Application 'com.apple.springboard'
+    t =   101.83s Find the "한달" Other
+    t =   101.87s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 636.0)
+    t =   101.87s     Wait for com.apple.springboard to idle
+    t =   101.87s     Find the Application 'com.apple.springboard'
+    t =   101.91s     Check for interrupting elements affecting " " Application
+    t =   101.91s         Wait for com.apple.PosterBoard to idle
+    t =   101.96s     Synthesize event
+    t =   101.97s         Find the Application 'com.apple.springboard'
+    t =   102.01s         Find the Application 'com.apple.springboard'
+    t =   102.04s         Find the Application 'com.apple.springboard'
+    t =   102.70s     Wait for com.apple.springboard to idle
+    t =   111.13s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   111.65s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   111.74s Press Application 'com.apple.springboard'[0.85, 0.72] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.15, 0.72] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   111.74s     Wait for com.apple.springboard to idle
+    t =   111.74s     Find the Application 'com.apple.springboard'
+    t =   111.78s     Check for interrupting elements affecting " " Application
+    t =   111.79s         Wait for com.apple.PosterBoard to idle
+    t =   111.87s     Synthesize event
+    t =   111.87s         Find the Application 'com.apple.springboard'
+    t =   111.91s         Find the Application 'com.apple.springboard'
+    t =   111.96s         Find the Application 'com.apple.springboard'
+    t =   112.00s         Find the Application 'com.apple.springboard'
+    t =   112.04s         Find the Application 'com.apple.springboard'
+    t =   112.94s     Wait for com.apple.springboard to idle
+    t =   116.26s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   116.73s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   116.81s Press Application 'com.apple.springboard'[0.85, 0.72] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.15, 0.72] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   116.81s     Wait for com.apple.springboard to idle
+    t =   116.81s     Find the Application 'com.apple.springboard'
+    t =   116.85s     Check for interrupting elements affecting " " Application
+    t =   116.85s         Wait for com.apple.PosterBoard to idle
+    t =   116.92s     Synthesize event
+    t =   116.92s         Find the Application 'com.apple.springboard'
+    t =   116.96s         Find the Application 'com.apple.springboard'
+    t =   117.01s         Find the Application 'com.apple.springboard'
+    t =   117.05s         Find the Application 'com.apple.springboard'
+    t =   117.10s         Find the Application 'com.apple.springboard'
+    t =   118.00s     Wait for com.apple.springboard to idle
+    t =   121.50s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   122.22s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   137.38s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "빠른 입력"'
+    t =   137.47s Find the Any (Element at index 0)
+    t =   137.52s Find the Application 'com.apple.springboard'
+    t =   137.57s Find the Application 'com.apple.springboard'
+    t =   137.61s Find the Any (Element at index 1)
+    t =   137.68s Find the Application 'com.apple.springboard'
+    t =   137.72s Find the Application 'com.apple.springboard'
+    t =   137.80s Find the "빠른 입력, 누르면 빠른 입력 창이 바로 열려요" Other
+    t =   137.89s Find the "빠른 입력, 누르면 빠른 입력 창이 바로 열려요" Other
+    t =   138.01s Find the "한달, 빠른 입력" Button
+    t =   138.10s Find the "한달, 빠른 입력" Button
+    t =   138.18s Find the "한달, 빠른 입력" Button
+    t =   138.25s Find the "한달, 빠른 입력" Button
+    t =   138.32s Find the "빠른 입력, 누르면 빠른 입력 창이 바로 열려요" Other
+    t =   138.39s Find the "빠른 입력, 누르면 빠른 입력 창이 바로 열려요" Other
+    t =   138.46s Find the "한달, 빠른 입력" Button
+    t =   138.79s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   139.22s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   139.30s Find the Application 'com.apple.springboard'
+    t =   139.36s Find the "한달, 빠른 입력" Button
+    t =   139.42s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 624.3)
+    t =   139.42s     Wait for com.apple.springboard to idle
+    t =   139.42s     Find the Application 'com.apple.springboard'
+    t =   139.46s     Check for interrupting elements affecting " " Application
+    t =   139.47s         Wait for com.apple.PosterBoard to idle
+    t =   139.55s     Synthesize event
+    t =   139.56s         Find the Application 'com.apple.springboard'
+    t =   139.62s         Find the Application 'com.apple.springboard'
+    t =   139.69s         Find the Application 'com.apple.springboard'
+    t =   140.31s     Wait for com.apple.springboard to idle
+    t =   146.68s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   147.25s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   147.35s Get all elements bound by index for: Elements matching predicate 'label == "닫기"'
+    t =   147.41s Find the Any (Element at index 0)
+    t =   147.50s Find the "닫기" Button
+    t =   147.56s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (366.0, 415.3)
+    t =   147.56s     Wait for com.apple.springboard to idle
+    t =   147.56s     Find the Application 'com.apple.springboard'
+    t =   147.65s     Check for interrupting elements affecting " " Application
+    t =   147.67s         Wait for com.apple.PosterBoard to idle
+    t =   147.83s     Synthesize event
+    t =   147.84s         Find the Application 'com.apple.springboard'
+    t =   147.93s         Find the Application 'com.apple.springboard'
+    t =   147.99s         Find the Application 'com.apple.springboard'
+    t =   148.32s     Wait for com.apple.springboard to idle
+    t =   151.67s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   152.41s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   152.53s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   152.62s Press Application 'com.apple.springboard'[0.50, 0.48] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.50, 0.99] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   152.62s     Wait for com.apple.springboard to idle
+    t =   152.63s     Find the Application 'com.apple.springboard'
+    t =   152.70s     Check for interrupting elements affecting " " Application
+    t =   152.71s         Wait for com.apple.PosterBoard to idle
+    t =   152.81s     Synthesize event
+    t =   152.81s         Find the Application 'com.apple.springboard'
+    t =   152.89s         Find the Application 'com.apple.springboard'
+    t =   152.95s         Find the Application 'com.apple.springboard'
+    t =   153.00s         Find the Application 'com.apple.springboard'
+    t =   153.04s         Find the Application 'com.apple.springboard'
+    t =   154.30s     Wait for com.apple.springboard to idle
+    t =   157.60s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   158.14s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   158.27s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   158.34s Find the Any (Element at index 0)
+    t =   158.45s Find the "editing-done" Button
+    t =   170.57s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   170.76s Find the Any (Element at index 0)
+    t =   170.87s Find the "editing-done" Button
+    t =   171.30s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   172.07s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   172.21s Find the Application 'com.apple.springboard'
+    t =   172.30s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   172.41s Find the Any (Element at index 0)
+    t =   172.55s Find the "editing-cancel" Button
+    t =   172.72s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (73.0, 33.0)
+    t =   172.72s     Wait for com.apple.springboard to idle
+    t =   172.73s     Find the Application 'com.apple.springboard'
+    t =   172.83s     Check for interrupting elements affecting " " Application
+    t =   172.84s         Wait for com.apple.PosterBoard to idle
+    t =   172.92s     Synthesize event
+    t =   172.92s         Find the Application 'com.apple.springboard'
+    t =   173.01s         Find the Application 'com.apple.springboard'
+    t =   173.11s         Find the Application 'com.apple.springboard'
+    t =   173.56s     Wait for com.apple.springboard to idle
+    t =   176.86s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   177.61s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   177.73s Get all elements bound by index for: Elements matching predicate 'label == "변경 사항 폐기"'
+    t =   177.80s Get all elements bound by index for: Elements matching predicate 'label CONTAINS[c] "변경 사항 폐기"'
+    t =   177.89s Get all elements bound by index for: Elements matching predicate 'identifier CONTAINS[c] "변경 사항 폐기"'
+    t =   177.96s Get all elements bound by index for: Elements matching predicate 'label == "변경사항 폐기"'
+    t =   178.03s Get all elements bound by index for: Elements matching predicate 'label CONTAINS[c] "변경사항 폐기"'
+    t =   178.11s Get all elements bound by index for: Elements matching predicate 'identifier CONTAINS[c] "변경사항 폐기"'
+    t =   178.18s Get all elements bound by index for: Elements matching predicate 'label == "폐기"'
+    t =   178.25s Get all elements bound by index for: Elements matching predicate 'label CONTAINS[c] "폐기"'
+    t =   178.30s Get all elements bound by index for: Elements matching predicate 'identifier CONTAINS[c] "폐기"'
+    t =   178.36s Get all elements bound by index for: Elements matching predicate 'label == "저장하지 않음"'
+    t =   178.42s Get all elements bound by index for: Elements matching predicate 'label CONTAINS[c] "저장하지 않음"'
+    t =   178.51s Get all elements bound by index for: Elements matching predicate 'identifier CONTAINS[c] "저장하지 않음"'
+    t =   182.87s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   183.61s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   183.74s Get all elements bound by index for: Elements matching predicate 'label == "사용자화"'
+    t =   183.83s Find the Any (Element at index 1)
+    t =   183.95s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   184.02s Get all elements bound by index for: Elements matching predicate 'label == "사용자화"'
+    t =   184.11s Find the Any (Element at index 1)
+    t =   187.19s Find the "사용자화" StaticText
+    t =   187.57s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   188.18s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   188.30s Find the Application 'com.apple.springboard'
+    t =   188.36s Find the "사용자화" StaticText
+    t =   188.48s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.2, 808.5)
+    t =   188.48s     Wait for com.apple.springboard to idle
+    t =   188.48s     Find the Application 'com.apple.springboard'
+    t =   188.58s     Check for interrupting elements affecting " " Application
+    t =   188.61s         Wait for com.apple.PosterBoard to idle
+    t =   188.66s     Synthesize event
+    t =   188.67s         Find the Application 'com.apple.springboard'
+    t =   188.74s         Find the Application 'com.apple.springboard'
+    t =   188.82s         Find the Application 'com.apple.springboard'
+    t =   189.17s     Wait for com.apple.springboard to idle
+    t =   189.20s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   189.32s Get all elements bound by index for: Elements matching predicate 'label == "잠금 화면 배경 사용자화"'
+    t =   189.44s Find the Any (Element at index 0)
+    t =   189.66s Find the "posterboard-posteruuid-937A6B33-113D-443E-97A2-A3BE8A47EB45" Cell
+    t =   191.76s Find the "posterboard-posteruuid-937A6B33-113D-443E-97A2-A3BE8A47EB45" Cell
+    t =   192.09s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   192.63s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   192.74s Find the Application 'com.apple.springboard'
+    t =   192.80s Find the "posterboard-posteruuid-937A6B33-113D-443E-97A2-A3BE8A47EB45" Cell
+    t =   192.87s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (99.0, 437.2)
+    t =   192.87s     Wait for com.apple.springboard to idle
+    t =   192.88s     Find the Application 'com.apple.springboard'
+    t =   192.93s     Check for interrupting elements affecting " " Application
+    t =   192.94s         Wait for com.apple.PosterBoard to idle
+    t =   192.97s     Synthesize event
+    t =   192.98s         Find the Application 'com.apple.springboard'
+    t =   193.04s         Find the Application 'com.apple.springboard'
+    t =   193.11s         Find the Application 'com.apple.springboard'
+    t =   193.68s     Wait for com.apple.springboard to idle
+    t =   194.01s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   195.89s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   196.73s Find the Any (Element at index 0)
+    t =   204.90s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   206.10s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   207.22s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   208.37s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   209.52s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   210.63s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   211.72s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   212.83s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   213.95s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   215.10s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   216.22s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   217.34s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   218.58s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   219.79s Get all elements bound by index for: Elements matching predicate 'label == "손전등 제거"'
+    t =   221.02s Get all elements bound by index for: Elements matching predicate 'label == "제거"'
+    t =   221.14s Get all elements bound by index for: Elements matching predicate 'label CONTAINS[c] "제거"'
+    t =   221.26s Find the Any (Element at index 0)
+    t =   221.41s Find the "빠른 동작 제거" Button
+    t =   222.07s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   222.84s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   223.04s Find the Application 'com.apple.springboard'
+    t =   223.16s Find the "빠른 동작 제거" Button
+    t =   223.26s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (50.0, 778.0)
+    t =   223.26s     Wait for com.apple.springboard to idle
+    t =   223.26s     Find the Application 'com.apple.springboard'
+    t =   223.37s     Check for interrupting elements affecting " " Application
+    t =   223.41s         Wait for com.apple.PosterBoard to idle
+    t =   223.51s     Synthesize event
+    t =   223.51s         Find the Application 'com.apple.springboard'
+    t =   223.62s         Find the Application 'com.apple.springboard'
+    t =   223.71s         Find the Application 'com.apple.springboard'
+    t =   224.12s     Wait for com.apple.springboard to idle
+    t =   229.13s Get all elements bound by index for: Elements matching predicate 'label == "빠른 동작 추가"'
+    t =   229.24s Find the Any (Element at index 0)
+    t =   229.34s Find the Application 'com.apple.springboard'
+    t =   229.42s Find the Application 'com.apple.springboard'
+    t =   229.50s Find the Any (Element at index 1)
+    t =   229.60s Find the Application 'com.apple.springboard'
+    t =   229.66s Find the Application 'com.apple.springboard'
+    t =   229.75s Find the "빠른 동작 추가" Button
+    t =   229.85s Find the "빠른 동작 추가" Button
+    t =   229.96s Find the "빠른 동작 추가" Button
+    t =   230.41s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   230.99s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   231.16s Find the Application 'com.apple.springboard'
+    t =   231.26s Find the "빠른 동작 추가" Button
+    t =   231.39s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (71.0, 799.0)
+    t =   231.39s     Wait for com.apple.springboard to idle
+    t =   231.40s     Find the Application 'com.apple.springboard'
+    t =   231.47s     Check for interrupting elements affecting " " Application
+    t =   231.48s         Wait for com.apple.PosterBoard to idle
+    t =   231.56s     Synthesize event
+    t =   231.56s         Find the Application 'com.apple.springboard'
+    t =   231.64s         Find the Application 'com.apple.springboard'
+    t =   231.73s         Find the Application 'com.apple.springboard'
+    t =   232.20s     Wait for com.apple.springboard to idle
+    t =   247.28s Get all elements bound by index for: Elements matching predicate 'identifier CONTAINS "ShortcutsControl"'
+    t =   247.46s Find the Any (Element at index 0)
+    t =   247.58s Find the Application 'com.apple.springboard'
+    t =   247.66s Find the Application 'com.apple.springboard'
+    t =   247.72s Find the "ShortcutsControl" Button
+    t =   248.26s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   249.03s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   249.23s Find the Application 'com.apple.springboard'
+    t =   249.29s Find the "ShortcutsControl" Button
+    t =   249.35s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (153.0, 202.0)
+    t =   249.35s     Wait for com.apple.springboard to idle
+    t =   249.35s     Find the Application 'com.apple.springboard'
+    t =   249.41s     Check for interrupting elements affecting " " Application
+    t =   249.42s         Wait for com.apple.PosterBoard to idle
+    t =   249.51s     Synthesize event
+    t =   249.52s         Find the Application 'com.apple.springboard'
+    t =   249.57s         Find the Application 'com.apple.springboard'
+    t =   249.64s         Find the Application 'com.apple.springboard'
+    t =   250.33s     Wait for com.apple.springboard to idle
+    t =   250.34s Get all elements bound by index for: Elements matching predicate 'label == "선택"'
+    t =   252.95s Get all elements bound by index for: Elements matching predicate 'label == "선택"'
+    t =   254.02s Get all elements bound by index for: Elements matching predicate 'label == "선택"'
+    t =   255.10s Get all elements bound by index for: Elements matching predicate 'label == "선택"'
+    t =   256.20s Get all elements bound by index for: Elements matching predicate 'label == "선택"'
+    t =   256.28s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   256.47s Find the Any (Element at index 0)
+    t =   256.52s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   259.62s Find the "선택" Button
+    t =   259.66s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   259.97s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   260.35s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   260.41s Find the Application 'com.apple.springboard'
+    t =   260.45s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   260.47s Find the "선택" Button
+    t =   260.50s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   260.52s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (323.2, 459.3)
+    t =   260.52s     Wait for com.apple.springboard to idle
+    t =   260.52s     Find the Application 'com.apple.springboard'
+    t =   260.56s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   260.58s     Check for interrupting elements affecting " " Application
+    t =   260.59s         Wait for com.apple.PosterBoard to idle
+    t =   260.68s     Synthesize event
+    t =   260.68s         Find the Application 'com.apple.springboard'
+    t =   260.71s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   260.73s         Find the Application 'com.apple.springboard'
+    t =   260.76s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   260.80s         Find the Application 'com.apple.springboard'
+    t =   260.85s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   261.18s     Wait for com.apple.springboard to idle
+    t =   265.19s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =   265.23s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   266.31s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =   266.36s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   266.57s Find the Any (Element at index 0)
+    t =   266.62s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   271.68s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =   271.71s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   271.75s Find the Any (Element at index 0)
+    t =   271.78s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   271.83s Find the "한달" StaticText
+    t =   271.86s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   271.90s Find the Application 'com.apple.springboard'
+    t =   271.92s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   271.96s Find the "한달" StaticText
+    t =   271.99s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   272.03s Find the Application 'com.apple.springboard'
+    t =   272.05s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   272.12s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =   272.15s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   272.21s Find the Any (Element at index 0)
+    t =   272.24s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   272.29s Find the "한달" StaticText
+    t =   272.32s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   272.69s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   273.28s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   273.36s Find the Application 'com.apple.springboard'
+    t =   273.39s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   273.44s Find the "한달" StaticText
+    t =   273.47s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   273.51s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (85.8, 783.8)
+    t =   273.51s     Wait for com.apple.springboard to idle
+    t =   273.51s     Find the Application 'com.apple.springboard'
+    t =   273.54s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   273.58s     Check for interrupting elements affecting " " Application
+    t =   273.58s         Wait for com.apple.PosterBoard to idle
+    t =   273.70s     Synthesize event
+    t =   273.71s         Find the Application 'com.apple.springboard'
+    t =   273.74s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   273.78s         Find the Application 'com.apple.springboard'
+    t =   273.82s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   273.85s         Find the Application 'com.apple.springboard'
+    t =   273.88s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   274.21s     Wait for com.apple.springboard to idle
+    t =   277.25s Get all elements bound by index for: Elements matching predicate 'label == "바로 적기"'
+    t =   277.31s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   277.47s Find the Any (Element at index 0)
+    t =   277.59s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   280.75s Find the "바로 적기" StaticText
+    t =   280.81s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   281.13s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   281.53s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   281.66s Find the Application 'com.apple.springboard'
+    t =   281.69s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   281.75s Find the "바로 적기" StaticText
+    t =   281.81s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   281.84s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (53.7, 201.7)
+    t =   281.84s     Wait for com.apple.springboard to idle
+    t =   281.85s     Find the Application 'com.apple.springboard'
+    t =   281.88s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   281.91s     Check for interrupting elements affecting " " Application
+    t =   281.91s         Wait for com.apple.PosterBoard to idle
+    t =   282.02s     Synthesize event
+    t =   282.02s         Find the Application 'com.apple.springboard'
+    t =   282.05s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   282.08s         Find the Application 'com.apple.springboard'
+    t =   282.12s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   282.17s         Find the Application 'com.apple.springboard'
+    t =   282.24s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   282.58s     Wait for com.apple.springboard to idle
+    t =   288.60s Get all elements bound by index for: Elements matching predicate 'label == "닫기"'
+    t =   288.68s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   288.77s Get all elements bound by index for: Elements matching predicate 'label == "단축어 검색"'
+    t =   288.89s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   288.94s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   288.98s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   289.28s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   289.84s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   289.94s Find the Application 'com.apple.springboard'
+    t =   289.98s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   290.01s Tap Application 'com.apple.springboard'[0.50, 0.35]
+    t =   290.01s     Wait for com.apple.springboard to idle
+    t =   290.01s     Find the Application 'com.apple.springboard'
+    t =   290.06s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   290.12s     Check for interrupting elements affecting " " Application
+    t =   290.14s         Wait for com.apple.PosterBoard to idle
+    t =   290.25s     Synthesize event
+    t =   290.25s         Find the Application 'com.apple.springboard'
+    t =   290.29s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   290.33s         Find the Application 'com.apple.springboard'
+    t =   290.36s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   290.39s         Find the Application 'com.apple.springboard'
+    t =   290.42s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   290.74s     Wait for com.apple.springboard to idle
+    t =   298.75s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   298.82s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   299.09s Find the Any (Element at index 0)
+    t =   299.13s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   299.23s Find the "editing-done" Button
+    t =   299.27s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   299.60s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   300.19s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   300.30s Find the Application 'com.apple.springboard'
+    t =   300.33s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   300.40s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   300.46s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   300.52s Find the Any (Element at index 0)
+    t =   300.55s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   300.69s Find the "editing-done" Button
+    t =   300.76s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   300.83s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (329.0, 33.0)
+    t =   300.83s     Wait for com.apple.springboard to idle
+    t =   300.84s     Find the Application 'com.apple.springboard'
+    t =   300.87s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   300.92s     Check for interrupting elements affecting " " Application
+    t =   300.94s         Wait for com.apple.PosterBoard to idle
+    t =   301.03s     Synthesize event
+    t =   301.03s         Find the Application 'com.apple.springboard'
+    t =   301.09s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   301.44s         Find the Application 'com.apple.springboard'
+    t =   301.48s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   301.56s         Find the Application 'com.apple.springboard'
+    t =   301.59s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   301.97s     Wait for com.apple.springboard to idle
+    t =   307.01s Get all elements bound by index for: Elements matching predicate 'label == "사용자화"'
+    t =   307.07s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   307.12s Find the Any (Element at index 1)
+    t =   307.16s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   307.20s Find the "사용자화" StaticText
+    t =   307.23s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   307.50s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   307.99s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   308.10s Find the Application 'com.apple.springboard'
+    t =   308.14s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   308.17s Tap Application 'com.apple.springboard'[0.50, 0.45]
+    t =   308.17s     Wait for com.apple.springboard to idle
+    t =   308.17s     Find the Application 'com.apple.springboard'
+    t =   308.20s Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   308.23s     Check for interrupting elements affecting " " Application
+    t =   308.25s         Wait for com.apple.PosterBoard to idle
+    t =   308.27s     Synthesize event
+    t =   308.27s         Find the Application 'com.apple.springboard'
+    t =   308.31s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   308.34s         Find the Application 'com.apple.springboard'
+    t =   308.37s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   308.39s         Find the Application 'com.apple.springboard'
+    t =   308.46s             Ignoring failure to get hierarchy for remote element in process 9111 (Error getting main window kAXErrorInvalidUIElement)
+    t =   308.79s     Wait for com.apple.springboard to idle
+    t =   312.26s Pressing lock button
+    t =   314.68s Pressing lock button
+    t =   322.11s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   322.50s Requesting snapshot of accessibility hierarchy for app with pid 9102
+    t =   322.62s Tear Down
+Test Case '-[HandalUITests.ButtonUITests test11Guide]' passed (323.070 seconds).
+Test Suite 'ButtonUITests' passed at 2026-12-28 06:29:21.976.
+	 Executed 1 test, with 0 failures (0 unexpected) in 323.070 (323.071) seconds
+Test Suite 'HandalUITests.xctest' passed at 2026-12-28 06:29:21.976.
+	 Executed 1 test, with 0 failures (0 unexpected) in 323.070 (323.072) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 06:29:21.977.
+	 Executed 1 test, with 0 failures (0 unexpected) in 323.070 (323.073) seconds
+2026-12-28 06:29:23.274 xcodebuild[11216:38082] [MT] IDETestOperationsObserverDebug: 351.381 elapsed -- Testing started completed.
+2026-12-28 06:29:23.274 xcodebuild[11216:38082] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 06:29:23.274 xcodebuild[11216:38082] [MT] IDETestOperationsObserverDebug: 351.381 sec, +351.381 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/dd/Logs/Test/Test-Handal-2026.12.28_06-23-21-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
