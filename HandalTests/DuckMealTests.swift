@@ -110,6 +110,25 @@ final class DuckMealTests: XCTestCase {
         XCTAssertNotNil(store.load(for: DuckMealStore.home)?.served)
     }
 
+    /// 앱을 열지 않고 적으면 답장 카드를 닫을 만큼 더 기다렸다가 먹는다
+    func testReceiptWaitsForTheReplyCard() throws {
+        let store = DuckMealStore(directory: folder)
+        func start(for widget: String, behindCard: Bool) throws -> TimeInterval {
+            store.save(DuckMeal(month: month, before: 100, recorded: now))
+            store.serve(behindCard: behindCard, at: now)
+            let meal = try XCTUnwrap(store.load(for: widget))
+            return try XCTUnwrap(store.start(of: meal, for: widget, at: now)).timeIntervalSince(now)
+        }
+        XCTAssertEqual(try start(for: DuckMealStore.lock, behindCard: true), DuckMeal.cardLead, accuracy: 0.001)
+        XCTAssertEqual(try start(for: DuckMealStore.lock, behindCard: false), DuckMeal.lockLead, accuracy: 0.001)
+        XCTAssertEqual(try start(for: DuckMealStore.home, behindCard: false), DuckMeal.lead, accuracy: 0.001)
+        // 거두었다가 앱을 닫으며 다시 내보내면 카드를 기다리지 않는다
+        store.save(DuckMeal(month: month, before: 100, recorded: now))
+        store.serve(behindCard: true, at: now)
+        store.takeBack(at: now.addingTimeInterval(1))
+        XCTAssertNil(try XCTUnwrap(store.load()).isBehindCard)
+    }
+
     /// 잠금 화면 오리가 먹고 나서 일정을 적거나 설정을 바꿔도 홈 화면 오리의 영수증은 남는다
     func testHomeReceiptSurvivesOtherChanges() throws {
         let store = DuckMealStore(directory: folder)

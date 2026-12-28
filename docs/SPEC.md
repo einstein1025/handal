@@ -849,6 +849,9 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      `.opacity(0)`: a delayed fade to zero on the picture itself is dropped at once. iOS animates between two entries for at most 2 s, compares the same views, and does not animate
      inside `compositingGroup`, so nothing in `DuckRingView` is added or removed between steps. No motion in Always On.
      The provider writes down when it started, so a second reload goes on instead of starting over.
+     The receipt comes out a moment after that first reload (`DuckMeal.lead(for:)`): 1.6 s on the Home Screen, 2.6 s on the Lock
+     Screen (waking redraws the widget two or three times in a row, and a shorter wait lost the meal in between), and 4.5 s after
+     "바로 적기" (`isBehindCard`), because the reply card covers the widget and iOS tells nobody when the card is closed.
   6. `QuickEntryWidget` — `.accessoryCircular`: "+" and "기록", opens the quick entry sheet
      (`handal://add/quick`). iOS allows no text field in a widget, and buttons do nothing while the phone is locked,
      so it opens the app (user request 2026-12-27).

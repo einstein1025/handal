@@ -56,13 +56,25 @@ struct DuckMeal: Codable, Equatable, Sendable {
     var served: Date? = nil
     /// 잠금 화면 위젯에만 내보냈는지. 앱 화면이 가려지기만 했을 때는 홈 화면이 아직 보이지 않는다
     var isForLockOnly: Bool? = nil
+    /// 앱을 열지 않고 적어서("바로 적기") 답장 카드가 위젯을 덮고 있는지
+    var isBehindCard: Bool? = nil
 
     /// 위젯이 늦게 새로 고쳐져도 이 시간 안이면 보여 준다
     static let patience: TimeInterval = 120
-    /// 위젯이 새 그림을 띄우고 나서 영수증이 나오기까지
+    /// 홈 화면 위젯이 새 그림을 띄우고 나서 영수증이 나오기까지
     static let lead: TimeInterval = 1.6
+    /// 잠금 화면은 켜지면서 위젯이 두세 번 잇달아 새로 그려진다. 짧으면 그 사이에 먹는 모습이 지나가 버린다
+    static let lockLead: TimeInterval = 2.6
+    /// 답장 카드가 떠서, 읽고 닫을 때까지. 카드를 닫을 때는 아이폰이 앱에도 위젯에도 알려 주지 않는다
+    static let cardLead: TimeInterval = 4.5
     /// 적고 나서 앱을 닫을 때까지 기다리는 시간. 넘으면 위젯은 지금 모습으로 바뀌고, 그 영수증은 먹지 않는다
     static let longestWait: TimeInterval = 600
+
+    /// 이 위젯이 새로 그려지고 나서 영수증이 나오기까지
+    func lead(for widget: String) -> TimeInterval {
+        if isBehindCard == true { return DuckMeal.cardLead }
+        return widget == DuckMealStore.lock ? DuckMeal.lockLead : DuckMeal.lead
+    }
 
     /// 지출이 바뀐 뒤 남길 영수증. 여러 번 이어 적으면 맨 처음 모습에서 시작하고,
     /// 지우거나 되돌려서 그만큼 줄면 영수증도 없앤다.
@@ -135,9 +147,11 @@ struct DuckMealStore {
 
     /// 위젯이 보이기 시작했다. 위젯이 받아 갈 영수증이 있으면 true.
     /// 잇달아 불려도, 아무도 받아 가지 않았으면 그때부터 다시 기다린다.
-    /// - Parameter onlyLock: 앱 화면이 가려지기만 했다. 잠금 화면 위젯에만 내보내고, 앱이 뒤로 가면 홈 화면에도 내보낸다.
+    /// - Parameters:
+    ///   - onlyLock: 앱 화면이 가려지기만 했다. 잠금 화면 위젯에만 내보내고, 앱이 뒤로 가면 홈 화면에도 내보낸다.
+    ///   - behindCard: 답장 카드가 위젯을 덮고 있다. 카드를 닫을 만큼 더 기다렸다가 먹는다.
     @discardableResult
-    func serve(onlyLock: Bool = false, at now: Date = Date()) -> Bool {
+    func serve(onlyLock: Bool = false, behindCard: Bool = false, at now: Date = Date()) -> Bool {
         guard var meal = load() else { return false }
         if let served = meal.served {
             let wasOnlyLock = meal.isForLockOnly == true
@@ -154,6 +168,7 @@ struct DuckMealStore {
         }
         meal.served = now
         meal.isForLockOnly = onlyLock ? true : nil
+        meal.isBehindCard = behindCard ? true : nil
         save(meal)
         return true
     }
@@ -164,6 +179,7 @@ struct DuckMealStore {
               now.timeIntervalSince(served) < DuckMeal.patience, !hasStarted(meal) else { return }
         meal.served = nil
         meal.isForLockOnly = nil
+        meal.isBehindCard = nil
         save(meal)
     }
 
@@ -196,7 +212,7 @@ struct DuckMealStore {
         guard let served = meal.served else { return nil }
         if let saved = savedStart(of: meal, for: widget) { return saved }
         guard now.timeIntervalSince(served) < DuckMeal.patience else { return nil }
-        let start = max(now, served).addingTimeInterval(DuckMeal.lead)
+        let start = max(now, served).addingTimeInterval(meal.lead(for: widget))
         if let data = try? JSONEncoder().encode(Start(meal: meal.id, date: start)) {
             try? data.write(to: startURL(widget), options: .atomic)
         }
