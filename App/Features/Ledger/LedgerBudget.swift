@@ -146,6 +146,9 @@ private struct LedgerBudgetRoad: View {
             .onChange(of: progress) {
                 walkIfNeeded(after: 0.3)
             }
+            .onChange(of: reduceMotion) {
+                walkIfNeeded(after: 0.35)
+            }
             .task(id: trip) {
                 await followTrip()
             }
@@ -154,26 +157,32 @@ private struct LedgerBudgetRoad: View {
     @ViewBuilder
     private var content: some View {
         if reduceMotion {
-            scene(ratio: goal, pose: DuckMotion.still(isOver ? .fainted : DuckLook(walkedTo: goal)), isRed: isOver)
+            scene(ratio: goal, pose: DuckMotion.still(isOver ? .fainted : DuckLook(walkedTo: goal)), isRed: isOver, facesLeft: false)
         } else {
             TimelineView(.animation(minimumInterval: isWalking ? nil : 1.0 / 30, paused: !(isShown && isInSight))) { context in
                 let now = context.date
-                scene(ratio: trip?.ratio(at: now) ?? 0, pose: pose(at: now), isRed: trip?.isFainted(at: now) ?? false)
+                scene(
+                    ratio: trip?.ratio(at: now) ?? 0,
+                    pose: pose(at: now),
+                    isRed: trip?.isFainted(at: now) ?? false,
+                    facesLeft: trip?.facesLeft(at: now) ?? false
+                )
             }
         }
     }
 
-    private func scene(ratio: Double, pose: DuckPose, isRed: Bool) -> some View {
+    private func scene(ratio: Double, pose: DuckPose, isRed: Bool, facesLeft: Bool) -> some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .bottomLeading) {
                 bar(width: width, walked: ratio, isRed: isRed)
                 StandingDuck(pose: pose, height: duckHeight)
-                    // 지출을 지워서 되돌아갈 때는 왼쪽을 본다
-                    .scaleEffect(x: trip?.goesBack == true ? -1 : 1)
+                    .scaleEffect(x: facesLeft ? -1 : 1)
                     .contentShape(DuckTouchArea(extraLeft: pose.look == .fainted ? lyingOverhang : 0))
                     .onTapGesture {
                         Haptics.lightImpact()
+                        // 뛰는 동안 또 누르면 하던 것을 마저 한다
+                        if let tappedAt, Date().timeIntervalSince(tappedAt) < 0.62 { return }
                         tappedAt = Date()
                     }
                     .offset(x: duckOffset(ratio, width: width))
@@ -217,7 +226,7 @@ private struct LedgerBudgetRoad: View {
         guard let trip else { return DuckPose() }
         let pose = trip.pose(at: now)
         guard let tappedAt else { return pose }
-        return DuckMotion.tapped(now.timeIntervalSince(tappedAt), on: pose)
+        return DuckMotion.tapped(now.timeIntervalSince(tappedAt), as: trip.pose(at: tappedAt).look, on: pose)
     }
 
     /// 보고 있는 달이고 갈 자리가 달라졌으면 지금 자리에서 걸어간다
@@ -227,12 +236,18 @@ private struct LedgerBudgetRoad: View {
         guard trip?.to != target || trip?.isOver != isOver else { return }
         let now = Date()
         let from = trip?.ratio(at: now) ?? 0
+        let before = trip?.pose(at: now) ?? DuckPose()
+        // 누워 있었으면 일어날 시간을 준다
+        let wait = before.fall > 0 ? max(delay, 0.55) : delay
         trip = DuckTrip(
             from: from,
             to: target,
-            start: now.addingTimeInterval(delay),
+            start: now.addingTimeInterval(wait),
             duration: from == target ? 0 : DuckMotion.walkDuration(distance: target - from),
-            isOver: isOver
+            isOver: isOver,
+            wait: wait,
+            before: before,
+            wasFacingLeft: trip?.facesLeft(at: now) ?? false
         )
     }
 
@@ -264,13 +279,20 @@ struct DuckTrip: Equatable {
     var duration: Double
     /// 예산을 넘었는지. 넘었으면 끝까지 걸어간 뒤 기절한다.
     var isOver = false
+    /// 걷기 전에 바로 서는 시간 (초)과 그때 하고 있던 몸짓, 보고 있던 쪽
+    var wait: Double = 0
+    var before = DuckPose()
+    var wasFacingLeft = false
 
     var end: Date { start.addingTimeInterval(duration) }
 
     /// 다 와서 (기절할 때는 바닥에 누워서) 자리를 잡은 때
     var settled: Date { isOver ? end.addingTimeInterval(DuckMotion.landing) : end }
 
-    var goesBack: Bool { to < from }
+    /// 지출을 지워서 되돌아갈 때는 왼쪽을 본다. 몸을 바로 세운 다음에 돌아선다.
+    func facesLeft(at now: Date) -> Bool {
+        now < start ? wasFacingLeft : to < from
+    }
 
     func isFainted(at now: Date) -> Bool { isOver && now >= settled }
 
@@ -291,10 +313,19 @@ struct DuckTrip: Equatable {
     func pose(at now: Date) -> DuckPose {
         let elapsed = now.timeIntervalSince(start)
         var pose: DuckPose
-        if elapsed < duration {
+        if elapsed < 0 {
+            pose = DuckMotion.easing(before, by: DuckMotion.smooth(elapsed, -wait, 0))
+            pose.look = DuckLook(walkedTo: from)
+        } else if elapsed < duration {
             pose = DuckMotion.walking(elapsed: elapsed, duration: duration, look: DuckLook(walkedTo: ratio(at: now)))
         } else {
             pose = DuckMotion.resting(elapsed - duration, look: isOver ? .fainted : DuckLook(walkedTo: to))
+        }
+        if pose.look == .tired {
+            // 멈추거나 다시 걸어도 땀방울이 끊기지 않게 시계에 맞춘다
+            let clock = now.timeIntervalSinceReferenceDate / 1.9
+            pose.bigSweat = clock.truncatingRemainder(dividingBy: 1)
+            pose.smallSweat = (clock + 0.55).truncatingRemainder(dividingBy: 1)
         }
         guard pose.fall == 0 else { return pose }
         for change in changes {

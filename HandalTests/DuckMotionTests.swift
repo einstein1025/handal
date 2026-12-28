@@ -79,6 +79,25 @@ final class DuckMotionTests: XCTestCase {
         XCTAssertFalse(whole.isFainted(at: start.addingTimeInterval(20)))
     }
 
+    func testDuckGetsUpBeforeWalkingBack() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        let lying = DuckMotion.resting(8, look: .fainted)
+        let trip = DuckTrip(from: 1, to: 0.9, start: start, duration: 1, wait: 0.55, before: lying)
+        // 넘어진 자리에서 일어나는 동안에는 돌아서지 않는다
+        XCTAssertEqual(trip.pose(at: start.addingTimeInterval(-0.55)).fall, 1, accuracy: 0.0001)
+        XCTAssertFalse(trip.facesLeft(at: start.addingTimeInterval(-0.1)))
+        XCTAssertEqual(trip.pose(at: start.addingTimeInterval(-0.001)).fall, 0, accuracy: 0.001)
+        XCTAssertTrue(trip.facesLeft(at: start))
+        XCTAssertEqual(trip.pose(at: start.addingTimeInterval(0.5)).look, .tired)
+    }
+
+    func testSweatDoesNotJumpWhenTheDuckStops() throws {
+        let trip = DuckTrip(from: 0, to: 0.9, start: Date(timeIntervalSinceReferenceDate: 100), duration: 3)
+        let before = try XCTUnwrap(trip.pose(at: trip.end.addingTimeInterval(-0.001)).bigSweat)
+        let after = try XCTUnwrap(trip.pose(at: trip.end.addingTimeInterval(0.001)).bigSweat)
+        XCTAssertEqual(before, after, accuracy: 0.01)
+    }
+
     func testChangesHappenWhereTheLookChanges() {
         let trip = DuckTrip(from: 0, to: 0.9, start: Date(timeIntervalSince1970: 0), duration: 3)
         XCTAssertEqual(trip.changes.count, 2)

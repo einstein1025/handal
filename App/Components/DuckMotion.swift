@@ -302,6 +302,28 @@ enum DuckMotion {
         return pose
     }
 
+    /// 하던 몸짓을 거두고 바로 서는 모습. 누워 있었으면 일어난다.
+    /// - Parameter progress: 0(하던 몸짓 그대로)...1(바로 섬)
+    static func easing(_ before: DuckPose, by progress: Double) -> DuckPose {
+        let left = 1 - progress
+        var pose = DuckPose()
+        pose.look = before.look
+        pose.leftFoot = before.leftFoot * left
+        pose.rightFoot = before.rightFoot * left
+        pose.roll = before.roll * left
+        pose.headTilt = before.headTilt * left
+        pose.headShift = before.headShift * left
+        pose.headLift = before.headLift * left
+        pose.bob = before.bob * left
+        pose.bodyScaleX = 1 + (before.bodyScaleX - 1) * left
+        pose.bodyScaleY = 1 + (before.bodyScaleY - 1) * left
+        pose.leftArm = before.leftArm * left
+        pose.rightArm = before.rightArm * left
+        pose.fall = before.fall * left
+        pose.squash = 1 + (before.squash - 1) * left
+        return pose
+    }
+
     /// 모습이 바뀔 때를 더한 모습: 움츠렸다가 통 하고 부풀면서 다음 모습이 된다.
     /// - Parameter time: 바뀌는 순간에서 지난 초 (바뀌기 직전은 음수)
     static func changing(_ time: Double, on pose: DuckPose) -> DuckPose {
@@ -313,20 +335,25 @@ enum DuckMotion {
     }
 
     /// 눌렀을 때를 더한 모습: 순둥하면 웃으며 폴짝, 배가 볼록하면 살짝 뛰며 출렁, 힘들면 배만 출렁, 누워 있으면 발을 버둥거린다.
-    /// - Parameter time: 누른 뒤 지난 초
-    static func tapped(_ time: Double, on pose: DuckPose) -> DuckPose {
+    /// - Parameters:
+    ///   - time: 누른 뒤 지난 초
+    ///   - start: 누른 순간의 모습. 뛰는 사이에 모습이 바뀌어도 뛰던 높이 그대로 내려온다.
+    static func tapped(_ time: Double, as start: DuckLook? = nil, on pose: DuckPose) -> DuckPose {
         guard time >= 0, time < 1.1 else { return pose }
         var pose = pose
         let wobble = exp(-3.2 * time) * sin(15 * time)
+        switch start ?? pose.look {
+        case .calm: jump(time, height: 0.24, on: &pose)
+        case .full: jump(time, height: 0.1, on: &pose)
+        case .tired, .fainted: break
+        }
         switch pose.look {
         case .calm:
             pose.isBlinking = true
-            jump(time, height: 0.24, on: &pose)
             let flap = 32 * bump(time, 0.06, 0.62, edge: 0.12)
             pose.leftArm += flap
             pose.rightArm += flap
         case .full:
-            jump(time, height: 0.1, on: &pose)
             pose.bodyScaleX += 0.06 * wobble
             pose.bodyScaleY -= 0.045 * wobble
         case .tired:
