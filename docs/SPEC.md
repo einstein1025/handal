@@ -788,11 +788,13 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
   - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control on the Lock Screen runs our App
     Shortcut "바로 적기" (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). iOS asks for the line of text, the app runs in
     the background without a window, `QuickEntrySaver.add` reads it with the same parser as the quick entry sheet and saves it
-    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply ("적었어요. GS25 6,000원 (오늘 · 식비 · 아빠카드)"; iOS drops line breaks, so none are used).
+    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply: "지출을 적었어요" and under it what was written (`QuickAddReceiptView`: icon with a yellow check, name, amount, "오늘 · 식비 · 아빠카드", at most three
+    lines; user request 2026-12-28, words alone looked cheap). Siri and VoiceOver read the whole sentence instead.
     A missing amount, name or day is asked for (up to three times), nothing is saved until it is known; an answer that cannot
     be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
     month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.
-    With the app lock or "위젯에서 금액 숨기기" on, the reply is only "적었어요" (plus the budget notice, which has no amounts).
+    With the app lock or "위젯에서 금액 숨기기" on, only "적었어요" is read aloud (plus the budget notice, which has no amounts) and
+    the receipt names the card only when the user typed it.
     Opening the app within three minutes shows the undo toast again. When iOS keeps the prompt open for about a minute it
     sometimes never hands the answer to the app (seen on 26.2 from Control Center, also at the first prompt, before our code
     runs; no way to prevent it). So each time we ask back the text so far is kept (`QuickAddLeftover`), and the next time the

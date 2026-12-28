@@ -1,4 +1,5 @@
 import AppIntents
+import SwiftUI
 
 // 앱을 열지 않고 한 줄로 적기 (사용자 요청 2026-12-28: 다른 가계부처럼 잠금 화면에서 바로).
 //
@@ -9,8 +10,8 @@ import AppIntents
 
 /// 앱을 열지 않고 적은 결과
 enum QuickAddAnswer: Equatable {
-    /// 저장했다. 어떻게 적었는지 들려준다
-    case saved(String)
+    /// 저장했다. 어떻게 적었는지 들려주고 보여 준다
+    case saved(QuickAddReply)
     /// 모자란 것이 있다 (금액이나 일정 이름). 저장하지 않고 되묻는다
     case needsMore(QuickAddQuestion)
     /// 지금은 저장할 수 없다
@@ -75,7 +76,7 @@ struct QuickAddError: Error, CustomLocalizedStringResourceConvertible {
 struct QuickAddIntent: AppIntent {
     static let title: LocalizedStringResource = "바로 적기"
     static let description = IntentDescription("한달을 열지 않고 지출, 수입, 일정을 한 줄로 적어요")
-    /// 적기만 하고 아무것도 보여 주지 않으므로 잠긴 채로도 된다 (버튼에 따라 아이폰이 먼저 얼굴을 확인할 수 있다)
+    /// 방금 적은 것만 보여 주므로 잠긴 채로도 된다 (버튼에 따라 아이폰이 먼저 얼굴을 확인할 수 있다)
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     /// 기본값이 없어서 실행할 때마다 아이폰이 물어본다. 자판 종류를 정하지 않으면 한글 자판이 안 나올 수 있다
@@ -107,7 +108,7 @@ struct QuickAddIntent: AppIntent {
     }
 
     @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         guard let add = QuickAddDesk.shared.add else {
             throw QuickAddError(reason: "적지 못했어요. 한달을 열어 적어 주세요")
         }
@@ -119,8 +120,14 @@ struct QuickAddIntent: AppIntent {
             answer = await add(more, question)
         }
         switch answer {
-        case .saved(let message):
-            return .result(dialog: "\(message)")
+        case .saved(let reply):
+            // 화면 없이 켜졌으면 가게 그림을 아직 읽지 않았다
+            BrandIconStore.shared.readSaved(for: reply.receipt.lines.map(\.title))
+            // 영수증이 보일 때는 짧은 말만, 소리로만 들을 때는 다 읽어 준다
+            return .result(
+                dialog: IntentDialog(full: "\(reply.message)", supporting: "\(reply.receipt.headline)"),
+                view: QuickAddReceiptView(receipt: reply.receipt)
+            )
         case .refused(let reason):
             throw QuickAddError(reason: reason)
         case .needsMore:
