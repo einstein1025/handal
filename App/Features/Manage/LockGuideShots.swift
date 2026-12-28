@@ -58,10 +58,14 @@ extension LockGuideShot {
                 detail: isNewLook ? "시계 바로 아래나 화면 아래쪽에 있어요. 위젯이 이미 있으면 그 칸을 눌러요" : "위젯이 이미 있으면 그 칸을 눌러요"
             ),
             LockGuideShot(id: "widgets", title: "한달을 눌러요", detail: "안 보이면 아래로 내려요"),
-            LockGuideShot(id: "agenda", title: "일정 목록을 눌러요", detail: "누르면 시계 아래에 바로 놓여요"),
+            LockGuideShot(id: "agenda", title: "일정 목록을 눌러요", detail: "누르면 위 칸에 바로 놓여요"),
             LockGuideShot(id: "duck", title: "오리를 눌러요", detail: "옆으로 한 번 넘기면 나와요"),
             LockGuideShot(id: "quick", title: "기록을 눌러요", detail: "한 번 더 넘기면 나와요"),
-            LockGuideShot(id: "saved", title: "완료를 눌러요", detail: "목록을 먼저 닫아요"),
+            LockGuideShot(
+                id: "saved",
+                title: "완료를 눌러요",
+                detail: isNewLook ? "목록을 먼저 닫아요. 위젯이 화면 아래쪽으로 내려가도 괜찮아요" : "목록을 먼저 닫아요"
+            ),
         ]
     }
 }
