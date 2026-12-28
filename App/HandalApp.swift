@@ -53,7 +53,13 @@ struct HandalApp: App {
                 return answer
             }
             // 답하고 나면 앱이 곧 다시 멈춘다. 늦추지 않고 지금 한다. 앱을 보고 있으면 닫을 때 한다
-            if case .saved = answer, UIApplication.shared.applicationState == .background { store.showWidgets() }
+            if case .saved = answer {
+                switch UIApplication.shared.applicationState {
+                case .background: store.showWidgets()
+                case .inactive: store.coverScreen()
+                default: break
+                }
+            }
             await store.rescheduleNotificationsNow()
             return answer
         }
@@ -176,7 +182,7 @@ struct HandalApp: App {
             store.showWidgets()
         case .inactive:
             // Face ID 창이 떠도 inactive 가 되므로 여기서는 잠그지 않는다.
-            break
+            store.coverScreen()
         @unknown default:
             break
         }

@@ -31,6 +31,16 @@ final class WidgetRefresher {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// 앱 화면이 가려진 채 1초가 지나면 한다. 그 전에 앱이 다시 앞에 오거나 뒤로 가면 하지 않는다.
+    func ifStillCovered(_ action: @escaping () -> Void) {
+        stopReminding()
+        reminder = Task {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            guard !Task.isCancelled else { return }
+            action()
+        }
+    }
+
     /// 앱을 닫은 뒤 오리 위젯이 영수증을 받아 갈 때까지 몇 번 더 부탁한다.
     /// 위젯을 눌러 앱을 열었을 때 아이폰이 새로 고침을 30초쯤 미루기도 한다.
     func remindDuck(until hasStarted: @escaping () -> Bool) {
