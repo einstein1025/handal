@@ -244,8 +244,9 @@ struct DuckRingView: View {
                 topTrailingRadius: isLying ? 0 : round
             ))
             .offset(x: mouth.width, y: mouth.height + side * room.height / 2)
-            // 날아온 영수증이 사라지는 바로 그때 같은 자리에 나타난다
-            .mask { shown(scene.step != .waiting, at: DuckMealBeat.bite) }
+            // 날아온 영수증이 사라지는 바로 그때 같은 자리에 나타난다. 먹는 장면이 아니면 늘 감춘다:
+            // 선 오리에서 누운 오리로 바뀔 때 삼킨 그림이 자리를 옮기며 비칠 수 있다
+            .mask { shown(scene.step == .eating, at: DuckMealBeat.bite) }
             .accessibilityHidden(true)
     }
 }

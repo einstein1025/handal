@@ -20,11 +20,12 @@ enum DuckMealStep: Int, CaseIterable, Sendable {
     case done
 
     /// 먹기 시작한 뒤 몇 초에 넘어가는지. 위젯은 장면이 1초보다 촘촘하면 건너뛰기도 해서 그만큼 띄운다.
+    /// 앞 장면이 조금 늦게 떠도 먹는 도중에 끊기지 않게, 다 먹는 때(1.35초)보다 여유를 둔다.
     var delay: TimeInterval {
         switch self {
         case .waiting, .eating: return 0
-        case .cheering: return 1.35
-        case .done: return 2.4
+        case .cheering: return 1.6
+        case .done: return 2.65
         }
     }
 
@@ -57,7 +58,7 @@ struct DuckMeal: Codable, Equatable, Sendable {
     /// 위젯이 늦게 새로 고쳐져도 이 시간 안이면 보여 준다
     static let patience: TimeInterval = 120
     /// 위젯이 새 그림을 띄우고 나서 영수증이 나오기까지
-    static let lead: TimeInterval = 1.2
+    static let lead: TimeInterval = 1.6
     /// 적고 나서 앱을 닫을 때까지 기다리는 시간. 넘으면 위젯은 지금 모습으로 바뀌고, 그 영수증은 먹지 않는다
     static let longestWait: TimeInterval = 600
 
