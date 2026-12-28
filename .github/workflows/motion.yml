@@ -1,0 +1,38 @@
+name: motion (temporary)
+
+on:
+  push:
+    branches: [motion-lab]
+
+permissions:
+  contents: write
+
+jobs:
+  motion-1:
+    uses: ./.github/workflows/motion-capture.yml
+    with: { os: macos-26, want: "26.2", branch: motion-shots, config: Debug, xcode: /Applications/Xcode.app, variant: motion, only: HandalUITests/MotionUITests/testMotion }
+  motion-2:
+    needs: motion-1
+    if: ${{ always() && needs.motion-1.result != 'skipped' && needs.motion-1.outputs.started != 'yes' }}
+    uses: ./.github/workflows/motion-capture.yml
+    with: { os: macos-26, want: "26.2", branch: motion-shots, config: Debug, xcode: /Applications/Xcode.app, variant: motion, only: HandalUITests/MotionUITests/testMotion }
+  motion-3:
+    needs: motion-2
+    if: ${{ always() && needs.motion-2.result != 'skipped' && needs.motion-2.outputs.started != 'yes' }}
+    uses: ./.github/workflows/motion-capture.yml
+    with: { os: macos-26, want: "26.2", branch: motion-shots, config: Debug, xcode: /Applications/Xcode.app, variant: motion, only: HandalUITests/MotionUITests/testMotion }
+  motion-4:
+    needs: motion-3
+    if: ${{ always() && needs.motion-3.result != 'skipped' && needs.motion-3.outputs.started != 'yes' }}
+    uses: ./.github/workflows/motion-capture.yml
+    with: { os: macos-26, want: "26.2", branch: motion-shots, config: Debug, xcode: /Applications/Xcode.app, variant: motion, only: HandalUITests/MotionUITests/testMotion }
+  motion-5:
+    needs: motion-4
+    if: ${{ always() && needs.motion-4.result != 'skipped' && needs.motion-4.outputs.started != 'yes' }}
+    uses: ./.github/workflows/motion-capture.yml
+    with: { os: macos-26, want: "26.2", branch: motion-shots, config: Debug, xcode: /Applications/Xcode.app, variant: motion, only: HandalUITests/MotionUITests/testMotion }
+  motion-6:
+    needs: motion-5
+    if: ${{ always() && needs.motion-5.result != 'skipped' && needs.motion-5.outputs.started != 'yes' }}
+    uses: ./.github/workflows/motion-capture.yml
+    with: { os: macos-26, want: "26.2", branch: motion-shots, config: Debug, xcode: /Applications/Xcode.app, variant: motion, only: HandalUITests/MotionUITests/testMotion }

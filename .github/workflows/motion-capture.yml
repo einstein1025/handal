@@ -1,0 +1,217 @@
+name: motion capture (temporary)
+
+on:
+  workflow_call:
+    inputs:
+      os: { type: string, required: true }
+      want: { type: string, required: true }
+      branch: { type: string, required: true }
+      config: { type: string, default: Release }
+      xcode: { type: string, required: true }
+      variant: { type: string, required: true }
+      only: { type: string, required: true }
+    outputs:
+      started: { value: "${{ jobs.capture.outputs.started }}" }
+
+permissions:
+  contents: write
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+
+jobs:
+  capture:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 90
+    env:
+      CONFIG: ${{ inputs.config }}
+      WANT: ${{ inputs.want }}
+      DEVELOPER_DIR: ${{ inputs.xcode || '/Applications/Xcode.app' }}/Contents/Developer
+    outputs:
+      started: ${{ steps.go.outputs.started }}
+    steps:
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+
+      - name: Put the lab widget first
+        if: inputs.variant == 'lab'
+        run: |
+          python3 - <<'PY'
+          p = 'Widgets/HandalWidgetsBundle.swift'
+          s = open(p, encoding='utf-8').read()
+          assert s.count('        AgendaAccessoryWidget()') == 1
+          open(p, 'w', encoding='utf-8').write(s.replace('        AgendaAccessoryWidget()', '        LabWidget()\n        AgendaAccessoryWidget()'))
+          PY
+
+      - name: Pick iPhone simulator
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          # 26.5부터는 정식 서명이 없는 앱의 단축어를 시뮬레이터가 돌려 주지 않아서 그보다 낮은 iOS 를 쓴다
+          SDK="$WANT"
+          mkdir -p "$RUNNER_TEMP/gallery"; xcrun simctl list runtimes > "$RUNNER_TEMP/gallery/runtimes.txt"
+          # 선택된 Xcode 가 돌릴 수 있는 가장 높은 iOS 에서, Pro 크기 아이폰을 먼저 고른다
+          PICK=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          sdk = tuple(int(x) for x in sys.argv[1].split('.')[:2])
+          prefer = ['iPhone 17 Pro', 'iPhone 16 Pro', 'iPhone 17', 'iPhone 16', 'iPhone 15 Pro']
+          best = None
+          for runtime, items in json.load(sys.stdin)['devices'].items():
+              m = re.search(r'\.iOS-(\d+)-(\d+)', runtime)
+              if not m:
+                  continue
+              ver = (int(m.group(1)), int(m.group(2)))
+              if ver > sdk:
+                  continue
+              for d in items:
+                  name = d['name']
+                  if not name.startswith('iPhone'):
+                      continue
+                  rank = prefer.index(name) if name in prefer else len(prefer)
+                  key = (ver, -rank)
+                  if best is None or key > best[0]:
+                      best = (key, d['udid'], '%d.%d' % ver, name)
+          print('|'.join(best[1:]) if best else '')
+          " "$SDK")
+          if [ -z "$PICK" ]; then
+            echo "::error::iOS SDK $SDK 로 돌릴 수 있는 iPhone 시뮬레이터가 없어요"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          IFS='|' read -r UDID IOS DEVICE <<< "$PICK"
+          echo "Simulator: $DEVICE (iOS $IOS) $UDID"
+          {
+            echo "UDID=$UDID"
+            echo "IOS=$IOS"
+            echo "DEVICE=$DEVICE"
+            echo "RAW=$RUNNER_TEMP/raw"
+            echo "GALLERY=$RUNNER_TEMP/gallery"
+          } >> "$GITHUB_ENV"
+
+      - name: Build for simulator (Debug)
+        run: |
+          set -euo pipefail
+          brew install -q xcodegen >/dev/null 2>&1
+          xcodegen generate --quiet
+          mkdir -p "$GALLERY"
+          LOG="$RUNNER_TEMP/build.log"
+          if ! xcodebuild build-for-testing -project Handal.xcodeproj -scheme Handal -configuration "$CONFIG" \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -quiet \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" > "$LOG" 2>&1; then
+            grep -E "error:" "$LOG" | sort -u | head -20 | while read -r L; do echo "::error::$L"; done
+            exit 1
+          fi
+          APP="$RUNNER_TEMP/dd/Build/Products/$CONFIG-iphonesimulator/Handal.app"
+          test -d "$APP"
+          grep -rlE "OpenQuickEntryIntent|QuickAddIntent" "$APP" --include=extract.actionsdata > "$GALLERY/metadata.txt" || true
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" >> "$GITHUB_ENV"
+
+      - name: Boot simulator and install
+        run: |
+          set -euo pipefail
+          # 시뮬레이터가 켜지다 멈추는 일이 가끔 있어서, 3분씩 기다리며 세 번까지 시도한다 (macOS 에는 timeout 이 없어 perl 로)
+          BOOTED=
+          for TRY in 1 2 3; do
+            xcrun simctl boot "$UDID" 2>/dev/null || true
+            if perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl bootstatus "$UDID" -b; then
+              BOOTED=1
+              break
+            fi
+            echo "::warning::시뮬레이터가 켜지다 멈췄어요 ($TRY번째). 다시 켭니다"
+            xcrun simctl shutdown "$UDID" 2>/dev/null || true
+            sleep 5
+          done
+          [ -n "$BOOTED" ] || { echo "::error::시뮬레이터를 켜지 못했어요"; exit 1; }
+          # 처음 키보드를 띄울 때 나오는 '밀어서 입력' 안내가 캡처를 가리지 않게 끈다
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.ContinuousPath KeyboardContinuousPathEnabled -bool false || true
+          # 한국어 아이폰으로 바꾸고 다시 켠다 (메뉴 이름을 그대로 확인하려고)
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ko-KR
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ko_KR
+          xcrun simctl spawn "$UDID" defaults write -g AppleKeyboards -array "ko_KR@sw=Korean;hw=Automatic" "en_US@sw=QWERTY;hw=Automatic" "emoji@sw=Emoji"
+          xcrun simctl shutdown "$UDID"; sleep 3
+          xcrun simctl boot "$UDID"; perl -e 'alarm shift; exec @ARGV' 400 xcrun simctl bootstatus "$UDID" -b
+          ROOT=$(xcrun simctl getenv "$UDID" SIMULATOR_ROOT || xcrun simctl getenv "$UDID" IPHONE_SIMULATOR_ROOT)
+          : > /tmp/handal-ids.txt
+          find "$ROOT/Applications" "$ROOT/System/Library/CoreServices" -maxdepth 2 -name "*hortcut*.app" 2>/dev/null | while read -r A; do
+            ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$A/Info.plist" 2>/dev/null) || continue
+            echo "$A $ID"
+            [ "$ID" = com.apple.shortcuts ] || echo "$ID" >> /tmp/handal-ids.txt
+          done || true
+          cat /tmp/handal-ids.txt
+          xcrun simctl install "$UDID" "$APP"
+          # 상태 막대를 늘 같은 모습으로 (9:41, 배터리 가득)
+          xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 \
+            --batteryState charged --batteryLevel 100 || true
+          xcrun simctl status_bar "$UDID" override --time "2026-12-28T00:41:00Z" --operatorName "" || true
+
+      - name: Press the button
+        continue-on-error: true
+        run: |
+          set +e
+          set -uo pipefail
+          rm -rf /tmp/handal-ui; mkdir -p /tmp/handal-ui "$GALLERY"
+          ( while sleep 2; do ps -axo comm | grep -iE "shortcut|workflow|siri|intent" | sed 's|.*/||' >> "$RUNNER_TEMP/names.txt"; done ) &
+          PEEK=$!
+          # 시험이 /tmp/handal-rec 에 이름을 적으면 그 이름으로 화면을 찍는다
+          : > /tmp/handal-rec
+          ( CUR=""; REC=""; while sleep 0.2; do
+              NAME=$(cat /tmp/handal-rec 2>/dev/null)
+              if [ "$NAME" != "$CUR" ]; then
+                if [ -n "$REC" ]; then kill -INT $REC; wait $REC; REC=""; fi
+                if [ -n "$NAME" ]; then
+                  xcrun simctl io "$UDID" recordVideo --codec h264 --force "$GALLERY/$NAME.mp4" > /tmp/handal-rec.log 2>&1 & REC=$!
+                  for N in $(seq 1 120); do grep -q "started" /tmp/handal-rec.log && break; sleep 0.2; done
+                fi
+                CUR="$NAME"; echo "$NAME" > /tmp/handal-rec-now
+              fi
+            done ) &
+          FILM=$!
+          perl -e 'alarm shift; exec @ARGV' 3300 xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal -configuration "$CONFIG" -only-testing:${{ inputs.only }} \
+            -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/ui.log" 2>&1
+          : > /tmp/handal-rec; sleep 10
+          kill $PEEK $FILM || true
+          sort "$RUNNER_TEMP/names.txt" | uniq -c > "$GALLERY/names.txt" || true
+          tail -c 900000 "$RUNNER_TEMP/ui.log" > "$GALLERY/ui-log.txt"
+          # 실제로 파일에 적혔는지: 최근에 적은 내역
+          { xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data; xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" groups | cut -f2; } 2>/dev/null > "$RUNNER_TEMP/places.txt" || true
+          python3 - "$RUNNER_TEMP/places.txt" > "$GALLERY/saved.txt" 2>&1 <<'PY' || true
+          import json, os, sys
+          for place in open(sys.argv[1]).read().split("\n"):
+              for root, _, names in os.walk(place.strip() or "/nonexistent"):
+                  for name in names:
+                      if not name.endswith(".json"): continue
+                      path = os.path.join(root, name)
+                      try: data = json.load(open(path))
+                      except Exception as error: print(path, error); continue
+                      items = data.get("transactions") if isinstance(data, dict) else None
+                      if not items: continue
+                      print(path, len(items))
+                      for item in items[-12:]: print(json.dumps(item, ensure_ascii=False))
+          PY
+          for FILE in /tmp/handal-ui/*.png; do sips -Z 1400 "$FILE" --out "$GALLERY/$(basename "$FILE")" >/dev/null; done
+          cp /tmp/handal-ui/*.txt "$GALLERY/" || true
+          cp /tmp/handal-ids.txt "$GALLERY/ids.txt" || true
+          echo "$DEVICE iOS $IOS $CONFIG" > "$GALLERY/device.txt"
+          xcrun simctl spawn "$UDID" log show --last 60m --style compact --info \
+            --predicate '(process == "chronod" AND (eventMessage CONTAINS "DuckWidget" OR eventMessage CONTAINS[c] "too large")) OR (process == "HandalWidgets" AND messageType >= 16)' 2>/dev/null \
+            | cut -c1-420 | tail -20000 > "$GALLERY/chronod.txt" || true
+
+      - name: Publish pictures
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$GALLERY"
+          git init -q -b "${{ inputs.branch }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "motion pictures (${GITHUB_SHA::7})"
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" \
+            push -q -f "https://github.com/$GITHUB_REPOSITORY.git" "${{ inputs.branch }}"
