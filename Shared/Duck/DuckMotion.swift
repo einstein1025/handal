@@ -1,13 +1,13 @@
 import CoreGraphics
 import Foundation
 
-// 예산 막대 위 오리의 움직임을 시간으로 계산한다. 그리는 일은 StandingDuck 이 한다.
+// 예산 막대 위 오리의 움직임을 시간으로 계산한다. 그리는 일은 StandingDuck 이 한다. 위젯에서는 멈춘 모습만 쓴다 (DuckMeal).
 // 쓴 만큼 걸어가면서 배가 불러 온다: 순둥한 오리 → 배가 볼록한 오리 → 땀 흘리는 오리 → 기절한 오리 (사용자 요청 2026-12-28).
 
 // MARK: - Look
 
 /// 예산을 쓴 만큼 달라지는 오리의 모습
-enum DuckLook: Equatable {
+enum DuckLook: CaseIterable, Hashable {
     /// 0~49%: 평소의 순둥한 오리
     case calm
     /// 50~79%: 배가 볼록해지고 만족스러운 오리
@@ -19,6 +19,11 @@ enum DuckLook: Equatable {
 
     /// 모습이 바뀌는 자리
     static let marks: [Double] = [0.5, 0.8]
+
+    /// 쓴 비율의 모습. 예산을 넘으면 기절한다.
+    init(spent ratio: Double) {
+        self = ratio > 1 ? .fainted : DuckLook(walkedTo: ratio)
+    }
 
     /// 서 있거나 걷는 동안의 모습. 기절은 다 온 뒤에만 한다.
     init(walkedTo ratio: Double) {
@@ -56,6 +61,8 @@ struct DuckPose: Equatable {
     var rightArm: Double = 0
     /// 눈을 감았는지 (순둥한 오리만. 나머지는 그림의 눈 그대로)
     var isBlinking = false
+    /// 입을 벌렸는지 (순둥한 오리와 배가 볼록한 오리만. 힘든 오리는 늘 벌리고 있다). 위젯에서 영수증을 먹을 때 쓴다.
+    var isMouthOpen = false
     /// 땀방울이 흘러내린 정도 0...1 (nil 이면 없다)
     var bigSweat: Double? = nil
     var smallSweat: Double? = nil
@@ -302,6 +309,28 @@ enum DuckMotion {
         return pose
     }
 
+    /// 하던 몸짓을 거두고 바로 서는 모습. 누워 있었으면 일어난다.
+    /// - Parameter progress: 0(하던 몸짓 그대로)...1(바로 섬)
+    static func easing(_ before: DuckPose, by progress: Double) -> DuckPose {
+        let left = 1 - progress
+        var pose = DuckPose()
+        pose.look = before.look
+        pose.leftFoot = before.leftFoot * left
+        pose.rightFoot = before.rightFoot * left
+        pose.roll = before.roll * left
+        pose.headTilt = before.headTilt * left
+        pose.headShift = before.headShift * left
+        pose.headLift = before.headLift * left
+        pose.bob = before.bob * left
+        pose.bodyScaleX = 1 + (before.bodyScaleX - 1) * left
+        pose.bodyScaleY = 1 + (before.bodyScaleY - 1) * left
+        pose.leftArm = before.leftArm * left
+        pose.rightArm = before.rightArm * left
+        pose.fall = before.fall * left
+        pose.squash = 1 + (before.squash - 1) * left
+        return pose
+    }
+
     /// 모습이 바뀔 때를 더한 모습: 움츠렸다가 통 하고 부풀면서 다음 모습이 된다.
     /// - Parameter time: 바뀌는 순간에서 지난 초 (바뀌기 직전은 음수)
     static func changing(_ time: Double, on pose: DuckPose) -> DuckPose {
@@ -313,20 +342,25 @@ enum DuckMotion {
     }
 
     /// 눌렀을 때를 더한 모습: 순둥하면 웃으며 폴짝, 배가 볼록하면 살짝 뛰며 출렁, 힘들면 배만 출렁, 누워 있으면 발을 버둥거린다.
-    /// - Parameter time: 누른 뒤 지난 초
-    static func tapped(_ time: Double, on pose: DuckPose) -> DuckPose {
+    /// - Parameters:
+    ///   - time: 누른 뒤 지난 초
+    ///   - start: 누른 순간의 모습. 뛰는 사이에 모습이 바뀌어도 뛰던 높이 그대로 내려온다.
+    static func tapped(_ time: Double, as start: DuckLook? = nil, on pose: DuckPose) -> DuckPose {
         guard time >= 0, time < 1.1 else { return pose }
         var pose = pose
         let wobble = exp(-3.2 * time) * sin(15 * time)
+        switch start ?? pose.look {
+        case .calm: jump(time, height: 0.24, on: &pose)
+        case .full: jump(time, height: 0.1, on: &pose)
+        case .tired, .fainted: break
+        }
         switch pose.look {
         case .calm:
             pose.isBlinking = true
-            jump(time, height: 0.24, on: &pose)
             let flap = 32 * bump(time, 0.06, 0.62, edge: 0.12)
             pose.leftArm += flap
             pose.rightArm += flap
         case .full:
-            jump(time, height: 0.1, on: &pose)
             pose.bodyScaleX += 0.06 * wobble
             pose.bodyScaleY -= 0.045 * wobble
         case .tired:

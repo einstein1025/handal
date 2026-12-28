@@ -110,7 +110,7 @@ for the files you own. Then read the actual code of everything you depend on bef
   Cell (user's reference picture, 2026-12-27): day number, amount ("-1.7만", without the minus while still to come), then the
   round `LedgerIcon` — dashed circle when still to come.
 - **Widgets** — Budget (small), Today (small), Month summary (medium), This week (medium), Month calendar (large),
-  Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
+  duck (medium), Lock Screen circular/rectangular/inline. Data shared through App Group JSON file; app reloads
   timelines after every change.
 - **Extras** — search, local notifications (event alerts, recurring reminder the day before),
   in-app budget alerts (80% / 100%), Face ID app lock + privacy cover in app switcher, hide
@@ -349,7 +349,7 @@ Tokens (`Theme`):
   Grays are neutral. No yellowish or warm grays: next to pure white they made the page look off-white (user, 2026-12-26).
 - sunday red (danger), saturday `#4A68D8` / `#8EA4FF`.
 - Payment cards are flat printed portrait cards drawn in code (`CardPrint` patterns + colors, picked in `CardStylePicker`).
-  Category icons are plain symbols. The only pictures are the duck (`Duck/`) and `BrandMark`. The app only; widgets do not use them.
+  Category icons are plain symbols. The only pictures are the duck (`Shared/DuckPictures.xcassets`, also used by `DuckWidget`) and `BrandMark` (app only).
 - `LedgerIcon(title:category:kind:size:isUpcoming:)` is the icon of every ledger row: a borderless circle (user request
   2026-12-27). When the title contains a known shop or service (`Brand.named(in:)`), its real App Store icon (user request
   2026-12-26: "take the real one, do not redraw it"), otherwise the category symbol on a pale tint of the category color.
@@ -629,7 +629,7 @@ Everything lies on the white page without boxes (section spacing 34, titles 18 b
 2. **예산** (`LedgerBudgetSection`, apart from the cards — user request 2026-12-26): the budget amount → budget sheet, a bar
    as long as what was spent with the duck walking to its end, 남은 예산, and one status line (`LedgerBudgetNote`; never
    repeats the amount above it, never a month-end projection — user decision 2026-12-05). No budget → "이번 달 예산 정하기".
-   This is the only place with the duck. It has four looks by the share of the budget spent (user's drawings and request
+   This is the only place with the duck inside the app (outside: `DuckWidget`, section 9). It has four looks by the share of the budget spent (user's drawings and request
    2026-12-28): 0–49 % calm (blinks, looks around, flaps), 50–79 % round belly (pats it), 80–100 % tired (pants and sweats),
    over 100 % faints: staggers at the end of the bar, falls on its back, and the bar turns red as it lands. It walks through
    the looks on its way (a small squash hides each change). `DuckMotion` works out one pose per frame, `StandingDuck` draws
@@ -777,12 +777,23 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      names on soft color bands, an event over several days = one joined band, "+2" when more. No amounts and no dots
      (user request 2026-12-26: "dots do not say which event it is"; amounts under dates removed).
   4b. `WeekWidget` — `.systemMedium` "이번 주": the same row for this week only, so more names fit; header month + "일정" add link.
-  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: the next event (same pick as above) and the
-     following one, both drawn exactly alike as in Apple's Calendar widgets: one bar per event, title,
-     then time below ("오늘 오후 8:00", today-only all-day → "오늘 하루 종일"). Two events: 14 / 12 pt
-     (four lines fit the 68 pt height of 375×667 screens). Only one event: 17 / 14 pt. No icons.
-     No budget here: the circular and inline widgets show it, and side by side the same amount appeared twice.
-  6. `QuickEntryWidget` — `.accessoryCircular`: pencil symbol + "입력", opens the quick entry sheet
+  Lock Screen row (user's drawing, 2026-12-28): 5 + 5b + 6 side by side under the clock. iOS paints Lock Screen widgets in one
+  color (vibrant), so the duck is white there; in color it is only on the Home Screen (5b, medium).
+  5. `AgendaAccessoryWidget` — `.accessoryRectangular`: `AgendaListView` over `AgendaList` (`Shared/Logic`, tested): "오늘" pill,
+     then today's events that are not over ("16:00 팀 회의"), a thin line, "내일" and its events. Four rows: today first, the rest
+     for the next day; nothing tomorrow → the nearest day with events ("31일"); left-out events "+2". Timed events first, all-day
+     last ("종일"). The text gets bigger when there are fewer rows. Four rows fit the 68 pt height of 375×667 screens. The events
+     come straight from the app's calendar; the timeline changes at each start and end and at midnight.
+  5b. `DuckWidget` — ring = share of the budget spent, the duck in the look for that share (same four as the ledger bar).
+     `.accessoryCircular` with `DuckLock…` pictures (gray, strong contrast), `.systemMedium` = agenda + duck + "기록" on a slate
+     background with the color duck. When spending goes up a receipt flies into its beak, then the belly swells and the ring
+     grows, and last the look changes (user request 2026-12-28). How: `AppStore.commit` leaves a `DuckMeal` (spending before) in the App
+     Group folder; while the app is in front the widget keeps the old look; `AppStore.showWidgets()` (app goes to the background,
+     or "바로 적기" has saved) serves it and reloads; the provider then puts five entries 1.8 s apart (`DuckMealStep`) in front
+     of the normal timeline. iOS animates between two entries for at most 2 s, compares the same views, and does not animate
+     inside `compositingGroup`, so nothing in `DuckRingView` is added or removed between steps. No motion in Always On.
+     The provider writes down when it started, so a second reload goes on instead of starting over.
+  6. `QuickEntryWidget` — `.accessoryCircular`: "+" and "기록", opens the quick entry sheet
      (`handal://add/quick`). iOS allows no text field in a widget, and buttons do nothing while the phone is locked,
      so it opens the app (user request 2026-12-27).
   7. `QuickEntryControl` — iOS 18+ `ControlWidget` for the bottom of the Lock Screen (flashlight / camera places),
