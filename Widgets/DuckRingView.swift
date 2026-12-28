@@ -6,6 +6,9 @@ import WidgetKit
 ///
 /// 장면(`DuckMealStep`)이 바뀔 때 아이폰이 앞뒤 그림을 견주어 사이를 이어 그린다. 그래서 움직이는 것은
 /// 늘 같은 자리에 두고 (없앴다 만들지 않고) 값만 바꾼다. 한 덩어리로 굳히는 compositingGroup 도 쓰지 않는다.
+///
+/// 위젯에서는 그림 하나에 가장 안쪽의 `.animation` 하나만 듣는다 (가상 아이폰 시험판으로 확인, 2026-12-28).
+/// 바깥에 다른 빠르기를 겹쳐도 무시되므로, 빠르기가 달라야 하는 것은 `shown` 처럼 다른 조각에 맡긴다.
 struct DuckRingView: View {
     let scene: DuckScene
     /// 원 전체의 지름
@@ -28,10 +31,9 @@ struct DuckRingView: View {
                 layer(.tired)
                 layer(.fainted)
             }
-            // 영수증을 무는 순간 바로 바뀐다
-            .animation(.linear(duration: 0.1), value: scene.step)
             .offset(y: isCheering ? -diameter * 0.024 : 0)
-            .animation(.easeOut(duration: 0.25), value: scene.step)
+            // 영수증을 무는 순간에는 바로 바뀌고, 폴짝할 때는 조금 부드럽게
+            .animation(scene.step == .eating ? .linear(duration: 0.1) : .easeOut(duration: 0.25), value: scene.step)
             cheer
             bittenReceipt
             flyingReceipt
@@ -187,17 +189,26 @@ struct DuckRingView: View {
         ))
         let angle = hasLanded ? arc.end : arc.start
         return receiptPicture
-            .scaleEffect(hasLanded ? 1 : 0.3)
-            .animation(.easeOut(duration: 0.25), value: scene.step)
+            // 셋을 곱하면 0.3배에서 금세 커지고, 가운데쯤 조금 더 컸다가 제 크기로 닿는다
+            .scaleEffect(hasLanded ? 1 : 0.09)
+            .scaleEffect(hasLanded ? 1 : 1.83)
+            .scaleEffect(hasLanded ? 1 : 1.83)
             // 원을 따라 도는 만큼 되돌려서 종이는 정해 둔 만큼만 기운다
             .rotationEffect(.degrees((hasLanded ? DuckRingView.hang : -40) - angle))
             .offset(y: -arc.radius)
             .rotationEffect(.degrees(angle))
             .offset(arc.pivot)
             .animation(scene.step == .flying ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: scene.step)
-            .opacity(scene.step == .flying ? 1 : 0)
-            .animation(.linear(duration: scene.step == .flying ? 0.15 : 0.05), value: scene.step)
+            .mask { shown(scene.step == .flying, fade: 0.12) }
             .accessibilityHidden(true)
+    }
+
+    /// 움직이는 영수증을 보이거나 감추는 가림판. 영수증의 빠르기와 따로 나타난다. 감출 때는 바로 사라진다.
+    private func shown(_ isShown: Bool, fade: Double) -> some View {
+        Rectangle()
+            .frame(width: diameter * 6, height: diameter * 6)
+            .opacity(isShown ? 1 : 0)
+            .animation(isShown && fade > 0 ? .linear(duration: fade) : nil, value: isShown)
     }
 
     /// 부리에 물려 빨려 들어가는 영수증. 부리 쪽을 둥글게 가려서 입속으로 오므라들며 사라진다
@@ -219,8 +230,8 @@ struct DuckRingView: View {
                 topTrailingRadius: isLying ? 0 : round
             ))
             .offset(x: mouth.width, y: mouth.height + side * room.height / 2)
-            .opacity(scene.step == .eating ? 1 : 0)
-            .animation(.linear(duration: 0.05), value: scene.step)
+            // 날아온 영수증이 사라지는 바로 그때 같은 자리에 나타난다
+            .mask { shown(scene.step == .eating, fade: 0) }
             .accessibilityHidden(true)
     }
 }
