@@ -31,10 +31,15 @@ struct DuckScene {
     /// 고리가 찬 정도 (쓴 돈 / 예산)
     let ratio: Double
     let hasBudget: Bool
+    /// 기록 버튼이 눌린 모습인지. 곧 영수증이 나올 때만 잠깐 그렇다
+    let isPressed: Bool
 
-    /// - Parameter before: 영수증을 먹기 전의 지출. 먹은 뒤이거나 먹을 것이 없으면 쓰지 않는다.
-    init(step: DuckMealStep, budget: BudgetStatus, before: Won?) {
+    /// - Parameters:
+    ///   - before: 영수증을 먹기 전의 지출. 먹은 뒤이거나 먹을 것이 없으면 쓰지 않는다.
+    ///   - isServed: 앱이 닫혀서 영수증을 내보내기로 했는지. 아직이면 언제 나올지 몰라서 버튼을 눌러 두지 않는다.
+    init(step: DuckMealStep, budget: BudgetStatus, before: Won?, isServed: Bool) {
         self.step = step
+        isPressed = isServed && step == .waiting
         hasBudget = budget.hasBudget
         func share(_ spent: Won?) -> Double {
             budget.hasBudget ? Double(spent ?? budget.spent) / Double(budget.budget) : 0
@@ -56,10 +61,10 @@ struct DuckEntry: TimelineEntry {
     let snapshot: WidgetSnapshot
     let scene: DuckScene
 
-    init(date: Date, snapshot: WidgetSnapshot, step: DuckMealStep = .done, before: Won? = nil) {
+    init(date: Date, snapshot: WidgetSnapshot, step: DuckMealStep = .done, before: Won? = nil, isServed: Bool = false) {
         self.date = date
         self.snapshot = snapshot
-        scene = DuckScene(step: step, budget: snapshot.budget, before: before)
+        scene = DuckScene(step: step, budget: snapshot.budget, before: before, isServed: isServed)
     }
 }
 
@@ -103,7 +108,8 @@ struct DuckTimelineProvider: TimelineProvider {
                     date: moment,
                     snapshot: (entries.last { $0.date <= moment } ?? first).snapshot,
                     step: plan.last { $0.date <= moment }?.step ?? .done,
-                    before: meal.before
+                    before: meal.before,
+                    isServed: meal.served != nil
                 )
             }
             // 장면이 많으면 위젯이 늦게 뜬다. 뒤의 일정은 몇 개만 담고, 그다음 것부터는 그때 다시 받는다
@@ -202,7 +208,7 @@ private struct DuckHomeView: View {
                 Link(destination: HandalDeepLink.quickEntry.url) {
                     ZStack {
                         disc
-                        RecordRipple(step: entry.scene.step, diameter: diameter)
+                        RecordRipple(step: entry.scene.step, isPressed: entry.scene.isPressed, diameter: diameter)
                         RecordMark(plusSize: diameter * 0.3, textSize: diameter * 0.185)
                             .foregroundStyle(.white)
                     }
@@ -225,22 +231,23 @@ private struct DuckHomeView: View {
 /// 동그라미는 작을 때 진하고 커지면서 사라지므로, 장면이 한 번 바뀌는 것만으로 퍼졌다가 없어진다.
 private struct RecordRipple: View {
     let step: DuckMealStep
+    let isPressed: Bool
     let diameter: CGFloat
 
-    private var isPressed: Bool { step == .waiting }
-
     var body: some View {
-        ZStack {
+        // 퍼지기 전의 동그라미는 더하기 그림 뒤에 숨어 있다
+        let isSmall = step == .waiting
+        return ZStack {
             Circle()
                 .fill(Color.white)
                 .frame(width: diameter, height: diameter)
                 .opacity(isPressed ? 0.12 : 0)
-                .animation(.easeOut(duration: 0.3), value: step)
+                .animation(.easeOut(duration: 0.3), value: isPressed)
             Circle()
                 .stroke(Color.white, lineWidth: diameter * 0.014)
                 .frame(width: diameter * 0.56, height: diameter * 0.56)
-                .scaleEffect(isPressed ? 0.01 : 1)
-                .opacity(isPressed ? 0.9 : 0)
+                .scaleEffect(isSmall ? 0.01 : 1)
+                .opacity(isSmall ? 0.9 : 0)
                 .offset(y: -diameter * 0.12)
                 // 처음 모습으로 돌아갈 때는 보이지 않게 바로 돌아간다
                 .animation(step == .flying ? .easeOut(duration: 0.5) : nil, value: step)

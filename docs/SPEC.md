@@ -786,10 +786,11 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      come straight from the app's calendar; the timeline changes at each start and end and at midnight.
   5b. `DuckWidget` — ring = share of the budget spent, the duck in the look for that share (same four as the ledger bar).
      `.accessoryCircular` with `DuckLock…` pictures (gray, strong contrast), `.systemMedium` = agenda + duck + "기록" on a slate
-     background with the color duck. When spending goes up a receipt flies into its beak, then the belly swells and the ring
-     grows, and last the look changes (user request 2026-12-28). How: `AppStore.commit` leaves a `DuckMeal` (spending before) in the App
+     background with the color duck. When spending goes up a receipt comes out of "기록", flies in an arc into the beak and is
+     slurped in like a noodle; the look changes at the bite (only fainting waits until it has eaten) and the ring grows; then a
+     small hop with four little lines (copied from the user's animated picture, 2026-12-28). How: `AppStore.commit` leaves a `DuckMeal` (spending before) in the App
      Group folder; while the app is in front the widget keeps the old look; `AppStore.showWidgets()` (app goes to the background,
-     or "바로 적기" has saved) serves it and reloads; the provider then puts five entries 1.8 s apart (`DuckMealStep`) in front
+     or "바로 적기" has saved) serves it and reloads; the provider then puts five entries about 1 s apart (`DuckMealStep`) in front
      of the normal timeline. iOS animates between two entries for at most 2 s, compares the same views, and does not animate
      inside `compositingGroup`, so nothing in `DuckRingView` is added or removed between steps. No motion in Always On.
      The provider writes down when it started, so a second reload goes on instead of starting over.
