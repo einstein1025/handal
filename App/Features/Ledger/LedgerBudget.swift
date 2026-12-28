@@ -102,7 +102,7 @@ struct LedgerBudgetSection: View {
 // MARK: - Road
 
 /// 예산 막대 위를 오리가 쓴 만큼 걸어온다. 그 달을 처음 볼 때와 지출이 늘었을 때 걷고, 다 오면 쉬면서 꼼지락거린다.
-/// 예산을 넘으면 끝까지 걸어온 뒤 배가 불룩해져서 힘들어한다 (사용자 요청 2026-12-27).
+/// 걸어오는 동안 배가 불러 온다: 절반부터 배가 볼록해지고, 80%부터 땀을 흘리고, 예산을 넘으면 끝에서 기절한다 (사용자 요청 2026-12-28).
 /// 옅은 노랑은 곧 나갈 예정 지출. 움직임은 `DuckMotion`, 그림은 `StandingDuck`.
 private struct LedgerBudgetRoad: View {
     let month: MonthKey
@@ -154,11 +154,11 @@ private struct LedgerBudgetRoad: View {
     @ViewBuilder
     private var content: some View {
         if reduceMotion {
-            scene(ratio: goal, pose: isOver ? DuckMotion.stuffedStill : DuckPose(), isRed: isOver)
+            scene(ratio: goal, pose: DuckMotion.still(isOver ? .fainted : DuckLook(walkedTo: goal)), isRed: isOver)
         } else {
             TimelineView(.animation(minimumInterval: isWalking ? nil : 1.0 / 30, paused: !(isShown && isInSight))) { context in
                 let now = context.date
-                scene(ratio: trip?.ratio(at: now) ?? 0, pose: pose(at: now), isRed: isOver && hasArrived(at: now))
+                scene(ratio: trip?.ratio(at: now) ?? 0, pose: pose(at: now), isRed: trip?.isFainted(at: now) ?? false)
             }
         }
     }
@@ -169,7 +169,9 @@ private struct LedgerBudgetRoad: View {
             ZStack(alignment: .bottomLeading) {
                 bar(width: width, walked: ratio, isRed: isRed)
                 StandingDuck(pose: pose, height: duckHeight)
-                    .contentShape(Rectangle())
+                    // 지출을 지워서 되돌아갈 때는 왼쪽을 본다
+                    .scaleEffect(x: trip?.goesBack == true ? -1 : 1)
+                    .contentShape(DuckTouchArea(extraLeft: pose.look == .fainted ? lyingOverhang : 0))
                     .onTapGesture {
                         Haptics.lightImpact()
                         tappedAt = Date()
@@ -197,6 +199,11 @@ private struct LedgerBudgetRoad: View {
         .clipShape(Capsule())
     }
 
+    /// 누운 오리가 서 있던 자리보다 왼쪽으로 나온 길이
+    private var lyingOverhang: CGFloat {
+        StandingDuck.lyingWidth(forHeight: duckHeight) - StandingDuck.width(forHeight: duckHeight)
+    }
+
     /// 오리의 가운데가 쓴 자리에 오게. 양 끝에서는 화면 밖으로 나가지 않는다.
     private func duckOffset(_ ratio: Double, width: CGFloat) -> CGFloat {
         let duckWidth = StandingDuck.width(forHeight: duckHeight)
@@ -206,46 +213,33 @@ private struct LedgerBudgetRoad: View {
 
     // MARK: Motion
 
-    private func hasArrived(at now: Date) -> Bool {
-        guard let trip else { return false }
-        return now >= trip.end
-    }
-
     private func pose(at now: Date) -> DuckPose {
         guard let trip else { return DuckPose() }
-        let elapsed = now.timeIntervalSince(trip.start)
-        var pose: DuckPose
-        if elapsed < trip.duration {
-            pose = DuckMotion.walking(elapsed: elapsed, duration: trip.duration)
-        } else {
-            let rest = elapsed - trip.duration
-            pose = isOver ? DuckMotion.stuffed(rest) : DuckMotion.resting(rest)
-        }
-        if let tappedAt {
-            pose = DuckMotion.tapped(now.timeIntervalSince(tappedAt), on: pose)
-        }
-        return pose
+        let pose = trip.pose(at: now)
+        guard let tappedAt else { return pose }
+        return DuckMotion.tapped(now.timeIntervalSince(tappedAt), on: pose)
     }
 
     /// 보고 있는 달이고 갈 자리가 달라졌으면 지금 자리에서 걸어간다
     private func walkIfNeeded(after delay: Double) {
         guard isShown, !reduceMotion else { return }
         let target = goal
-        guard trip?.to != target else { return }
+        guard trip?.to != target || trip?.isOver != isOver else { return }
         let now = Date()
         let from = trip?.ratio(at: now) ?? 0
         trip = DuckTrip(
             from: from,
             to: target,
             start: now.addingTimeInterval(delay),
-            duration: from == target ? 0 : DuckMotion.walkDuration(distance: target - from)
+            duration: from == target ? 0 : DuckMotion.walkDuration(distance: target - from),
+            isOver: isOver
         )
     }
 
-    /// 걷는 동안만 화면을 촘촘히 그린다
+    /// 걷고 넘어지는 동안만 화면을 촘촘히 그린다
     private func followTrip() async {
         guard let trip else { return }
-        let left = trip.end.timeIntervalSinceNow
+        let left = trip.settled.timeIntervalSinceNow + (trip.isOver ? 0.8 : 0)
         guard left > 0 else {
             isWalking = false
             return
@@ -268,12 +262,54 @@ struct DuckTrip: Equatable {
     var to: Double
     var start: Date
     var duration: Double
+    /// 예산을 넘었는지. 넘었으면 끝까지 걸어간 뒤 기절한다.
+    var isOver = false
 
     var end: Date { start.addingTimeInterval(duration) }
+
+    /// 다 와서 (기절할 때는 바닥에 누워서) 자리를 잡은 때
+    var settled: Date { isOver ? end.addingTimeInterval(DuckMotion.landing) : end }
+
+    var goesBack: Bool { to < from }
+
+    func isFainted(at now: Date) -> Bool { isOver && now >= settled }
 
     func ratio(at now: Date) -> Double {
         guard duration > 0 else { return to }
         return from + (to - from) * DuckMotion.travel(now.timeIntervalSince(start) / duration)
+    }
+
+    /// 걷는 동안 모습이 바뀌는 때 (걷기 시작한 뒤 지난 초)
+    var changes: [Double] {
+        guard duration > 0, from != to else { return [] }
+        return DuckLook.marks.compactMap { mark in
+            guard mark > min(from, to), mark <= max(from, to) else { return nil }
+            return duration * DuckMotion.arrival(at: (mark - from) / (to - from))
+        }
+    }
+
+    func pose(at now: Date) -> DuckPose {
+        let elapsed = now.timeIntervalSince(start)
+        var pose: DuckPose
+        if elapsed < duration {
+            pose = DuckMotion.walking(elapsed: elapsed, duration: duration, look: DuckLook(walkedTo: ratio(at: now)))
+        } else {
+            pose = DuckMotion.resting(elapsed - duration, look: isOver ? .fainted : DuckLook(walkedTo: to))
+        }
+        guard pose.fall == 0 else { return pose }
+        for change in changes {
+            pose = DuckMotion.changing(elapsed - change, on: pose)
+        }
+        return pose
+    }
+}
+
+/// 오리를 누를 수 있는 자리. 누우면 왼쪽으로 넓어진다.
+private struct DuckTouchArea: Shape {
+    let extraLeft: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX - extraLeft, y: rect.minY, width: rect.width + extraLeft, height: rect.height))
     }
 }
 

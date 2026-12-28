@@ -4,10 +4,20 @@ import XCTest
 
 final class DuckMotionTests: XCTestCase {
     func testPicturesExistAndMatchInSize() {
-        let names = ["DuckHead", "DuckBody", "DuckBodyFull", "DuckLegLeft", "DuckLegRight", "DuckEyesSmile", "DuckEyesTired"]
-        let sizes = names.map { UIImage(named: $0)?.size }
-        XCTAssertFalse(sizes.contains(nil))
-        XCTAssertEqual(Set(sizes.compactMap { $0.map { [$0.width, $0.height] } }).count, 1)
+        // 한 모습의 조각은 크기가 같아야 그대로 겹쳐진다
+        let looks: [String: [String]] = [
+            "DuckCalm": ["Head", "Body", "ArmLeft", "ArmRight", "LegLeft", "LegRight", "Blink"],
+            "DuckFull": ["Head", "Body", "Arm", "LegLeft", "LegRight"],
+            "DuckTired": ["Head", "Body", "LegLeft", "LegRight"],
+            "DuckFaint": ["Head", "Body", "Arm", "Foot", "Leg"],
+        ]
+        for (look, parts) in looks {
+            let sizes = parts.map { UIImage(named: look + $0)?.size }
+            XCTAssertFalse(sizes.contains(nil), look)
+            XCTAssertEqual(Set(sizes.compactMap { $0.map { [$0.width, $0.height] } }).count, 1, look)
+        }
+        XCTAssertNotNil(UIImage(named: "DuckSweatBig"))
+        XCTAssertNotNil(UIImage(named: "DuckSweatSmall"))
     }
 
     func testTravelStartsAndEndsGentlyAndNeverGoesBack() {
@@ -39,19 +49,74 @@ final class DuckMotionTests: XCTestCase {
         XCTAssertEqual(DuckMotion.walking(elapsed: 2, duration: 2), DuckPose())
     }
 
-    func testBellyFillsUpOnlyWhenOverBudget() {
-        XCTAssertEqual(DuckMotion.resting(5).fullness, 0)
-        XCTAssertEqual(DuckMotion.stuffed(0).fullness, 0)
-        XCTAssertEqual(DuckMotion.stuffed(3).fullness, 1)
-        XCTAssertEqual(DuckMotion.stuffed(3).eyes, .tired)
-        XCTAssertNotNil(DuckMotion.stuffed(3).sweatRight)
-        XCTAssertEqual(DuckMotion.stuffedStill.fullness, 1)
+    func testLookFollowsTheShareOfTheBudget() {
+        XCTAssertEqual(DuckLook(walkedTo: 0), .calm)
+        XCTAssertEqual(DuckLook(walkedTo: 0.499), .calm)
+        XCTAssertEqual(DuckLook(walkedTo: 0.5), .full)
+        XCTAssertEqual(DuckLook(walkedTo: 0.799), .full)
+        XCTAssertEqual(DuckLook(walkedTo: 0.8), .tired)
+        XCTAssertEqual(DuckLook(walkedTo: 1), .tired)
     }
 
-    func testTapHopsButAFullDuckStaysOnTheGround() {
-        XCTAssertGreaterThan(DuckMotion.tapped(0.29, on: DuckPose()).hop, 0.2)
-        XCTAssertEqual(DuckMotion.tapped(0.29, on: DuckMotion.stuffed(3)).hop, 0)
-        let resting = DuckMotion.resting(5)
+    func testDuckChangesOnTheWayAndFaintsOnlyWhenOverBudget() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        func look(_ trip: DuckTrip, _ seconds: Double) -> DuckLook {
+            trip.pose(at: start.addingTimeInterval(seconds)).look
+        }
+        let whole = DuckTrip(from: 0, to: 1, start: start, duration: 3)
+        XCTAssertEqual(look(whole, 0.5), .calm)
+        XCTAssertEqual(look(whole, 1.9), .full)
+        XCTAssertEqual(look(whole, 2.9), .tired)
+        // 예산을 딱 맞춰 쓴 것은 넘은 것이 아니다
+        XCTAssertEqual(look(whole, 20), .tired)
+
+        var over = whole
+        over.isOver = true
+        XCTAssertEqual(look(over, 2.9), .tired)
+        XCTAssertFalse(over.isFainted(at: over.end))
+        XCTAssertEqual(look(over, 3 + DuckMotion.landing + 0.01), .fainted)
+        XCTAssertTrue(over.isFainted(at: over.settled))
+        XCTAssertFalse(whole.isFainted(at: start.addingTimeInterval(20)))
+    }
+
+    func testChangesHappenWhereTheLookChanges() {
+        let trip = DuckTrip(from: 0, to: 0.9, start: Date(timeIntervalSince1970: 0), duration: 3)
+        XCTAssertEqual(trip.changes.count, 2)
+        for (change, mark) in zip(trip.changes, DuckLook.marks) {
+            XCTAssertEqual(trip.ratio(at: Date(timeIntervalSince1970: change)), mark, accuracy: 0.0001)
+        }
+        XCTAssertEqual(DuckTrip(from: 0, to: 0.4, start: .now, duration: 2).changes, [])
+        XCTAssertEqual(DuckTrip(from: 0.7, to: 0.3, start: .now, duration: 2).changes.count, 1)
+        // 바뀌는 순간에 가장 움츠려서 그림이 바뀌는 게 눈에 안 띈다
+        XCTAssertLessThan(DuckMotion.changing(0, on: DuckPose()).squash, 0.9)
+        XCTAssertEqual(DuckMotion.changing(1, on: DuckPose()), DuckPose())
+    }
+
+    func testFallingEndsWhereLyingBegins() {
+        let before = DuckMotion.resting(DuckMotion.landing - 0.001, look: .fainted)
+        XCTAssertEqual(before.look, .tired)
+        XCTAssertEqual(before.fall, 1, accuracy: 0.02)
+        XCTAssertEqual(DuckMotion.resting(DuckMotion.landing, look: .fainted).fall, 1)
+        XCTAssertEqual(DuckMotion.resting(DuckMotion.fallStart, look: .fainted).fall, 0, accuracy: 0.0001)
+    }
+
+    func testOnlyTheTiredDuckSweats() {
+        XCTAssertNil(DuckMotion.resting(3, look: .calm).bigSweat)
+        XCTAssertNil(DuckMotion.resting(3, look: .full).bigSweat)
+        XCTAssertNotNil(DuckMotion.resting(3, look: .tired).bigSweat)
+        XCTAssertNil(DuckMotion.resting(3, look: .fainted).bigSweat)
+        XCTAssertNotNil(DuckMotion.still(.tired).bigSweat)
+        XCTAssertEqual(DuckMotion.still(.calm), DuckPose())
+    }
+
+    func testTapHopsLessAsTheBellyFills() {
+        let calm = DuckMotion.tapped(0.29, on: DuckMotion.resting(5, look: .calm)).hop
+        let full = DuckMotion.tapped(0.29, on: DuckMotion.resting(5, look: .full)).hop
+        XCTAssertGreaterThan(calm, full)
+        XCTAssertGreaterThan(full, 0)
+        XCTAssertEqual(DuckMotion.tapped(0.29, on: DuckMotion.resting(5, look: .tired)).hop, 0)
+        XCTAssertEqual(DuckMotion.tapped(0.29, on: DuckMotion.resting(5, look: .fainted)).hop, 0)
+        let resting = DuckMotion.resting(5, look: .calm)
         XCTAssertEqual(DuckMotion.tapped(2, on: resting), resting)
     }
 

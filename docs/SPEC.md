@@ -629,8 +629,11 @@ Everything lies on the white page without boxes (section spacing 34, titles 18 b
 2. **예산** (`LedgerBudgetSection`, apart from the cards — user request 2026-12-26): the budget amount → budget sheet, a bar
    as long as what was spent with the duck walking to its end, 남은 예산, and one status line (`LedgerBudgetNote`; never
    repeats the amount above it, never a month-end projection — user decision 2026-12-05). No budget → "이번 달 예산 정하기".
-   This is the only place with the duck (`DuckMotion`: one pose per frame — steps, blinks, looks around; over budget its
-   belly is full and it pants — user request 2026-12-27).
+   This is the only place with the duck. It has four looks by the share of the budget spent (user's drawings and request
+   2026-12-28): 0–49 % calm (blinks, looks around, flaps), 50–79 % round belly (pats it), 80–100 % tired (pants and sweats),
+   over 100 % faints: staggers at the end of the bar, falls on its back, and the bar turns red as it lands. It walks through
+   the looks on its way (a small squash hides each change). `DuckMotion` works out one pose per frame, `StandingDuck` draws
+   the parts cut by `docs/make_duck.py` from `docs/duck-stages.webp`. With Reduce Motion it stands (or lies) still.
 4. **소비 흐름**: Swift Charts — cumulative expense this month (yellow line over a flat pale yellow area),
    last month (dashed gray), budget (red dashed `RuleMark`), today point. Y axis compact labels
    (만 단위) at nice steps (`LedgerFlowAxis.ticks`); the budget amount is written on the Y axis in the
@@ -791,7 +794,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
     through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply (`QuickAddReceiptView`): one row like the ledger,
     icon with a yellow check on the left, name and "오늘 · 식비 · 아빠카드", amount on the right, at most three rows. There is no
     dialog text ("지출을 적었어요"): it adds a line on top and makes the window tall (user request 2026-12-28), so Siri reads
-    nothing aloud. When nothing was saved the same window says "아직 적지 않았어요" and why (a thrown error just closed it).
+    nothing aloud. When nothing was saved the same window says "이번에는 적지 않았어요" and why (a thrown error just closed it).
     A missing amount, name or day is asked for (up to three times), nothing is saved until it is known; an answer that cannot
     be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
     month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.
