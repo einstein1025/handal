@@ -224,10 +224,7 @@ struct QuickEntrySaver {
                 events: made.events,
                 message: savedMessage(items)
             )
-            return .saved(QuickAddReply(
-                message: reply(items, budgetNotice: budgetNotice),
-                receipt: receipt(items, text: text, colors: colors, budgetNotice: budgetNotice)
-            ))
+            return .saved(receipt(items, text: text, colors: colors, budgetNotice: budgetNotice))
         } catch {
             return .refused("저장하지 못했어요. 저장 공간을 확인해 주세요")
         }
@@ -254,13 +251,12 @@ struct QuickEntrySaver {
         return (ask: item.title + ", 얼마였나요?", hasName: true)
     }
 
-    /// 앱을 잠그거나 위젯에서 금액을 숨긴 사람에게는 무엇을 적었는지 소리 내어 말하지 않고,
-    /// 영수증에는 방금 이 화면에서 적은 것만 보여 준다
+    /// 앱을 잠그거나 위젯에서 금액을 숨긴 사람에게는 방금 이 화면에서 적은 것만 보여 준다
     private var keepsQuiet: Bool {
         store.settings.appLockEnabled || store.settings.hideAmountsInWidgets
     }
 
-    /// 저장한 뒤 보여 줄 영수증. 잘못 알아들었으면 바로 알 수 있게 어떻게 적었는지 함께 보여 준다.
+    /// 저장한 뒤 보여 줄 것. 잘못 알아들었으면 바로 알 수 있게 어떻게 적었는지 함께 보여 준다.
     private func receipt(
         _ items: [QuickEntryItem],
         text: String,
@@ -274,16 +270,6 @@ struct QuickEntrySaver {
             bare.defaultMethodID = nil
             written = Set(QuickEntryParser.items(from: text, context: bare).filter { $0.paymentMethodID != nil }.map(\.line))
         }
-        let headline: String
-        if items.count == 1, let item = items.first {
-            switch item.form {
-            case .event: headline = "일정을 적었어요"
-            case .recurring: headline = item.kind.fixedName + "을 적었어요"
-            case .transaction: headline = item.kind.displayName + "을 적었어요"
-            }
-        } else {
-            headline = WonFormat.number(items.count) + "건을 적었어요"
-        }
         let shown = items.prefix(QuickAddReceipt.maxLines)
         let lines = shown.map { item in
             QuickAddReceipt.Line(
@@ -292,29 +278,14 @@ struct QuickEntrySaver {
                 title: name(of: item),
                 amount: item.form == .event ? nil : item.amount,
                 kind: item.kind,
-                // 한 줄뿐이면 고정 지출이라고 위에 이미 적혀 있다
-                detail: detail(of: item, showsMethod: written?.contains(item.line) ?? true, showsForm: items.count > 1)
+                detail: detail(of: item, showsMethod: written?.contains(item.line) ?? true)
             )
         }
         var notes: [String] = []
         for text in (shown.map { note(for: $0) } + [budgetNotice]).compactMap({ $0 }) where !notes.contains(text) {
             notes.append(text)
         }
-        return QuickAddReceipt(headline: headline, lines: lines, more: items.count - lines.count, notes: notes)
-    }
-
-    /// 저장한 뒤 들려줄 말. 영수증을 볼 수 없을 때(소리로만 들을 때)도 어떻게 적었는지 알 수 있게 한다.
-    /// 예산 안내는 한 달에 한 번뿐이고 금액이 없어서 언제나 붙인다.
-    private func reply(_ items: [QuickEntryItem], budgetNotice: String?) -> String {
-        let parts: [String?]
-        if keepsQuiet {
-            parts = ["적었어요"]
-        } else if items.count == 1, let item = items.first {
-            parts = ["적었어요", heading(of: item) + " (" + detail(of: item) + ")", note(for: item)]
-        } else {
-            parts = [savedMessage(items)]
-        }
-        return (parts + [budgetNotice]).compactMap { $0 }.joined(separator: ". ")
+        return QuickAddReceipt(lines: lines, more: items.count - lines.count, notes: notes)
     }
 
     /// 적은 것과 다르게 저장되는 것. 창에서는 저장하기 전에 보여 주는 안내와 같다
@@ -337,14 +308,8 @@ struct QuickEntrySaver {
         return store.category(item.categoryID)?.name ?? item.kind.displayName
     }
 
-    /// "점심 12,000원", "치과"
-    private func heading(of item: QuickEntryItem) -> String {
-        guard item.form != .event, let amount = item.amount else { return item.title }
-        return name(of: item) + " " + (item.kind == .income ? "+" : "") + WonFormat.full(amount)
-    }
-
     /// "오늘 · 식비 · 아빠카드", "고정 지출 · 매달 5일 · 아빠카드", "12월 29일 화요일 · 오후 3:00 – 4:00"
-    private func detail(of item: QuickEntryItem, showsMethod: Bool = true, showsForm: Bool = true) -> String {
+    private func detail(of item: QuickEntryItem, showsMethod: Bool) -> String {
         let method = item.kind == .expense && showsMethod ? store.paymentMethod(item.paymentMethodID)?.name : nil
         // 이름과 같은 말은 두 번 적지 않는다
         let category = store.category(item.categoryID).flatMap { $0.name == name(of: item) ? nil : $0.name }
@@ -354,7 +319,7 @@ struct QuickEntrySaver {
         case .recurring:
             let day = item.dayOfMonth ?? item.day.day
             let when = day >= 31 ? "매달 말일" : "매달 " + String(day) + "일"
-            return [showsForm ? item.kind.fixedName : nil, when, method].compactMap { $0 }.joined(separator: " · ")
+            return [item.kind.fixedName, when, method].compactMap { $0 }.joined(separator: " · ")
         case .transaction:
             let when = DateText.relativeDay(item.day, today: store.today, calendar: store.calendar)
             let months = item.installment(with: store.paymentMethod(item.paymentMethodID)).map { String($0.months) + "개월 할부" }

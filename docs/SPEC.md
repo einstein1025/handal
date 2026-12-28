@@ -788,13 +788,14 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
   - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control on the Lock Screen runs our App
     Shortcut "바로 적기" (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). iOS asks for the line of text, the app runs in
     the background without a window, `QuickEntrySaver.add` reads it with the same parser as the quick entry sheet and saves it
-    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply: "지출을 적었어요" and under it what was written (`QuickAddReceiptView`: centred icon with a yellow check, name, amount, "오늘 · 식비 · 아빠카드", at most three
-    lines; user request 2026-12-28, words alone looked cheap). When nothing was saved the same window says "아직 적지 않았어요" and why (a thrown error just closed it). Siri and VoiceOver read the whole sentence instead.
+    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply (`QuickAddReceiptView`): one row like the ledger,
+    icon with a yellow check on the left, name and "오늘 · 식비 · 아빠카드", amount on the right, at most three rows. There is no
+    dialog text ("지출을 적었어요"): it adds a line on top and makes the window tall (user request 2026-12-28), so Siri reads
+    nothing aloud. When nothing was saved the same window says "아직 적지 않았어요" and why (a thrown error just closed it).
     A missing amount, name or day is asked for (up to three times), nothing is saved until it is known; an answer that cannot
     be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
     month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.
-    With the app lock or "위젯에서 금액 숨기기" on, only "적었어요" is read aloud (plus the budget notice, which has no amounts) and
-    the receipt names the card only when the user typed it.
+    With the app lock or "위젯에서 금액 숨기기" on, the reply names the card only when the user typed it.
     Opening the app within three minutes shows the undo toast again. When iOS keeps the prompt open for about a minute it
     sometimes never hands the answer to the app (seen on 26.2 from Control Center, also at the first prompt, before our code
     runs; no way to prevent it). So each time we ask back the text so far is kept (`QuickAddLeftover`), and the next time the

@@ -10,8 +10,8 @@ import SwiftUI
 
 /// 앱을 열지 않고 적은 결과
 enum QuickAddAnswer: Equatable {
-    /// 저장했다. 어떻게 적었는지 들려주고 보여 준다
-    case saved(QuickAddReply)
+    /// 저장했다. 어떻게 적었는지 보여 준다
+    case saved(QuickAddReceipt)
     /// 모자란 것이 있다 (금액이나 일정 이름). 저장하지 않고 되묻는다
     case needsMore(QuickAddQuestion)
     /// 지금은 저장할 수 없다
@@ -100,20 +100,17 @@ struct QuickAddIntent: AppIntent {
         }
     }
 
+    /// 말은 따로 하지 않는다. 말을 넣으면 창 위에 글자 줄이 하나 더 생겨 창이 커진다 (사용자 요청 2026-12-28)
     @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
-        let reply = try await write()
+    func perform() async throws -> some IntentResult & ShowsSnippetView {
+        let receipt = try await write()
         // 화면 없이 켜졌으면 가게 그림을 아직 읽지 않았다
-        BrandIconStore.shared.readSaved(for: reply.receipt.lines.map(\.title))
-        // 창이 보일 때는 짧은 말만, 소리로만 들을 때는 다 읽어 준다
-        return .result(
-            dialog: IntentDialog(full: "\(reply.message)", supporting: "\(reply.receipt.headline)"),
-            view: QuickAddReceiptView(receipt: reply.receipt)
-        )
+        BrandIconStore.shared.readSaved(for: receipt.lines.map(\.title))
+        return .result(view: QuickAddReceiptView(receipt: receipt))
     }
 
     @MainActor
-    private func write() async throws -> QuickAddReply {
+    private func write() async throws -> QuickAddReceipt {
         guard let add = QuickAddDesk.shared.add else {
             return .refused("한달을 열어 적어 주세요")
         }
@@ -125,7 +122,7 @@ struct QuickAddIntent: AppIntent {
             answer = await add(more, question)
         }
         switch answer {
-        case .saved(let reply): return reply
+        case .saved(let receipt): return receipt
         case .refused(let reason): return .refused(reason)
         case .needsMore: return .refused("알아듣지 못했어요. 한달을 열어 적어 주세요")
         }
