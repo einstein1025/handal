@@ -2,6 +2,7 @@ import SwiftUI
 import WidgetKit
 
 /// 쓴 만큼 차오르는 고리와 그 안의 오리. 지출을 적으면 영수증이 날아와 오리 입으로 들어간다.
+/// 사용자가 준 움직이는 그림(2026-12-28)을 장면별로 재서 옮겼다. 길이는 모두 원 지름의 몇 배다.
 ///
 /// 장면(`DuckMealStep`)이 바뀔 때 아이폰이 앞뒤 그림을 견주어 사이를 이어 그린다. 그래서 움직이는 것은
 /// 늘 같은 자리에 두고 (없앴다 만들지 않고) 값만 바꾼다. 한 덩어리로 굳히는 compositingGroup 도 쓰지 않는다.
@@ -11,8 +12,7 @@ struct DuckRingView: View {
     let diameter: CGFloat
     /// 한 가지 색으로 칠해지는 화면(잠금 화면)인지
     let isLock: Bool
-    /// 영수증이 나오는 자리 (원 가운데에서 떨어진 거리)
-    let receiptStart: CGSize
+    let flight: ReceiptFlight
 
     /// 가장 큰 잠금 화면 원(76pt)에서 47pt
     private var duckHeight: CGFloat { diameter * 0.615 }
@@ -28,12 +28,19 @@ struct DuckRingView: View {
                 layer(.tired)
                 layer(.fainted)
             }
-            .scaleEffect(x: bodyScale.width, y: bodyScale.height, anchor: UnitPoint(x: 0.5, y: 0.8))
-            .animation(.easeInOut(duration: 0.45), value: scene.step)
-            receipt
+            // 영수증을 무는 순간 바로 바뀐다
+            .animation(.linear(duration: 0.1), value: scene.step)
+            .offset(y: isCheering ? -diameter * 0.024 : 0)
+            .animation(.easeOut(duration: 0.25), value: scene.step)
+            cheer
+            bittenReceipt
+            flyingReceipt
         }
         .frame(width: diameter, height: diameter)
     }
+
+    /// 기절한 오리는 폴짝하지 않는다
+    private var isCheering: Bool { scene.step == .cheering && scene.look != .fainted }
 
     // MARK: Ring
 
@@ -48,7 +55,7 @@ struct DuckRingView: View {
                 .trim(from: 0, to: min(max(scene.ratio, 0), 1))
                 .stroke(Color.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.easeInOut(duration: 1), value: scene.ratio)
+                .animation(.easeInOut(duration: 0.8), value: scene.ratio)
         }
         .opacity(scene.hasBudget ? 1 : 0)
         .widgetAccentable()
@@ -56,22 +63,15 @@ struct DuckRingView: View {
 
     // MARK: Duck
 
-    /// 입을 벌리고 몸을 늘였다가, 삼키면서 배가 옆으로 불룩해진다
-    private var bodyScale: CGSize {
-        switch scene.step {
-        case .waiting, .done: return CGSize(width: 1, height: 1)
-        case .showing: return CGSize(width: 0.98, height: 1.04)
-        case .eating: return CGSize(width: 0.97, height: 1.06)
-        case .swallowing: return CGSize(width: 1.12, height: 0.95)
-        }
-    }
-
     private func layer(_ look: DuckLook) -> some View {
         duck(look)
+            // 배가 볼록한 오리는 앱에서 걸어가는 쪽을 보지만, 위젯에서는 사용자가 그린 대로 왼쪽을 본다
+            .scaleEffect(x: look == .full ? -1 : 1)
             .opacity(scene.look == look ? 1 : 0)
     }
 
-    private var isMouthOpen: Bool { scene.step == .showing || scene.step == .eating }
+    /// 영수증을 무는 동안에만 벌린다
+    private var isMouthOpen: Bool { scene.step == .eating }
 
     @ViewBuilder
     private func duck(_ look: DuckLook) -> some View {
@@ -86,11 +86,6 @@ struct DuckRingView: View {
     private func pose(_ look: DuckLook) -> DuckPose {
         var pose = DuckMotion.still(look)
         pose.isMouthOpen = isMouthOpen
-        if isMouthOpen {
-            pose.headTilt = look == .calm ? 4 : 0
-            pose.leftArm = look == .calm ? 14 : 0
-            pose.rightArm = look == .calm ? 14 : 0
-        }
         return pose
     }
 
@@ -129,114 +124,138 @@ struct DuckRingView: View {
             .frame(width: duckHeight * 360 / 562, height: duckHeight * 570 / 562)
     }
 
+    /// 다 먹고 나서 머리 옆에 반짝이는 줄 네 개
+    private var cheer: some View {
+        ZStack {
+            spark(x: -0.258, y: -0.068, angle: 30)
+            spark(x: -0.256, y: 0.043, angle: -6)
+            spark(x: 0.262, y: -0.068, angle: -30)
+            spark(x: 0.268, y: 0.043, angle: 10)
+        }
+        .offset(y: mouth.height)
+        .scaleEffect(isCheering ? 1 : 0.85)
+        .opacity(isCheering ? 1 : 0)
+        .animation(.easeOut(duration: 0.25), value: scene.step)
+        .accessibilityHidden(true)
+    }
+
+    private func spark(x: Double, y: Double, angle: Double) -> some View {
+        Capsule()
+            .fill(isLock ? Color.white : Color(red: 0.98, green: 0.92, blue: 0.75))
+            .frame(width: diameter * 0.058, height: diameter * 0.017)
+            .rotationEffect(.degrees(angle))
+            .offset(x: diameter * x, y: diameter * y)
+    }
+
     // MARK: Receipt
 
-    /// 오리마다 부리가 있는 자리 (원 가운데에서, 오리 키의 몇 배)
+    /// 먹는 오리의 부리가 있는 자리 (원 가운데에서, 오리 키의 몇 배)
     private var mouth: CGSize {
         let place: (x: Double, y: Double)
-        switch scene.look {
+        switch scene.eater {
         case .calm: place = (-0.01, -0.09)
-        case .full: place = (0.01, -0.13)
+        case .full: place = (-0.01, -0.13)
         case .tired: place = (0, -0.11)
         case .fainted: place = (-0.19, 0.04)
         }
         return CGSize(width: duckHeight * place.x, height: duckHeight * place.y)
     }
 
-    private var receipt: some View {
-        let hasArrived = scene.step.rawValue >= DuckMealStep.eating.rawValue
-        let isShown = scene.step == .showing || scene.step == .eating
-        let spot = hasArrived ? mouth : receiptStart
-        return ReceiptPaper(isLock: isLock)
-            .frame(width: diameter * 0.24, height: diameter * 0.31)
-            .rotationEffect(.degrees(hasArrived ? -20 : 10))
-            .scaleEffect(scene.step == .showing ? 1 : 0.2)
-            .offset(spot)
-            // 작아지면서 곧장 부리로 간다. 돌아가면 얼굴을 가린다
-            .animation(scene.step == .eating ? .easeInOut(duration: 1) : .easeOut(duration: 0.4), value: scene.step)
-            .opacity(isShown ? 1 : 0)
+    /// 누운 오리는 부리가 위를 보므로 영수증이 위에서 내려온다
+    private var isLying: Bool { scene.eater == .fainted }
+
+    private var receiptHeight: CGFloat { diameter * 0.312 }
+    /// 부리에 물렸을 때 영수증이 기운 정도
+    private static let hang: Double = -8
+
+    private var receiptPicture: some View {
+        Image(isLock ? "DuckReceiptLock" : "DuckReceipt")
+            .resizable()
+            .interpolation(.high)
+            .keepsColor()
+            .frame(width: receiptHeight * 2 / 3, height: receiptHeight)
+    }
+
+    /// 기록 버튼에서 나와 부리까지 둥글게 날아오는 영수증
+    private var flyingReceipt: some View {
+        let hasLanded = scene.step != .waiting
+        let lean = CGFloat(DuckRingView.hang * .pi / 180)
+        let side: CGFloat = isLying ? -1 : 1
+        let arc = flight.arc(to: CGSize(
+            width: mouth.width - side * receiptHeight / 2 * sin(lean),
+            height: mouth.height + side * receiptHeight / 2 * cos(lean)
+        ))
+        let angle = hasLanded ? arc.end : arc.start
+        return receiptPicture
+            .scaleEffect(hasLanded ? 1 : 0.3)
             .animation(.easeOut(duration: 0.25), value: scene.step)
+            // 원을 따라 도는 만큼 되돌려서 종이는 정해 둔 만큼만 기운다
+            .rotationEffect(.degrees((hasLanded ? DuckRingView.hang : -40) - angle))
+            .offset(y: -arc.radius)
+            .rotationEffect(.degrees(angle))
+            .offset(arc.pivot)
+            .animation(scene.step == .flying ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: scene.step)
+            .opacity(scene.step == .flying ? 1 : 0)
+            .animation(.linear(duration: scene.step == .flying ? 0.15 : 0.05), value: scene.step)
+            .accessibilityHidden(true)
+    }
+
+    /// 부리에 물려 빨려 들어가는 영수증. 부리 쪽을 둥글게 가려서 입속으로 오므라들며 사라진다
+    private var bittenReceipt: some View {
+        let isGone = scene.step != .waiting && scene.step != .flying
+        let side: CGFloat = isLying ? -1 : 1
+        let room = CGSize(width: receiptHeight * 0.92, height: receiptHeight * 1.06)
+        let round = room.width / 2
+        return receiptPicture
+            .offset(y: isGone ? -side * room.height * 1.02 : 0)
+            // 기운 채로 부리 쪽으로 끌려 들어간다
+            .rotationEffect(.degrees(DuckRingView.hang), anchor: isLying ? .bottom : .top)
+            .animation(scene.step == .eating ? .timingCurve(0.35, 0.2, 0.7, 1, duration: 0.8) : nil, value: scene.step)
+            .frame(width: room.width, height: room.height, alignment: isLying ? .bottom : .top)
+            .clipShape(UnevenRoundedRectangle(
+                topLeadingRadius: isLying ? 0 : round,
+                bottomLeadingRadius: isLying ? round : 0,
+                bottomTrailingRadius: isLying ? round : 0,
+                topTrailingRadius: isLying ? 0 : round
+            ))
+            .offset(x: mouth.width, y: mouth.height + side * room.height / 2)
+            .opacity(scene.step == .eating ? 1 : 0)
+            .animation(.linear(duration: 0.05), value: scene.step)
             .accessibilityHidden(true)
     }
 }
 
-/// 작은 영수증 종이. 아래쪽이 톱니처럼 뜯겨 있다.
-private struct ReceiptPaper: View {
-    let isLock: Bool
+// MARK: - Flight
 
-    @Environment(\.widgetRenderingMode) private var renderingMode
+/// 영수증이 날아오는 길. 원을 따라 돌리면 되므로 위젯에서도 끊기지 않고 둥글게 이어 그려진다.
+struct ReceiptFlight {
+    /// 영수증이 나오는 자리 (원 가운데에서 떨어진 거리)
+    let start: CGSize
+    /// 두 자리를 이은 줄에서 가장 높이 뜨는 만큼
+    let rise: CGFloat
 
-    var body: some View {
-        if renderingMode == .accented {
-            // 홈 화면을 색조나 투명으로 쓰면 모두 한 색이 되므로 글줄을 뚫어서 보인다
-            PunchedReceipt()
-                .fill(Color.white, style: FillStyle(eoFill: true))
-        } else {
-            paper
-        }
+    /// 따라 도는 원
+    struct Arc {
+        let pivot: CGSize
+        let radius: CGFloat
+        /// 맨 위에서 오른쪽으로 잰 각도
+        let start: Double
+        let end: Double
     }
 
-    private var paper: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            let height = proxy.size.height
-            ZStack {
-                ReceiptShape()
-                    .fill(Color.white)
-                ReceiptShape()
-                    .stroke(edge, lineWidth: isLock ? 1.2 : 0.7)
-                VStack(alignment: .leading, spacing: height * 0.1) {
-                    bar(width * 0.62, height)
-                    bar(width * 0.44, height)
-                    bar(width * 0.62, height)
-                }
-                .offset(y: -height * 0.05)
-            }
+    func arc(to landing: CGSize) -> Arc {
+        let across = CGSize(width: start.width - landing.width, height: start.height - landing.height)
+        let length = max(hypot(across.width, across.height), 1)
+        let radius = (length * length / 4 + rise * rise) / (2 * rise)
+        // 가운데에서 줄에 곧게 아래로 내려간 자리가 원의 중심이다
+        let depth = radius - rise
+        let pivot = CGSize(
+            width: (start.width + landing.width) / 2 - across.height / length * depth,
+            height: (start.height + landing.height) / 2 + across.width / length * depth
+        )
+        func angle(_ spot: CGSize) -> Double {
+            atan2(Double(spot.width - pivot.width), Double(pivot.height - spot.height)) * 180 / .pi
         }
-    }
-
-    /// 잠금 화면에서는 검정이 어둡게 비쳐서 하얀 오리와 종이가 나뉘어 보인다
-    private var edge: Color { isLock ? .black : Color(white: 0.55) }
-
-    private func bar(_ width: CGFloat, _ height: CGFloat) -> some View {
-        Capsule()
-            .fill(isLock ? Color.black : Color(white: 0.62))
-            .frame(width: width, height: max(height * 0.075, 0.8))
-    }
-}
-
-private struct ReceiptShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let teeth = 4
-        let depth = rect.height * 0.1
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - depth))
-        for index in 0..<teeth {
-            let right = rect.maxX - rect.width * CGFloat(index) / CGFloat(teeth)
-            let step = rect.width / CGFloat(teeth)
-            path.addLine(to: CGPoint(x: right - step / 2, y: rect.maxY))
-            path.addLine(to: CGPoint(x: right - step, y: rect.maxY - depth))
-        }
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// 글줄 자리가 뚫린 영수증
-private struct PunchedReceipt: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = ReceiptShape().path(in: rect)
-        let lines: [(top: CGFloat, width: CGFloat)] = [(0.22, 0.62), (0.4, 0.44), (0.58, 0.62)]
-        for line in lines {
-            path.addRect(CGRect(
-                x: rect.minX + rect.width * 0.19,
-                y: rect.minY + rect.height * line.top,
-                width: rect.width * line.width,
-                height: max(rect.height * 0.075, 0.8)
-            ))
-        }
-        return path
+        return Arc(pivot: pivot, radius: radius, start: angle(start), end: angle(landing))
     }
 }

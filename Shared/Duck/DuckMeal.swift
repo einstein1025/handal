@@ -6,31 +6,33 @@ import Foundation
 
 // MARK: - Steps
 
-/// 위젯이 넘기는 장면
+/// 위젯이 넘기는 장면. 사용자가 준 움직이는 그림을 그대로 따른다 (2026-12-28).
+/// 하나쯤 건너뛰어도 이상하지 않게, 어느 장면이든 그것만으로 말이 되는 모습이다.
 enum DuckMealStep: Int, CaseIterable, Sendable {
     /// 적기 전 모습 그대로
     case waiting
-    /// 영수증이 나오고 오리가 입을 벌린다
-    case showing
-    /// 영수증이 입으로 들어간다
+    /// 기록 버튼에서 나온 영수증이 둥글게 날아와 오리 부리에 닿는다
+    case flying
+    /// 오리가 영수증을 위에서부터 쏙 빨아들인다. 그동안 고리가 늘고, 단계를 넘었으면 다른 오리로 바뀐다
     case eating
-    /// 꿀꺽: 입을 다물고 배가 불룩해지면서 고리가 늘어난다
-    case swallowing
-    /// 지금 모습. 단계를 넘었으면 이때 다른 오리로 바뀐다
+    /// 다 먹고 살짝 폴짝한다
+    case cheering
+    /// 지금 모습
     case done
 
-    /// 영수증이 나온 뒤 몇 초에 넘어가는지. 장면이 촘촘하면 아이폰이 건너뛰기도 해서 2초 가까이 띄운다.
+    /// 영수증이 나온 뒤 몇 초에 넘어가는지. 준 그림은 1.8초 만에 끝나지만,
+    /// 위젯은 장면이 1초보다 촘촘하면 건너뛰기도 해서 그만큼 띄운다.
     var delay: TimeInterval {
         switch self {
-        case .waiting, .showing: return 0
-        case .eating: return 1.8
-        case .swallowing: return 3.6
-        case .done: return 5.4
+        case .waiting, .flying: return 0
+        case .eating: return 1
+        case .cheering: return 2
+        case .done: return 3
         }
     }
 
-    /// 고리가 아직 적기 전인지
-    var isBeforeSwallowing: Bool { rawValue < DuckMealStep.swallowing.rawValue }
+    /// 고리와 오리가 아직 적기 전인지
+    var isBeforeEating: Bool { rawValue < DuckMealStep.eating.rawValue }
 }
 
 // MARK: - Meal
@@ -72,7 +74,7 @@ struct DuckMeal: Codable, Equatable, Sendable {
             return now < limit ? [(now, .waiting), (limit, .done)] : []
         }
         guard let start, now < start.addingTimeInterval(DuckMealStep.done.delay) else { return [] }
-        let steps: [DuckMealStep] = [.showing, .eating, .swallowing, .done]
+        let steps: [DuckMealStep] = [.flying, .eating, .cheering, .done]
         let current = steps.last { start.addingTimeInterval($0.delay) <= now } ?? .waiting
         let later = steps.filter { start.addingTimeInterval($0.delay) > now }
         return [(now, current)] + later.map { (start.addingTimeInterval($0.delay), $0) }
