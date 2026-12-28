@@ -16,12 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, want: "26.2", branch: widget-preview-shots, config: Release, only: "HandalUITests/ButtonUITests/test8Leftover -only-testing:HandalUITests/ButtonUITests/test9OverApp" }
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots, config: Release, only: HandalUITests/ButtonUITests/test0Renamed }
+          - { os: macos-15, want: "18.6", branch: widget-preview-shots-18, config: Release, xcode: /Applications/Xcode_26.3.app, only: HandalUITests/ButtonUITests/test0Renamed }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
       CONFIG: ${{ matrix.config }}
       WANT: ${{ matrix.want }}
+      DEVELOPER_DIR: ${{ matrix.xcode || '/Applications/Xcode.app' }}/Contents/Developer
     steps:
       - uses: actions/checkout@v5
 
@@ -87,6 +89,21 @@ jobs:
           test -d "$APP"
           grep -rlE "OpenQuickEntryIntent|QuickAddIntent" "$APP" --include=extract.actionsdata > "$GALLERY/metadata.txt" || true
           echo "APP=$APP" >> "$GITHUB_ENV"
+          # SideStore 처럼 번들 이름 뒤에 팀 이름을 붙이고 다시 서명한다
+          PB=/usr/libexec/PlistBuddy; OLD=$($PB -c 'Print :CFBundleIdentifier' "$APP/Info.plist"); NEW="$OLD.ABCDE12345"
+          EXT="$APP/PlugIns/HandalWidgets.appex"; OLDX=$($PB -c 'Print :CFBundleIdentifier' "$EXT/Info.plist")
+          cp -R "$APP/Metadata.appintents" "$GALLERY/meta-app"; cp -R "$EXT/Metadata.appintents" "$GALLERY/meta-widget"
+          plutil -convert xml1 -o "$GALLERY/info-app.plist" "$APP/Info.plist"
+          for ONE in "$EXT" "$APP"; do codesign -d --entitlements - --xml "$ONE" > "$RUNNER_TEMP/$(basename "$ONE").ent" 2>/dev/null || true; done
+          $PB -c "Set :CFBundleIdentifier $NEW" "$APP/Info.plist"; $PB -c "Set :CFBundleIdentifier $NEW${OLDX#$OLD}" "$EXT/Info.plist"
+          $PB -c "Add :ALTBundleIdentifier string $OLD" "$APP/Info.plist" || true
+          for ONE in "$EXT" "$APP"; do
+            ENT="$RUNNER_TEMP/$(basename "$ONE").ent"
+            if [ -s "$ENT" ]; then codesign --force --sign - --entitlements "$ENT" "$ONE"; else codesign --force --sign - "$ONE"; fi
+          done
+          codesign -dv "$APP" 2>&1 | head -5
+          { $PB -c 'Print :CFBundleIdentifier' "$APP/Info.plist"; $PB -c 'Print :CFBundleIdentifier' "$EXT/Info.plist"; } | tee /tmp/handal-bundle.txt
+          cp /tmp/handal-bundle.txt "$GALLERY/bundle.txt"
           echo "BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" >> "$GITHUB_ENV"
 
       - name: Boot simulator and install

@@ -595,6 +595,26 @@ final class ButtonUITests: XCTestCase {
         return true
     }
 
+    /// 직접 설치한 앱처럼 앱 이름표(번들 이름)를 바꿨을 때도 목록에 나오는지
+    func test0Renamed() {
+        openApp()
+        note("t0: 앱 \(app.state.rawValue) \((try? String(contentsOfFile: "/tmp/handal-bundle.txt", encoding: .utf8)) ?? "")")
+        shortcuts.launch()
+        sleep(8)
+        for _ in 0..<3 where tapFirst(["계속", "나중에", "시작하기", "Continue"], in: shortcuts, exact: true) { sleep(3) }
+        for wait in 0..<20 {
+            if element("바로 적기", in: shortcuts, exact: true) != nil { note("t0: 단축어 앱에 바로 적기가 보여요 (\(wait)번 기다림)"); break }
+            if wait == 19 { note("t0: 단축어 앱에 바로 적기가 안 보여요") }
+            sleep(3)
+        }
+        snap("t0.shortcuts", in: shortcuts)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        guard placeInCenter("t1") else { return }
+        guard openFromCenter("t2") else { return }
+        askAgain("t2", "과자", "4602")
+    }
+
     func test8Leftover() {
         openApp()
         guard placeInCenter("k0") else { return }
