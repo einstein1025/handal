@@ -39,7 +39,7 @@ struct HandalApp: App {
             if let question {
                 let asked = question.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !QuickAddDesk.shared.resumedTexts.contains(asked) else {
-                    return .refused("한달에서 이어 적고 있어요")
+                    return .refused("한달에서 이어 적기로 한 거예요. 한달을 열어 확인해 주세요")
                 }
                 answer = saver.add(answer: text, to: question)
             } else {
