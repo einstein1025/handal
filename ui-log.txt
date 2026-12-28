@@ -1,0 +1,237 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal -configuration Release "-only-testing:HandalUITests/ButtonUITests/test15Lab" -destination id=E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2 -derivedDataPath /Users/runner/work/_temp/dd
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2, OS:18.6, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2, OS:18.6, name:iPhone 16 Pro }
+2026-12-28 17:04:17.960218+0000 HandalUITests-Runner[13806:43205] [Default] Running tests...
+2026-12-28 17:04:18.028697+0000 HandalUITests-Runner[13806:43547] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:04:18.072624+0000 HandalUITests-Runner[13806:43548] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-28 17:04:42.702.
+Test Suite 'HandalUITests.xctest' started at 2026-12-28 17:04:42.704.
+Test Suite 'ButtonUITests' started at 2026-12-28 17:04:42.705.
+Test Case '-[HandalUITests.ButtonUITests test15Lab]' started.
+    t =     0.00s Start Test at 2026-12-28 17:04:42.706
+    t =     1.55s Set Up
+    t =     1.57s Open com.yourname.handal
+    t =     1.57s     Launch com.yourname.handal
+    t =    46.01s         Setting up automation session
+    t =    47.52s         Wait for com.yourname.handal to idle
+    t =    58.32s Waiting 8.0s for "예시 데이터로 둘러볼게요" Button to exist
+    t =    59.34s     Checking `Expect predicate `existsNoRetry == 1` for object "예시 데이터로 둘러볼게요" Button`
+    t =    59.34s         Checking existence of `"예시 데이터로 둘러볼게요" Button`
+    t =    60.60s Tap "예시 데이터로 둘러볼게요" Button
+    t =    60.60s     Wait for com.yourname.handal to idle
+    t =    60.60s     Find the "예시 데이터로 둘러볼게요" Button
+    t =    61.40s     Check for interrupting elements affecting "예시 데이터로 둘러볼게요" Button
+    t =    62.30s     Synthesize event
+    t =    62.81s     Wait for com.yourname.handal to idle
+    t =    66.01s Get all elements bound by index for: Elements matching predicate 'label == "허용"'
+    t =    66.27s Find the Any (Element at index 0)
+    t =    66.33s Find the "허용" Button
+    t =    66.38s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (268.7, 507.3)
+    t =    66.38s     Wait for com.apple.springboard to idle
+    t =    66.38s     Find the Application 'com.apple.springboard'
+    t =    66.40s     Check for interrupting elements affecting " " Application
+    t =    66.44s     Synthesize event
+    t =    66.44s         Find the Application 'com.apple.springboard'
+    t =    66.48s         Find the Application 'com.apple.springboard'
+    t =    66.51s         Find the Application 'com.apple.springboard'
+    t =    66.88s     Wait for com.apple.springboard to idle
+    t =    69.35s Requesting snapshot of accessibility hierarchy for app with pid 14785
+    t =    71.14s Requesting snapshot of accessibility hierarchy for app with pid 14785
+    t =    72.80s Pressing Home button
+    t =    76.30s Pressing Home button
+    t =    78.86s Pressing Home button
+    t =    81.33s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.5 seconds
+    t =    81.33s     Wait for com.apple.springboard to idle
+    t =    81.34s     Find the Application 'com.apple.springboard'
+    t =    81.56s     Check for interrupting elements affecting " " Application
+    t =    81.65s     Synthesize event
+    t =    81.65s         Find the Application 'com.apple.springboard'
+    t =    81.72s         Find the Application 'com.apple.springboard'
+    t =    81.77s         Find the Application 'com.apple.springboard'
+    t =    84.56s     Wait for com.apple.springboard to idle
+    t =    87.06s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =    88.37s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =    88.55s Get all elements bound by index for: Elements matching predicate 'label == "위젯 추가"'
+    t =    88.61s Get all elements bound by index for: Elements matching predicate 'label == "편집"'
+    t =    88.69s Find the Any (Element at index 0)
+    t =    88.82s Find the "편집" Button
+    t =    88.93s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (72.0, 33.0)
+    t =    88.93s     Wait for com.apple.springboard to idle
+    t =    88.95s     Find the Application 'com.apple.springboard'
+    t =    89.03s     Check for interrupting elements affecting " " Application
+    t =    89.16s     Synthesize event
+    t =    89.17s         Find the Application 'com.apple.springboard'
+    t =    89.24s         Find the Application 'com.apple.springboard'
+    t =    89.34s         Find the Application 'com.apple.springboard'
+    t =    89.76s     Wait for com.apple.springboard to idle
+    t =    92.38s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =    94.27s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =    94.53s Get all elements bound by index for: Elements matching predicate 'label == "위젯 추가"'
+    t =    94.65s Find the Any (Element at index 0)
+    t =    94.81s Find the "위젯 추가" Button
+    t =    94.97s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (133.0, 88.8)
+    t =    94.97s     Wait for com.apple.springboard to idle
+    t =    94.99s     Find the Application 'com.apple.springboard'
+    t =    95.10s     Check for interrupting elements affecting " " Application
+    t =    95.38s     Synthesize event
+    t =    95.38s         Find the Application 'com.apple.springboard'
+    t =    95.47s         Find the Application 'com.apple.springboard'
+    t =    95.59s         Find the Application 'com.apple.springboard'
+    t =    96.47s     Wait for com.apple.springboard to idle
+    t =   104.91s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   107.03s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   109.12s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   111.20s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   113.32s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   115.42s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   117.52s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   119.63s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   121.74s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   123.85s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   125.96s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   128.11s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   130.24s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   132.36s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   134.47s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   136.56s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   138.65s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   140.77s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   142.86s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   144.94s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   147.06s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   149.15s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   151.25s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   153.37s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   155.47s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   157.58s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   159.67s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   161.81s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   163.92s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   166.02s Get number of matches for: Elements matching predicate 'label == "한달"'
+    t =   168.42s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   169.35s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   169.53s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =   169.60s Find the Any (Element at index 0)
+    t =   169.68s Find the "한달" Icon
+    t =   169.75s Press Application 'com.apple.springboard'[0.50, 0.75] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   169.75s     Wait for com.apple.springboard to idle
+    t =   169.76s     Find the Application 'com.apple.springboard'
+    t =   169.81s     Check for interrupting elements affecting " " Application
+    t =   169.88s     Synthesize event
+    t =   169.88s         Find the Application 'com.apple.springboard'
+    t =   169.95s         Find the Application 'com.apple.springboard'
+    t =   170.01s         Find the Application 'com.apple.springboard'
+    t =   170.06s         Find the Application 'com.apple.springboard'
+    t =   170.13s         Find the Application 'com.apple.springboard'
+    t =   171.18s     Wait for com.apple.springboard to idle
+    t =   173.67s Get all elements bound by index for: Elements matching predicate 'label == "한달"'
+    t =   173.77s Find the Any (Element at index 2)
+    t =   173.88s Find the "한달" StaticText
+    t =   173.98s Find the Application 'com.apple.springboard'
+    t =   174.05s Find the "한달" StaticText
+    t =   174.14s Find the Application 'com.apple.springboard'
+    t =   174.20s Find the "한달" StaticText
+    t =   174.28s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (78.8, 615.8)
+    t =   174.28s     Wait for com.apple.springboard to idle
+    t =   174.29s     Find the Application 'com.apple.springboard'
+    t =   174.35s     Check for interrupting elements affecting " " Application
+    t =   174.43s     Synthesize event
+    t =   174.43s         Find the Application 'com.apple.springboard'
+    t =   174.49s         Find the Application 'com.apple.springboard'
+    t =   174.57s         Find the Application 'com.apple.springboard'
+    t =   175.18s     Wait for com.apple.springboard to idle
+    t =   183.85s Get all elements bound by index for: Elements matching predicate 'label == "시험판"'
+    t =   184.05s Find the Any (Element at index 1)
+    t =   188.47s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   189.56s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   189.78s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "위젯 추가" OR label CONTAINS "Add Widget"'
+    t =   189.86s Find the Button (Element at index 0)
+    t =   189.97s Find the Application 'com.apple.springboard'
+    t =   190.06s Find the Application 'com.apple.springboard'
+    t =   190.14s Find the " 위젯 추가" Button
+    t =   190.23s Find the " 위젯 추가" Button
+    t =   190.39s Find the " 위젯 추가" Button
+    t =   190.53s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 825.0)
+    t =   190.53s     Wait for com.apple.springboard to idle
+    t =   190.53s     Find the Application 'com.apple.springboard'
+    t =   190.61s     Check for interrupting elements affecting " " Application
+    t =   190.70s     Synthesize event
+    t =   190.70s         Find the Application 'com.apple.springboard'
+    t =   190.78s         Find the Application 'com.apple.springboard'
+    t =   190.85s         Find the Application 'com.apple.springboard'
+    t =   191.48s     Wait for com.apple.springboard to idle
+    t =   196.42s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   197.52s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   197.67s Get all elements bound by index for: Elements matching predicate 'label == "완료"'
+    t =   197.72s Find the Any (Element at index 0)
+    t =   197.86s Find the "완료" Button
+    t =   197.95s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (330.0, 33.0)
+    t =   197.95s     Wait for com.apple.springboard to idle
+    t =   197.95s     Find the Application 'com.apple.springboard'
+    t =   198.02s     Check for interrupting elements affecting " " Application
+    t =   198.10s     Synthesize event
+    t =   198.11s         Find the Application 'com.apple.springboard'
+    t =   198.17s         Find the Application 'com.apple.springboard'
+    t =   198.22s         Find the Application 'com.apple.springboard'
+    t =   198.55s     Wait for com.apple.springboard to idle
+    t =   204.06s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   205.16s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   205.38s Open com.yourname.handal
+    t =   205.38s     Activate com.yourname.handal
+    t =   206.01s         Wait for com.yourname.handal to idle
+    t =   209.61s Opening default application for URL handal://add/quick
+    t =   209.72s     Wait for com.yourname.handal to idle
+    t =   212.56s Get all elements bound by index for: Elements matching predicate 'label == "열기"'
+    t =   212.60s Get all elements bound by index for: Elements matching predicate 'label == "Open"'
+    t =   215.65s Checking existence of `"빠른 입력" TextField`
+    t =   217.23s Waiting 20.0s for "빠른 입력" TextField to exist
+    t =   218.28s     Checking `Expect predicate `existsNoRetry == 1` for object "빠른 입력" TextField`
+    t =   218.28s         Checking existence of `"빠른 입력" TextField`
+    t =   219.36s Checking existence of `"빠른 입력" TextField`
+    t =   220.32s Tap "빠른 입력" TextField
+    t =   220.32s     Wait for com.yourname.handal to idle
+    t =   220.33s     Find the "빠른 입력" TextField
+    t =   221.22s     Check for interrupting elements affecting "점심 12000원 국민카드" TextField
+    t =   222.09s     Synthesize event
+    t =   222.42s     Wait for com.yourname.handal to idle
+    t =   222.59s Type '점심 12000' into "점심 12000원 국민카드" TextField
+    t =   222.59s     Wait for com.yourname.handal to idle
+    t =   222.97s     Find the "점심 12000원 국민카드" TextField
+    t =   224.66s     Check for interrupting elements affecting "점심 12000원 국민카드" TextField
+    t =   225.59s     Synthesize event
+    t =   225.94s     Wait for com.yourname.handal to idle
+    t =   228.41s Requesting snapshot of accessibility hierarchy for app with pid 14785
+    t =   230.17s Requesting snapshot of accessibility hierarchy for app with pid 14785
+    t =   231.36s Checking existence of `"저장" Button`
+    t =   232.49s Tap "저장" Button
+    t =   232.49s     Wait for com.yourname.handal to idle
+    t =   232.51s     Find the "저장" Button
+    t =   232.94s     Check for interrupting elements affecting "저장" Button
+    t =   233.90s     Synthesize event
+    t =   234.23s     Wait for com.yourname.handal to idle
+    t =   236.70s Requesting snapshot of accessibility hierarchy for app with pid 14785
+    t =   238.69s Requesting snapshot of accessibility hierarchy for app with pid 14785
+    t =   246.36s Pressing Home button
+    t =   295.69s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   296.75s Requesting snapshot of accessibility hierarchy for app with pid 8136
+    t =   298.64s Tear Down
+Test Case '-[HandalUITests.ButtonUITests test15Lab]' passed (298.892 seconds).
+Test Suite 'ButtonUITests' passed at 2026-12-28 17:09:41.598.
+	 Executed 1 test, with 0 failures (0 unexpected) in 298.892 (298.893) seconds
+Test Suite 'HandalUITests.xctest' passed at 2026-12-28 17:09:41.598.
+	 Executed 1 test, with 0 failures (0 unexpected) in 298.892 (298.894) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 17:09:41.599.
+	 Executed 1 test, with 0 failures (0 unexpected) in 298.892 (298.897) seconds
+2026-12-28 17:09:43.717 xcodebuild[9138:32237] [MT] IDETestOperationsObserverDebug: 408.090 elapsed -- Testing started completed.
+2026-12-28 17:09:43.717 xcodebuild[9138:32237] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 17:09:43.717 xcodebuild[9138:32237] [MT] IDETestOperationsObserverDebug: 408.090 sec, +408.090 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/dd/Logs/Test/Test-Handal-2026.12.28_17-02-47-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

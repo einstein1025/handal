@@ -1,0 +1,166 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-28 17:05:28.760 Df chronod[8126:6fbe] [com.apple.chrono:descriptor] [com.yourname.handal::com.yourname.handal.widgets] Found: <CHSWidgetDescriptor: 0x600003910f70; kind: HandalDuckWidget; supportedFamilies: "(systemMedium, accessoryCircular)"; hasDefaultIntent: NO>
+2026-12-28 17:05:29.112 Df chronod[8126:6fbe] [com.apple.chrono:environment] [[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::(null)~(null)]] Setting _preferredSystemWidgetBackgroundStyle to: 0
+2026-12-28 17:05:29.112 Df chronod[8126:6fbe] [com.apple.chrono:widgetEntryDescriptorObserver-verbose] [Placeholder] Updating descriptor: [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::(null)~(null)] with: <CHSWidgetDescriptor: 0x600003910f70> {
+    extensionIdentity = com.yourname.handal::com.yourname.handal.widgets;
+    kind = HandalDuckWidget;
+    displayName = "오리 예산";
+    intentType = 0x0;
+    enabled = YES;
+    enablement = 0;
+    version = 1;
+    preferredBackgroundStyle = 0;
+    supportsVibrantContent = NO;
+    supportsAccentedContent = YES;
+    enablesMultipleTapTargets = NO;
+    backgroundRemovable = YES;
+    sdkVersion = 26.2;
+    platform = 3;
+    hasDefaultIntent = NO;
+    supportedFamilies = "(systemMedium, accessoryCircular)";
+    widgetDescription = "지출을 적으면 오리가 영수증을 먹고, 쓴 만큼 배가 불러 와요";
+    widgetVisibility = default;
+    localeToken = 5umaZtPhcKwhEbYeQjVNvZh9/xU=;
+    eventMachServiceName = 0x0;
+}
+2026-12-28 17:05:29.112 Df chronod[8126:6fbe] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Add to store.  Marked as state: reload
+2026-12-28 17:05:29.112 Df chronod[8126:6fbe] [com.apple.chrono:environment] [[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::(null)~(null)]] Setting _preferredSystemWidgetBackgroundStyle to: 0
+2026-12-28 17:05:29.112 Df chronod[8126:6fbe] [com.apple.chrono:widgetEntryDescriptorObserver-verbose] [Placeholder] Updating descriptor: [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::(null)~(null)] with: <CHSWidgetDescriptor: 0x600003910f70> {
+    extensionIdentity = com.yourname.handal::com.yourname.handal.widgets;
+    kind = HandalDuckWidget;
+    displayName = "오리 예산";
+    intentType = 0x0;
+    enabled = YES;
+    enablement = 0;
+    version = 1;
+    preferredBackgroundStyle = 0;
+    supportsVibrantContent = NO;
+    supportsAccentedContent = YES;
+    enablesMultipleTapTargets = NO;
+    backgroundRemovable = YES;
+    sdkVersion = 26.2;
+    platform = 3;
+    hasDefaultIntent = NO;
+    supportedFamilies = "(systemMedium, accessoryCircular)";
+    widgetDescription = "지출을 적으면 오리가 영수증을 먹고, 쓴 만큼 배가 불러 와요";
+    widgetVisibility = default;
+    localeToken = 5umaZtPhcKwhEbYeQjVNvZh9/xU=;
+    eventMachServiceName = 0x0;
+}
+2026-12-28 17:05:29.112 Df chronod[8126:6fbe] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)] on local Add to store.  Marked as state: reload
+2026-12-28 17:05:34.180 Df chronod[8126:6fbe] [com.apple.chrono:archiving] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local-file:///Users/runner/Library/Developer/CoreSimulator/Devices/E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2/data/Containers/Data/PluginKitPlugin/9159D6C1-54F3-4C3E-859D-E032B98DD9AE/SystemData/com.apple.chrono/placeholders/HandalD
+2026-12-28 17:05:34.182 Df chronod[8126:6fbe] [com.apple.chrono:placeholder.store] Reload com.yourname.handal.widgets:HandalDuckWidget:systemMedium: succeeded with 1 entries
+2026-12-28 17:05:34.183 Df chronod[8126:6fbe] [com.apple.chrono:archiving] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)] on local-file:///Users/runner/Library/Developer/CoreSimulator/Devices/E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2/data/Containers/Data/PluginKitPlugin/9159D6C1-54F3-4C3E-859D-E032B98DD9AE/SystemData/com.apple.chrono/placeholders/Hand
+2026-12-28 17:05:34.185 Df chronod[8126:6fbe] [com.apple.chrono:placeholder.store] Reload com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular: succeeded with 1 entries
+2026-12-28 17:05:34.196 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion: acquired (1)
+2026-12-28 17:05:34.197 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)] on local assertion: acquired (1)
+2026-12-28 17:05:39.213 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Expiring assertion
+2026-12-28 17:05:39.217 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)] on local Expiring assertion
+2026-12-28 17:05:39.249 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion released (0)
+2026-12-28 17:05:39.252 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Removed variant from store
+2026-12-28 17:05:39.318 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)] on local assertion released (0)
+2026-12-28 17:05:39.318 Df chronod[8126:b411] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)] on local:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)] on local Removed variant from store
+2026-12-28 17:07:38.988 Df chronod[8126:e166] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-2352733376707771548-scene::45F3EA1F-CEE2-4AFE-B146-22AAC0C043F0::0x101a0d400-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=C
+2026-12-28 17:07:38.988 Df chronod[8126:e166] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-2352733376707771548-scene::45F3EA1F-CEE2-4AFE-B146-22AAC0C043F0::0x101a0d400-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Initialized
+2026-12-28 17:07:38.988 Df chronod[8126:e166] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion: acquired (1)
+2026-12-28 17:07:38.988 Df chronod[8126:e166] [com.apple.chrono:environment] [[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::(null)~(null)]] Setting _preferredSystemWidgetBackgroundStyle to: 0
+2026-12-28 17:07:38.988 Df chronod[8126:e166] [com.apple.chrono:widgetEntryDescriptorObserver-verbose] [Placeholder] Updating descriptor: [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::(null)~(null)] with: <CHSWidgetDescriptor: 0x600003910f70> {
+    extensionIdentity = com.yourname.handal::com.yourname.handal.widgets;
+    kind = HandalDuckWidget;
+    displayName = "오리 예산";
+    intentType = 0x0;
+    enabled = YES;
+    enablement = 0;
+    version = 1;
+    preferredBackgroundStyle = 0;
+    supportsVibrantContent = NO;
+    supportsAccentedContent = YES;
+    enablesMultipleTapTargets = NO;
+    backgroundRemovable = YES;
+    sdkVersion = 26.2;
+    platform = 3;
+    hasDefaultIntent = NO;
+    supportedFamilies = "(systemMedium, accessoryCircular)";
+    widgetDescription = "지출을 적으면 오리가 영수증을 먹고, 쓴 만큼 배가 불러 와요";
+    widgetVisibility = default;
+    localeToken = 5umaZtPhcKwhEbYeQjVNvZh9/xU=;
+    eventMachServiceName = 0x0;
+}
+2026-12-28 17:07:38.988 Df chronod[8126:e166] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Add to store.  Marked as state: reload
+2026-12-28 17:07:38.991 Df chronod[8126:e166] [com.apple.chrono:placeholder] Acquired lifetime assertion for: com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium
+2026-12-28 17:07:38.991 Df chronod[8126:e166] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion: acquired (1)
+2026-12-28 17:07:38.992 Df chronod[8126:e166] [com.apple.chrono:snapshot] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Creating entry
+2026-12-28 17:07:38.992 Df chronod[8126:e166] [com.apple.chrono:environment] [[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::(null)~(null)]] Setting _preferredSystemWidgetBackgroundStyle to: 0
+2026-12-28 17:07:38.993 Df chronod[8126:e166] [com.apple.chrono:widgetEntryDescriptorObserver-verbose] [Snapshot] Updating descriptor: [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::(null)~(null)] with: <CHSWidgetDescriptor: 0x600003910f70> {
+    extensionIdentity = com.yourname.handal::com.yourname.handal.widgets;
+    kind = HandalDuckWidget;
+    displayName = "오리 예산";
+    intentType = 0x0;
+    enabled = YES;
+    enablement = 0;
+    version = 1;
+    preferredBackgroundStyle = 0;
+    supportsVibrantContent = NO;
+    supportsAccentedContent = YES;
+    enablesMultipleTapTargets = NO;
+    backgroundRemovable = YES;
+    sdkVersion = 26.2;
+    platform = 3;
+    hasDefaultIntent = NO;
+    supportedFamilies = "(systemMedium, accessoryCircular)";
+    widgetDescription = "지출을 적으면 오리가 영수증을 먹고, 쓴 만큼 배가 불러 와요";
+    widgetVisibility = default;
+    localeToken = 5umaZtPhcKwhEbYeQjVNvZh9/xU=;
+    eventMachServiceName = 0x0;
+}
+2026-12-28 17:07:38.993 Df chronod[8126:e166] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Add to store.  Marked as state: reload
+2026-12-28 17:07:38.993 Df chronod[8126:e166] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Reload with configuration [initial-immediate-free-1]
+2026-12-28 17:07:38.993 Df chronod[8126:e166] [com.apple.chrono:snapshot.store] record reload: [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] = initial
+2026-12-28 17:07:38.994 Df chronod[8126:e171] [com.apple.chrono:archiving] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Cache hit; url: `file:///Users/runner/Library/Developer/CoreSimulator/Devices/E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2/data/Containers/Data/PluginKitPlugin/9159D6C1-54F3-4C3E-859D-E032B98DD9AE/SystemData/com.apple.chrono/pla
+2026-12-28 17:07:38.994 Df chronod[8126:e166] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Preparing reload
+2026-12-28 17:07:38.994 Df chronod[8126:e166] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Dispatching new task
+2026-12-28 17:07:38.994 Df chronod[8126:e166] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Scheduling reload with configuration: [initial-immediate-free-1]
+2026-12-28 17:07:38.994 Df chronod[8126:e166] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-2352733376707771548-scene::45F3EA1F-CEE2-4AFE-B146-22AAC0C043F0::0x101a0d400-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Task priority did change: foregroundUserInteractive
+2026-12-28 17:07:38.995 Df chronod[8126:e166] [com.apple.chrono:widgetRendererServer] [WidgetRenderer[8216]] Successfully subscribed to session: <WidgetRenderSession-2352733376707771548-scene::45F3EA1F-CEE2-4AFE-B146-22AAC0C043F0::0x101a0d400-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)]>
+2026-12-28 17:07:38.999 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Checking cache because config reason is initial
+2026-12-28 17:07:39.000 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Cache miss: Error Domain=NSCocoaErrorDomain Code=4 "‘systemMedium----338.00w--158.00h--21.60r--0f--0.00t-0.00l-0.00b0.00t.chrono-timeline’ 파일이 존재하지 않습니다." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSim
+2026-12-28 17:07:39.000 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] scheduled [initial-immediate-free-1]
+2026-12-28 17:07:39.000 Df chronod[8126:e171] [com.apple.chrono:taskservice] [125C70B5]: task submitted snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.008 Df chronod[8126:e171] [com.apple.chrono:taskservice] [125C70B5]: snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5 overridden for budget exempt reason: free
+2026-12-28 17:07:39.009 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 125C70B5>]
+2026-12-28 17:07:39.009 Df chronod[8126:e199] [com.apple.chrono:taskservice] Add pending task: snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.009 Df chronod[8126:e199] [com.apple.chrono:taskservice] Remove pending task: snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.009 Df chronod[8126:e165] [com.apple.chrono:tasksession] [125C70B5]: start() with task snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.009 Df chronod[8126:e171] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion: acquired (2)
+2026-12-28 17:07:39.009 Df chronod[8126:e165] [com.apple.chrono:tasksession] [125C70B5]: _taskQueue_setup() with task snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.026 Df chronod[8126:e165] [com.apple.chrono:keepalive] Added: <Task B1B3C96A-5959-42AD-8485-749A538B8772: snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>>
+2026-12-28 17:07:39.026 Df chronod[8126:e165] [com.apple.chrono:tasksession] [125C70B5]: _taskQueue_execute() with task snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.031 Df chronod[8126:e165] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] reload: begin
+2026-12-28 17:07:39.180 Df chronod[8126:e199] [com.apple.chrono:archiving] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Cache hit; url: `file:///Users/runner/Library/Developer/CoreSimulator/Devices/E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2/data/Containers/Data/PluginKitPlugin/9159D6C1-54F3-4C3E-859D-E032B98DD9AE/SystemData/com.apple.chrono/pla
+2026-12-28 17:07:39.536 Df chronod[8126:e199] [com.apple.chrono:archiving] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local-file:///Users/runner/Library/Developer/CoreSimulator/Devices/E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2/data/Containers/Data/PluginKitPlugin/9159D6C1-54F3-4C3E-859D-E032B98DD9AE/SystemData/com.apple.chrono/snapshots/HandalDuck
+2026-12-28 17:07:39.539 Df chronod[8126:e199] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local reload: succeeded with 1 entries
+2026-12-28 17:07:39.539 Df chronod[8126:e199] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] reload: succeeded
+2026-12-28 17:07:39.540 Df chronod[8126:e199] [com.apple.chrono:keepalive] Removed: <Task B1B3C96A-5959-42AD-8485-749A538B8772: snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>>
+2026-12-28 17:07:39.540 Df chronod[8126:e199] [com.apple.chrono:tasksession] [125C70B5]: _taskQueue_evaluate() with task snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.540 Df chronod[8126:e199] [com.apple.chrono:tasksession] [125C70B5]: _taskQueue_teardown() with task snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.540 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Completed
+2026-12-28 17:07:39.540 Df chronod[8126:e199] [com.apple.chrono:tasksession] [125C70B5]: _taskQueue_complete() with task snapshot<[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]>.125C70B5
+2026-12-28 17:07:39.541 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Reload success
+2026-12-28 17:07:39.541 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion: acquired (2)
+2026-12-28 17:07:39.542 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] New state: clean
+2026-12-28 17:07:39.542 Df chronod[8126:e171] [com.apple.chrono:snapshot.store] Task [1] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] No remaining tasks
+2026-12-28 17:07:42.922 Df chronod[8126:e199] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Expiring assertion
+2026-12-28 17:07:42.922 Df chronod[8126:e199] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion released (1)
+2026-12-28 17:07:54.529 Df chronod[8126:e591] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-2352733376707771548-scene::45F3EA1F-CEE2-4AFE-B146-22AAC0C043F0::0x101a0d400-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Task priority did change: backgroundOpportunistic
+2026-12-28 17:07:54.547 Df chronod[8126:e591] [com.apple.chrono:widgetRendererServer] [WidgetRenderer[8216]] Unsubscribe from <WidgetRenderSession-2352733376707771548-scene::45F3EA1F-CEE2-4AFE-B146-22AAC0C043F0::0x101a0d400-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)]>.
+2026-12-28 17:07:54.547 Df chronod[8126:e591] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-2352733376707771548-scene::45F3EA1F-CEE2-4AFE-B146-22AAC0C043F0::0x101a0d400-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)]>] Invalidated
+2026-12-28 17:07:54.548 Df chronod[8126:e591] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion released (0)
+2026-12-28 17:07:54.548 Df chronod[8126:e591] [com.apple.chrono:placeholder.store] com.yourname.handal::com.yourname.handal.widgets:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Removed variant from store
+2026-12-28 17:07:54.551 Df chronod[8126:e591] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion released (1)
+2026-12-28 17:09:38.731 Df chronod[8126:f1ee] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Expiring assertion
+2026-12-28 17:09:38.733 Df chronod[8126:f1ee] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Purging empty assertion container
+2026-12-28 17:09:38.735 Df chronod[8126:f1ee] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local assertion released (0)
+2026-12-28 17:09:38.736 Df chronod[8126:f1ee] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget]:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local:[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local Removed variant from s
+2026-12-28 17:09:38.736 Df chronod[8126:f1ee] [com.apple.chrono:snapshot.store] [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget] Removed from store
+2026-12-28 17:09:38.737 Df chronod[8126:10f3a] [com.apple.chrono:replication] Received local snapshot archive removal for [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local
+2026-12-28 17:09:38.737 Df chronod[8126:10f3a] [com.apple.chrono:replication] Requesting deletion of archive for: [com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:systemMedium::338.00/158.00/21.60:(null)~(null)] on local
