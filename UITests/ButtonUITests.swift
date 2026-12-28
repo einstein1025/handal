@@ -664,13 +664,13 @@ final class ButtonUITests: XCTestCase {
         press(box)
         sleep(6)
         snap("w.sheet")
-        var ours: XCUIElement?
+        var cell: XCUIElement?
         for _ in 0..<8 {
-            ours = wait(["한달"], 3)
-            if let found = ours, found.frame.midY < board.frame.height * 0.95 { break }
+            cell = wait(["한달"], 3)
+            if let found = cell, found.frame.midY < board.frame.height * 0.95 { break }
             scrollDown()
         }
-        guard let ours else { note("w: 한달이 안 보여요"); snap("w.nolist"); return }
+        guard let ours = cell else { note("w: 한달이 안 보여요"); snap("w.nolist"); return }
         sleep(4)
         shot("w.list", ours.frame)
         press(ours)
@@ -719,14 +719,14 @@ final class ButtonUITests: XCTestCase {
         shot("b.plus", empty?.frame)
         if let empty { press(empty) } else { at(0.185, 0.91).tap() }
         sleep(15)
-        var control: XCUIElement?
+        var spot: XCUIElement?
         for _ in 0..<6 {
-            control = board.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS %@", "ShortcutsControl"))
+            spot = board.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS %@", "ShortcutsControl"))
                 .allElementsBoundByIndex.first { isOnScreen($0) }
-            if control != nil { break }
+            if spot != nil { break }
             sleep(3)
         }
-        guard let control else { note("b: 단축어 버튼을 못 찾았어요"); snap("b.nocontrol"); return }
+        guard let control = spot else { note("b: 단축어 버튼을 못 찾았어요"); snap("b.nocontrol"); return }
         shot("b.list", control.frame)
         press(control)
         guard let choose = wait(["선택"], 80) else { note("b: 선택이 안 보여요"); snap("b.nocard"); return }
