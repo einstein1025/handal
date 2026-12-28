@@ -34,8 +34,11 @@ struct DuckRingView: View {
                 layer(.fainted)
             }
             .offset(y: isCheering ? -diameter * 0.024 : 0)
-            // 영수증을 무는 순간에는 바로 바뀌고, 폴짝할 때는 조금 부드럽게
-            .animation(scene.step == .eating ? .linear(duration: 0.1) : .easeOut(duration: 0.25), value: scene.step.rawValue)
+            // 영수증을 무는 순간에는 한 번에 바뀌고 (엇갈려 바꾸면 몸이 비친다), 폴짝할 때는 조금 부드럽게
+            .animation(
+                scene.step == .eating ? Animation.linear(duration: 0.02).delay(DuckMealBeat.bite - 0.05) : .easeOut(duration: 0.25),
+                value: scene.step.rawValue
+            )
             cheer
             bittenReceipt
             flyingReceipt
@@ -59,7 +62,7 @@ struct DuckRingView: View {
                 .trim(from: 0, to: min(max(scene.ratio, 0), 1))
                 .stroke(Color.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.easeInOut(duration: 0.8), value: scene.ratio)
+                .animation(.easeInOut(duration: 0.8).delay(scene.step == .eating ? DuckMealBeat.bite : 0), value: scene.ratio)
         }
         .opacity(scene.hasBudget ? 1 : 0)
         .widgetAccentable()
@@ -191,31 +194,37 @@ struct DuckRingView: View {
         ))
         let angle = hasLanded ? arc.end : arc.start
         return receiptPicture
-            // 셋을 곱하면 절반 크기에서 금세 커지고, 가운데쯤 조금 더 컸다가 제 크기로 닿는다
-            .scaleEffect(hasLanded ? 1 : 0.15)
-            .scaleEffect(hasLanded ? 1 : 1.83)
-            .scaleEffect(hasLanded ? 1 : 1.83)
+            // 셋을 곱하면 조금 작게 나와 금세 커지고, 가운데쯤 조금 더 컸다가 제 크기로 닿는다
+            .scaleEffect(hasLanded ? 1 : 0.24)
+            .scaleEffect(hasLanded ? 1 : 1.72)
+            .scaleEffect(hasLanded ? 1 : 1.72)
             // 원을 따라 도는 만큼 되돌려서 종이는 정해 둔 만큼만 기운다
             .rotationEffect(.degrees((hasLanded ? DuckRingView.hang : -40) - angle))
             .offset(y: -arc.radius)
             .rotationEffect(.degrees(angle))
             .offset(arc.pivot)
-            .animation(scene.step == .flying ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: scene.step.rawValue)
-            .mask { shown(scene.step == .flying, fade: 0.12) }
+            .animation(
+                scene.step == .eating ? Animation.timingCurve(0.44, 0.15, 0.7, 0.92, duration: 0.68).delay(DuckMealBeat.pop) : nil,
+                value: scene.step.rawValue
+            )
+            // 나올 때 나타나고, 부리에 닿으면 `bittenReceipt` 에 자리를 넘긴다
+            .mask { shown(scene.step != .waiting, at: DuckMealBeat.pop, fade: 0.08) }
+            .mask { shown(scene.step == .waiting, at: DuckMealBeat.bite) }
             .accessibilityHidden(true)
     }
 
-    /// 움직이는 영수증을 보이거나 감추는 가림판. 영수증의 빠르기와 따로 나타난다. 감출 때는 바로 사라진다.
-    private func shown(_ isShown: Bool, fade: Double) -> some View {
+    /// 움직이는 영수증을 보이거나 감추는 가림판. 영수증의 빠르기와 따로, 먹는 장면의 정한 때에 바뀐다.
+    /// 처음 모습으로 돌아갈 때는 보이지 않게 바로 바뀐다.
+    private func shown(_ isShown: Bool, at beat: TimeInterval, fade: Double = 0.01) -> some View {
         Rectangle()
             .frame(width: diameter * 6, height: diameter * 6)
             .opacity(isShown ? 1 : 0)
-            .animation(isShown && fade > 0 ? .linear(duration: fade) : nil, value: isShown)
+            .animation(scene.step == .eating ? Animation.linear(duration: fade).delay(beat) : nil, value: scene.step.rawValue)
     }
 
     /// 부리에 물려 빨려 들어가는 영수증. 부리 쪽을 둥글게 가려서 입속으로 오므라들며 사라진다
     private var bittenReceipt: some View {
-        let isGone = scene.step != .waiting && scene.step != .flying
+        let isGone = scene.step != .waiting
         let side: CGFloat = isLying ? -1 : 1
         let room = CGSize(width: receiptHeight * 0.92, height: receiptHeight * 1.06)
         let round = room.width / 2
@@ -223,7 +232,10 @@ struct DuckRingView: View {
             .offset(y: isGone ? -side * room.height * 1.02 : 0)
             // 기운 채로 부리 쪽으로 끌려 들어간다
             .rotationEffect(.degrees(DuckRingView.hang), anchor: isLying ? .bottom : .top)
-            .animation(scene.step == .eating ? .timingCurve(0.35, 0.2, 0.7, 1, duration: 0.8) : nil, value: scene.step.rawValue)
+            .animation(
+                scene.step == .eating ? Animation.timingCurve(0.31, 0.15, 1, 1, duration: 0.6).delay(DuckMealBeat.bite) : nil,
+                value: scene.step.rawValue
+            )
             .frame(width: room.width, height: room.height, alignment: isLying ? .bottom : .top)
             .clipShape(UnevenRoundedRectangle(
                 topLeadingRadius: isLying ? 0 : round,
@@ -233,7 +245,7 @@ struct DuckRingView: View {
             ))
             .offset(x: mouth.width, y: mouth.height + side * room.height / 2)
             // 날아온 영수증이 사라지는 바로 그때 같은 자리에 나타난다
-            .mask { shown(scene.step == .eating, fade: 0) }
+            .mask { shown(scene.step != .waiting, at: DuckMealBeat.bite) }
             .accessibilityHidden(true)
     }
 }

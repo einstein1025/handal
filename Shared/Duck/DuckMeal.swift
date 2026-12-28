@@ -11,28 +11,34 @@ import Foundation
 enum DuckMealStep: Int, CaseIterable, Sendable {
     /// 적기 전 모습 그대로
     case waiting
-    /// 기록 버튼에서 나온 영수증이 둥글게 날아와 오리 부리에 닿는다
-    case flying
-    /// 오리가 영수증을 위에서부터 쏙 빨아들인다. 그동안 고리가 늘고, 단계를 넘었으면 다른 오리로 바뀐다
+    /// 기록 버튼에서 나온 영수증이 둥글게 날아와 부리에 닿자마자 쏙 빨려 들어간다.
+    /// 그동안 고리가 늘고, 단계를 넘었으면 다른 오리로 바뀐다. 안에서의 차례는 `DuckMealBeat`
     case eating
     /// 다 먹고 살짝 폴짝한다
     case cheering
     /// 지금 모습
     case done
 
-    /// 영수증이 나온 뒤 몇 초에 넘어가는지. 준 그림은 1.8초 만에 끝나지만,
-    /// 위젯은 장면이 1초보다 촘촘하면 건너뛰기도 해서 그만큼 띄운다.
+    /// 먹기 시작한 뒤 몇 초에 넘어가는지. 위젯은 장면이 1초보다 촘촘하면 건너뛰기도 해서 그만큼 띄운다.
     var delay: TimeInterval {
         switch self {
-        case .waiting, .flying: return 0
-        case .eating: return 1
-        case .cheering: return 2
-        case .done: return 3
+        case .waiting, .eating: return 0
+        case .cheering: return 1.35
+        case .done: return 2.4
         }
     }
 
     /// 고리와 오리가 아직 적기 전인지
     var isBeforeEating: Bool { rawValue < DuckMealStep.eating.rawValue }
+}
+
+/// 먹는 장면 안에서의 차례 (장면이 시작되고 몇 초). 장면을 나누면 그 사이에 1초씩 멈추므로,
+/// 날아오는 것과 먹는 것은 한 장면에 담고 늦게 시작할 것만 기다리게 한다. 준 그림에서 잰 시각이다.
+enum DuckMealBeat {
+    /// 버튼에서 동그라미가 퍼지고 나서 영수증이 나온다
+    static let pop: TimeInterval = 0.1
+    /// 영수증이 부리에 닿아 빨려 들어가기 시작한다
+    static let bite: TimeInterval = 0.75
 }
 
 // MARK: - Meal
@@ -74,7 +80,7 @@ struct DuckMeal: Codable, Equatable, Sendable {
             return now < limit ? [(now, .waiting), (limit, .done)] : []
         }
         guard let start, now < start.addingTimeInterval(DuckMealStep.done.delay) else { return [] }
-        let steps: [DuckMealStep] = [.flying, .eating, .cheering, .done]
+        let steps: [DuckMealStep] = [.eating, .cheering, .done]
         let current = steps.last { start.addingTimeInterval($0.delay) <= now } ?? .waiting
         let later = steps.filter { start.addingTimeInterval($0.delay) > now }
         return [(now, current)] + later.map { (start.addingTimeInterval($0.delay), $0) }

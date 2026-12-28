@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// 잠금 화면에 빠른 입력 넣는 방법 (설정 → 도움말, 사용자 요청 2026-12-28).
-/// 맨 위 그림으로 어디에 놓이는지 먼저 보여 주고, 그 아래에 순서대로 적는다.
-/// 앱을 열지 않고 적는 방법(아이폰의 단축어 버튼에 "바로 적기")을 먼저, 앱의 빠른 입력 창을 여는 위젯을 다음에 둔다.
+/// 맨 위 그림으로 어디에 놓이는지 먼저 보여 주고, 그 아래에 아이폰 화면 사진으로 순서대로 보여 준다 (`LockGuideShots`).
+/// 앱을 열지 않고 적는 방법(아이폰의 단축어 버튼에 "바로 적기")을 먼저, 시계 아래에 나란히 놓는 위젯 셋을 다음에 둔다.
 /// 맨 아래 버튼과 제어 센터 버튼은 iOS 18부터라서 그 전 아이폰에는 위젯 방법만 보인다.
 struct LockScreenGuideView: View {
     var body: some View {
@@ -42,43 +42,36 @@ struct LockScreenGuideView: View {
 
     private var widgetSection: some View {
         Section {
-            LockGuideSteps([
-                "화면을 켜고, 밀어 올리지 말고 **배경의 빈 곳**을 손가락으로 꾹 눌러요. 아래에 나온 **사용자화**를 누르고, 고르는 화면이 나오면 **잠금 화면**을 골라요.",
-                "**위젯 추가** 칸을 눌러요. 시계 바로 아래나 화면 아래쪽에 있어요. 이미 위젯이 있으면 그 칸을 눌러요.",
-                "목록에서 **한달**을 누르고, 옆으로 넘기면 나오는 **빠른 입력**을 눌러요. 자리가 없으면 다른 위젯을 하나 빼요.",
-                "목록을 닫고 오른쪽 위 **완료**를 눌러요.",
-            ])
+            LockGuideShots(shots: LockGuideShot.widget)
+                .listRowInsets(EdgeInsets())
         } header: {
-            Text(hasControls ? "2. 위젯으로 빠른 입력 열기" : "위젯으로 빠른 입력 열기")
+            Text(hasControls ? "2. 일정 · 오리 · 기록 위젯 넣기" : "일정 · 오리 · 기록 위젯 넣기")
         } footer: {
-            if !hasControls {
-                Text("iOS 18부터는 화면 맨 아래의 손전등 자리와 제어 센터에도 넣을 수 있어요.")
+            if hasControls {
+                Text("일정은 캘린더에 적은 대로 저절로 나와요. 기록을 누르면 빠른 입력 창이 열려요. 이미 위젯이 꽉 찼으면 먼저 빼야 넣을 수 있어요.")
+            } else {
+                Text("일정은 캘린더에 적은 대로 저절로 나와요. 기록을 누르면 빠른 입력 창이 열려요. 이미 위젯이 꽉 찼으면 먼저 빼야 넣을 수 있어요. iOS 18부터는 화면 맨 아래의 손전등 자리와 제어 센터에도 넣을 수 있어요.")
             }
         }
     }
 
     private var buttonSection: some View {
         Section {
-            LockGuideSteps([
-                "화면을 켜고, 밀어 올리지 말고 **배경의 빈 곳**을 손가락으로 꾹 눌러요. 아래에 나온 **사용자화**를 누르고, 고르는 화면이 나오면 **잠금 화면**을 골라요.",
-                "맨 아래 손전등이나 카메라의 \(Image(systemName: "minus.circle.fill")) 를 눌러 빼요.",
-                "빈자리의 \(Image(systemName: "plus.circle")) 를 누르고, 목록에서 **단축어**나 **단축어 실행**을 눌러요.",
-                "**선택**을 누르고, **한달**을 누른 다음 **바로 적기**를 눌러요.",
-                "빈 곳을 눌러 작은 창을 닫고, 오른쪽 위 **완료**를 눌러요.",
-            ])
+            LockGuideShots(shots: LockGuideShot.button)
+                .listRowInsets(EdgeInsets())
         } header: {
             Text("1. 앱을 열지 않고 바로 적기")
         } footer: {
-            Text("손전등처럼 지그시 누르면 글자 칸이 떠요. \"점심 12000 아빠\"처럼 적고 파란 버튼을 누르면 저장돼요.")
+            Text("넣은 버튼을 손전등처럼 지그시 누르면 글자 칸이 떠요. \"점심 12000 아빠\"처럼 적고 파란 버튼을 누르면 저장돼요. 홈 버튼이 있는 아이폰(SE)에는 이 자리가 없으니 아래의 위젯이나 제어 센터를 써 주세요.")
         }
     }
 
     private var controlCenterSection: some View {
         Section {
             LockGuideSteps([
-                "화면 오른쪽 위 끝에서 아래로 쓸어내려 제어 센터를 열어요.",
+                "화면 오른쪽 위 끝에서 아래로 쓸어내려 제어 센터를 열어요. 홈 버튼이 있으면 화면 맨 아래에서 위로 쓸어올려요.",
                 "왼쪽 위 \(Image(systemName: "plus")) 를 누르고, 맨 아래 **제어 항목 추가**를 눌러요.",
-                "목록에서 **단축어**나 **단축어 실행**을 누르고, 위와 같이 **바로 적기**를 골라요. 빠른 입력 창을 여는 버튼을 넣으려면 **한달**의 **빠른 입력**을 눌러요.",
+                "목록에서 **단축어**나 **단축어 실행**을 누르고, 사진처럼 **바로 적기**를 골라요. 빠른 입력 창을 여는 버튼을 넣으려면 **한달**의 **빠른 입력**을 눌러요.",
             ])
         } header: {
             Text("제어 센터에 넣기")
@@ -119,11 +112,7 @@ private struct LockGuideSteps: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(steps.indices, id: \.self) { index in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(verbatim: String(index + 1))
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(Theme.accentText)
-                        .frame(width: 24, height: 24)
-                        .background(Theme.accentSoft, in: Circle())
+                    LockGuideStepNumber(index + 1)
                     Text(steps[index])
                         .font(.callout)
                         .foregroundStyle(Theme.textPrimary)
@@ -178,7 +167,7 @@ private struct LockGuidePicture: View {
                 if showsButton {
                     place(1, title: "맨 아래 버튼", detail: "앱을 열지 않고 바로 적어요")
                 }
-                place(2, title: "위젯", detail: "누르면 빠른 입력 창이 열려요")
+                place(2, title: "위젯 세 개", detail: "일정과 예산이 보이고, 기록을 누르면 빠른 입력 창이 열려요")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -234,13 +223,12 @@ private struct LockGuidePhone: View {
             Text(verbatim: "9:41")
                 .font(.system(size: 38, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
-            HStack(spacing: 8) {
-                widget
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Theme.elevated)
-                    .frame(width: 56, height: 36)
+            HStack(spacing: 5) {
+                agenda
+                duck
+                record
             }
-            .padding(.top, 8)
+            .padding(.top, 10)
             Spacer(minLength: 0)
             HStack {
                 if showsButton {
@@ -267,17 +255,43 @@ private struct LockGuidePhone: View {
         .accessibilityHidden(true)
     }
 
-    private var widget: some View {
-        spot(2) {
-            VStack(spacing: 0) {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 13, weight: .semibold))
-                    .offset(x: 0.5)
-                Text(verbatim: "입력")
-                    .font(.system(size: 8, weight: .semibold))
+    /// 일정 목록 자리
+    private var agenda: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach([20, 28, 24] as [CGFloat], id: \.self) { width in
+                Capsule()
+                    .fill(Theme.textSecondary.opacity(0.55))
+                    .frame(width: width, height: 3)
             }
         }
-        .frame(width: 36, height: 36)
+        .frame(width: 38, height: 30)
+        .background(Theme.elevated, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    /// 오리 자리: 예산 고리
+    private var duck: some View {
+        ZStack {
+            Circle()
+                .fill(Theme.elevated)
+            Circle()
+                .inset(by: 4)
+                .trim(from: 0, to: 0.7)
+                .stroke(Theme.textSecondary.opacity(0.7), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: 30, height: 30)
+    }
+
+    private var record: some View {
+        spot(2) {
+            VStack(spacing: 0) {
+                Image(systemName: "plus")
+                    .font(.system(size: 10, weight: .bold))
+                Text(verbatim: "기록")
+                    .font(.system(size: 7, weight: .semibold))
+            }
+        }
+        .frame(width: 30, height: 30)
     }
 
     private func spot<Content: View>(_ number: Int, @ViewBuilder content: () -> Content) -> some View {
