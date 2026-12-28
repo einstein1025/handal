@@ -601,7 +601,7 @@ struct TransactionEditorView: View {
                 }
             }
             InsetHairline(leadingInset: 48)
-            EditorActionRow(title: "삭제", systemImage: "trash", tint: Theme.danger) {
+            EditorActionRow(title: "삭제", systemImage: "trash", tint: Theme.dangerText) {
                 hideKeypad()
                 Haptics.warning()
                 isConfirmingDelete = true

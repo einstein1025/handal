@@ -49,7 +49,7 @@ final class SampleDataTests: XCTestCase {
     func testPastTripHasLinkedExpenses() throws {
         let moments = [
             TestDates.date(2026, 12, 1, 0, 1), TestDates.date(2026, 12, 2, 9), TestDates.date(2026, 12, 4, 15, 30),
-            TestDates.date(2026, 12, 29, 15), TestDates.date(2027, 3, 1, 12),
+            TestDates.date(2026, 12, 29, 15), TestDates.date(2026, 12, 31, 23, 30), TestDates.date(2027, 3, 1, 12),
         ]
         for now in moments {
             let data = SampleData.make(now: now)

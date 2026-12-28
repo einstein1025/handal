@@ -28,7 +28,7 @@ struct LedgerAnalysisPage: View {
                 ForEach(content.sections) { section in
                     if section != content.sections.first {
                         InsetHairline()
-                            .padding(.vertical, 24)
+                            .padding(.vertical, 20)
                     }
                     sectionView(section, content: content)
                 }

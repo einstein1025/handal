@@ -12,7 +12,7 @@ final class FlowAxisTests: XCTestCase {
     func testTickNearBudgetIsDropped() {
         // 예산 100만: 100만 눈금 자리에 "예산 100만"을 적으므로 같은 높이의 눈금은 뺀다
         XCTAssertEqual(LedgerFlowAxis.ticks(yMax: 1_120_000, budget: 1_000_000), [0, 500_000])
-        // 예산 70만: 60만 눈금은 축의 11%(약 8만)보다 멀어서 남는다
+        // 예산 70만: 60만 눈금은 축의 13%(약 9만 5천)보다 멀어서 남는다
         XCTAssertEqual(LedgerFlowAxis.ticks(yMax: 730_000, budget: 700_000), [0, 200_000, 400_000, 600_000])
         // 예산 62만: 60만 눈금과 너무 가까워 뺀다
         XCTAssertEqual(LedgerFlowAxis.ticks(yMax: 730_000, budget: 620_000), [0, 200_000, 400_000])
@@ -24,6 +24,9 @@ final class FlowAxisTests: XCTestCase {
         XCTAssertEqual(LedgerFlowAxis.dayTicks(daysInMonth: 31, highlighted: 31), [1, 8, 15, 22, 31])
         XCTAssertEqual(LedgerFlowAxis.dayTicks(daysInMonth: 31, highlighted: 2), [2, 8, 15, 22, 31])
         XCTAssertEqual(LedgerFlowAxis.dayTicks(daysInMonth: 28, highlighted: 28), [1, 8, 15, 22, 28])
+        // 27일과 31일은 나란히 적으면 글자가 붙는다
+        XCTAssertEqual(LedgerFlowAxis.dayTicks(daysInMonth: 31, highlighted: 27), [1, 8, 15, 22, 27])
+        XCTAssertEqual(LedgerFlowAxis.dayTicks(daysInMonth: 31, highlighted: 26), [1, 8, 15, 22, 26, 31])
     }
 
     func testZeroOrNegativeMax() {

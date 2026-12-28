@@ -60,7 +60,7 @@ struct LedgerCategoryCompareView: View {
             }
         }
         .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.trailing, 14)
         .padding(.top, 18)
         .padding(.bottom, 2)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -220,7 +220,7 @@ private struct LedgerCompareRow: View {
         ZStack(alignment: .trailing) {
             changeLabel(WonFormat.full(widestDifference), symbol: "arrowtriangle.up.fill")
                 .hidden()
-            changeLabel("새로 썼어요", symbol: nil)
+            changeLabel("그땐 안 썼어요", symbol: nil)
                 .hidden()
             changeLabel(changeText, symbol: changeSymbol)
                 .foregroundStyle(changeColor)
@@ -247,7 +247,8 @@ private struct LedgerCompareRow: View {
     }
 
     private var changeText: String {
-        if item.previousAmount <= 0 { return "새로 썼어요" }
+        // 지난달 늦게 썼을 수도 있어서 "새로 썼어요"라고 하지 않는다
+        if item.previousAmount <= 0 { return "그땐 안 썼어요" }
         if item.difference == 0 { return "똑같아요" }
         return WonFormat.full(abs(item.difference))
     }
@@ -260,7 +261,7 @@ private struct LedgerCompareRow: View {
     private var accessibilityText: String {
         let head: String = item.name + ", " + WonFormat.full(item.amount)
         guard hasBasis else { return head }
-        guard item.previousAmount > 0 else { return head + ", 새로 썼어요" }
+        guard item.previousAmount > 0 else { return head + ", 그땐 안 썼어요" }
         let before: String = head + ", 전달 " + WonFormat.full(item.previousAmount)
         if item.difference == 0 { return before + ", 똑같아요" }
         let gap: String = WonFormat.full(abs(item.difference))

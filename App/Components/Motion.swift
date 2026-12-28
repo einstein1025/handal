@@ -1,10 +1,12 @@
 import SwiftUI
+import UIKit
 
 /// 화면 움직임 모음 (사용자 요청 2026-12-29: "아이폰 앱처럼, 밋밋하지 않게, 과하지 않게").
 ///
 /// - 누르면 바로 작아지고, 손을 떼면 살짝 튕기며 돌아온다. 한 번 넘쳤다가 멈추는 정도까지만.
 /// - 막대와 그래프는 처음 보일 때 한 번만 차오른다.
-/// - 아이폰의 "동작 줄이기"를 켜면 크기나 자리가 움직이지 않는다 (`GrowingIn`, `pops` 가 알아서 한다).
+/// - 아이폰의 "동작 줄이기"를 켜면 크기나 자리가 움직이지 않는다
+///   (`GrowingIn`, `pops`, 아래 전환들, 누름 버튼 스타일이 알아서 한다. 부르는 쪽에서 또 확인하지 않아도 된다).
 enum Motion {
     /// 누르는 순간. 손가락을 바로 따라간다
     static let press: Animation = .spring(response: 0.18, dampingFraction: 0.9)
@@ -67,10 +69,13 @@ private struct PopModifier<Value: Equatable>: ViewModifier {
     }
 }
 
+/// "동작 줄이기"를 켜면 모두 제자리에서 옅어지기만 한다
+@MainActor
 extension AnyTransition {
     /// 요약·내역·분석처럼 옆으로 나란한 화면이 바뀔 때: 가는 쪽에서 조금 밀려 들어온다
     static func sideStep(forward: Bool) -> AnyTransition {
-        .asymmetric(
+        if UIAccessibility.isReduceMotionEnabled { return .opacity }
+        return .asymmetric(
             insertion: .opacity.combined(with: .offset(x: forward ? 22 : -22)),
             removal: .opacity
         )
@@ -78,9 +83,16 @@ extension AnyTransition {
 
     /// 목록에 줄이 새로 생길 때: 위에서 살짝 내려오며 나타난다
     static var dropIn: AnyTransition {
-        .asymmetric(
+        if UIAccessibility.isReduceMotionEnabled { return .opacity }
+        return .asymmetric(
             insertion: .opacity.combined(with: .offset(y: -10)).combined(with: .scale(scale: 0.97, anchor: .top)),
             removal: .opacity
         )
+    }
+
+    /// 고른 표시(체크)나 새로 넣은 카드가 제자리에서 톡 커지며 나타날 때
+    static func popIn(from scale: CGFloat = 0.4) -> AnyTransition {
+        if UIAccessibility.isReduceMotionEnabled { return .opacity }
+        return .scale(scale: scale).combined(with: .opacity)
     }
 }

@@ -49,7 +49,13 @@ struct LedgerScreen: View {
     private var monthPages: some View {
         GeometryReader { geometry in
             let bottomInset = geometry.safeAreaInsets.bottom
-            MonthPager(tab: .ledger, initialMonth: router.month, currentMonth: store.currentMonth, reach: 1) { month in
+            MonthPager(
+                tab: .ledger,
+                initialMonth: router.month,
+                currentMonth: store.currentMonth,
+                reach: 1,
+                contentKey: router.ledgerPage.rawValue
+            ) { month in
                 LedgerMonthPage(
                     month: month,
                     page: router.ledgerPage,
@@ -79,7 +85,8 @@ struct LedgerScreen: View {
                 topBarContent(isCurrent: isCurrent, jump: .icon)
             }
             .padding(.leading, 20)
-            .padding(.trailing, 12)
+            // + 원(34, 눌리는 자리 44)의 오른쪽 끝을 아래 본문의 끝(20)에 맞춘다
+            .padding(.trailing, 15)
             LedgerTabs(selection: router.ledgerPage) { page in show(page) }
                 .padding(.horizontal, 20)
         }
@@ -97,20 +104,11 @@ struct LedgerScreen: View {
         }
     }
 
-    /// 카드가 머리글 밑에서 뚝 잘리지 않고 옅어지며 사라지게, 바탕 아래쪽을 투명하게 푼다.
+    /// 내용은 탭 밑의 가는 선에서 가려진다. 선 위로 글자가 비치지 않게 바탕을 꽉 채우고,
+    /// 머리글의 빈 자리를 눌렀을 때 밑에 깔린 줄이 눌리지 않게 여기서 받는다.
     private var topBarBackground: some View {
-        VStack(spacing: 0) {
-            Theme.background
-            LinearGradient(
-                colors: [Theme.background, Theme.background.opacity(0)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 14)
-        }
-        .padding(.bottom, -10)
-        .ignoresSafeArea(edges: .top)
-        .allowsHitTesting(false)
+        Theme.background
+            .ignoresSafeArea(edges: .top)
     }
 
     private func topBarContent(isCurrent: Bool, jump: LedgerJumpStyle) -> some View {

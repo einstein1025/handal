@@ -41,12 +41,8 @@ struct LedgerEntryList: View {
     private let onPresent: ((AppSheet) -> Void)?
 
     @Environment(AppStore.self) private var store
-    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var deleteTarget: LedgerEntry? = nil
-
-    /// 눌림·빛나는 면과 길게 눌러 떠오른 줄이 글자보다 좌우로 더 나가는 길이
-    private let bleed: CGFloat = 10
 
     /// - Parameters:
     ///   - entries: 보여 줄 항목 (최신순)
@@ -65,20 +61,6 @@ struct LedgerEntryList: View {
         self.onPresent = onPresent
     }
 
-    private func open(_ sheet: AppSheet) {
-        if let onPresent {
-            onPresent(sheet)
-        } else {
-            router.present(sheet)
-        }
-    }
-
-    private func openEditor(for entry: LedgerEntry) {
-        if let sheet = AppRouter.editorSheet(for: entry) {
-            open(sheet)
-        }
-    }
-
     var body: some View {
         let sections = LedgerEntrySection.make(from: entries)
         let firstID = sections.first?.id
@@ -87,22 +69,25 @@ struct LedgerEntryList: View {
                 sectionHeader(section, isFirst: section.id == firstID)
                 ForEach(section.entries) { entry in
                     // "예정" 묶음은 여러 날이 섞여 있어 줄마다 날짜를 적는다
-                    row(entry, showsDate: section.day == nil)
+                    LedgerEntryRow(
+                        entry: entry,
+                        showsDate: section.day == nil,
+                        showsCategoryName: showsCategoryName,
+                        showsPaymentName: showsPaymentName,
+                        deleteTarget: $deleteTarget,
+                        onPresent: onPresent
+                    )
+                    .transition(rowTransition)
                 }
             }
         }
-        .animation(listAnimation, value: entries.map(\.id))
+        .animation(LedgerJustAddedGlow.rowAnimation(isAdding: !store.justAdded.isEmpty), value: entries.map(\.id))
         .shellClosesLocalSheets {
             deleteTarget = nil
         }
     }
 
     // MARK: Motion
-
-    /// 새로 적은 줄은 입력 창이 내려가는 동안 기다렸다가 들어온다 (창에 가려 못 보고 지나가지 않게)
-    private var listAnimation: Animation {
-        store.justAdded.isEmpty ? Motion.settle : Motion.settle.delay(LedgerJustAddedGlow.sheetClosingTime)
-    }
 
     private var rowTransition: AnyTransition {
         reduceMotion ? AnyTransition.opacity : AnyTransition.dropIn
@@ -137,12 +122,52 @@ struct LedgerEntryList: View {
                 .accessibilityAddTraits(.isHeader)
         }
     }
+}
 
-    // MARK: Row
+// MARK: - Entry row
 
-    private func row(_ entry: LedgerEntry, showsDate: Bool) -> some View {
+/// 내역 한 줄: 누르면 편집, 길게 누르면 수정 · 복사해서 새로 기록 · 일정 연결 · 삭제(확인 후).
+/// 내역 목록과 요약의 "오늘 쓴 돈"이 함께 쓴다 (어디서 길게 눌러도 같은 메뉴가 나오게).
+struct LedgerEntryRow: View {
+    private let entry: LedgerEntry
+    private let showsDate: Bool
+    private let showsCategoryName: Bool
+    private let showsPaymentName: Bool
+    @Binding private var deleteTarget: LedgerEntry?
+    private let onPresent: ((AppSheet) -> Void)?
+
+    @Environment(AppStore.self) private var store
+    @Environment(AppRouter.self) private var router
+
+    /// 눌림·빛나는 면과 길게 눌러 떠오른 줄이 글자보다 좌우로 더 나가는 길이
+    private let bleed: CGFloat = 10
+
+    /// - Parameters:
+    ///   - entry: 보여 줄 항목
+    ///   - showsDate: 설명 앞에 날짜를 붙일지
+    ///   - showsCategoryName: 설명에 카테고리 이름을 넣을지
+    ///   - showsPaymentName: 설명에 결제수단 이름을 넣을지
+    ///   - deleteTarget: 삭제할지 묻고 있는 항목 (목록 하나가 함께 쓴다)
+    ///   - onPresent: 편집 창을 띄우는 방법. nil 이면 router 로 탭 위에 띄운다
+    init(
+        entry: LedgerEntry,
+        showsDate: Bool = false,
+        showsCategoryName: Bool = true,
+        showsPaymentName: Bool = true,
+        deleteTarget: Binding<LedgerEntry?>,
+        onPresent: ((AppSheet) -> Void)? = nil
+    ) {
+        self.entry = entry
+        self.showsDate = showsDate
+        self.showsCategoryName = showsCategoryName
+        self.showsPaymentName = showsPaymentName
+        self._deleteTarget = deleteTarget
+        self.onPresent = onPresent
+    }
+
+    var body: some View {
         Button {
-            openEditor(for: entry)
+            openEditor()
         } label: {
             TransactionRow(
                 entry: entry,
@@ -160,13 +185,13 @@ struct LedgerEntryList: View {
         .ledgerJustAddedGlow(entry.transactionID)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
         .contextMenu {
-            menu(for: entry)
+            menu
         }
         .padding(.horizontal, -bleed)
         // 확인 창은 길게 눌렀던 그 줄에 붙인다 (긴 목록 전체에 붙이면 엉뚱한 자리에서 뜬다)
         .confirmationDialog(
             "이 내역을 삭제할까요?",
-            isPresented: deleteBinding(for: entry),
+            isPresented: isAskingDelete,
             titleVisibility: .visible
         ) {
             Button("삭제", role: .destructive) {
@@ -176,27 +201,40 @@ struct LedgerEntryList: View {
             }
             Button("취소", role: .cancel) {}
         } message: {
-            Text(deleteMessage(for: entry))
+            Text(deleteMessage)
         }
-        .transition(rowTransition)
+    }
+
+    private func open(_ sheet: AppSheet) {
+        if let onPresent {
+            onPresent(sheet)
+        } else {
+            router.present(sheet)
+        }
+    }
+
+    private func openEditor() {
+        if let sheet = AppRouter.editorSheet(for: entry) {
+            open(sheet)
+        }
     }
 
     // MARK: Menu
 
     @ViewBuilder
-    private func menu(for entry: LedgerEntry) -> some View {
+    private var menu: some View {
         if let transactionID = entry.transactionID {
-            recordMenu(for: entry, transactionID: transactionID)
+            recordMenu(transactionID: transactionID)
         } else if let ruleID = entry.recurringRuleID {
-            plannedMenu(for: entry, ruleID: ruleID)
+            plannedMenu(ruleID: ruleID)
         }
     }
 
     /// 저장된 내역
     @ViewBuilder
-    private func recordMenu(for entry: LedgerEntry, transactionID: UUID) -> some View {
+    private func recordMenu(transactionID: UUID) -> some View {
         Button {
-            openEditor(for: entry)
+            openEditor()
         } label: {
             Label("수정", systemImage: "pencil")
         }
@@ -211,9 +249,9 @@ struct LedgerEntryList: View {
             }
         }
         if let ruleID = entry.recurringRuleID {
-            ruleButton(for: entry, ruleID: ruleID)
+            ruleButton(ruleID: ruleID)
         }
-        dayButton(for: entry)
+        dayButton
         Button(role: .destructive) {
             Haptics.warning()
             deleteTarget = entry
@@ -224,9 +262,9 @@ struct LedgerEntryList: View {
 
     /// 아직 기록되지 않은 고정 지출·수입: 규칙 편집, 이 달만 건너뛰기
     @ViewBuilder
-    private func plannedMenu(for entry: LedgerEntry, ruleID: UUID) -> some View {
-        ruleButton(for: entry, ruleID: ruleID)
-        dayButton(for: entry)
+    private func plannedMenu(ruleID: UUID) -> some View {
+        ruleButton(ruleID: ruleID)
+        dayButton
         Button {
             store.skipRecurring(ruleID, month: entry.day.monthKey)
             Haptics.selection()
@@ -235,7 +273,7 @@ struct LedgerEntryList: View {
         }
     }
 
-    private func ruleButton(for entry: LedgerEntry, ruleID: UUID) -> some View {
+    private func ruleButton(ruleID: UUID) -> some View {
         Button {
             open(.recurring(.edit(id: ruleID)))
         } label: {
@@ -245,7 +283,7 @@ struct LedgerEntryList: View {
 
     /// 그 날의 일정·내역을 날짜 시트로 본다
     @ViewBuilder
-    private func dayButton(for entry: LedgerEntry) -> some View {
+    private var dayButton: some View {
         // 창 안에서는 날짜 창을 또 겹치지 않는다
         if onPresent == nil {
             Button {
@@ -258,7 +296,7 @@ struct LedgerEntryList: View {
 
     // MARK: Delete
 
-    private func deleteBinding(for entry: LedgerEntry) -> Binding<Bool> {
+    private var isAskingDelete: Binding<Bool> {
         Binding(
             get: { deleteTarget?.id == entry.id },
             set: { isPresented in
@@ -267,7 +305,7 @@ struct LedgerEntryList: View {
         )
     }
 
-    private func deleteMessage(for entry: LedgerEntry) -> String {
+    private var deleteMessage: String {
         if entry.origin == .installment, let total = entry.installmentTotal {
             return "할부 " + String(total) + "개월 전체가 함께 삭제돼요. 삭제한 뒤 바로 되돌릴 수 있어요"
         }

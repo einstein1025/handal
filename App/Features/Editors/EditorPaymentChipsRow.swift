@@ -99,7 +99,7 @@ struct EditorPaymentChipsRow: View {
                     Image(systemName: "checkmark")
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(Theme.accentText)
-                        .transition(.scale(scale: 0.4).combined(with: .opacity))
+                        .transition(.popIn())
                 }
             }
             .padding(.horizontal, 12)

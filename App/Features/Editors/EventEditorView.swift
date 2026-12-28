@@ -596,7 +596,7 @@ struct EventEditorView: View {
     private var deleteCard: some View {
         Card(padding: 8, spacing: 0) {
             askingScope(for: .delete) {
-                EditorActionRow(title: "일정 삭제", systemImage: "trash", tint: Theme.danger) {
+                EditorActionRow(title: "일정 삭제", systemImage: "trash", tint: Theme.dangerText) {
                     requestDelete()
                 }
             }

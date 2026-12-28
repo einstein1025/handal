@@ -1,22 +1,20 @@
 import SwiftUI
 
 /// "오늘 쓴 돈"과 그 금액, 오른쪽에 "전체 내역 ›", 아래에 오늘의 지출 세 줄까지. 이번 달 화면에만 둔다.
-/// 누르면 고치는 창이 열린다. 새로 적은 줄은 위에서 살짝 내려오며 나타난다.
+/// 누르거나 길게 누르면 내역 탭과 똑같이 움직인다 (`LedgerEntryRow`). 새로 적은 줄은 위에서 살짝 내려오며 나타난다.
 struct LedgerTodayCard: View {
     private let ledger: MonthLedger
     private let onShowHistory: () -> Void
 
     @Environment(AppStore.self) private var store
-    @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var deleteTarget: LedgerEntry? = nil
     @ScaledMetric(relativeTo: .title3) private var titleSize: CGFloat = 18
 
     /// 보여 주는 줄 수. 넘으면 "N건 더 보기"로 전체 내역에 간다
     private let rowLimit = 3
     /// 글자 높이 위아래로 보이지 않게 넓힌 누르는 자리
     private let linkTouchPadding: CGFloat = 13
-    /// 방금 적은 줄의 노란 면이 좌우로 더 나가는 길이
-    private let glowBleed: CGFloat = 10
 
     /// - Parameters:
     ///   - ledger: 이번 달 가계부
@@ -41,7 +39,10 @@ struct LedgerTodayCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(reduceMotion ? nil : Motion.settle, value: entries.map(\.id))
+        .animation(LedgerJustAddedGlow.rowAnimation(isAdding: !store.justAdded.isEmpty), value: entries.map(\.id))
+        .shellClosesLocalSheets {
+            deleteTarget = nil
+        }
     }
 
     private var rowTransition: AnyTransition { reduceMotion ? .opacity : .dropIn }
@@ -98,7 +99,7 @@ struct LedgerTodayCard: View {
         let limit = entries.count <= rowLimit + 1 ? entries.count : rowLimit
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(entries.prefix(limit))) { entry in
-                row(entry)
+                LedgerEntryRow(entry: entry, deleteTarget: $deleteTarget)
                     .transition(rowTransition)
             }
             if entries.count > limit {
@@ -107,28 +108,12 @@ struct LedgerTodayCard: View {
         }
     }
 
-    private func row(_ entry: LedgerEntry) -> some View {
-        Button {
-            router.present(entry: entry)
-        } label: {
-            TransactionRow(
-                entry: entry,
-                category: store.category(entry.categoryID),
-                paymentMethod: store.paymentMethod(entry.paymentMethodID)
-            )
-        }
-        .buttonStyle(RowPressButtonStyle())
-        .padding(.horizontal, glowBleed)
-        .ledgerJustAddedGlow(entry.transactionID)
-        .padding(.horizontal, -glowBleed)
-    }
-
     private func moreButton(count: Int) -> some View {
         Button(action: onShowHistory) {
             Text(String(count) + "건 더 보기")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(Theme.textSecondary)
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle())

@@ -95,7 +95,7 @@ struct ExpenseEventPickerView: View {
             }
         }
         .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.trailing, 14)
         .padding(.top, 18)
         .padding(.bottom, 8)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -241,7 +241,7 @@ struct ExpenseEventPickerView: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.subheadline)
                         .foregroundStyle(Theme.textTertiary)
-                        .frame(minWidth: 32, minHeight: 40)
+                        .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPressButtonStyle())
@@ -249,8 +249,7 @@ struct ExpenseEventPickerView: View {
             }
         }
         .padding(.leading, 12)
-        .padding(.trailing, 6)
-        .frame(minHeight: 40)
+        .frame(minHeight: 44)
         .background(Theme.elevated, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
         .padding(.horizontal, 20)
         .padding(.bottom, 4)

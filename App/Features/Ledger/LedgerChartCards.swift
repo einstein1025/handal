@@ -185,7 +185,7 @@ private struct LedgerFlowModel {
 /// 누적 지출 그래프의 축 눈금
 enum LedgerFlowAxis {
     /// 0부터 보기 좋은 간격(1·2·5 × 10ⁿ)으로 4칸 안팎. 예산이 있으면 그 자리에 "예산 100만"을 따로 적으므로
-    /// 예산과 높이 차이가 축의 11%보다 가까운 눈금은 빼서 글자가 겹치지 않게 한다.
+    /// 예산과 높이 차이가 축의 13%보다 가까운 눈금은 빼서 큰 글자에서도 겹치지 않게 한다.
     ///
     ///     LedgerFlowAxis.ticks(yMax: 1_120_000, budget: 1_000_000)  // [0, 500_000]
     static func ticks(yMax: Int, budget: Won) -> [Int] {
@@ -211,7 +211,7 @@ enum LedgerFlowAxis {
             value += step
         }
         guard budget > 0 else { return ticks }
-        let gap = Double(yMax) * 0.11
+        let gap = Double(yMax) * 0.13
         return ticks.filter { abs(Double($0 - budget)) >= gap }
     }
 
@@ -219,8 +219,10 @@ enum LedgerFlowAxis {
     ///
     ///     LedgerFlowAxis.dayTicks(daysInMonth: 31, highlighted: 28)  // [1, 8, 15, 22, 28]
     static func dayTicks(daysInMonth: Int, highlighted: Int) -> [Int] {
-        let usual = [1, 8, 15, 22, daysInMonth].filter { abs($0 - highlighted) >= 4 }
-        return (usual + [highlighted]).sorted()
+        let usual = [1, 8, 15, 22].filter { abs($0 - highlighted) >= 4 }
+        // 말일은 글자가 자리의 왼쪽으로만 뻗어서 하루 더 떨어져야 한다
+        let last: [Int] = daysInMonth - highlighted >= 5 ? [daysInMonth] : []
+        return (usual + [highlighted] + last).sorted()
     }
 }
 
@@ -251,6 +253,27 @@ private struct LedgerFlowScale {
         guard !points.isEmpty else { return Path() }
         var path = Path()
         path.addLines(points.map { self.point($0) })
+        return path
+    }
+
+    /// limit 을 넘는 순간부터의 선. 쌓인 금액은 줄지 않으니 넘는 자리는 한 곳뿐이다.
+    /// 높이로 잘라 칠하면 조금만 넘었을 때 선이 위아래 두 색으로 갈라진다
+    func line(_ points: [LedgerFlowPoint], above limit: Int) -> Path {
+        guard let index = points.firstIndex(where: { $0.amount > limit }) else { return Path() }
+        let over = self.point(points[index])
+        var path = Path()
+        if index > 0 {
+            let before = points[index - 1]
+            let start = self.point(before)
+            let part = CGFloat(limit - before.amount) / CGFloat(points[index].amount - before.amount)
+            path.move(to: CGPoint(x: start.x + (over.x - start.x) * part, y: y(limit)))
+            path.addLine(to: over)
+        } else {
+            path.move(to: over)
+        }
+        for next in points.dropFirst(index + 1) {
+            path.addLine(to: self.point(next))
+        }
         return path
     }
 
@@ -299,7 +322,8 @@ private struct LedgerFlowPlot: View {
         GeometryReader { proxy in
             let scale = LedgerFlowScale(size: proxy.size, daysInMonth: model.daysInMonth, yMax: model.yMax)
             ZStack {
-                scale.horizontal(at: model.yTicks)
+                // 예산 글자에 밀려 0 눈금이 빠져도 바닥 선은 긋는다
+                scale.horizontal(at: [0] + model.yTicks.filter { $0 > 0 })
                     .stroke(Theme.separator, lineWidth: 0.75)
                 if model.budget > 0 {
                     scale.horizontal(at: [model.budget])
@@ -312,17 +336,17 @@ private struct LedgerFlowPlot: View {
     }
 
     private func series(_ scale: LedgerFlowScale) -> some View {
-        let line = scale.line(model.thisSeries)
         let style = StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)
         return ZStack {
             scale.area(model.thisSeries)
                 .fill(Theme.flowLine.opacity(0.1))
             scale.line(model.lastSeries)
                 .stroke(Theme.flowLast, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round, dash: [3, 4.5]))
-            line.stroke(Theme.flowLine, style: style)
+            scale.line(model.thisSeries)
+                .stroke(Theme.flowLine, style: style)
             if model.isOverBudget {
-                line.stroke(Theme.flowOver, style: style)
-                    .clipShape(LedgerFlowTopBand(height: scale.y(model.budget)))
+                scale.line(model.thisSeries, above: model.budget)
+                    .stroke(Theme.flowOver, style: style)
             }
             if let end = model.thisSeries.last {
                 Circle()
@@ -416,15 +440,6 @@ private struct LedgerFlowWipe: Shape {
     func path(in rect: CGRect) -> Path {
         let area = rect.insetBy(dx: -8, dy: -8)
         return Path(CGRect(x: area.minX, y: area.minY, width: area.width * CGFloat(max(progress, 0)), height: area.height))
-    }
-}
-
-/// 예산 점선보다 위쪽
-private struct LedgerFlowTopBand: Shape {
-    let height: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        Path(CGRect(x: rect.minX - 8, y: rect.minY - 8, width: rect.width + 16, height: max(height, 0) + 8))
     }
 }
 

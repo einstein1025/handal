@@ -166,13 +166,23 @@ private enum EditorKeypadKey: Hashable {
 /// 누르는 동안 키가 살짝 작아지며 뒤에 옅은 둥근 면이 깔리고, 손을 떼면 튕기며 돌아온다 (iOS 계산기·토스 키패드 느낌)
 private struct EditorKeypadKeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
+        EditorKeypadKeyBody(configuration: configuration)
+    }
+}
+
+private struct EditorKeypadKeyBody: View {
+    let configuration: ButtonStyleConfiguration
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
         configuration.label
             .background {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(Theme.elevated)
                     .opacity(configuration.isPressed ? 1 : 0)
             }
-            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.9 : 1)
             .animation(configuration.isPressed ? Motion.press : Motion.bounce, value: configuration.isPressed)
     }
 }

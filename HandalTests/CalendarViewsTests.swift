@@ -18,8 +18,19 @@ final class CalendarViewsTests: XCTestCase {
 
     func testDetailRowsLeaveRoomForTheDayPanel() {
         let height = CalPageLayout.detailRowHeight(available: 700, weekCount: 5, metrics: metrics)
-        XCTAssertEqual(height, 110)
+        XCTAssertEqual(height, 120)
         XCTAssertGreaterThanOrEqual(700 - height * 5, CalPageLayout.panelPeek)
+        XCTAssertGreaterThan(CalPageLayout.panelPeek, CalPageLayout.panelHeaderHeight)
+    }
+
+    /// 다섯 주짜리 달: 수입과 지출이 다 있는 날에도 일정 두 줄(긴 제목 하나)이 들어간다
+    func testFiveWeekRowsFitTwoEventLinesAboveTwoAmounts() {
+        // 393×852 아이폰
+        let height = CalPageLayout.detailRowHeight(available: 600, weekCount: 5, metrics: metrics)
+        XCTAssertEqual(metrics.laneCapacity(rowHeight: height, amountLines: 2), 2)
+        // 402×874 아이폰
+        let tall = CalPageLayout.detailRowHeight(available: 619, weekCount: 5, metrics: metrics)
+        XCTAssertEqual(metrics.laneCapacity(rowHeight: tall, amountLines: 1), 3)
     }
 
     func testDetailRowsAlwaysFitTwoEventsAndOneAmount() {

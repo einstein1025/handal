@@ -607,7 +607,7 @@ struct RecurringRuleEditorView: View {
 
     private var deleteCard: some View {
         Card(padding: 8, spacing: 0) {
-            EditorActionRow(title: draft.kind.fixedName + " 삭제", systemImage: "trash", tint: Theme.danger) {
+            EditorActionRow(title: draft.kind.fixedName + " 삭제", systemImage: "trash", tint: Theme.dangerText) {
                 hideKeypad()
                 focusedField = nil
                 Haptics.warning()

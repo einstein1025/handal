@@ -99,7 +99,7 @@ struct ChipButton<Leading: View>: View {
         }
         .buttonStyle(SoftPressButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .animation(Theme.quick, value: isSelected)
+        .animation(Motion.bounce, value: isSelected)
         .sensoryFeedback(.selection, trigger: isSelected) { _, newValue in
             newValue
         }

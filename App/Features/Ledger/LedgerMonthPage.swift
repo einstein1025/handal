@@ -66,7 +66,7 @@ struct LedgerMonthPage: View, Equatable {
             .monthPagerTracksScrolling("ledger-" + month.id, motion: pagerMotion)
             // 탭을 바꾸면 맨 위부터 보이고, 가는 쪽에서 살짝 밀려 들어온다
             .id(page)
-            .transition(reduceMotion ? .opacity : .sideStep(forward: stepsForward))
+            .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.sideStep(forward: stepsForward))
         }
     }
 
@@ -130,7 +130,7 @@ struct LedgerEmptyMonthCard: View {
 
     private var message: String {
         switch phase {
-        case .current: return "지출을 기록하면 소비 흐름과 카테고리를 한눈에 보여 드려요"
+        case .current: return "지출을 기록하면 누적 지출과 카테고리를 한눈에 보여 드려요"
         case .past: return "그때 쓴 돈도 지금 기록할 수 있어요"
         case .future: return "구독료나 통신비를 고정 지출로 등록하면 여기에 미리 보여 드려요"
         }

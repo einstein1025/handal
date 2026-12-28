@@ -25,6 +25,11 @@ struct LedgerJustAddedGlow: ViewModifier {
     /// 입력 창이 내려갈 때까지 기다리는 시간
     static let sheetClosingTime: Double = 0.35
 
+    /// 목록에 줄이 들고 나는 움직임. 새로 적은 줄은 입력 창이 내려가는 동안 기다렸다가 들어온다 (창에 가려 못 보고 지나가지 않게)
+    static func rowAnimation(isAdding: Bool) -> Animation {
+        isAdding ? Motion.settle.delay(sheetClosingTime) : Motion.settle
+    }
+
     func body(content: Content) -> some View {
         content
             .background {

@@ -193,7 +193,7 @@ struct LedgerHistoryPage: View {
             .padding(.horizontal, 10)
             .frame(minHeight: 28)
             .background(Theme.elevated, in: Capsule())
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle())

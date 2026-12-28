@@ -148,6 +148,8 @@ struct LedgerCategorySection: View {
                 list(selected, isWide: true)
             }
         }
+        // 이보다 크면 비율과 금액에 밀려 이름이 "…"만 남는다
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func sideBySide(_ selected: LedgerCategorySlice, diameter: CGFloat) -> some View {
@@ -219,14 +221,17 @@ private struct LedgerCategoryRow: View {
     let action: () -> Void
 
     @ScaledMetric(relativeTo: .subheadline) private var textScale: CGFloat = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: isWide ? 10 : 6) {
                 icon
                 name
-                Spacer(minLength: 4)
+                Spacer(minLength: 0)
+                // 비율이 금액에 바짝 붙으면 한 숫자처럼 읽힌다
                 share
+                    .padding(.trailing, 4)
                 amount
             }
             .padding(.vertical, 6)
@@ -262,7 +267,7 @@ private struct LedgerCategoryRow: View {
                 Capsule()
                     .fill(slice.palette.slice)
                     .frame(height: 3)
-                    .scaleEffect(x: isSelected ? 1 : 0.01, anchor: .leading)
+                    .scaleEffect(x: isSelected || reduceMotion ? 1 : 0.01, anchor: .leading)
                     .opacity(isSelected ? 1 : 0)
                     .offset(y: 4)
             }
@@ -378,7 +383,7 @@ private struct LedgerCategoryChangeStrip: View {
             return previousName + " 이맘때까진 쓰지 않았어요"
         }
         if slice.difference == 0 {
-            return previousName + "과 똑같이 썼어요"
+            return LedgerCopy.sameAmountText(of: month, phase: phase, verb: "썼어요")
         }
         return WonFormat.full(abs(slice.difference)) + (slice.difference > 0 ? " 더 썼어요" : " 덜 썼어요")
     }

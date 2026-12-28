@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // 편집 화면들이 함께 쓰는 작은 부품 (W3 전용, 이름은 모두 Editor 로 시작).
 
@@ -300,9 +301,10 @@ enum EditorAmountStep {
     /// 금액 위 여백. 숫자판 위 남는 자리의 가운데쯤에 오게 한다 (작은 아이폰에서도 다 보이는 크기)
     static let topPadding: CGFloat = 56
 
-    /// 숫자판이 내려가면 나머지 카드가 살짝 올라오며 나타난다
-    static var fieldsTransition: AnyTransition {
-        AnyTransition.offset(y: 28).combined(with: .opacity)
+    /// 숫자판이 내려가면 나머지 카드가 살짝 올라오며 나타난다 ("동작 줄이기"를 켜면 옅어지기만 한다)
+    @MainActor static var fieldsTransition: AnyTransition {
+        if UIAccessibility.isReduceMotionEnabled { return .opacity }
+        return AnyTransition.offset(y: 28).combined(with: .opacity)
     }
 
     /// 금액 단계와 그다음 단계 모두 흰 바탕 (카드는 옅은 회색이라 구분된다)

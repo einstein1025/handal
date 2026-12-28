@@ -27,6 +27,7 @@ struct CalDayPanel: View, Equatable {
     var body: some View {
         let occurrences = store.occurrences(on: day)
         let entries = store.entries(on: day)
+        let rowIDs: [String] = occurrences.map { $0.id } + entries.map { $0.id }
         VStack(alignment: .leading, spacing: 0) {
             CalPanelHeader(
                 day: day,
@@ -57,7 +58,7 @@ struct CalDayPanel: View, Equatable {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         // 적거나 지운 줄이 툭 생기거나 사라지지 않게
-        .animation(reduceMotion ? nil : Motion.settle, value: occurrences.map(\.id) + entries.map(\.id))
+        .animation(reduceMotion ? nil : Motion.settle, value: rowIDs)
     }
 
     private var rowTransition: AnyTransition {
@@ -195,6 +196,8 @@ private struct CalPanelHeader: View {
                 title
                     .layoutPriority(1)
                 tags
+                    // 빈칸보다 먼저 남은 폭을 다 받아야 들어갈 수 있는 이름표를 빼지 않는다
+                    .layoutPriority(0.5)
                 Spacer(minLength: 8)
                 amounts
                     .layoutPriority(1)
@@ -221,13 +224,27 @@ private struct CalPanelHeader: View {
         }
     }
 
+    /// 글자가 크거나 금액이 길어 자리가 모자라면 공휴일 이름만, 그래도 모자라면 모두 뺀다 (하루 창에는 다 나온다)
     @ViewBuilder
     private var tags: some View {
-        if let relativeText {
-            TagLabel(relativeText, palette: day == today ? .yellow : .gray)
+        if relativeText != nil || holidayName != nil {
+            ViewThatFits(in: .horizontal) {
+                tagRow(relative: relativeText, holiday: holidayName)
+                tagRow(relative: holidayName == nil ? relativeText : nil, holiday: holidayName)
+                Color.clear
+                    .frame(width: 0, height: 0)
+            }
         }
-        if let holidayName {
-            TagLabel(holidayName, palette: .red)
+    }
+
+    private func tagRow(relative: String?, holiday: String?) -> some View {
+        HStack(spacing: 6) {
+            if let relative {
+                TagLabel(relative, palette: day == today ? .yellow : .gray)
+            }
+            if let holiday {
+                TagLabel(holiday, palette: .red)
+            }
         }
     }
 
@@ -322,16 +339,17 @@ private struct CalPanelEventCard: View {
                         .layoutPriority(1)
                 }
             }
+            .padding(.leading, 14)
+            // 색 막대는 제목 옆에만. 아래 지출 막대는 카드 안쪽 끝에서 시작한다
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(occurrence.color.color)
+                    .frame(width: 4)
+            }
             if !spending.isEmpty {
                 CalPanelSpendingBar(parts: parts)
                 legend
             }
-        }
-        .padding(.leading, 14)
-        .overlay(alignment: .leading) {
-            Capsule()
-                .fill(occurrence.color.color)
-                .frame(width: 4)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -386,6 +404,12 @@ private struct CalPanelEventCard: View {
         HStack(spacing: 12) {
             ForEach(Array(parts.prefix(count))) { part in
                 legendItem(part)
+            }
+            // 막대에는 있는데 이름이 없는 조각이 남으면 몇 가지인지 알려 준다
+            if parts.count > count {
+                Text("외 " + String(parts.count - count) + "가지")
+                    .font(.caption)
+                    .foregroundStyle(Theme.textSecondary)
             }
         }
         .lineLimit(1)

@@ -45,7 +45,8 @@ struct EventDetailView: View {
             }
         }
         .background(Theme.background.ignoresSafeArea())
-        .toastOverlay(bottomPadding: 84, isHidden: isClosing)
+        // 일정이 없어져 곧 내려갈 창에는 띄우지 않는다. 아래 화면에 같은 안내가 뜬다
+        .toastOverlay(bottomPadding: 84, isHidden: isClosing || live == nil)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
@@ -73,6 +74,8 @@ struct EventDetailView: View {
     private func contentChanged(to live: EventDetailSnapshot?) {
         if let live {
             remembered = live
+            // 날짜를 옮긴 뒤 반복을 켜도 그 회차를 찾도록 맞춰 둔다
+            start = live.occurrence.start
             return
         }
         // 처음부터 없던 일정이면 안내를 보여 준다

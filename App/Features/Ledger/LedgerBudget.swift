@@ -60,6 +60,7 @@ struct LedgerBudgetSection: View {
         .foregroundStyle(Theme.accentText)
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
+        .frame(minHeight: 44)
         .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
     }
 
@@ -367,7 +368,7 @@ private struct LedgerBudgetMarkRow: Layout {
 
 // MARK: - Duck
 
-/// 막대 위를 걸어와 쓴 만큼의 자리에 서는 오리. 그 달을 처음 볼 때와 지출이 달라졌을 때 걷고, 다 오면 쉬면서 꼼지락거린다.
+/// 막대 위를 걸어와 쓴 만큼의 자리에 서는 오리. 그 달을 처음 볼 때와 지출이 달라졌을 때만 걷고, 다 오면 쉬면서 꼼지락거린다.
 /// 걸어오는 동안 배가 불러 온다: 절반부터 배가 볼록해지고, 80%부터 땀을 흘리고, 예산을 넘으면 끝에서 기절한다 (사용자 요청 2026-12-28).
 /// 왼쪽의 글자를 가리지 않게 오른쪽 길(roadWidth) 안에서만 걷는다. 움직임은 `DuckMotion`, 그림은 `StandingDuck`.
 private struct LedgerBudgetDuck: View {
@@ -381,13 +382,21 @@ private struct LedgerBudgetDuck: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 마지막으로 걸어온 길. 아직 한 번도 안 보였으면 nil (오리는 맨 앞에서 기다린다)
-    @State private var trip: DuckTrip? = nil
+    @State private var trip: DuckTrip?
     @State private var isWalking = false
     @State private var tappedAt: Date? = nil
     /// 위아래로 내려서 오리가 안 보이면 멈춘다
     @State private var isInSight = true
 
     private let duckHeight: CGFloat = 64
+
+    init(month: MonthKey, progress: Double, isOver: Bool, roadWidth: CGFloat?) {
+        self.month = month
+        self.progress = progress
+        self.isOver = isOver
+        self.roadWidth = roadWidth
+        _trip = State(initialValue: LedgerDuckMemory.trips[month])
+    }
 
     private var goal: Double { progress.isFinite ? min(max(progress, 0), 1) : 0 }
 
@@ -479,7 +488,7 @@ private struct LedgerBudgetDuck: View {
         let before = trip?.pose(at: now) ?? DuckPose()
         // 누워 있었으면 일어날 시간을 준다
         let wait = before.fall > 0 ? max(delay, 0.55) : delay
-        trip = DuckTrip(
+        let next = DuckTrip(
             from: from,
             to: target,
             start: now.addingTimeInterval(wait),
@@ -490,6 +499,8 @@ private struct LedgerBudgetDuck: View {
             before: before,
             wasFacingLeft: trip?.facesLeft(at: now) ?? false
         )
+        trip = next
+        LedgerDuckMemory.trips[month] = next
     }
 
     /// 걷고 넘어지는 동안만 화면을 촘촘히 그린다
@@ -506,6 +517,13 @@ private struct LedgerBudgetDuck: View {
             isWalking = false
         }
     }
+}
+
+/// 달마다 오리가 마지막으로 걸은 길. 요약·내역·분석을 오가면 요약 화면이 새로 만들어지는데,
+/// 그때마다 맨 앞에서 다시 걸어오지 않고 서 있던 자리에 그대로 있게 한다 (앱을 새로 켜면 다시 걸어온다).
+@MainActor
+private enum LedgerDuckMemory {
+    static var trips: [MonthKey: DuckTrip] = [:]
 }
 
 /// 오리가 걸어가는 길: 어디에서 어디까지, 언제부터 몇 초 동안 (자리는 길의 몇 배)

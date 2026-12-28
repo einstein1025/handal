@@ -34,7 +34,7 @@ struct LedgerTabs: View {
                 .font(.subheadline.weight(isSelected ? .bold : .medium))
                 .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textSecondary)
                 .lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: 42)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .overlay(alignment: .bottom) {
                     if isSelected {
                         Capsule()

@@ -39,7 +39,8 @@ struct MonthTitleButton: View {
                     .accessibilityHidden(true)
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            // 375pt 폭에서 큰 글자로 "오늘"과 함께 있어도 "20…"으로 잘리지 않을 만큼
+            .minimumScaleFactor(0.6)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }

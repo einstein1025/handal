@@ -150,8 +150,11 @@ struct CalMonthPage: View, Equatable {
 enum CalPageLayout {
     /// 요일 줄 높이 (기본 글자 크기)
     static let weekdayRowHeight: CGFloat = 28
-    /// 달력을 내리지 않아도 보이는 하루 내용의 높이
-    static let panelPeek: CGFloat = 150
+    /// 달력을 내리지 않아도 보이는 하루 내용의 높이: 머리글과 첫 줄.
+    /// 더 남기면 다섯 주짜리 달에서 하루에 보이는 일정이 줄고 긴 제목이 두 줄로 나오지 못한다 (393pt 폭 아이폰에서 잰 값)
+    static let panelPeek: CGFloat = 96
+    /// 머리글이 탭 바 밑에 있어 내려 줄 때 보이는 하루 내용의 높이
+    static let panelReveal: CGFloat = 150
     /// 하루 내용의 머리글("22일 화요일 ›")이 끝나는 자리 (기본 글자 크기)
     static let panelHeaderHeight: CGFloat = 54
 
@@ -226,8 +229,8 @@ private struct CalGridPage: View {
             }
             .scrollIndicators(.hidden)
             .monthPagerTracksScrolling("calendar-" + month.id, motion: pagerMotion)
-            .onChange(of: router.selectedDay, initial: true) { _, newDay in
-                keep(newDay, scroller: scroller)
+            .onChange(of: router.selectedDay, initial: true) { oldDay, newDay in
+                keep(newDay, after: oldDay, scroller: scroller)
             }
         }
     }
@@ -237,10 +240,18 @@ private struct CalGridPage: View {
     }
 
     /// 다른 달로 넘어가면, 다 넘어간 뒤에 처음 모습(오늘이나 1일, 맨 위)으로 조용히 돌려놓는다.
-    private func keep(_ newDay: DayKey, scroller: ScrollViewProxy) {
+    private func keep(_ newDay: DayKey, after oldDay: DayKey, scroller: ScrollViewProxy) {
+        let isTapped = watch.tappedDay == newDay
+        watch.tappedDay = nil
         watch.resetTask?.cancel()
         if month.contains(newDay) {
             keptDay = newDay
+            // "오늘"이나 하루 창의 ‹ › 로 옮긴 날은 내려 둔 달력에서 안 보일 수 있다
+            if !isTapped, newDay != oldDay, month.contains(oldDay) {
+                withAnimation(reduceMotion ? nil : Motion.settle) {
+                    scroller.scrollTo(CalScrollSpot.top, anchor: .top)
+                }
+            }
         } else if keptDay != nil {
             watch.resetTask = Task { @MainActor in
                 try? await Task.sleep(nanoseconds: 900_000_000)
@@ -317,7 +328,7 @@ private struct CalGridPage: View {
         // 날짜를 눌렀는데 하루 내용이 탭 바 밑에 있으면 여기까지 보이게 내린다
         .background(alignment: .top) {
             Color.clear
-                .frame(width: 1, height: CalPageLayout.panelPeek + bottomInset)
+                .frame(width: 1, height: CalPageLayout.panelReveal + bottomInset)
                 .id(CalScrollSpot.panel)
         }
         .onGeometryChange(for: Bool.self) { proxy in
@@ -341,8 +352,14 @@ private struct CalGridPage: View {
     private func actions(scroller: ScrollViewProxy) -> CalDayActions {
         CalDayActions(
             select: { day in select(day, scroller: scroller) },
-            open: { day in router.showDay(day) },
-            add: { kind, day in CalQuickDate.present(kind, on: day, store: store, router: router) }
+            open: { day in
+                watch.tappedDay = day
+                router.showDay(day)
+            },
+            add: { kind, day in
+                watch.tappedDay = day
+                CalQuickDate.present(kind, on: day, store: store, router: router)
+            }
         )
     }
 
@@ -353,11 +370,12 @@ private struct CalGridPage: View {
             return
         }
         Haptics.selection()
+        watch.tappedDay = day
         withAnimation(reduceMotion ? Theme.quick : Motion.settle) {
             router.selectedDay = day
         }
         guard !watch.isHeaderVisible else { return }
-        withAnimation(Motion.settle) {
+        withAnimation(reduceMotion ? nil : Motion.settle) {
             scroller.scrollTo(CalScrollSpot.panel, anchor: .bottom)
         }
     }
@@ -368,9 +386,12 @@ private enum CalScrollSpot: Hashable {
     case panel
 }
 
-/// 하루 내용의 머리글이 보이는지. 바뀌어도 화면을 다시 그리지 않도록 상태가 아닌 참조로 둔다.
+/// 바뀌어도 화면을 다시 그리지 않도록 상태가 아닌 참조로 둔다.
 private final class CalPanelWatch {
+    /// 하루 내용의 머리글이 보이는지
     var isHeaderVisible = true
+    /// 칸을 눌러 막 고른 날 (그 칸은 이미 보이므로 맨 위로 되돌리지 않는다)
+    var tappedDay: DayKey?
     var resetTask: Task<Void, Never>?
 }
 

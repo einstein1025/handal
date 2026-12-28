@@ -366,9 +366,9 @@ Tokens (`Theme`):
 - `outgoing` `#4C6EB8` / `#8FAAEB` (fixed expenses); income = red (`dangerText`, everywhere — 2026-12-22);
   expense = primary text; danger `#E5625A`, dangerText `#C9423D`; warning = systemOrange; success `#03B26C`.
 - background `#FFFFFF` / `#111113`; card `#F6F7F9` / `#1C1C1E`; elevated `#F0F2F5` / `#2A2A2D`; track and separator `#E8EBEF`;
-  text `#2C3440` / `#F2F4F7`, secondary `#66717F` / `#A9B0BA`, tertiary `#929BA7` / `#7B828D`.
+  text `#2C3440` / `#F2F4F7`, secondary `#656F7D` / `#A9B0BA`, tertiary `#878F9A` / `#7B828D`.
   Grays are cool or neutral, never yellowish: next to pure white warm grays made the page look off-white (user, 2026-12-26).
-- Calendar: `weekend` gray `#818993` (Saturday and Sunday), `holiday` `#C2605C`, `today` coral circle `#E56B62` with white number
+- Calendar: `weekend` gray `#818993` (Saturday and Sunday), `holiday` `#B75A57`, `today` coral circle `#E56B62` with white number
   (`textOnToday`), `selectedDay` pale yellow circle `#FFE394` with dark number (`textOnSelectedDay`).
 - Ledger bars and lines: `budgetBar` yellow, `budgetOver` coral for the part over the budget, `overText`; `barFill`/`barTrack` slate
   for payment methods and installment rounds; `flowLine`, `flowLast`, `flowOver` for the cumulative chart.
@@ -624,11 +624,13 @@ Rules that make the pieces fit:
   change.
 - Look (user requests 2026-12-26): layout like TodoMate, event colors like the iPhone calendar — white page, only a hairline
   between weeks; number and events are stacked from the top of each cell, amounts sit at its bottom. No icons, stickers or duck in the calendar: only 일정·지출·수입.
-- Grid fills all remaining height (GeometryReader): rows = 5 or 6 for that month; only days of
-  the month are drawn (leading/trailing blanks empty).
+- Three looks (`CalendarStyle`, menu in the header, saved in the settings): 상세형 / 스택형 / 목록. Each month page scrolls vertically.
+- 상세형: the grid takes the height that is left minus `CalPageLayout.panelPeek` (96 pt, so the top of the day panel shows above the
+  tab bar), never less than two event lines plus one amount per week (`CalPageLayout.detailRowHeight`); rows = 4–6 for that month;
+  only days of the month are drawn (leading/trailing blanks empty). Under the grid `CalDayPanel` shows the picked day.
 - Sizes follow the iPhone Calendar app, measured from pictures (user request 2026-12-27): there the event chip is
   16 high, 3 apart, 11 pt semibold, the day number 18, the today circle 39. Ours has amount lines at the bottom of the
-  cell, so number and circle are a little smaller; no event line is lost.
+  cell, so number and circle are a little smaller.
 - Day cell: day number (17 pt semibold) on a 24 pt line, over a 28 pt circle — today = coral + white number;
   selected = pale yellow + dark number (user's design v4.3, 2026-12-29; today and selected at once = coral with a thin yellow
   ring); weekend gray, holiday red. Holiday name (11 pt, red,
@@ -643,7 +645,8 @@ Rules that make the pieces fit:
   `settings.showAmountsInCalendar`.
 - Events with the same title and color on consecutive days are joined into one bar, like a multi-day event in
   the iPhone calendar, also across weeks and months (`CalSpanJoining`; drawing only, user request 2026-12-25).
-- Tap day → `router.selectedDay = day` and present `.day(day)`. Long-press → context menu
+- Tap a day → `router.selectedDay = day`, shown in the panel under the grid; tap the same day again (or the panel header, or long
+  press → 이 날 자세히 보기) → the day window (`.day(day)`). Long-press → context menu
   (일정 추가 / 지출 입력 / 수입 입력).
 - Add menu in the header (`HeaderAddButton` — not a floating button, so it never covers
   date cells) → `router.quickAdd`.

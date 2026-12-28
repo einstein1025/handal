@@ -255,7 +255,7 @@ struct CategoryEditorView: View {
                     EditorActionRow(
                         title: isInUse ? "보관함으로 옮기기" : "카테고리 삭제",
                         systemImage: isInUse ? "archivebox" : "trash",
-                        tint: isInUse ? Theme.accentText : Theme.danger
+                        tint: isInUse ? Theme.accentText : Theme.dangerText
                     ) {
                         isNameFocused = false
                         if !isInUse {

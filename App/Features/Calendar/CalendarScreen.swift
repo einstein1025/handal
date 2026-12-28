@@ -96,8 +96,7 @@ struct CalendarScreen: View {
                 subscriptionButton
             }
             .padding(.top, 6)
-            .padding(.leading, 20)
-            .padding(.trailing, 16)
+            .padding(.horizontal, 20)
         }
         .padding(.top, 4)
     }
@@ -114,11 +113,10 @@ struct CalendarScreen: View {
                 }
                 .transition(todayTransition)
             }
-            Spacer(minLength: 4)
+            Spacer(minLength: 0)
             toolbar
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 16)
+        .padding(.horizontal, 20)
         .animation(reduceMotion ? Theme.quick : Motion.settle, value: isAwayFromToday)
     }
 

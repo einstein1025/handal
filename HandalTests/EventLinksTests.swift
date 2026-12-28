@@ -75,6 +75,7 @@ final class EventLinksTests: XCTestCase {
 
         let kept: Set<UUID> = Set(ids).subtracting([ids[1]])
         store.setLinkedTransactions(kept, for: target)
+        XCTAssertEqual(store.toast?.message, "지출 1건의 연결을 풀었어요")
         XCTAssertEqual(store.spending(for: target).count, 3)
         XCTAssertEqual(store.spending(for: target).total, 142_600)
         XCTAssertEqual(store.transaction(ids[1])?.amount, 18_400)
@@ -91,6 +92,29 @@ final class EventLinksTests: XCTestCase {
         XCTAssertEqual(reopened.spending(for: target).count, 3)
         XCTAssertEqual(reopened.linkedOccurrence(for: ids[0])?.title, "강릉 여행")
         XCTAssertEqual(reopened.ledger(for: december).expenseTotal, 168_900)
+    }
+
+    /// 안내에는 이번에 바꾼 건수만 적는다
+    func testLinkToastCountsOnlyWhatChanged() {
+        let store = makeStore()
+        let event = trip()
+        store.save(event)
+        let target = EventExpander.baseOccurrence(of: event)
+        let first = addExpense(1_000, on: 26, in: store)
+        let second = addExpense(2_000, on: 26, in: store)
+        let third = addExpense(3_000, on: 27, in: store)
+
+        store.setLinkedTransactions([first, second], for: target)
+        XCTAssertEqual(store.toast?.message, "지출 2건을 연결했어요")
+        store.setLinkedTransactions([first, second, third], for: target)
+        XCTAssertEqual(store.toast?.message, "지출 1건을 연결했어요")
+        store.setLinkedTransactions([third], for: target)
+        XCTAssertEqual(store.toast?.message, "지출 2건의 연결을 풀었어요")
+        store.setLinkedTransactions([first], for: target)
+        XCTAssertEqual(store.toast?.message, "연결한 지출을 바꿨어요")
+        store.setLinkedTransactions([], for: target)
+        XCTAssertEqual(store.toast?.message, "지출 1건의 연결을 풀었어요")
+        XCTAssertTrue(store.spending(for: target).isEmpty)
     }
 
     /// 한 지출은 한 일정에만 이어진다. 되돌리면 앞에 이어 둔 일정까지 그대로 돌아온다

@@ -513,7 +513,7 @@ struct PaymentMethodEditorView: View {
                 }
                 if !isInUse {
                     InsetHairline(leadingInset: 48)
-                    EditorActionRow(title: "카드 삭제", systemImage: "trash", tint: Theme.danger) {
+                    EditorActionRow(title: "카드 삭제", systemImage: "trash", tint: Theme.dangerText) {
                         focusedField = nil
                         Haptics.warning()
                         isConfirmingDelete = true

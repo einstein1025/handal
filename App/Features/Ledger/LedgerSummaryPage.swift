@@ -40,6 +40,11 @@ struct LedgerSummaryPage: View {
             if ledger.isEmpty {
                 LedgerEmptyMonthCard(month: month, phase: ledger.phase)
                     .padding(.top, 20)
+                // 기록이 없는 달에도 가진 카드는 보여 준다 (누르면 카드 창)
+                if !store.activePaymentMethods.isEmpty {
+                    LedgerSpendingSection(ledger: ledger)
+                        .padding(.top, 12)
+                }
             } else {
                 details(ledger)
             }
@@ -73,7 +78,7 @@ struct LedgerSummaryPage: View {
 
     private var hairline: some View {
         InsetHairline()
-            .padding(.vertical, 24)
+            .padding(.vertical, 20)
     }
 }
 
@@ -169,7 +174,7 @@ private struct LedgerSummaryHero: View {
         case .future:
             return futureNote
         case .current, .past:
-            guard insights.lastMonthAmount > 0 else { return nil }
+            guard insights.hasComparison, insights.lastMonthTotal > 0 else { return nil }
             return comparison
         }
     }

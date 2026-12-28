@@ -150,7 +150,7 @@ struct SubscriptionCalendarView: View {
             }
         }
         .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .padding(.trailing, 14)
         .padding(.top, 18)
     }
 

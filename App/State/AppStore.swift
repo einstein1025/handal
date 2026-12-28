@@ -536,10 +536,19 @@ final class AppStore {
     /// 이 회차에 연결한 지출을 ids 로 바꾼다. 빠진 지출은 연결만 풀리고 내역은 그대로 남는다.
     func setLinkedTransactions(_ ids: Set<UUID>, for occurrence: EventOccurrence) {
         let link = EventLinks.link(to: occurrence, calendar: calendar)
-        relink(message: ids.isEmpty ? "지출 연결을 풀었어요" : "지출 " + WonFormat.number(ids.count) + "건을 연결했어요") { record in
+        let linked = Set(spending(for: occurrence).records.map(\.id))
+        let message = AppStore.linkMessage(added: ids.subtracting(linked).count, removed: linked.subtracting(ids).count)
+        relink(message: message) { record in
             if ids.contains(record.id) { return link }
             return EventLinks.matches(record.eventLink, occurrence, calendar: calendar) ? nil : record.eventLink
         }
+    }
+
+    /// 이번에 새로 잇거나 뺀 것만 센다. 이어 둔 것까지 세면 한 건을 빼고도 "3건을 연결했어요"가 된다.
+    private static func linkMessage(added: Int, removed: Int) -> String {
+        if added == 0 { return "지출 " + WonFormat.number(removed) + "건의 연결을 풀었어요" }
+        if removed == 0 { return "지출 " + WonFormat.number(added) + "건을 연결했어요" }
+        return "연결한 지출을 바꿨어요"
     }
 
     /// 지출 한 건의 일정을 바꾼다 (nil 이면 연결을 푼다)
