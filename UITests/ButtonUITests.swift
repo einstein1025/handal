@@ -790,7 +790,17 @@ final class ButtonUITests: XCTestCase {
         let control = spots(ours).first ?? first
         shot("b.list", control.frame)
         press(control)
-        guard let early = wait(["선택"], 80) else { note("b: 선택이 안 보여요"); snap("b.nocard"); return }
+        // 목록이 다 뜨기 전에는 눌러도 안 먹힐 때가 있다
+        var early = wait(["선택"], 25)
+        for turn in 0..<4 where early == nil {
+            note("b: 다시 눌러요 \(turn)")
+            if let again = spots(ours).first {
+                let middle = board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: again.frame.midX, dy: again.frame.midY))
+                if turn % 2 == 0 { middle.press(forDuration: 0.12) } else { middle.tap() }
+            }
+            early = wait(["선택"], 25)
+        }
+        guard let early else { note("b: 선택이 안 보여요"); snap("b.nocard"); return }
         sleep(3)
         let choose = spot("선택") ?? early
         shot("b.card", choose.frame)
