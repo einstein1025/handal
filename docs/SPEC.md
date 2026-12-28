@@ -788,8 +788,8 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
   - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control on the Lock Screen runs our App
     Shortcut "바로 적기" (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). iOS asks for the line of text, the app runs in
     the background without a window, `QuickEntrySaver.add` reads it with the same parser as the quick entry sheet and saves it
-    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply: "지출을 적었어요" and under it what was written (`QuickAddReceiptView`: icon with a yellow check, name, amount, "오늘 · 식비 · 아빠카드", at most three
-    lines; user request 2026-12-28, words alone looked cheap). Siri and VoiceOver read the whole sentence instead.
+    through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply: "지출을 적었어요" and under it what was written (`QuickAddReceiptView`: centred icon with a yellow check, name, amount, "오늘 · 식비 · 아빠카드", at most three
+    lines; user request 2026-12-28, words alone looked cheap). When nothing was saved the same window says "아직 적지 않았어요" and why (a thrown error just closed it). Siri and VoiceOver read the whole sentence instead.
     A missing amount, name or day is asked for (up to three times), nothing is saved until it is known; an answer that cannot
     be read is dropped, never kept as part of the name. The reply also says what the sheet would have warned about (this
     month's fixed cost was recorded too, no installment without a credit card). A failed write saves nothing and says so.

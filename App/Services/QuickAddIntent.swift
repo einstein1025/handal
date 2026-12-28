@@ -65,13 +65,6 @@ final class QuickAddDesk {
     var resumedTexts: Set<String> = []
 }
 
-/// 저장하지 못한 까닭. 아이폰이 그대로 보여 준다
-struct QuickAddError: Error, CustomLocalizedStringResourceConvertible {
-    let reason: String
-
-    var localizedStringResource: LocalizedStringResource { "\(reason)" }
-}
-
 /// 바로 적기: 아이폰이 띄운 글자 칸에 한 줄로 적으면 앱을 열지 않고 저장한다.
 struct QuickAddIntent: AppIntent {
     static let title: LocalizedStringResource = "바로 적기"
@@ -109,8 +102,20 @@ struct QuickAddIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
+        let reply = try await write()
+        // 화면 없이 켜졌으면 가게 그림을 아직 읽지 않았다
+        BrandIconStore.shared.readSaved(for: reply.receipt.lines.map(\.title))
+        // 창이 보일 때는 짧은 말만, 소리로만 들을 때는 다 읽어 준다
+        return .result(
+            dialog: IntentDialog(full: "\(reply.message)", supporting: "\(reply.receipt.headline)"),
+            view: QuickAddReceiptView(receipt: reply.receipt)
+        )
+    }
+
+    @MainActor
+    private func write() async throws -> QuickAddReply {
         guard let add = QuickAddDesk.shared.add else {
-            throw QuickAddError(reason: "적지 못했어요. 한달을 열어 적어 주세요")
+            return .refused("한달을 열어 적어 주세요")
         }
         var answer = await add(line, nil)
         // 세 번까지만 되묻는다. 마지막 답도 꼭 읽어 본 다음에 그만둔다
@@ -120,18 +125,9 @@ struct QuickAddIntent: AppIntent {
             answer = await add(more, question)
         }
         switch answer {
-        case .saved(let reply):
-            // 화면 없이 켜졌으면 가게 그림을 아직 읽지 않았다
-            BrandIconStore.shared.readSaved(for: reply.receipt.lines.map(\.title))
-            // 영수증이 보일 때는 짧은 말만, 소리로만 들을 때는 다 읽어 준다
-            return .result(
-                dialog: IntentDialog(full: "\(reply.message)", supporting: "\(reply.receipt.headline)"),
-                view: QuickAddReceiptView(receipt: reply.receipt)
-            )
-        case .refused(let reason):
-            throw QuickAddError(reason: reason)
-        case .needsMore:
-            throw QuickAddError(reason: "알아듣지 못했어요. 한달을 열어 적어 주세요")
+        case .saved(let reply): return reply
+        case .refused(let reason): return .refused(reason)
+        case .needsMore: return .refused("알아듣지 못했어요. 한달을 열어 적어 주세요")
         }
     }
 }
