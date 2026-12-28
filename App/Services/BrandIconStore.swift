@@ -30,6 +30,14 @@ final class BrandIconStore {
         return mark
     }
 
+    /// 앱이 화면 없이 켜졌을 때 이 내용에 나오는 가게의 그림만 바로 읽는다. 새로 받지는 않는다.
+    func readSaved(for titles: [String]) {
+        let ids = Set(titles.compactMap { Brand.named(in: $0)?.id }).filter { images[$0] == nil }
+        for (id, image) in BrandIconFiles.read(Array(ids)).images {
+            images[id] = image
+        }
+    }
+
     /// 저장해 둔 것을 읽고, 없거나 오래된 것만 받는다. 앱이 앞으로 올 때마다 불러도 된다.
     func load() async {
         // 단위 테스트에서는 인터넷을 쓰지 않는다

@@ -211,6 +211,8 @@ struct QuickEntrySaver {
             guard lines.indices.contains(item.line), let missing = missingPart(of: item, written: lines[item.line]) else { continue }
             return .needsMore(QuickAddQuestion(ask: missing.ask, text: text, line: item.line, hasName: missing.hasName))
         }
+        // 저장하고 나면 다음 색으로 넘어가므로 먼저 정해 둔다
+        let colors = eventColors(items)
         let made = entries(from: items)
         guard !(made.records.isEmpty && made.rules.isEmpty && made.events.isEmpty) else {
             return .needsMore(QuickAddQuestion(ask: "얼마였나요?", text: text))
@@ -222,7 +224,10 @@ struct QuickEntrySaver {
                 events: made.events,
                 message: savedMessage(items)
             )
-            return .saved(reply(items, budgetNotice: budgetNotice))
+            return .saved(QuickAddReply(
+                message: reply(items, budgetNotice: budgetNotice),
+                receipt: receipt(items, colors: colors, budgetNotice: budgetNotice)
+            ))
         } catch {
             return .refused("저장하지 못했어요. 저장 공간을 확인해 주세요")
         }
@@ -249,13 +254,42 @@ struct QuickEntrySaver {
         return (ask: item.title + ", 얼마였나요?", hasName: true)
     }
 
-    /// 잠금 화면에서도 보이므로, 앱을 잠그거나 위젯에서 금액을 숨긴 사람에게는 무엇을 적었는지 말하지 않는다
+    /// 앱을 잠그거나 위젯에서 금액을 숨긴 사람에게는 무엇을 적었는지 소리 내어 말하지 않는다.
+    /// 영수증에는 방금 이 화면에서 적은 것만 나오므로 그대로 보여 준다
     private var keepsQuiet: Bool {
         store.settings.appLockEnabled || store.settings.hideAmountsInWidgets
     }
 
-    /// 저장한 뒤 들려줄 말. 잘못 알아들었으면 바로 알 수 있게 어떻게 적었는지 함께 보여 준다.
-    /// 아이폰이 줄바꿈을 없애고 이어서 보여 주므로 문장과 괄호로 나눈다.
+    /// 저장한 뒤 보여 줄 영수증. 잘못 알아들었으면 바로 알 수 있게 어떻게 적었는지 함께 보여 준다.
+    private func receipt(_ items: [QuickEntryItem], colors: [Int: PaletteColor], budgetNotice: String?) -> QuickAddReceipt {
+        let headline: String
+        if items.count == 1, let item = items.first {
+            switch item.form {
+            case .event: headline = "일정을 적었어요"
+            case .recurring: headline = item.kind.fixedName + "을 적었어요"
+            case .transaction: headline = item.kind.displayName + "을 적었어요"
+            }
+        } else {
+            headline = WonFormat.number(items.count) + "건을 적었어요"
+        }
+        let lines = items.prefix(QuickAddReceipt.maxLines).map { item in
+            QuickAddReceipt.Line(
+                id: item.line,
+                icon: item.form == .event ? .event(colors[item.line] ?? .blue) : .ledger(store.category(item.categoryID)),
+                title: item.title.isEmpty ? item.kind.displayName : item.title,
+                amount: item.form == .event ? nil : item.amount,
+                kind: item.kind,
+                detail: detail(of: item)
+            )
+        }
+        var notes: [String] = []
+        for text in (items.map { note(for: $0) } + [budgetNotice]).compactMap({ $0 }) where !notes.contains(text) {
+            notes.append(text)
+        }
+        return QuickAddReceipt(headline: headline, lines: lines, more: items.count - lines.count, notes: notes)
+    }
+
+    /// 저장한 뒤 들려줄 말. 영수증을 볼 수 없을 때(소리로만 들을 때)도 어떻게 적었는지 알 수 있게 한다.
     /// 예산 안내는 한 달에 한 번뿐이고 금액이 없어서 언제나 붙인다.
     private func reply(_ items: [QuickEntryItem], budgetNotice: String?) -> String {
         let parts: [String?]

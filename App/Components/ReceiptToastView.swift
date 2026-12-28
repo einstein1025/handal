@@ -115,7 +115,8 @@ struct ReceiptPaperShape: Shape {
     }
 }
 
-private struct ReceiptDivider: Shape {
+/// 영수증의 점선 (선만 긋는다)
+struct ReceiptDivider: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: rect.midY))

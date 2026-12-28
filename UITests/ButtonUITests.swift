@@ -595,6 +595,28 @@ final class ButtonUITests: XCTestCase {
         return true
     }
 
+    /// 답하는 창에 뜨는 영수증
+    func test10Reply() {
+        openApp()
+        // 가게 그림을 받을 시간
+        app.activate(); sleep(25); XCUIDevice.shared.press(.home); sleep(2)
+        guard placeInCenter("k0") else { return }
+        for (index, text) in ["지에스이십오 6000", "점심 12000", "내일 치과", "매달 넷플릭스 17000", "용돈 50000"].enumerated() {
+            if openFromCenter("e\(index)", off: index == 0) { writeOnce("e\(index)", text) }
+        }
+        wakeLocked()
+        openControlCenter()
+        if tapFirst(["바로 적기", "ShortcutsControl"]) { writeOnce("l1", "커피 4500") }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        XCUIDevice.shared.appearance = .dark
+        sleep(3)
+        for (index, text) in ["지에스이십오 6100", "매달 유튜브 14900"].enumerated() {
+            if openFromCenter("d\(index)") { writeOnce("d\(index)", text) }
+        }
+        XCUIDevice.shared.appearance = .light
+    }
+
     /// 직접 설치한 앱처럼 앱 이름표(번들 이름)를 바꿨을 때도 목록에 나오는지
     func test0Renamed() {
         openApp()
