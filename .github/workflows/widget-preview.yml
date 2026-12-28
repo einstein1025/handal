@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, want: "26.2", branch: widget-preview-shots, config: Release, xcode: /Applications/Xcode.app, variant: row, only: HandalUITests/ButtonUITests/test10Reply }
-          - { os: macos-15, want: "18.6", branch: widget-preview-shots-18, config: Release, xcode: /Applications/Xcode_26.3.app, variant: row, only: HandalUITests/ButtonUITests/test10Reply }
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots-b, config: Release, xcode: /Applications/Xcode.app, variant: row, only: HandalUITests/ButtonUITests/test11Guide }
+          - { os: macos-15, want: "18.6", branch: widget-preview-shots-18b, config: Release, xcode: /Applications/Xcode_26.3.app, variant: row, only: HandalUITests/ButtonUITests/test11Guide }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
@@ -129,6 +129,7 @@ jobs:
             --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 \
             --batteryState charged --batteryLevel 100 || true
+          xcrun simctl status_bar "$UDID" override --time "2026-12-28T00:41:00Z" --operatorName "" || true
 
       - name: Press the button
         continue-on-error: true

@@ -618,6 +618,178 @@ final class ButtonUITests: XCTestCase {
         XCUIDevice.shared.appearance = .light
     }
 
+    // MARK: - 도움말에 넣을 사진
+
+    /// 누를 자리(점 단위)를 함께 적어 둔다. 나중에 빨간 동그라미를 그린다
+    private func shot(_ name: String, _ mark: CGRect?) {
+        snap(name)
+        let size = board.frame.size
+        let place = mark.map { "\(Int($0.minX)) \(Int($0.minY)) \(Int($0.width)) \(Int($0.height))" } ?? "-"
+        note("mark \(name) \(Int(size.width)) \(Int(size.height)) \(place)")
+    }
+
+    private func wait(_ names: [String], _ seconds: Int, exact: Bool = true) -> XCUIElement? {
+        let end = Date().addingTimeInterval(TimeInterval(seconds))
+        repeat {
+            for name in names { if let found = element(name, in: board, exact: exact) { return found } }
+            sleep(1)
+        } while Date() < end
+        return nil
+    }
+
+    /// 사용자화를 눌러 잠금 화면을 고치는 화면까지 간다
+    private func enterEditor(_ prefix: String) -> Bool {
+        if let custom = wait(["사용자화"], 25) {
+            sleep(3)
+            shot("\(prefix).customize", custom.frame)
+            press(custom)
+        } else {
+            note("\(prefix): 사용자화가 안 보여요")
+            snap("\(prefix).nocustomize")
+            at(0.5, 0.93).tap()
+        }
+        if let choice = wait(["완료", "잠금 화면 배경 사용자화"], 40), choice.label != "완료" {
+            sleep(2)
+            shot("\(prefix).which", choice.frame)
+            press(choice)
+        }
+        guard wait(["완료"], 40) != nil else { note("\(prefix): 고치는 화면이 안 떠요"); snap("\(prefix).noeditor"); return false }
+        sleep(8)
+        return true
+    }
+
+    private func guideWidget() {
+        guard let box = wait(["위젯 추가"], 20) else { note("w: 위젯 추가가 안 보여요"); snap("w.nobox"); return }
+        shot("w.box", box.frame)
+        press(box)
+        sleep(6)
+        snap("w.sheet")
+        var ours: XCUIElement?
+        for _ in 0..<8 {
+            ours = wait(["한달"], 3)
+            if let found = ours, found.frame.midY < board.frame.height * 0.95 { break }
+            scrollDown()
+        }
+        guard let ours else { note("w: 한달이 안 보여요"); snap("w.nolist"); return }
+        sleep(4)
+        shot("w.list", ours.frame)
+        press(ours)
+        sleep(8)
+        snap("w.first")
+        for turn in 0..<2 {
+            at(0.85, 0.72).press(forDuration: 0.05, thenDragTo: at(0.15, 0.72))
+            sleep(3)
+            snap("w.swipe\(turn)")
+        }
+        sleep(15)
+        let quick = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "빠른 입력")).allElementsBoundByIndex.filter { isOnScreen($0) }
+        note("w: 빠른 입력 \(quick.map { "\($0.label) \($0.frame)" })")
+        let widget = quick.min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
+        shot("w.pick", widget?.frame)
+        if let widget { press(widget) } else { at(0.5, 0.71).tap() }
+        sleep(6)
+        snap("w.added")
+        tapFirst(["닫기", "close"], exact: true)
+        sleep(3)
+        snap("w.closed")
+        for turn in 0..<3 {
+            if let done = element("완료", in: board, exact: true), done.isHittable { break }
+            if turn == 0 { at(0.5, 0.48).press(forDuration: 0.05, thenDragTo: at(0.5, 0.99)) } else { at(0.5, 0.43).tap() }
+            sleep(3)
+            snap("w.closing\(turn)")
+        }
+        sleep(12)
+        shot("w.done", element("완료", in: board, exact: true)?.frame)
+        // 버튼 사진에는 위젯이 없도록 취소한다
+        tapFirst(["취소"], exact: true)
+        sleep(3)
+        snap("w.cancel")
+        tapFirst(["변경 사항 폐기", "변경사항 폐기", "폐기", "저장하지 않음"])
+        sleep(4)
+        snap("w.end")
+    }
+
+    private func guideButton() {
+        guard let minus = wait(["손전등 제거"], 15) ?? wait(["제거"], 3, exact: false) else { note("b: 빼기가 안 보여요"); snap("b.nominus"); return }
+        shot("b.minus", minus.frame)
+        press(minus)
+        sleep(5)
+        let empty = board.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "빠른 동작 추가")).allElementsBoundByIndex
+            .filter { isOnScreen($0) }.min { $0.frame.minX < $1.frame.minX }
+        shot("b.plus", empty?.frame)
+        if let empty { press(empty) } else { at(0.185, 0.91).tap() }
+        sleep(15)
+        var control: XCUIElement?
+        for _ in 0..<6 {
+            control = board.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS %@", "ShortcutsControl"))
+                .allElementsBoundByIndex.first { isOnScreen($0) }
+            if control != nil { break }
+            sleep(3)
+        }
+        guard let control else { note("b: 단축어 버튼을 못 찾았어요"); snap("b.nocontrol"); return }
+        shot("b.list", control.frame)
+        press(control)
+        guard let choose = wait(["선택"], 80) else { note("b: 선택이 안 보여요"); snap("b.nocard"); return }
+        sleep(3)
+        shot("b.card", choose.frame)
+        press(choose)
+        sleep(4)
+        guard wait(["한달"], 90) != nil else { note("b: 한달이 안 보여요"); snap("b.nochoose"); return }
+        sleep(5)
+        for _ in 0..<5 {
+            if let row = element("한달", in: board, exact: true), row.frame.midY < board.frame.height * 0.95, row.frame.midY > board.frame.height * 0.15 { break }
+            scrollDown()
+        }
+        guard let row = element("한달", in: board, exact: true) else { snap("b.norow"); return }
+        shot("b.choose", row.frame)
+        press(row)
+        sleep(3)
+        guard let ours = wait(["바로 적기"], 40) else { note("b: 바로 적기가 안 보여요"); snap("b.nopick"); return }
+        sleep(3)
+        shot("b.pick", ours.frame)
+        press(ours)
+        sleep(6)
+        for _ in 0..<8 {
+            if element("닫기", in: board, exact: true) == nil, element("단축어 검색", in: board, exact: true) == nil { break }
+            tapFirst(["바로 적기"], exact: true)
+            sleep(4)
+        }
+        shot("b.done", element("완료", in: board, exact: true)?.frame)
+        at(0.5, 0.35).tap()
+        sleep(8)
+        shot("b.done2", element("완료", in: board, exact: true)?.frame)
+        tapFirst(["완료"], exact: true)
+        sleep(5)
+        shot("b.end", element("사용자화", in: board, exact: true)?.frame)
+        at(0.5, 0.45).tap()
+        sleep(3)
+        wakeLocked()
+        sleep(4)
+        snap("b.locked")
+    }
+
+    func test11Guide() {
+        openApp()
+        app.terminate()
+        wakeLocked()
+        sleep(3)
+        shot("g.lock", nil)
+        at(0.5, 0.45).press(forDuration: 2)
+        sleep(3)
+        guard enterEditor("g") else { return }
+        guideWidget()
+        // 취소하면 모음 화면으로 돌아온다
+        if element("사용자화", in: board, exact: true) == nil, element("완료", in: board, exact: true) == nil {
+            wakeLocked()
+            at(0.5, 0.45).press(forDuration: 2)
+            sleep(3)
+        }
+        if element("완료", in: board, exact: true) == nil {
+            guard enterEditor("h") else { return }
+        }
+        guideButton()
+    }
+
     /// 직접 설치한 앱처럼 앱 이름표(번들 이름)를 바꿨을 때도 목록에 나오는지
     func test0Renamed() {
         openApp()
