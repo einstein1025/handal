@@ -17,7 +17,6 @@ jobs:
       matrix:
         include:
           - { os: macos-26, want: "26.2", branch: widget-preview-shots, config: Release, xcode: /Applications/Xcode.app, variant: row, only: HandalUITests/ButtonUITests/test10Reply }
-          - { os: macos-26, want: "26.2", branch: widget-preview-shots-b, config: Release, xcode: /Applications/Xcode.app, variant: center, only: HandalUITests/ButtonUITests/test10Reply }
           - { os: macos-15, want: "18.6", branch: widget-preview-shots-18, config: Release, xcode: /Applications/Xcode_26.3.app, variant: row, only: HandalUITests/ButtonUITests/test10Reply }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -72,12 +71,6 @@ jobs:
             echo "RAW=$RUNNER_TEMP/raw"
             echo "GALLERY=$RUNNER_TEMP/gallery"
           } >> "$GITHUB_ENV"
-
-      - name: Centred look
-        if: matrix.variant == 'center'
-        run: |
-          sed -i '' 's/isCentered = false/isCentered = true/' App/Components/QuickAddReceiptView.swift
-          grep -n 'isCentered = true' App/Components/QuickAddReceiptView.swift
 
       - name: Build for simulator (Debug)
         run: |

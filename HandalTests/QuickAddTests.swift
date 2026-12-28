@@ -216,6 +216,15 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(hidden.notes, [])
     }
 
+    /// 적지 않았으면 적었다는 말 대신 까닭을 보여 준다
+    func testReplySaysWhyNothingWasSaved() {
+        let reply = QuickAddReply.refused("같은 이름의 고정 지출이 이미 있어요")
+        XCTAssertEqual(reply.message, "같은 이름의 고정 지출이 이미 있어요")
+        XCTAssertEqual(reply.receipt.headline, "아직 적지 않았어요")
+        XCTAssertEqual(reply.receipt.lines, [])
+        XCTAssertEqual(reply.receipt.notes, ["같은 이름의 고정 지출이 이미 있어요"])
+    }
+
     /// 금액만 적으면 가계부에서처럼 카테고리 이름으로 보인다
     func testReceiptWithoutAName() throws {
         let store = makeStore(in: makeDirectory())

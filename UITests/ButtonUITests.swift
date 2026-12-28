@@ -442,8 +442,9 @@ final class ButtonUITests: XCTestCase {
     }
 
     private func waitSaved(_ prefix: String) {
-        if waitFor("적었어요", seconds: 30) {
+        if waitFor("어요", seconds: 30) {
             note("\(prefix): 답이 떴어요")
+            sleep(1)
             snap("\(prefix).saved")
         } else {
             note("\(prefix): 30초 동안 답이 없어요")

@@ -6,9 +6,17 @@ struct QuickAddReply: Equatable {
     let message: String
     /// 아이폰의 답하는 창에 그리는 영수증 (`QuickAddReceiptView`)
     let receipt: QuickAddReceipt
+
+    /// 적지 않았을 때 까닭을 알려 준다. 오류로 끝내면 아이폰의 창이 그냥 닫혀서 적힌 줄 알게 된다
+    static func refused(_ reason: String) -> QuickAddReply {
+        QuickAddReply(
+            message: reason,
+            receipt: QuickAddReceipt(headline: "아직 적지 않았어요", lines: [], more: 0, notes: [reason])
+        )
+    }
 }
 
-/// 답하는 창에 그리는 영수증
+/// 답하는 창에 그리는 것
 struct QuickAddReceipt: Equatable {
     enum Icon: Equatable {
         /// 아는 가게면 그곳의 아이콘, 아니면 카테고리 아이콘
@@ -35,6 +43,6 @@ struct QuickAddReceipt: Equatable {
     let lines: [Line]
     /// 다 보여 주지 못한 줄 수
     let more: Int
-    /// 적은 것과 다르게 저장된 것이나 예산 안내
+    /// 적은 것과 다르게 저장된 것이나 예산 안내. 적지 않았으면 그 까닭
     let notes: [String]
 }
