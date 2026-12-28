@@ -8,79 +8,41 @@ permissions:
   contents: write
 
 jobs:
-  lab18-1:
+  home26-1:
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  lab18-2:
-    needs: lab18-1
-    if: ${{ always() && needs.lab18-1.result != 'skipped' && needs.lab18-1.outputs.started != 'yes' }}
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+  home26-2:
+    needs: home26-1
+    if: ${{ always() && needs.home26-1.result != 'skipped' && needs.home26-1.outputs.started != 'yes' }}
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  lab18-3:
-    needs: lab18-2
-    if: ${{ always() && needs.lab18-2.result != 'skipped' && needs.lab18-2.outputs.started != 'yes' }}
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+  home26-3:
+    needs: home26-2
+    if: ${{ always() && needs.home26-2.result != 'skipped' && needs.home26-2.outputs.started != 'yes' }}
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  lab18-4:
-    needs: lab18-3
-    if: ${{ always() && needs.lab18-3.result != 'skipped' && needs.lab18-3.outputs.started != 'yes' }}
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+  home26-4:
+    needs: home26-3
+    if: ${{ always() && needs.home26-3.result != 'skipped' && needs.home26-3.outputs.started != 'yes' }}
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  lab18-5:
-    needs: lab18-4
-    if: ${{ always() && needs.lab18-4.result != 'skipped' && needs.lab18-4.outputs.started != 'yes' }}
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+  home26-5:
+    needs: home26-4
+    if: ${{ always() && needs.home26-4.result != 'skipped' && needs.home26-4.outputs.started != 'yes' }}
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  lab18-6:
-    needs: lab18-5
-    if: ${{ always() && needs.lab18-5.result != 'skipped' && needs.lab18-5.outputs.started != 'yes' }}
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+  home26-6:
+    needs: home26-5
+    if: ${{ always() && needs.home26-5.result != 'skipped' && needs.home26-5.outputs.started != 'yes' }}
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  lab18-7:
-    needs: lab18-6
-    if: ${{ always() && needs.lab18-6.result != 'skipped' && needs.lab18-6.outputs.started != 'yes' }}
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+  home26-7:
+    needs: home26-6
+    if: ${{ always() && needs.home26-6.result != 'skipped' && needs.home26-6.outputs.started != 'yes' }}
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  lab18-8:
-    needs: lab18-7
-    if: ${{ always() && needs.lab18-7.result != 'skipped' && needs.lab18-7.outputs.started != 'yes' }}
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+  home26-8:
+    needs: home26-7
+    if: ${{ always() && needs.home26-7.result != 'skipped' && needs.home26-7.outputs.started != 'yes' }}
     uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-n, xcode: /Applications/Xcode_26.3.app, variant: lab, only: HandalUITests/ButtonUITests/test15Lab }
-  home18-1:
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
-  home18-2:
-    needs: home18-1
-    if: ${{ always() && needs.home18-1.result != 'skipped' && needs.home18-1.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
-  home18-3:
-    needs: home18-2
-    if: ${{ always() && needs.home18-2.result != 'skipped' && needs.home18-2.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
-  home18-4:
-    needs: home18-3
-    if: ${{ always() && needs.home18-3.result != 'skipped' && needs.home18-3.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
-  home18-5:
-    needs: home18-4
-    if: ${{ always() && needs.home18-4.result != 'skipped' && needs.home18-4.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
-  home18-6:
-    needs: home18-5
-    if: ${{ always() && needs.home18-5.result != 'skipped' && needs.home18-5.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
-  home18-7:
-    needs: home18-6
-    if: ${{ always() && needs.home18-6.result != 'skipped' && needs.home18-6.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
-  home18-8:
-    needs: home18-7
-    if: ${{ always() && needs.home18-7.result != 'skipped' && needs.home18-7.outputs.started != 'yes' }}
-    uses: ./.github/workflows/widget-capture.yml
-    with: { os: macos-15, want: "18.6", branch: widget-preview-shots-o, xcode: /Applications/Xcode_26.3.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
+    with: { os: macos-26, want: "26.2", branch: widget-preview-shots-m, xcode: /Applications/Xcode.app, variant: home, only: HandalUITests/ButtonUITests/test12Home }
