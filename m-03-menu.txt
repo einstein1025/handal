@@ -1,0 +1,94 @@
+ 
+ 
+편집
+완료
+지도
+위젯
+캘린더
+위젯
+캘린더
+12월 28일 월요일
+사진
+미리 알림
+News
+지도
+건강
+지갑
+설정
+Fitness
+Watch
+연락처
+파일
+미리보기
+유틸리티 폴더
+암호
+단축어
+한달
+HandalUITests-Runner
+총 3페이지 중 1페이지
+총 3페이지 중 1페이지
+검색
+검색
+Dock
+Safari
+메시지
+위젯 추가
+widget.small.badge.plus
+사용자화
+apps.iphone.badge.paintbrush
+배경화면 편집
+apple.photos
+페이지 편집
+apps.iphone.on.rectangle.portrait
+수직 스크롤 막대
+0%
+수평 스크롤 막대
+0%
+수직 스크롤 막대
+0%
+수평 스크롤 막대
+0%
+Padding-Left
+ㅂ
+ㅈ
+ㄷ
+ㄱ
+ㅅ
+ㅛ
+ㅕ
+ㅑ
+ㅐ
+ㅔ
+Padding-Right
+Padding-Left
+ㅁ
+ㄴ
+ㅇ
+ㄹ
+ㅎ
+ㅗ
+ㅓ
+ㅏ
+ㅣ
+Padding-Right
+shift
+Padding-Left
+ㅋ
+ㅌ
+ㅊ
+ㅍ
+ㅠ
+ㅜ
+ㅡ
+Padding-Right
+삭제
+숫자
+이모지
+ 
+Return 키
+다음 키보드
+English (US)
+받아쓰기
+받아쓰기
+ 
+ 
