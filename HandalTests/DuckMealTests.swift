@@ -110,6 +110,20 @@ final class DuckMealTests: XCTestCase {
         XCTAssertNotNil(store.load(for: DuckMealStore.home)?.served)
     }
 
+    /// 잠금 화면 오리가 먹고 나서 일정을 적거나 설정을 바꿔도 홈 화면 오리의 영수증은 남는다
+    func testHomeReceiptSurvivesOtherChanges() throws {
+        let store = DuckMealStore(directory: folder)
+        store.save(DuckMeal(month: month, before: 100, recorded: now))
+        store.serve(onlyLock: true, at: now)
+        let meal = try XCTUnwrap(store.load())
+        XCTAssertNotNil(store.start(of: meal, for: DuckMealStore.lock, at: now))
+        store.takeBack(at: now.addingTimeInterval(3))
+        XCTAssertEqual(DuckMeal.following(store.load(), month: month, before: 150, after: 150), store.load())
+        // 적은 것을 되돌리면 먹을 것이 없고, 또 적으면 새 영수증이 나온다
+        XCTAssertNil(DuckMeal.following(meal, month: month, before: 150, after: 100))
+        XCTAssertNotEqual(DuckMeal.following(meal, month: month, before: 150, after: 180)?.id, meal.id)
+    }
+
     /// 잠깐 가려졌다가 아무도 받아 가지 않았으면 처음으로 돌아간다
     func testUncoveringTakesBackTheLockScreenReceipt() throws {
         let store = DuckMealStore(directory: folder)

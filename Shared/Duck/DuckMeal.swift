@@ -72,6 +72,10 @@ struct DuckMeal: Codable, Equatable, Sendable {
             if after > before { meal.recorded = now }
             return meal
         }
+        // 잠금 화면 오리만 먹은 영수증은 홈 화면 오리가 아직 기다린다
+        if let meal, meal.month == month, meal.isForLockOnly == true, after <= before {
+            return after > meal.before ? meal : nil
+        }
         return after > before ? DuckMeal(month: month, before: before, recorded: now) : nil
     }
 
