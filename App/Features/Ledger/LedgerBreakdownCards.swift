@@ -416,13 +416,16 @@ private struct LedgerCategoryChangeStrip: View {
 struct LedgerPerformanceBox: View {
     private let performance: CardPerformance
     private let phase: MonthPhase
+    private let leavesOutInstallments: Bool
 
     /// - Parameters:
     ///   - performance: 그 달 카드 실적
     ///   - phase: 그 달이 지난 달인지 (지난 달이면 "더 쓰면 채워요" 대신 결과로 말한다)
-    init(performance: CardPerformance, phase: MonthPhase = .current) {
+    ///   - leavesOutInstallments: 전에 산 할부가 빠져서 실적이 그 달에 쓴 돈보다 적다. 위의 금액과 어긋나 보이지 않게 까닭을 적는다
+    init(performance: CardPerformance, phase: MonthPhase = .current, leavesOutInstallments: Bool = false) {
         self.performance = performance
         self.phase = phase
+        self.leavesOutInstallments = leavesOutInstallments
     }
 
     var body: some View {
@@ -471,14 +474,15 @@ struct LedgerPerformanceBox: View {
             return "실적 목표를 채웠어요"
         }
         let shortfall = WonFormat.full(performance.remainingToTarget)
+        let note = leavesOutInstallments ? "\n전에 산 할부는 빼고 계산해요" : ""
         if phase == .past {
-            return "실적 목표까지 " + shortfall + " 모자랐어요"
+            return "실적 목표까지 " + shortfall + " 모자랐어요" + note
         }
         var text = shortfall + " 더 쓰면 실적을 채워요"
         if performance.pendingAmount > 0 {
             text += " (예정 " + WonFormat.full(performance.pendingAmount) + " 별도)"
         }
-        return text
+        return text + note
     }
 
     private var accessibilityText: String {

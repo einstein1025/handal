@@ -83,7 +83,7 @@ struct CalDayBadge: View {
         if isToday {
             Circle()
                 .strokeBorder(Theme.accent, lineWidth: 1.5)
-                .frame(width: diameter + 3, height: diameter + 3)
+                .frame(width: diameter + 1, height: diameter + 1)
         } else {
             Circle()
                 .fill(Theme.selectedDay)

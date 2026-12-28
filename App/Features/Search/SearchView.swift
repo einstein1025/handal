@@ -160,7 +160,7 @@ struct SearchView: View {
         let ledger = store.ledger(for: store.currentMonth)
         for total in ledger.expenseByCategory.prefix(3) {
             if let category = store.category(total.categoryID) {
-                addSuggestion(category.name, systemImage: category.symbol)
+                addSuggestion(category.name, systemImage: LineIconArt.outline(of: category.symbol))
             }
         }
         for card in store.activeCards.prefix(2) {

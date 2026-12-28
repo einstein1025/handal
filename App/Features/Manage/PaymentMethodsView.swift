@@ -152,7 +152,7 @@ struct PaymentMethodsView: View {
                 Text(kind.displayName)
             } footer: {
                 if kind == .credit && methods.contains(where: { ($0.monthlyTarget ?? 0) > 0 }) {
-                    Text("실적은 그 달에 쓴 금액에 그 달에 산 할부의 전체 금액을 더해서 계산해요.")
+                    Text("할부는 산 달에 전체 금액을 실적에 넣고, 다음 달부터는 넣지 않아요.")
                 }
             }
         }
@@ -345,7 +345,7 @@ private struct ManageMethodSheet: Identifiable {
 
 /// 결제수단 한 줄:
 /// [카드] 국민카드 노리2                  152,300원
-///        •1234 · 실적까지 45,000원 남았어요
+///        끝 1234 · 실적까지 45,000원 남았어요
 ///        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 /// 끝 4자리는 둘째 줄로 내려서 카드 이름(최대 12자)이 첫 줄을 넉넉하게 쓰게 한다.
 private struct ManagePaymentMethodRow: View {
@@ -408,10 +408,10 @@ private struct ManagePaymentMethodRow: View {
         }
     }
 
-    /// "•1234 · 12월에 5번 썼어요" (끝자리가 없으면 안내만)
+    /// "끝 1234 · 12월에 5번 썼어요" (끝자리가 없으면 안내만)
     private var detailLine: String {
         guard !digits.isEmpty else { return detailText }
-        return "•" + digits + " · " + detailText
+        return "끝 " + digits + " · " + detailText
     }
 
     private var displayName: String {

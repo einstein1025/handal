@@ -47,4 +47,12 @@ final class LineIconTests: XCTestCase {
             XCTAssertNotNil(UIImage(systemName: LineIconArt.outline(of: symbol)), symbol)
         }
     }
+
+    /// 검색 화면의 추천 칩은 직접 그린 그림 대신 아이폰의 테두리 모양을 쓴다
+    func testEveryCategorySymbolHasAnOutlineForChips() {
+        let symbols = Set(SymbolPicker.defaultSymbols + DefaultData.makeCategories().map(\.symbol))
+        for symbol in symbols {
+            XCTAssertNotNil(UIImage(systemName: LineIconArt.outline(of: symbol)), symbol)
+        }
+    }
 }

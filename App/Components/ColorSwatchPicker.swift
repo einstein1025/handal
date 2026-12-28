@@ -15,6 +15,9 @@ struct ColorSwatchPicker: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// 한 줄로 넘기는 자리의 너비. 재기 전에는 393pt 폭 아이폰의 카드
+    @State private var stripWidth: CGFloat = 361
+
     @Binding private var selection: PaletteColor
     private let layout: Layout
     private let colors: [PaletteColor]
@@ -45,12 +48,14 @@ struct ColorSwatchPicker: View {
     }
 
     private func strip(inset: CGFloat) -> some View {
-        ScrollViewReader { proxy in
+        // 여덟 개 반이 보이는 칸 너비. 어느 아이폰에서나 끝에 반쯤 걸친 색이 보인다
+        let cellWidth: CGFloat = max((stripWidth - inset) / 8.5, 36)
+        return ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 HStack(spacing: 0) {
                     ForEach(colors) { color in
                         swatch(color)
-                            .frame(width: 39)
+                            .frame(width: cellWidth)
                     }
                 }
             }
@@ -58,6 +63,14 @@ struct ColorSwatchPicker: View {
             .contentMargins(.horizontal, inset, for: .scrollContent)
             // 고른 색이 처음부터 보이게
             .onAppear {
+                proxy.scrollTo(selection.id, anchor: .center)
+            }
+            .onGeometryChange(for: CGFloat.self) { geometry in
+                geometry.size.width
+            } action: { width in
+                stripWidth = width
+            }
+            .onChange(of: stripWidth) { _, _ in
                 proxy.scrollTo(selection.id, anchor: .center)
             }
         }

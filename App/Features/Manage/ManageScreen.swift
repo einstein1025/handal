@@ -336,13 +336,20 @@ private struct ManageBudgetSummary: View {
     private var ring: some View {
         GrowingIn { grown in
             RingGauge(progress: status.progress * grown, tint: ringTint, lineWidth: 6) {
-                Text(WonFormat.percent(status.progress))
-                    .font(.footnote.weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                // 옆에 "남은 예산"이 적혀 있어서, 쓴 만큼이라는 말을 함께 적는다
+                VStack(spacing: 0) {
+                    Text(WonFormat.percent(status.progress))
+                        .font(.footnote.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    Text("사용")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(1)
+                }
             }
         }
         .frame(width: 54, height: 54)

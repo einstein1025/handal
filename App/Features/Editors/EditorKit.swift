@@ -639,7 +639,7 @@ private struct EditorDiscardGuardModifier: ViewModifier {
                         }
                         Button("계속 편집", role: .cancel) {}
                     } message: {
-                        Text("지금 닫으면 바꾼 내용이 저장되지 않아요")
+                        Text("지금 닫으면 저장되지 않아요")
                     }
                 }
             }

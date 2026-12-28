@@ -464,7 +464,7 @@ struct LedgerTrendChartCard: View {
                 if let note = model.note {
                     Text(note)
                         .font(.caption)
-                        .foregroundStyle(Theme.textTertiary)
+                        .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -486,7 +486,7 @@ struct LedgerTrendChartCard: View {
                     if let label = value.as(String.self) {
                         Text(verbatim: label)
                             .font(.caption2.weight(label == model.focusedLabel ? .bold : .regular))
-                            .foregroundStyle(label == model.focusedLabel ? Theme.textPrimary : Theme.textTertiary)
+                            .foregroundStyle(label == model.focusedLabel ? Theme.textPrimary : Theme.textSecondary)
                     }
                 }
             }
@@ -587,8 +587,8 @@ struct LedgerTrendPoint: Identifiable {
 /// 월별 지출 차트에서 점 옆 금액 글자의 자리. 이웃 달로 이어지는 선이 글자를 지나가지 않게 고른다.
 ///
 /// - 양옆이 더 낮거나 비슷하면(봉우리·평지): 점 위
-/// - 오르막 한가운데(왼쪽이 낮고 오른쪽이 높다): 왼쪽 위. 선은 왼쪽 아래에서 와서 오른쪽 위로 간다
-/// - 내리막 한가운데(왼쪽이 높고 오른쪽이 낮다): 오른쪽 위
+/// - 오르막 한가운데(왼쪽이 낮고 오른쪽이 높다): 왼쪽 위. 선은 왼쪽 아래에서 와서 오른쪽 위로 간다 (완만하면 점 위)
+/// - 내리막 한가운데(왼쪽이 높고 오른쪽이 낮다): 오른쪽 위 (완만하면 점 위)
 /// - 골짜기(양옆이 높거나, 한쪽만 높고 다른 쪽은 비슷하거나 없다): 점 아래.
 ///   점이 바닥에 너무 붙어 아래 자리가 없으면 위쪽에서 선이 없는 쪽 (양쪽 다 높으면 그냥 위)
 enum LedgerTrendLabelPlacement: Equatable {
@@ -615,6 +615,13 @@ enum LedgerTrendLabelPlacement: Equatable {
             return 0
         }
 
+        /// 완만하면 점 바로 위에 둬도 선이 글자에 닿지 않는다. 옆으로 비키면 오히려 어느 달 금액인지 헷갈린다
+        func isGentle(_ index: Int, lower: Int, higher: Int) -> Bool {
+            let back = Double(amounts[index] - amounts[lower])
+            let ahead = Double(amounts[higher] - amounts[index])
+            return 0.3 * min(back, ahead) + 0.2 * ahead < scale * 0.045
+        }
+
         return amounts.indices.map { index in
             let left = slope(from: index, to: index - 1)
             let right = slope(from: index, to: index + 1)
@@ -622,10 +629,10 @@ enum LedgerTrendLabelPlacement: Equatable {
                 return .above
             }
             if left == -1 && right == 1 {
-                return .aboveLeading
+                return isGentle(index, lower: index - 1, higher: index + 1) ? .above : .aboveLeading
             }
             if left == 1 && right == -1 {
-                return .aboveTrailing
+                return isGentle(index, lower: index + 1, higher: index - 1) ? .above : .aboveTrailing
             }
             // 골짜기
             if Double(amounts[index]) >= roomBelow {

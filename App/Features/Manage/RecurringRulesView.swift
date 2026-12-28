@@ -386,7 +386,8 @@ private struct ManageRecurringOverview: View {
                     KeyFigureTile(
                         title: "나갈 돈",
                         value: WonFormat.full(expense.amount),
-                        caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요")
+                        caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요"),
+                        valueColor: expense.amount > 0 ? Theme.outgoing : Theme.textPrimary
                     )
                     KeyFigureTile(
                         title: "들어올 돈",
@@ -535,8 +536,10 @@ private struct ManageRecurringRuleRow: View {
         }
     }
 
+    /// 가계부의 고정 지출·수입과 같이 나가는 돈은 파랑, 들어오는 돈은 빨강 (수입 색은 `AmountText` 가 정한다)
     private var amountColor: Color? {
-        isDimmed ? Theme.textTertiary : nil
+        if isDimmed { return Theme.textTertiary }
+        return rule.kind == .expense ? Theme.outgoing : nil
     }
 
     /// "매달 15일 · 국민카드 · 3월까지"

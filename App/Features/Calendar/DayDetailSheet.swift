@@ -397,7 +397,9 @@ private struct CalDaySheetHeader: View {
                 tagRow
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.leading, 20)
+        // 닫기 단추의 누르는 자리(44pt)만큼 당겨서, 보이는 동그라미가 아래 금액과 줄이 맞는다 (일정 창과 같다)
+        .padding(.trailing, 14)
         .padding(.top, 20)
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)

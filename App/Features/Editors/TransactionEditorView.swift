@@ -320,6 +320,8 @@ struct TransactionEditorView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("내용 지우기")
+                    // 보이는 ✕ 가 아래 글자들의 오른쪽 끝과 줄이 맞게
+                    .padding(.trailing, -14)
                 }
             }
             .frame(minHeight: 44)

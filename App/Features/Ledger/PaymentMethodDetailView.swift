@@ -158,6 +158,14 @@ struct PaymentMethodDetailView: View {
         MonthPhase(month: month, today: store.today)
     }
 
+    /// 지난달이나 그 전에 산 할부(2회차부터)가 이 달에 나갔고, 그래서 실적이 쓴 돈보다 적은지
+    private func hasEarlierInstallment(_ entries: [LedgerEntry], performance: CardPerformance) -> Bool {
+        let leavesOut = entries.contains { entry in
+            entry.origin == .installment && !entry.isPending && (entry.installmentRound ?? 1) > 1
+        }
+        return leavesOut && LedgerCopy.actualTotal(of: entries) > performance.amount
+    }
+
     /// 왼쪽에 카드, 오른쪽에 그 달 금액과 실적. 아주 큰 글자에서는 위아래로 놓는다.
     private func overview(method: PaymentMethod, entries: [LedgerEntry]) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
@@ -174,7 +182,11 @@ struct PaymentMethodDetailView: View {
             VStack(alignment: .leading, spacing: 18) {
                 totals(method: method, entries: entries)
                 if let performance = cardPerformance(for: method) {
-                    LedgerPerformanceBox(performance: performance, phase: phase)
+                    LedgerPerformanceBox(
+                        performance: performance,
+                        phase: phase,
+                        leavesOutInstallments: hasEarlierInstallment(entries, performance: performance)
+                    )
                 }
             }
             .padding(.top, 6)

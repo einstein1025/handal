@@ -717,7 +717,7 @@ request 2026-12-07; the design has one, we do not). `TransactionRow`s: icon, tit
    예정 stays empty), "남은 금액 239,332원 · 2027년 2월에 끝나요"; long press → "남은 할부 한 번에 갚기".
 4. **월별 지출** (`LedgerTrendChartCard`): line chart of spending for the 6 months ending at the viewed month (user request 2026-12-05). No
    budget line in it. This month = so far, no projection; months after this month show scheduled installments/fixed expenses as a
-   faint dashed line. Compact amount at every point, placed where the line is not (`LedgerTrendLabelPlacement`), viewed month bold;
+   faint dashed line. Compact amount at every point, placed where the line is not and right above the point when the climb is gentle (`LedgerTrendLabelPlacement`), viewed month bold;
    Y axis hidden; months before the first record keep their label but get no point.
    Subtitle: average over completed months ("한 달에 평균 …원 썼어요", ≥ 2 months).
 
@@ -792,7 +792,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
 ### 8.6 Ledger details — owner W2
 `CategoryDetailView(categoryID:kind:month:)` (pushed) — month switcher, total, comparison, 6 months, entries.
 `PaymentMethodDetailView(methodID:month:)` — the card window (sheet, ✕): big card with the month's amount, month switcher,
-실적, share of the month, comparison, 6 months, card picture picker (saves at once), entries. Editors open on top of it.
+실적 (with "전에 산 할부는 빼고 계산해요" when an older instalment makes it smaller than the amount above), share of the month, comparison, 6 months, card picture picker (saves at once), entries. Editors open on top of it.
 
 ---------------------------------------------------------------------------------------------------
 

@@ -3,7 +3,7 @@ import Charts
 
 // MARK: - Month bar
 
-/// 상세 화면 위쪽의 ‹ 2026년 12월 › (가운데 정렬) + 이번 달이 아니면 "이번 달" 캡슐.
+/// 상세 화면 위쪽의 ‹ 2026년 12월 › (왼쪽 맞춤) + 이번 달이 아니면 "이번 달" 캡슐.
 struct LedgerDetailMonthBar: View {
     @Binding private var month: MonthKey
     private let currentMonth: MonthKey
@@ -22,6 +22,8 @@ struct LedgerDetailMonthBar: View {
     var body: some View {
         HStack(spacing: 4) {
             MonthSwitcher(month: $month, bounds: bounds, onTitleTap: onTitleTap)
+                // 화살표의 누르는 자리(44pt)만큼 당겨서, 보이는 화살표가 아래 제목들과 줄이 맞는다
+                .padding(.leading, -16)
             Spacer(minLength: 0)
             if month != currentMonth {
                 JumpToTodayButton("이번 달") {
@@ -152,7 +154,7 @@ struct LedgerMiniTrendChart: View {
                     if let label = value.as(String.self) {
                         Text(verbatim: label)
                             .font(.caption2)
-                            .foregroundStyle(Theme.textTertiary)
+                            .foregroundStyle(Theme.textSecondary)
                     }
                 }
             }

@@ -243,7 +243,7 @@ struct EventExpensePickerView: View {
         let pickable = groups.period.filter { $0.eventLink == nil || baseline.contains($0.id) }
         let isAllOn = pickable.allSatisfy { selected.contains($0.id) }
         return HStack(spacing: 8) {
-            sectionTitle("일정 기간에 쓴 돈")
+            sectionTitle("이 무렵에 쓴 돈")
             Spacer(minLength: 8)
             if pickable.count > 1 {
                 Button {
@@ -260,7 +260,7 @@ struct EventExpensePickerView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(SoftPressButtonStyle())
-                .accessibilityHint("일정 기간의 지출")
+                .accessibilityHint("이 무렵의 지출")
             }
         }
         .frame(minHeight: 44)

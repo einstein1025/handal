@@ -61,6 +61,16 @@ struct CalAgendaList: View {
             }
             .scrollIndicators(.hidden)
             .monthPagerTracksScrolling("agenda-" + month.id, motion: pagerMotion)
+            // 위로 올라간 줄이 이 달 금액 바로 밑에서 뚝 잘려 겹쳐 보이지 않게, 끝을 살짝 흐린다
+            .overlay(alignment: .top) {
+                LinearGradient(
+                    colors: [Theme.calendarBackground, Theme.calendarBackground.opacity(0)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 8)
+                .allowsHitTesting(false)
+            }
             .onAppear {
                 openAtSelectedDay(scroller)
             }
@@ -200,7 +210,8 @@ private struct CalAgendaRow: View, Equatable {
 
     private var dayButton: some View {
         Button(action: onOpenDay) {
-            VStack(spacing: 1) {
+            // 오늘 동그라미가 숫자 자리보다 커서, 요일이 닿지 않게 띄운다
+            VStack(spacing: 3) {
                 CalDayBadge(
                     day: item.day.day,
                     isToday: isToday,

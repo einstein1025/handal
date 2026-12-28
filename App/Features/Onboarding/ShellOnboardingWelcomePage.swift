@@ -95,7 +95,7 @@ struct ShellOnboardingWelcomePage: View {
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
     }
@@ -188,7 +188,7 @@ private let shellWelcomeFeatures: [ShellWelcomeFeature] = [
         symbol: "chart.pie.fill",
         color: .green,
         title: "예산은 알아서 챙겨요",
-        message: "남은 예산과 하루에 쓸 수 있는 금액을 알려 드려요"
+        message: "남은 예산과 하루에 쓸 금액을 알려 드려요"
     ),
     ShellWelcomeFeature(
         id: 2,

@@ -178,10 +178,10 @@ struct ExpenseEventPickerView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// "지금 연결한 일정" + 오른쪽 "연결 풀기"
+    /// "연결한 일정" + 오른쪽 "연결 풀기"
     private func linkedHeader(_ choices: ExpenseEventChoices) -> some View {
         HStack(spacing: 8) {
-            sectionTitle("지금 연결한 일정")
+            sectionTitle("연결한 일정")
             Spacer(minLength: 8)
             Button {
                 unlink(choices)
@@ -210,6 +210,7 @@ struct ExpenseEventPickerView: View {
                 occurrence: occurrence,
                 hidesDate: hidesDate,
                 isChecked: isChecked,
+                today: store.today,
                 calendar: store.calendar
             )
         }
@@ -331,6 +332,7 @@ private struct ExpenseEventRow: View {
     /// "그날 일정" 묶음에서는 날짜가 뻔하므로 시간만 적는다
     let hidesDate: Bool
     let isChecked: Bool
+    let today: DayKey
     let calendar: Calendar
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -381,13 +383,13 @@ private struct ExpenseEventRow: View {
         return trimmed.isEmpty ? "제목 없는 일정" : trimmed
     }
 
-    /// "12월 22일 화요일 · 오후 2:00 – 3:00 · 강릉역", 여러 날이면 "12월 22일 – 12월 24일 · 강릉"
+    /// "12월 22일 화요일 · 오후 2:00 – 3:00 · 강릉역", 여러 날이면 "12월 22일 (화) – 24일 (목) · 강릉"
     private var detail: String {
         let first = EventExpander.firstDay(of: occurrence, calendar: calendar)
         let last = EventExpander.lastDay(of: occurrence, calendar: calendar)
         var pieces: [String] = []
         if first != last {
-            pieces.append(DateText.monthDayLong(first) + " – " + DateText.monthDayLong(last))
+            pieces.append(EventDetailText.date(of: occurrence, today: today, calendar: calendar))
         } else {
             if !hidesDate {
                 pieces.append(DateText.dayTitle(first, calendar: calendar))
