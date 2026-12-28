@@ -1106,20 +1106,25 @@ final class ButtonUITests: XCTestCase {
         // 잠금 화면에서 앱을 열지 않고 바로 적기
         XCUIDevice.shared.press(.home); sleep(2)
         guard placeInCenter("k0") else { return }
-        wakeLocked()
-        openControlCenter()
-        if tapFirst(["바로 적기", "ShortcutsControl"]) {
-            guard waitFor("무엇을 적을까요", seconds: 20) else { snap("y.none"); return }
-            typeByKeys("가방 220000")
+        for (index, item) in [("커피 9000", "9,000원"), ("가방 220000", "220,000원")].enumerated() {
+            wakeLocked()
+            openControlCenter()
+            guard tapFirst(["바로 적기", "ShortcutsControl"]) else { continue }
+            guard waitFor("무엇을 적을까요", seconds: 20) else { snap("y\(index).none"); return }
+            typeByKeys(item.0)
             sleep(1)
-            record("lock-button")
+            record("lock-button-\(index)")
             tapFirst(["완료", "Done"], exact: true)
+            note("적음 \(index)")
+            // 답장 카드를 읽고 바로 닫는다
+            let hasReply = waitFor(item.1, seconds: 12)
+            note("카드 \(index) \(hasReply)")
+            if !tapFirst(["완료", "Done"], exact: true) { at(0.5, 0.6).tap() }
+            note("카드 닫음 \(index)")
+            at(0.5, 0.97).press(forDuration: 0.05, thenDragTo: at(0.5, 0.5))
+            note("잠금 화면 \(index)")
             sleep(9)
-            snap("y.reply")
-            closeReply()
-            at(0.5, 0.97).press(forDuration: 0.05, thenDragTo: at(0.5, 0.6))
-            sleep(12)
-            snap("y.after")
+            snap("y\(index).after")
             record(nil)
         }
         XCUIDevice.shared.appearance = .dark
