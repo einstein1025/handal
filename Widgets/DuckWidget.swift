@@ -49,7 +49,7 @@ struct DuckScene {
         let last = DuckLook(spent: share(nil))
         eater = last == .fainted ? first : last
         switch step {
-        case .waiting, .flying: look = first
+        case .waiting: look = first
         case .eating: look = eater
         case .cheering, .done: look = last
         }
@@ -250,7 +250,7 @@ private struct RecordRipple: View {
                 .opacity(isSmall ? 0.9 : 0)
                 .offset(y: -diameter * 0.12)
                 // 처음 모습으로 돌아갈 때는 보이지 않게 바로 돌아간다
-                .animation(step == .flying ? .easeOut(duration: 0.5) : nil, value: step.rawValue)
+                .animation(step == .eating ? .easeOut(duration: 0.5) : nil, value: step.rawValue)
         }
         .accessibilityHidden(true)
     }

@@ -48,13 +48,13 @@ final class DuckMealTests: XCTestCase {
         let meal = DuckMeal(month: month, before: 100, recorded: now, served: now)
         let start = now.addingTimeInterval(DuckMeal.lead)
         let plan = meal.plan(at: now, start: start)
-        XCTAssertEqual(plan.map(\.step), [.waiting, .flying, .eating, .cheering, .done])
+        XCTAssertEqual(plan.map(\.step), [.waiting, .eating, .cheering, .done])
         XCTAssertEqual(plan.map(\.date), plan.map(\.date).sorted())
         for (earlier, later) in zip(plan, plan.dropFirst()) {
             XCTAssertGreaterThanOrEqual(later.date.timeIntervalSince(earlier.date), 0.99)
         }
         // 도중에 다시 물으면 그 자리에서 이어지고, 끝난 뒤에는 다시 하지 않는다
-        XCTAssertEqual(meal.plan(at: start.addingTimeInterval(1.5), start: start).map(\.step), [.eating, .cheering, .done])
+        XCTAssertEqual(meal.plan(at: start.addingTimeInterval(1), start: start).map(\.step), [.eating, .cheering, .done])
         XCTAssertTrue(meal.plan(at: start.addingTimeInterval(6), start: start).isEmpty)
     }
 
