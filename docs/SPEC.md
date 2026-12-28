@@ -793,7 +793,8 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      or "바로 적기" has saved) serves it and reloads; the provider then puts four entries at least 1 s apart (`DuckMealStep`) in front
      of the normal timeline. The flight and the bite share one entry and start at their own beat (`DuckMealBeat`, `.delay`), because two
      entries would leave the receipt hanging at the beak for a second. In a widget each picture obeys only its innermost
-     `.animation`, and `value:` must be a number or a Bool (an enum silently falls back to the default speed). iOS animates between two entries for at most 2 s, compares the same views, and does not animate
+     `.animation`, and `value:` must be a number or a Bool (an enum silently falls back to the default speed). Hide with a mask, not with
+     `.opacity(0)`: a delayed fade to zero on the picture itself is dropped at once. iOS animates between two entries for at most 2 s, compares the same views, and does not animate
      inside `compositingGroup`, so nothing in `DuckRingView` is added or removed between steps. No motion in Always On.
      The provider writes down when it started, so a second reload goes on instead of starting over.
   6. `QuickEntryWidget` — `.accessoryCircular`: "+" and "기록", opens the quick entry sheet

@@ -11,6 +11,8 @@ import WidgetKit
 /// 바깥에 다른 빠르기를 겹쳐도 무시되므로, 빠르기가 달라야 하는 것은 `shown` 처럼 다른 조각에 맡긴다.
 /// 언제 움직일지는 숫자나 참/거짓으로만 알린다 (`step.rawValue`). 장면 이름을 그대로 넘기면
 /// 위젯이 정해 둔 빠르기를 못 읽고 기본 빠르기(0.5초쯤)로 움직인다.
+/// 조금 있다가 사라져야 하는 것은 `.opacity` 대신 가림판으로 감춘다. 그림에 `.opacity(0)` 을 바로 걸면
+/// `.delay` 를 기다리지 않고 장면이 바뀌자마자 지워진다 (가상 아이폰 영상으로 확인, 2026-12-29).
 struct DuckRingView: View {
     let scene: DuckScene
     /// 원 전체의 지름
@@ -34,9 +36,9 @@ struct DuckRingView: View {
                 layer(.fainted)
             }
             .offset(y: isCheering ? -diameter * 0.024 : 0)
-            // 영수증을 무는 순간에는 한 번에 바뀌고 (엇갈려 바꾸면 몸이 비친다), 폴짝할 때는 조금 부드럽게
+            // 영수증을 무는 순간에는 부리를 한 번에 벌리고, 폴짝할 때는 조금 부드럽게
             .animation(
-                scene.step == .eating ? Animation.linear(duration: 0.02).delay(DuckMealBeat.bite - 0.05) : .easeOut(duration: 0.25),
+                scene.step == .eating ? Animation.linear(duration: 0.01).delay(DuckMealBeat.bite - 0.05) : .easeOut(duration: 0.25),
                 value: scene.step.rawValue
             )
             cheer
@@ -74,7 +76,18 @@ struct DuckRingView: View {
         duck(look)
             // 배가 볼록한 오리는 앱에서 걸어가는 쪽을 보지만, 위젯에서는 사용자가 그린 대로 왼쪽을 본다
             .scaleEffect(x: look == .full ? -1 : 1)
-            .opacity(scene.look == look ? 1 : 0)
+            .mask { window(look) }
+    }
+
+    /// 지금 오리만 보이게 하는 가림판. 다른 오리로는 한 번에 바뀐다 (엇갈려 바꾸면 몸이 비친다).
+    /// 새 오리가 먼저 덮고 나서 먹던 오리가 사라지므로 그 사이에 빈 고리가 보이지 않는다.
+    private func window(_ look: DuckLook) -> some View {
+        let isShown = scene.look == look
+        let wait = scene.step == .eating ? DuckMealBeat.bite - 0.06 : 0
+        return Rectangle()
+            .frame(width: diameter * 2, height: diameter * 2)
+            .opacity(isShown ? 1 : 0)
+            .animation(.linear(duration: 0.01).delay(isShown ? wait : wait + 0.03), value: isShown)
     }
 
     /// 영수증을 무는 동안에만 벌린다
