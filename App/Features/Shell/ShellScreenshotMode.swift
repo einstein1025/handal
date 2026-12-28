@@ -115,6 +115,10 @@ enum ScreenshotMode {
     static func stage(_ scene: Scene, store: AppStore, router: AppRouter) async {
         let readyURL = FileManager.default.temporaryDirectory.appendingPathComponent(readyFileName)
         try? FileManager.default.removeItem(at: readyURL)
+        let spent = UserDefaults.standard.integer(forKey: "DuckSpent")
+        if spent > 0 {
+            store.setDefaultBudget(store.ledger(for: store.currentMonth).expenseTotal * 100 / spent)
+        }
         router.tab = scene.tab
         if scene == .overBudget {
             // 쓴 돈의 80%로 예산을 줄인다

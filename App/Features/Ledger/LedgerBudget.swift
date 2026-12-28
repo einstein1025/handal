@@ -149,6 +149,12 @@ private struct LedgerBudgetRoad: View {
             .task(id: trip) {
                 await followTrip()
             }
+            .task {
+                let wait = UserDefaults.standard.double(forKey: "DuckTap")
+                guard wait > 0 else { return }
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                tappedAt = Date()
+            }
     }
 
     @ViewBuilder
