@@ -10,6 +10,8 @@ on:
       xcode: { type: string, required: true }
       variant: { type: string, required: true }
       only: { type: string, required: true }
+    outputs:
+      started: { value: "${{ jobs.capture.outputs.started }}" }
 
 permissions:
   contents: write
@@ -25,7 +27,11 @@ jobs:
       CONFIG: ${{ inputs.config }}
       WANT: ${{ inputs.want }}
       DEVELOPER_DIR: ${{ inputs.xcode || '/Applications/Xcode.app' }}/Contents/Developer
+    outputs:
+      started: ${{ steps.go.outputs.started }}
     steps:
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
 
       - name: Put the lab widget first

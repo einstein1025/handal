@@ -50,7 +50,9 @@ private struct LabView: View {
         Image("DuckReceipt").resizable().interpolation(.high).keepsColor().frame(width: 16, height: 24)
     }
 
-    private var arc: some View {
+    private var arc: some View { arcBy(b) }
+
+    private func arcBy<V: Equatable>(_ value: V) -> some View {
         let angle: Double = b ? -55 : 55
         return paper
             .scaleEffect(b ? 1 : 0.09)
@@ -60,7 +62,7 @@ private struct LabView: View {
             .offset(y: -26)
             .rotationEffect(.degrees(angle))
             .offset(CGSize(width: 0, height: 14))
-            .animation(b ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: b)
+            .animation(b ? .timingCurve(0.45, 0.05, 0.5, 1, duration: 0.9) : nil, value: value)
     }
 
     private var slurp: some View {
@@ -83,15 +85,8 @@ private struct LabView: View {
         case 1: arc
         case 2: arc.mask { shown(0.12) }
         case 3: slurp.mask { shown(0) }
-        case 4: ZStack {
-            slurp.opacity(b ? 1 : 0)
-            slurp.opacity(b ? 1 : 0)
-            slurp.opacity(b ? 1 : 0)
-            slurp.opacity(b ? 1 : 0)
-            slurp.opacity(b ? 1 : 0)
-            slurp.opacity(b ? 1 : 0)
-        }
-        case 5: slurp.opacity(b ? 8 : 0)
+        case 4: arcBy(entry.step)
+        case 5: arcBy(entry.step.rawValue)
         case 6: slurp.mask { Rectangle().frame(width: 30, height: 30).scaleEffect(b ? 40 : 0.001, anchor: .top).animation(b ? slow : nil, value: b) }
         case 7: paper.scaleEffect(b ? 1 : 0.3).animation(.easeOut(duration: 0.2), value: b).geometryGroup().offset(x: x).animation(slow, value: b)
         default: paper.offset(x: x).animation(slow, value: b).compositingGroup().opacity(b ? 1 : 0.1).animation(.linear(duration: 0.1), value: b)
