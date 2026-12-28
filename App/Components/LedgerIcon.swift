@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// 가계부 한 줄의 아이콘: 테두리 없는 동그라미 (사용자 요청 2026-12-27).
-/// 내용에 아는 가게나 서비스 이름이 있으면 그곳의 진짜 로고(앱스토어에 올라온 것)를, 없거나 아직 받지 못했으면
-/// 카테고리 심볼을 연한 카테고리 색 위에 놓는다. 아직 나가지 않은 것은 색 대신 점선 동그라미다.
+/// 가계부 한 줄의 아이콘.
+/// 내용에 아는 가게나 서비스 이름이 있으면 그곳의 진짜 로고(앱스토어에 올라온 것)를 테두리 없는 동그라미에 (사용자 요청 2026-12-27),
+/// 없거나 아직 받지 못했으면 카테고리 선 아이콘을 바탕 없이 놓는다. 아직 나가지 않은 것은 점선 동그라미를 두른다.
 ///
 ///     LedgerIcon(title: entry.title, category: category, kind: entry.kind)
 ///     LedgerIcon(title: "넷플릭스", category: category, size: 32, isUpcoming: true)
@@ -34,7 +34,7 @@ struct LedgerIcon: View {
         ZStack {
             if isUpcoming {
                 DashedCircle(size: size, lineWidth: max(1.25, size * 0.042))
-            } else {
+            } else if let mark {
                 Circle().fill(fill(mark))
             }
             if let mark {
@@ -44,10 +44,12 @@ struct LedgerIcon: View {
                     picture(mark)
                 }
             } else {
-                Image(systemName: CategoryIcon.symbol(of: category, kind: kind))
-                    .symbolRenderingMode(.monochrome)
-                    .font(.system(size: size * CategoryIcon.symbolRatio, weight: .medium))
-                    .foregroundStyle(palette.glyph)
+                LineIcon(
+                    CategoryIcon.symbol(of: category, kind: kind),
+                    color: palette.line,
+                    // 점선 동그라미 안에서는 선에 닿지 않게 조금 작게
+                    size: size * (isUpcoming ? 0.54 : CategoryIcon.glyphRatio)
+                )
             }
         }
         .frame(width: size, height: size)
@@ -82,8 +84,7 @@ struct LedgerIcon: View {
             .clipShape(Circle())
     }
 
-    private func fill(_ mark: BrandMark?) -> Color {
-        guard let mark else { return palette.iconFill }
+    private func fill(_ mark: BrandMark) -> Color {
         if isDark && mark.needsPaper { return .white }
         if mark.isBlack { return Color.primary.opacity(isDark ? 0.14 : 0.07) }
         return mark.tint.opacity(isDark ? 0.26 : 0.13)

@@ -339,7 +339,7 @@ struct ShellOnboardingCardsPage: View {
 
     private func togglePreset(_ preset: ShellCardPreset) {
         if drafts.contains(where: { $0.name == preset.name }) {
-            withAnimation(Theme.snappy) {
+            withAnimation(Motion.settle) {
                 drafts.removeAll { $0.name == preset.name }
             }
         } else {
@@ -363,14 +363,15 @@ struct ShellOnboardingCardsPage: View {
 
     private func add(name: String, color: PaletteColor) {
         let draft = ShellCardDraft(name: name, kind: newCardKind, color: color)
-        withAnimation(Theme.snappy) {
+        // 고른 카드가 선반에 톡 놓인다
+        withAnimation(Motion.bounce) {
             drafts.append(draft)
         }
     }
 
     private func remove(_ draft: ShellCardDraft) {
         Haptics.lightImpact()
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             drafts.removeAll { $0.id == draft.id }
         }
     }

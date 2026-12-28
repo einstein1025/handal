@@ -3,9 +3,8 @@ import SwiftUI
 /// 차트 범례 한 칸: 색 표시(점 / 실선 / 점선) + 이름.
 ///
 ///     HStack(spacing: 12) {
-///         LegendSwatch("이번 달", color: Theme.accentStrong, marker: .line)
-///         LegendSwatch("지난달", color: Theme.textTertiary, marker: .dashed)
-///         LegendSwatch("예산", color: Theme.danger, marker: .dashed)
+///         LegendSwatch("12월", color: Theme.flowLine, marker: .line)
+///         LegendSwatch("11월", color: Theme.flowLast, marker: .dashed)
 ///     }
 struct LegendSwatch: View {
     enum Marker {
@@ -28,11 +27,11 @@ struct LegendSwatch: View {
     }
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             markerView
                 .accessibilityHidden(true)
             Text(title)
-                .font(.caption.weight(.medium))
+                .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
         }
@@ -49,15 +48,15 @@ struct LegendSwatch: View {
         case .line:
             Capsule()
                 .fill(color)
-                .frame(width: 14, height: 3)
+                .frame(width: 14, height: 2.5)
         case .dashed:
             HStack(spacing: 2) {
                 Capsule()
                     .fill(color)
-                    .frame(width: 5, height: 3)
+                    .frame(width: 5, height: 2.5)
                 Capsule()
                     .fill(color)
-                    .frame(width: 5, height: 3)
+                    .frame(width: 5, height: 2.5)
             }
         }
     }

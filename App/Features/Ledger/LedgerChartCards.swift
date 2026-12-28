@@ -1,9 +1,62 @@
 import SwiftUI
 import Charts
 
+// MARK: - Section header
+
+/// 분석 화면의 제목 줄: 제목, 옆의 작은 설명(범례, 건수), 오른쪽 합계. 한 줄에 안 들어가면 설명이 아래로 내려간다.
+struct LedgerAnalysisHeader<Detail: View>: View {
+    private let title: String
+    private let total: Won
+    private let detail: Detail
+
+    /// 상자 없는 화면의 `CardHeader` 제목과 같은 크기
+    @ScaledMetric(relativeTo: .title3) private var titleSize: CGFloat = 18
+
+    init(title: String, total: Won, @ViewBuilder detail: () -> Detail) {
+        self.title = title
+        self.total = total
+        self.detail = detail()
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                titleText
+                detail
+                Spacer(minLength: 8)
+                totalText
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    titleText
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    totalText
+                }
+                detail
+            }
+        }
+    }
+
+    private var titleText: some View {
+        Text(verbatim: title)
+            .font(.system(size: titleSize, weight: .bold))
+            .foregroundStyle(Theme.textPrimary)
+            .lineLimit(1)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var totalText: some View {
+        AmountText(total, size: 16, weight: .semibold, keepsSize: true)
+            .layoutPriority(1)
+    }
+}
+
 // MARK: - Flow chart
 
-/// 3. 소비 흐름: 이번 달 누적 지출(노란 실선 + 옅은 노란 면), 지난달(회색 점선), 예산 기준선, 오늘 점.
+/// 누적 지출: 이번 달 실선 + 옅은 면, 지난달 점선, 예산 점선, 끝점 (사용자가 준 시안 v4.3, 2026-12-29).
+/// 예산을 넘은 구간만 산호색이다. 처음 보일 때 왼쪽부터 한 번 그어진다.
+/// 색이 바뀌는 자리와 그어지는 움직임을 정확히 맞추려고 Swift Charts 대신 직접 그린다.
 struct LedgerFlowChartCard: View {
     private let ledger: MonthLedger
     private let previous: MonthLedger
@@ -15,15 +68,20 @@ struct LedgerFlowChartCard: View {
         self.budget = budget
     }
 
-    private let budgetColor: Color = Theme.danger.opacity(0.7)
-
     var body: some View {
         let model = LedgerFlowModel(ledger: ledger, previous: previous, budget: budget)
-        Card(spacing: 14) {
-            CardHeader(title: "소비 흐름", subtitle: model.subtitle)
-            if model.hasData {
-                chart(model)
+        VStack(alignment: .leading, spacing: 16) {
+            LedgerAnalysisHeader(title: "누적 지출", total: ledger.expenseTotal) {
                 legend(model)
+            }
+            if model.hasData {
+                GrowingIn(delay: 0.1) { grown in
+                    LedgerFlowPlot(model: model, grown: grown)
+                }
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("누적 지출 그래프")
+                .accessibilityValue(model.accessibilitySummary)
             } else {
                 EmptyStateView(
                     symbol: "chart.xyaxis.line",
@@ -35,116 +93,16 @@ struct LedgerFlowChartCard: View {
         }
     }
 
-    private func chart(_ model: LedgerFlowModel) -> some View {
-        Chart {
-            lastMonthMarks(model)
-            thisMonthMarks(model)
-            if model.budget > 0 {
-                RuleMark(y: .value("예산", model.budget))
-                    .foregroundStyle(budgetColor)
-                    .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
-            }
-            if let today = model.todayPoint {
-                PointMark(x: .value("날짜", today.day), y: .value("금액", today.amount))
-                    .foregroundStyle(Theme.background)
-                    .symbolSize(140)
-                PointMark(x: .value("날짜", today.day), y: .value("금액", today.amount))
-                    .foregroundStyle(Theme.accentStrong)
-                    .symbolSize(60)
-            }
-        }
-        .chartXScale(domain: 1...model.daysInMonth)
-        .chartYScale(domain: 0...model.yMax)
-        .chartXAxis {
-            AxisMarks(values: model.xTicks) { value in
-                AxisValueLabel {
-                    if let day = value.as(Int.self) {
-                        Text(verbatim: String(day) + "일")
-                            .font(.caption2)
-                            .foregroundStyle(Theme.textTertiary)
-                    }
-                }
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: model.yTicks) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                    .foregroundStyle(Theme.separator)
-                AxisValueLabel {
-                    LedgerAxisAmountLabel(value: value)
-                }
-            }
-            // 빨간 점선(예산)이 얼마인지 세로축에 같은 색으로 적는다 (사용자 요청 2026-12-07)
-            AxisMarks(position: .trailing, values: model.budget > 0 ? [model.budget] : []) { _ in
-                AxisValueLabel {
-                    Text(verbatim: "예산 " + WonFormat.compact(model.budget))
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(Theme.dangerText)
-                }
-            }
-        }
-        .chartLegend(.hidden)
-        .frame(height: 172)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("소비 흐름 차트")
-        .accessibilityValue(model.accessibilitySummary)
-    }
-
-    @ChartContentBuilder
-    private func lastMonthMarks(_ model: LedgerFlowModel) -> some ChartContent {
-        ForEach(model.lastSeries) { point in
-            LineMark(
-                x: .value("날짜", point.day),
-                y: .value("금액", point.amount),
-                series: .value("구분", "last")
-            )
-            .foregroundStyle(Theme.textTertiary)
-            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
-            .interpolationMethod(.monotone)
-        }
-    }
-
-    @ChartContentBuilder
-    private func thisMonthMarks(_ model: LedgerFlowModel) -> some ChartContent {
-        ForEach(model.thisSeries) { point in
-            AreaMark(
-                x: .value("날짜", point.day),
-                y: .value("금액", point.amount)
-            )
-            .foregroundStyle(Theme.accentStrong.opacity(0.16))
-            .interpolationMethod(.monotone)
-        }
-        ForEach(model.thisSeries) { point in
-            LineMark(
-                x: .value("날짜", point.day),
-                y: .value("금액", point.amount),
-                series: .value("구분", "this")
-            )
-            .foregroundStyle(Theme.accentStrong)
-            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            .interpolationMethod(.monotone)
-        }
-    }
-
-    /// 한 줄에 안 들어가면(큰 글자) 세로로 쌓는다
-    private func legend(_ model: LedgerFlowModel) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) {
-                legendItems(model)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                legendItems(model)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     /// 예산 점선은 세로축에 "예산 100만"이라고 적혀 있어서 여기에 넣지 않는다
     @ViewBuilder
-    private func legendItems(_ model: LedgerFlowModel) -> some View {
-        LegendSwatch(model.thisLabel, color: Theme.accentStrong, marker: .line)
-        if !model.lastSeries.isEmpty {
-            LegendSwatch(model.lastLabel, color: Theme.textTertiary, marker: .dashed)
+    private func legend(_ model: LedgerFlowModel) -> some View {
+        if model.hasData {
+            HStack(spacing: 10) {
+                LegendSwatch(model.thisLabel, color: Theme.flowLine, marker: .line)
+                if !model.lastSeries.isEmpty {
+                    LegendSwatch(model.lastLabel, color: Theme.flowLast, marker: .dashed)
+                }
+            }
         }
     }
 }
@@ -157,27 +115,26 @@ private struct LedgerFlowPoint: Identifiable {
     var id: Int { day }
 }
 
-/// 소비 흐름 차트에 필요한 값을 한 번에 계산해 둔다.
+/// 누적 지출 그래프에 필요한 값을 한 번에 계산해 둔다.
 private struct LedgerFlowModel {
     let thisSeries: [LedgerFlowPoint]
     let lastSeries: [LedgerFlowPoint]
-    let todayPoint: LedgerFlowPoint?
     let budget: Won
     let daysInMonth: Int
+    /// 실선이 끝나는 날. 이번 달은 오늘, 지난 달은 말일
+    let lastDay: Int
     let yMax: Int
     /// 금액 축 눈금 (예산 글자와 겹치는 눈금은 뺐다)
     let yTicks: [Int]
     let xTicks: [Int]
     let thisLabel: String
     let lastLabel: String
-    let subtitle: String
     let accessibilitySummary: String
     let hasData: Bool
 
     init(ledger: MonthLedger, previous: MonthLedger, budget: Won) {
         let days = max(1, ledger.month.numberOfDays())
         let safeBudget = max(0, budget)
-        let isCurrent = ledger.phase == .current
 
         let current = ledger.cumulativeExpense.map { LedgerFlowPoint(day: $0.day.day, amount: $0.amount) }
         let last = previous.cumulativeExpense
@@ -187,16 +144,12 @@ private struct LedgerFlowModel {
         let thisMax = current.last?.amount ?? 0
         let lastMax = last.last?.amount ?? 0
         let peak = max(thisMax, max(lastMax, safeBudget))
-        // 맨 위 선이 차트 끝에 붙지 않게 12% 여유
+        // 맨 위 선이 그래프 끝에 붙지 않게 12% 여유
         let padded = Double(peak) * 1.12
+        let top = max(10_000, Int(padded.rounded(.up)))
 
-        var ticks: [Int] = [1, 8, 15, 22]
-        if days - 22 >= 4 {
-            ticks.append(days)
-        }
-
-        let currentLabel = isCurrent ? "이번 달" : DateText.monthShort(ledger.month)
-        let previousLabel = isCurrent ? "지난달" : DateText.monthShort(previous.month)
+        let currentLabel = DateText.monthShort(ledger.month)
+        let previousLabel = DateText.monthShort(previous.month)
 
         let throughDay = current.last?.day ?? days
         let lastSameDay = last.last(where: { $0.day <= throughDay })?.amount ?? 0
@@ -211,26 +164,28 @@ private struct LedgerFlowModel {
         thisSeries = current
         // 지난달에 쓴 돈이 없으면 바닥에 붙은 점선만 남으니 그리지 않는다
         lastSeries = lastMax > 0 ? last : []
-        todayPoint = isCurrent ? current.last : nil
         // 매개변수 budget 이 속성을 가리므로 self 를 붙인다
         self.budget = safeBudget
         daysInMonth = days
-        let top = max(10_000, Int(padded.rounded(.up)))
+        lastDay = throughDay
         yMax = top
         yTicks = LedgerFlowAxis.ticks(yMax: top, budget: safeBudget)
-        xTicks = ticks
+        xTicks = LedgerFlowAxis.dayTicks(daysInMonth: days, highlighted: throughDay)
         thisLabel = currentLabel
         lastLabel = previousLabel
-        subtitle = isCurrent ? "1일부터 오늘까지 쌓인 지출이에요" : "한 달 동안 쌓인 지출이에요"
         accessibilitySummary = summary
         hasData = thisMax > 0 || lastMax > 0
     }
+
+    var isOverBudget: Bool {
+        budget > 0 && (thisSeries.last?.amount ?? 0) > budget
+    }
 }
 
-/// 소비 흐름 차트의 금액 축 눈금
+/// 누적 지출 그래프의 축 눈금
 enum LedgerFlowAxis {
     /// 0부터 보기 좋은 간격(1·2·5 × 10ⁿ)으로 4칸 안팎. 예산이 있으면 그 자리에 "예산 100만"을 따로 적으므로
-    /// 예산과 높이 차이가 축의 9%보다 가까운 눈금은 빼서 글자가 겹치지 않게 한다.
+    /// 예산과 높이 차이가 축의 11%보다 가까운 눈금은 빼서 글자가 겹치지 않게 한다.
     ///
     ///     LedgerFlowAxis.ticks(yMax: 1_120_000, budget: 1_000_000)  // [0, 500_000]
     static func ticks(yMax: Int, budget: Won) -> [Int] {
@@ -256,53 +211,237 @@ enum LedgerFlowAxis {
             value += step
         }
         guard budget > 0 else { return ticks }
-        let gap = Double(yMax) * 0.09
+        let gap = Double(yMax) * 0.11
         return ticks.filter { abs(Double($0 - budget)) >= gap }
+    }
+
+    /// 날짜 축에 적을 날. 선이 끝나는 날(오늘 또는 말일)은 꼭 적고, 그와 글자가 겹칠 만큼 가까운 날은 뺀다.
+    ///
+    ///     LedgerFlowAxis.dayTicks(daysInMonth: 31, highlighted: 28)  // [1, 8, 15, 22, 28]
+    static func dayTicks(daysInMonth: Int, highlighted: Int) -> [Int] {
+        let usual = [1, 8, 15, 22, daysInMonth].filter { abs($0 - highlighted) >= 4 }
+        return (usual + [highlighted]).sorted()
     }
 }
 
-/// 차트 금액 축 글자 ("1.2만", "125만")
-private struct LedgerAxisAmountLabel: View {
-    let value: AxisValue
+/// 날짜와 금액을 그래프 안의 자리로 바꾼다.
+private struct LedgerFlowScale {
+    let size: CGSize
+    let daysInMonth: Int
+    let yMax: Int
 
-    var body: some View {
-        Text(verbatim: text)
-            .font(.caption2)
-            .foregroundStyle(Theme.textTertiary)
+    /// 선의 둥근 끝과 끝점이 그래프 밖으로 나가지 않게 비우는 폭
+    private static let leading: CGFloat = 2
+    private static let trailing: CGFloat = 6
+
+    func x(_ day: Int) -> CGFloat {
+        let width = max(size.width - LedgerFlowScale.leading - LedgerFlowScale.trailing, 0)
+        return LedgerFlowScale.leading + width * CGFloat(day - 1) / CGFloat(max(daysInMonth - 1, 1))
     }
 
-    private var text: String {
-        if let amount = value.as(Int.self) {
-            return WonFormat.compact(amount)
+    func y(_ amount: Int) -> CGFloat {
+        size.height * (1 - CGFloat(amount) / CGFloat(max(yMax, 1)))
+    }
+
+    func point(_ point: LedgerFlowPoint) -> CGPoint {
+        CGPoint(x: x(point.day), y: y(point.amount))
+    }
+
+    func line(_ points: [LedgerFlowPoint]) -> Path {
+        guard !points.isEmpty else { return Path() }
+        var path = Path()
+        path.addLines(points.map { self.point($0) })
+        return path
+    }
+
+    func area(_ points: [LedgerFlowPoint]) -> Path {
+        guard let first = points.first, let last = points.last else { return Path() }
+        var path = line(points)
+        path.addLine(to: CGPoint(x: x(last.day), y: size.height))
+        path.addLine(to: CGPoint(x: x(first.day), y: size.height))
+        path.closeSubpath()
+        return path
+    }
+
+    func horizontal(at amounts: [Int]) -> Path {
+        var path = Path()
+        for amount in amounts {
+            path.move(to: CGPoint(x: 0, y: y(amount)))
+            path.addLine(to: CGPoint(x: size.width, y: y(amount)))
         }
-        if let amount = value.as(Double.self), amount.isFinite {
-            return WonFormat.compact(Int(amount.rounded()))
+        return path
+    }
+}
+
+/// 그래프와 축 글자. `grown` 이 0에서 1로 가는 동안 선이 왼쪽부터 드러난다.
+private struct LedgerFlowPlot: View {
+    let model: LedgerFlowModel
+    let grown: Double
+
+    private let plotHeight: CGFloat = 112
+    private let labelHeight: CGFloat = 16
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
+                plot
+                    .frame(height: plotHeight)
+                dayLabels
+                    .frame(height: labelHeight)
+            }
+            amountLabels
         }
-        return ""
+    }
+
+    // MARK: Lines
+
+    private var plot: some View {
+        GeometryReader { proxy in
+            let scale = LedgerFlowScale(size: proxy.size, daysInMonth: model.daysInMonth, yMax: model.yMax)
+            ZStack {
+                scale.horizontal(at: model.yTicks)
+                    .stroke(Theme.separator, lineWidth: 0.75)
+                if model.budget > 0 {
+                    scale.horizontal(at: [model.budget])
+                        .stroke(Theme.flowOver.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
+                }
+                series(scale)
+                    .clipShape(LedgerFlowWipe(progress: grown))
+            }
+        }
+    }
+
+    private func series(_ scale: LedgerFlowScale) -> some View {
+        let line = scale.line(model.thisSeries)
+        let style = StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)
+        return ZStack {
+            scale.area(model.thisSeries)
+                .fill(Theme.flowLine.opacity(0.1))
+            scale.line(model.lastSeries)
+                .stroke(Theme.flowLast, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round, dash: [3, 4.5]))
+            line.stroke(Theme.flowLine, style: style)
+            if model.isOverBudget {
+                line.stroke(Theme.flowOver, style: style)
+                    .clipShape(LedgerFlowTopBand(height: scale.y(model.budget)))
+            }
+            if let end = model.thisSeries.last {
+                Circle()
+                    .fill(model.isOverBudget ? Theme.flowOver : Theme.flowLine)
+                    .overlay {
+                        Circle().stroke(Theme.background, lineWidth: 2)
+                    }
+                    .frame(width: 11, height: 11)
+                    .position(scale.point(end))
+            }
+        }
+    }
+
+    // MARK: Labels
+
+    private var dayLabels: some View {
+        GeometryReader { proxy in
+            let scale = LedgerFlowScale(size: proxy.size, daysInMonth: model.daysInMonth, yMax: model.yMax)
+            ZStack(alignment: .topLeading) {
+                ForEach(model.xTicks, id: \.self) { day in
+                    dayLabel(day)
+                        // 폭 0인 칸에 넣어 날짜 자리를 가운데로 (첫날과 말일은 그래프 안쪽으로)
+                        .frame(width: 0, height: labelHeight, alignment: dayAlignment(day))
+                        .offset(x: scale.x(day))
+                }
+            }
+        }
+    }
+
+    private func dayLabel(_ day: Int) -> some View {
+        let isLast = day == model.lastDay
+        return Text(verbatim: String(day) + "일")
+            .font(.caption2.weight(isLast ? .bold : .regular))
+            .monospacedDigit()
+            .foregroundStyle(isLast ? Theme.textPrimary : Theme.textSecondary)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    private func dayAlignment(_ day: Int) -> Alignment {
+        if day == 1 { return .leading }
+        return day == model.daysInMonth ? .trailing : .center
+    }
+
+    /// 금액 축. 칸의 폭은 가장 긴 글자가 정하고, 글자마다 눈금 높이로 내려 놓는다
+    private var amountLabels: some View {
+        let scale = LedgerFlowScale(
+            size: CGSize(width: 0, height: plotHeight),
+            daysInMonth: model.daysInMonth,
+            yMax: model.yMax
+        )
+        return ZStack(alignment: .topTrailing) {
+            ForEach(model.yTicks, id: \.self) { amount in
+                tickLabel(amount)
+                    .offset(y: scale.y(amount) - labelHeight / 2)
+            }
+            // 점선이 얼마인지 같은 색으로 적는다 (사용자 요청 2026-12-07)
+            if model.budget > 0 {
+                Text(verbatim: "예산 " + WonFormat.compact(model.budget))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(Theme.overText)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(height: labelHeight)
+                    .offset(y: scale.y(model.budget) - labelHeight / 2)
+            }
+        }
+        .frame(height: plotHeight, alignment: .top)
+    }
+
+    private func tickLabel(_ amount: Int) -> some View {
+        Text(verbatim: WonFormat.compact(amount))
+            .font(.caption2)
+            .monospacedDigit()
+            .foregroundStyle(Theme.textSecondary)
+            .lineLimit(1)
+            .fixedSize()
+            .frame(height: labelHeight)
+    }
+}
+
+/// 왼쪽부터 드러내는 자리. 선의 둥근 끝이 잘리지 않게 그래프보다 조금 크다.
+private struct LedgerFlowWipe: Shape {
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let area = rect.insetBy(dx: -8, dy: -8)
+        return Path(CGRect(x: area.minX, y: area.minY, width: area.width * CGFloat(max(progress, 0)), height: area.height))
+    }
+}
+
+/// 예산 점선보다 위쪽
+private struct LedgerFlowTopBand: Shape {
+    let height: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX - 8, y: rect.minY - 8, width: rect.width + 16, height: max(height, 0) + 8))
     }
 }
 
 // MARK: - Trend chart
 
-/// 8. 월별 지출: 최근 6개월 동안 달마다 쓴 돈을 선으로 잇고, 점 위에 금액을 적는다. 보고 있는 달을 진하게.
+/// 월별 지출: 최근 6개월 동안 달마다 쓴 돈을 선으로 잇고, 점 위에 금액을 적는다. 보고 있는 달을 진하게.
 /// 처음 기록하기 전 달은 점 없이 달 이름만 둔다.
 /// - 지난 달: 그 달에 쓴 돈. 이번 달: 오늘까지 쓴 돈 (월말 예측은 하지 않는다).
 /// - 다음 달 이후(그 달을 보고 있을 때만 6개월 안에 들어온다): 미리 잡힌 지출(할부·고정 지출)을 옅은 점선으로.
 struct LedgerTrendChartCard: View {
-    private let month: MonthKey
+    private let model: LedgerTrendModel
 
-    @Environment(AppStore.self) private var store
-
-    init(month: MonthKey) {
-        self.month = month
+    init(model: LedgerTrendModel) {
+        self.model = model
     }
 
     var body: some View {
-        let model = LedgerTrendModel(
-            totals: store.monthlyTrend(endingAt: month, count: 6),
-            focused: month,
-            currentMonth: store.currentMonth
-        )
         if model.hasData {
             Card(spacing: 14) {
                 CardHeader(title: "월별 지출", subtitle: model.subtitle)
@@ -355,7 +494,7 @@ struct LedgerTrendChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "recorded")
             )
-            .foregroundStyle(Theme.accentStrong)
+            .foregroundStyle(Theme.flowLine)
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             .interpolationMethod(.monotone)
         }
@@ -370,7 +509,7 @@ struct LedgerTrendChartCard: View {
                 y: .value("금액", point.amount),
                 series: .value("구분", "scheduled")
             )
-            .foregroundStyle(Theme.accentStrong.opacity(0.45))
+            .foregroundStyle(Theme.flowLine.opacity(0.45))
             .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
             .interpolationMethod(.monotone)
         }
@@ -390,7 +529,7 @@ struct LedgerTrendChartCard: View {
                 x: .value("월", point.label),
                 y: .value("금액", point.amount)
             )
-            .foregroundStyle(point.isScheduled ? Theme.accentStrong.opacity(0.45) : Theme.accentStrong)
+            .foregroundStyle(point.isScheduled ? Theme.flowLine.opacity(0.45) : Theme.flowLine)
             .symbolSize(point.isFocused ? 70 : 34)
             .annotation(position: point.labelPlacement.annotationPosition, spacing: 4) {
                 LedgerTrendValueLabel(point: point)
@@ -418,7 +557,7 @@ private struct LedgerTrendValueLabel: View {
 }
 
 /// 한 달 점
-private struct LedgerTrendPoint: Identifiable {
+struct LedgerTrendPoint: Identifiable {
     let label: String
     let amount: Won
     let isFocused: Bool
@@ -498,7 +637,8 @@ enum LedgerTrendLabelPlacement: Equatable {
     }
 }
 
-private struct LedgerTrendModel {
+/// 월별 지출 차트에 필요한 값. 보여 줄 것이 있는지(`hasData`)를 화면이 먼저 알아야 해서 밖에서 만들어 넘긴다.
+struct LedgerTrendModel {
     let points: [LedgerTrendPoint]
     /// 실선으로 이을 점 (이번 달까지)
     let recorded: [LedgerTrendPoint]

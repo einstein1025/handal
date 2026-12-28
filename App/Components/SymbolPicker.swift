@@ -1,33 +1,23 @@
 import SwiftUI
 
-/// 카테고리 아이콘 고르기: 한 줄에 6개씩 동그라미에 담은 SF Symbol 격자.
-/// 선택된 칸은 tint 로 꽉 차고 아이콘이 `glyphColor`(기본 흰색)로 바뀐다.
+/// 카테고리 아이콘 고르기: 한 줄에 6개씩 놓은 선 아이콘(`LineIcon`) 격자.
+/// 고른 칸만 옅은 카테고리 색 동그라미가 깔리고 아이콘이 카테고리 색으로 바뀐다.
 ///
-///     SymbolPicker(selection: $symbol, palette: color)          // 팔레트 색 (권장)
-///     SymbolPicker(selection: $symbol, tint: color.color, glyphColor: color.onColor)
+///     SymbolPicker(selection: $symbol, palette: color)
 struct SymbolPicker: View {
     @Binding private var selection: String
-    private let tint: Color
-    private let glyphColor: Color
+    private let palette: PaletteColor
     private let symbols: [String]
+
+    /// 새로 고른 칸만 한 번 튀게 하는 카운터 (고르기가 풀린 칸은 튀지 않는다)
+    @State private var popCounts: [String: Int] = [:]
 
     private let columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
 
-    init(
-        selection: Binding<String>,
-        tint: Color = Theme.accentDeep,
-        glyphColor: Color = .white,
-        symbols: [String] = SymbolPicker.defaultSymbols
-    ) {
-        self._selection = selection
-        self.tint = tint
-        self.glyphColor = glyphColor
-        self.symbols = symbols
-    }
-
-    /// 팔레트 색 버전: 선택된 칸은 그 색으로 꽉 차고, 아이콘은 그 위에서 잘 보이는 색(노랑·민트는 어둡게)
     init(selection: Binding<String>, palette: PaletteColor, symbols: [String] = SymbolPicker.defaultSymbols) {
-        self.init(selection: selection, tint: palette.color, glyphColor: palette.onColor, symbols: symbols)
+        self._selection = selection
+        self.palette = palette
+        self.symbols = symbols
     }
 
     /// iOS 17 에 모두 있는 SF Symbol 54개 (기본 카테고리 심볼 19개 포함). 6열 × 9줄.
@@ -175,20 +165,21 @@ struct SymbolPicker: View {
     private func cell(_ symbol: String) -> some View {
         let isSelected = symbol == selection
         return Button {
+            if !isSelected {
+                popCounts[symbol, default: 0] += 1
+            }
             withAnimation(Theme.quick) {
                 selection = symbol
             }
         } label: {
-            Image(systemName: CategoryIcon.plainSymbol(symbol))
-                .symbolRenderingMode(.monochrome)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(isSelected ? glyphColor : Theme.textSecondary)
+            LineIcon(symbol, color: isSelected ? palette.line : Theme.textSecondary, size: 24)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
-                .background(isSelected ? tint : Theme.elevated, in: Circle())
+                .background(palette.slice.opacity(isSelected ? 0.5 : 0), in: Circle())
+                .pops(on: popCounts[symbol] ?? 0)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SoftPressButtonStyle(scale: 0.88))
         .accessibilityLabel(Self.spokenNames[symbol] ?? "아이콘")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

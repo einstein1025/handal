@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - SoftPressButtonStyle
 
-/// 누르면 살짝 작아지고 옅어지는 버튼 스타일.
+/// 누르면 살짝 작아지고 옅어졌다가, 손을 떼면 튕기며 돌아오는 버튼 스타일.
 /// 카드 전체, 칩, 작은 링크처럼 "덩어리"를 누르는 버튼에 쓴다. 라벨의 빈 공간까지 눌리도록
 /// `contentShape(Rectangle())`를 준다. 카드 안의 목록 행에는 `RowPressButtonStyle`이 더 자연스럽다.
 ///
@@ -10,14 +10,14 @@ import SwiftUI
 ///         .buttonStyle(SoftPressButtonStyle())
 struct SoftPressButtonStyle: ButtonStyle {
     /// 눌렀을 때 크기 비율
-    var scale: CGFloat = 0.97
+    var scale: CGFloat = 0.95
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? scale : 1)
-            .opacity(configuration.isPressed ? 0.82 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(configuration.isPressed ? Motion.press : Motion.bounce, value: configuration.isPressed)
     }
 }
 
@@ -111,9 +111,9 @@ private struct FilledActionButtonBody: View {
             .background(fillColor, in: shape)
             .contentShape(shape)
             .opacity(isEnabled || isProminent ? 1 : 0.38)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .brightness(configuration.isPressed ? -0.04 : 0)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .animation(configuration.isPressed ? Motion.press : Motion.bounce, value: configuration.isPressed)
             .animation(.snappy(duration: 0.2), value: isEnabled)
     }
 }

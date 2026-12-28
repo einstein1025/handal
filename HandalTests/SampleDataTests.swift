@@ -44,4 +44,36 @@ final class SampleDataTests: XCTestCase {
         XCTAssertEqual(airpods.map { MonthKey(date: $0.date) }, december)
         XCTAssertLessThanOrEqual(airpods?.date ?? .distantFuture, now)
     }
+
+    /// 이미 다녀온 여행에 그때 쓴 돈 네 건이 이어져 있다. 월초에도 이번 달 안, 지금 이전이다
+    func testPastTripHasLinkedExpenses() throws {
+        let moments = [
+            TestDates.date(2026, 12, 1, 0, 1), TestDates.date(2026, 12, 2, 9), TestDates.date(2026, 12, 4, 15, 30),
+            TestDates.date(2026, 12, 29, 15), TestDates.date(2027, 3, 1, 12),
+        ]
+        for now in moments {
+            let data = SampleData.make(now: now)
+            let linked = data.transactions.filter { $0.eventLink != nil }
+            XCTAssertEqual(linked.count, 4, "\(now)")
+            XCTAssertEqual(Set(linked.compactMap { $0.eventLink?.eventID }).count, 1, "\(now)")
+            XCTAssertTrue(linked.allSatisfy { $0.kind == .expense && $0.categoryID != nil && $0.date <= now }, "\(now)")
+            let trip = try XCTUnwrap(data.events.first { $0.id == linked.first?.eventLink?.eventID })
+            XCTAssertFalse(trip.isRepeating)
+            let month = MonthKey(date: now)
+            let today = DayKey(date: now)
+            XCTAssertTrue(month.contains(trip.firstDay) && trip.lastDay <= today, "\(now)")
+            for record in linked {
+                let day = DayKey(date: record.date)
+                XCTAssertTrue(day >= trip.firstDay && day <= trip.lastDay, "\(now)")
+            }
+        }
+    }
+
+    /// 예시 화면의 오리가 늘 기절해 있지 않도록, 월말에도 예산 안에서 쓴다
+    func testMonthEndStaysWithinTheBudget() {
+        let now = TestDates.date(2026, 12, 29, 15)
+        let status = BudgetCalculator.status(for: TestDates.month(2026, 12), data: SampleData.make(now: now), today: now)
+        XCTAssertGreaterThan(status.progress, 0.5)
+        XCTAssertLessThan(status.progress, 1)
+    }
 }

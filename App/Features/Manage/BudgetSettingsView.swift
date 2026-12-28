@@ -352,8 +352,10 @@ private struct ManageMonthBudgetProgress: View {
                     .shrinksOnlyIfNeeded(0.7)
                     .layoutPriority(1)
             }
-            ProgressBar(progress: status.progress, tint: tint)
-                .accessibilityLabel("예산 사용률")
+            GrowingIn { grown in
+                ProgressBar(progress: status.progress * grown, tint: tint)
+            }
+            .accessibilityLabel("예산 사용률")
             if !statusLine.isEmpty {
                 Text(statusLine)
                     .font(.footnote)
@@ -364,10 +366,9 @@ private struct ManageMonthBudgetProgress: View {
         .padding(.vertical, 8)
     }
 
+    /// 가계부의 예산 막대와 같은 색. 넘기 전까지는 노랑 그대로다 (사용자가 준 시안 v4.3, 2026-12-29)
     private var tint: Color {
-        if status.progress >= 1 { return Theme.danger }
-        if status.progress >= 0.85 { return Theme.warning }
-        return Theme.accentStrong
+        status.spent > status.budget ? Theme.budgetOver : Theme.budgetBar
     }
 
     private var statusLine: String {
@@ -401,7 +402,7 @@ private struct ManageMonthBudgetProgress: View {
     private var statusColor: Color {
         switch status.paceState {
         case .over:
-            return Theme.dangerText
+            return Theme.overText
         case .fast:
             return Theme.warningText
         case .comfortable:

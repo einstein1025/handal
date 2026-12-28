@@ -18,6 +18,7 @@ struct AmountInputSheet: View {
     private let onSave: (Won) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var amount: Won
     @State private var shakeCount = 0
     @State private var limitToken = 0
@@ -116,10 +117,11 @@ struct AmountInputSheet: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .contentTransition(.numericText(value: Double(amount)))
-                    .animation(.snappy(duration: 0.25), value: amount)
                 EditorBlinkingCaret(height: amountSize * 0.9)
             }
-            .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount)))
+            // 숫자가 굴러가는 동안 옆의 커서도 함께 밀린다
+            .animation(Theme.quick, value: amount)
+            .modifier(EditorShakeEffect(animatableData: CGFloat(shakeCount), travel: reduceMotion ? 0 : 7))
 
             Text(helperText)
                 .font(.footnote.weight(showsLimitNotice ? .semibold : .regular))

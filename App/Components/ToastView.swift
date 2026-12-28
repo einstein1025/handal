@@ -15,7 +15,7 @@ import SwiftUI
 ///                 .id(toast.id)
 ///         }
 ///     }
-///     .animation(Theme.snappy, value: store.toast)
+///     .animation(Motion.bounce, value: store.toast)
 struct ToastView: View {
     private let message: String
     private let systemImage: String?
@@ -23,10 +23,13 @@ struct ToastView: View {
     private let onUndo: (() -> Void)?
     private let undoTitle: String
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isIconShown = false
+
     /// - Parameters:
     ///   - message: 보여 줄 문장
     ///   - systemImage: 앞에 붙일 SF Symbol (선택)
-    ///   - tint: 아이콘 색. 없으면 심볼 이름으로 고른다 (checkmark → 초록, exclamationmark → 주황, trash → 회색, 그 외 → 파랑)
+    ///   - tint: 아이콘 색. 없으면 심볼 이름으로 고른다 (checkmark → 초록, exclamationmark → 주황, trash → 회색, 그 외 → 갈색)
     ///   - undoTitle: 버튼에 적는 말
     ///   - onUndo: 있으면 "되돌리기" 버튼을 보여 준다
     init(message: String, systemImage: String? = nil, tint: Color? = nil, undoTitle: String = "되돌리기", onUndo: (() -> Void)? = nil) {
@@ -37,8 +40,16 @@ struct ToastView: View {
         self.onUndo = onUndo
     }
 
-    /// 아래에서 올라오며 나타나는 전환
+    /// 아래에서 튕기듯 올라와 앉고, 사라질 때는 위로 살짝 떠오르며 옅어진다
     static var transition: AnyTransition {
+        .asymmetric(
+            insertion: .move(edge: .bottom).combined(with: .scale(scale: 0.92, anchor: .bottom)).combined(with: .opacity),
+            removal: .offset(y: -16).combined(with: .scale(scale: 0.95)).combined(with: .opacity)
+        )
+    }
+
+    /// 손가락으로 아래로 밀어서 닫을 때는 밀던 쪽으로 내려간다
+    static var pushedDownTransition: AnyTransition {
         .move(edge: .bottom).combined(with: .opacity)
     }
 
@@ -49,6 +60,7 @@ struct ToastView: View {
                     .symbolRenderingMode(.monochrome)
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(iconColor)
+                    .scaleEffect(isIconShown || reduceMotion ? 1 : 0.4)
                     .accessibilityHidden(true)
             }
             Text(message)
@@ -82,6 +94,10 @@ struct ToastView: View {
         .accessibilityElement(children: .contain)
         .onAppear {
             announce(message)
+            // 알림이 자리를 잡을 즈음 아이콘이 톡 커진다. 저장한 창은 기다리지 않고 바로 닫는다
+            withAnimation(Motion.bounce.delay(0.1)) {
+                isIconShown = true
+            }
         }
         .onChange(of: message) { _, newValue in
             announce(newValue)

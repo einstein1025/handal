@@ -67,26 +67,39 @@ struct RoundStepsBar: View {
     private let total: Int
     private let completed: Int
     private let tint: Color
+    private let trackColor: Color
     private let height: CGFloat
+    private let grown: Double
 
     /// - Parameters:
     ///   - total: 전체 칸 수 (회차 수)
     ///   - completed: 채울 칸 수 (이번 달 회차까지 포함하려면 그 회차 번호)
-    init(total: Int, completed: Int, tint: Color = Theme.accentStrong, height: CGFloat = 6) {
+    ///   - grown: 차오른 정도 0...1. 앞 칸부터 차례로 찬다 (`GrowingIn` 과 함께)
+    init(
+        total: Int,
+        completed: Int,
+        tint: Color = Theme.accentStrong,
+        trackColor: Color = Theme.track,
+        height: CGFloat = 6,
+        grown: Double = 1
+    ) {
         self.total = total
         self.completed = completed
         self.tint = tint
+        self.trackColor = trackColor
         self.height = height
+        self.grown = grown
     }
 
     private var safeTotal: Int { min(max(total, 1), 60) }
+    private var safeCompleted: Int { min(max(completed, 0), safeTotal) }
 
     var body: some View {
-        HStack(spacing: safeTotal > 12 ? 2 : 3) {
-            ForEach(0..<safeTotal, id: \.self) { index in
-                Capsule()
-                    .fill(index < completed ? tint : Theme.track)
-            }
+        ZStack {
+            RoundStepsShape(total: safeTotal, filled: Double(safeTotal))
+                .fill(trackColor)
+            RoundStepsShape(total: safeTotal, filled: Double(safeCompleted) * grown)
+                .fill(tint)
         }
         .frame(height: height)
         .animation(Theme.smooth, value: completed)
@@ -95,6 +108,35 @@ struct RoundStepsBar: View {
     }
 
     private var accessibilityText: String {
-        "\(safeTotal)회 중 \(min(max(completed, 0), safeTotal))회"
+        "\(safeTotal)회 중 \(safeCompleted)회"
+    }
+}
+
+/// 앞에서부터 `filled` 칸만큼 채운 칸들. 1.5면 둘째 칸이 반만 찬다.
+private struct RoundStepsShape: Shape {
+    let total: Int
+    var filled: Double
+
+    var animatableData: Double {
+        get { filled }
+        set { filled = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let gap: CGFloat = total > 12 ? 2 : 3
+        let width = (rect.width - gap * CGFloat(total - 1)) / CGFloat(max(total, 1))
+        var path = Path()
+        guard width > 0, rect.height > 0 else { return path }
+        for index in 0..<total {
+            let part = CGFloat(min(max(filled - Double(index), 0), 1))
+            // 차오르는 움직임이 끝에서 살짝 넘칠 때 다음 칸에 점이 번쩍이지 않게 조금 남겨 둔다
+            guard part > 0.1 else { break }
+            // 막 차기 시작한 칸도 동그란 점으로는 보이게
+            let size = CGSize(width: max(min(width, rect.height), width * part), height: rect.height)
+            let origin = CGPoint(x: rect.minX + CGFloat(index) * (width + gap), y: rect.minY)
+            let radius = min(size.width, size.height) / 2
+            path.addRoundedRect(in: CGRect(origin: origin, size: size), cornerSize: CGSize(width: radius, height: radius))
+        }
+        return path
     }
 }

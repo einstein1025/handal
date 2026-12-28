@@ -1,0 +1,86 @@
+import SwiftUI
+
+/// 화면 움직임 모음 (사용자 요청 2026-12-29: "아이폰 앱처럼, 밋밋하지 않게, 과하지 않게").
+///
+/// - 누르면 바로 작아지고, 손을 떼면 살짝 튕기며 돌아온다. 한 번 넘쳤다가 멈추는 정도까지만.
+/// - 막대와 그래프는 처음 보일 때 한 번만 차오른다.
+/// - 아이폰의 "동작 줄이기"를 켜면 크기나 자리가 움직이지 않는다 (`GrowingIn`, `pops` 가 알아서 한다).
+enum Motion {
+    /// 누르는 순간. 손가락을 바로 따라간다
+    static let press: Animation = .spring(response: 0.18, dampingFraction: 0.9)
+    /// 손을 뗀 뒤 제자리로, 고른 것이 톡 튀어나올 때
+    static let bounce: Animation = .spring(response: 0.34, dampingFraction: 0.62)
+    /// 화면 조각이나 줄이 들어오고 나갈 때
+    static let settle: Animation = .spring(response: 0.38, dampingFraction: 0.86)
+    /// 막대와 그래프가 차오를 때
+    static let grow: Animation = .spring(response: 0.75, dampingFraction: 0.9)
+}
+
+/// 처음 보일 때 0에서 1로 차오르는 값을 내용에 넘겨 준다. 막대 길이나 선의 끝에 곱해서 쓴다.
+///
+///     GrowingIn(delay: 0.05) { grown in
+///         ProgressBar(progress: share * grown)
+///     }
+struct GrowingIn<Content: View>: View {
+    private let delay: Double
+    private let content: (Double) -> Content
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isShown = false
+
+    init(delay: Double = 0, @ViewBuilder content: @escaping (Double) -> Content) {
+        self.delay = delay
+        self.content = content
+    }
+
+    var body: some View {
+        content(isShown || reduceMotion ? 1 : 0)
+            .onAppear {
+                guard !isShown else { return }
+                withAnimation(reduceMotion ? nil : Motion.grow.delay(delay)) {
+                    isShown = true
+                }
+            }
+    }
+}
+
+extension View {
+    /// 값이 바뀔 때마다 살짝 커졌다가 튕기며 돌아온다 (고른 아이콘, 새로 켠 칩). 처음 보일 때는 움직이지 않는다.
+    func pops<Value: Equatable>(on value: Value, scale: CGFloat = 1.12) -> some View {
+        modifier(PopModifier(trigger: value, scale: scale))
+    }
+}
+
+private struct PopModifier<Value: Equatable>: ViewModifier {
+    let trigger: Value
+    let scale: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .phaseAnimator([false, true], trigger: trigger) { view, isBig in
+                view.scaleEffect(isBig && !reduceMotion ? scale : 1)
+            } animation: { isBig in
+                isBig ? .spring(response: 0.16, dampingFraction: 0.8) : .spring(response: 0.32, dampingFraction: 0.5)
+            }
+    }
+}
+
+extension AnyTransition {
+    /// 요약·내역·분석처럼 옆으로 나란한 화면이 바뀔 때: 가는 쪽에서 조금 밀려 들어온다
+    static func sideStep(forward: Bool) -> AnyTransition {
+        .asymmetric(
+            insertion: .opacity.combined(with: .offset(x: forward ? 22 : -22)),
+            removal: .opacity
+        )
+    }
+
+    /// 목록에 줄이 새로 생길 때: 위에서 살짝 내려오며 나타난다
+    static var dropIn: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.combined(with: .offset(y: -10)).combined(with: .scale(scale: 0.97, anchor: .top)),
+            removal: .opacity
+        )
+    }
+}

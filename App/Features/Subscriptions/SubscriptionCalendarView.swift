@@ -202,7 +202,7 @@ struct SubscriptionCalendarView: View {
             ForEach(store.weekdayOrder, id: \.self) { weekday in
                 Text(DateText.weekdaySymbol(weekday))
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(weekday == 1 ? Theme.sunday : (weekday == 7 ? Theme.saturday : Theme.textSecondary))
+                    .foregroundStyle(weekday == 1 || weekday == 7 ? Theme.weekend : Theme.textSecondary)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -416,19 +416,17 @@ private struct SubscriptionMonthGrid: View {
 
     private func cellContent(_ day: DayKey, items: [RecurringMonthItem]) -> some View {
         VStack(spacing: 0) {
-            Text(verbatim: String(day.day))
-                .font(.system(size: 15, weight: day == today ? .bold : .medium))
-                .monospacedDigit()
-                .foregroundStyle(numberColor(day))
-                .frame(width: 28, height: 21)
-                .background {
-                    if day == today {
-                        // 캘린더 탭과 같은 동그라미
-                        Circle()
-                            .fill(Theme.today)
-                            .frame(width: 25, height: 25)
-                    }
-                }
+            // 오늘과 고른 날은 캘린더 탭과 같은 동그라미
+            CalDayBadge(
+                day: day.day,
+                isToday: day == today,
+                isSelected: day == selectedDay,
+                numberColor: numberColor(day),
+                fontSize: 15,
+                weight: .medium,
+                height: 21,
+                diameter: 25
+            )
             if !items.isEmpty {
                 Text(amountText(items))
                     .font(.system(size: 11.5, weight: .medium))
@@ -443,19 +441,10 @@ private struct SubscriptionMonthGrid: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.top, 4)
-        .background {
-            if day == selectedDay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Theme.elevated)
-                    .padding(.horizontal, 2)
-                    .padding(.bottom, 2)
-            }
-        }
     }
 
     private func numberColor(_ day: DayKey) -> Color {
-        if day == today { return Theme.textOnAccent }
-        return Theme.dayNumberColor(weekday: day.weekday(calendar: store.calendar), isHoliday: holidays.contains(day))
+        Theme.dayNumberColor(weekday: day.weekday(calendar: store.calendar), isHoliday: holidays.contains(day))
     }
 
     /// 이미 나간 돈은 "-1.7만", 아직이면 "1.7만"

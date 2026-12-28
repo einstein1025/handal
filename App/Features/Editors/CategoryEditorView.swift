@@ -149,18 +149,22 @@ struct CategoryEditorView: View {
             }
             .padding(.horizontal, Theme.screenPadding)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background.ignoresSafeArea())
+        // 다른 편집 화면과 같은 자리의 저장 버튼. 이것이 없으면 만든 카테고리를 저장할 길이 없다
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            EditorSaveBar(title: saveTitle, isEnabled: canSave, action: save)
+        }
     }
 
     // MARK: - Preview
 
     private var preview: some View {
         VStack(spacing: 10) {
-            CategoryIcon(symbol: draft.symbol, color: draft.color, size: 60)
-                .contentTransition(.symbolEffect(.replace))
+            CategoryIcon(symbol: draft.symbol, color: draft.color, size: 64, style: .selected)
+                .pops(on: draft.symbol)
             Text(trimmedName.isEmpty ? "새 카테고리" : trimmedName)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(trimmedName.isEmpty ? Theme.textTertiary : Theme.textPrimary)
@@ -169,8 +173,7 @@ struct CategoryEditorView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
-        .animation(Theme.snappy, value: draft.symbol)
-        .animation(Theme.snappy, value: draft.color)
+        .animation(Motion.settle, value: draft.color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(previewAccessibilityText)
     }
@@ -248,7 +251,7 @@ struct CategoryEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             if showsDeleteRow {
                 Card(padding: 8, spacing: 0) {
-                    // 보관은 언제든 되돌릴 수 있어 파란색, 삭제만 빨간색
+                    // 보관은 언제든 되돌릴 수 있어 갈색, 삭제만 빨간색
                     EditorActionRow(
                         title: isInUse ? "보관함으로 옮기기" : "카테고리 삭제",
                         systemImage: isInUse ? "archivebox" : "trash",

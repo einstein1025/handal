@@ -25,23 +25,78 @@ final class LedgerSpendingTests: XCTestCase {
     }
 
     func testBudgetNoteDoesNotRepeatTheAmountAbove() {
-        XCTAssertNil(LedgerBudgetNote.line(for: status(budget: 0, spent: 5_000)))
+        XCTAssertNil(LedgerBudgetNote.text(for: status(budget: 0, spent: 5_000)))
         // 넘은 달: 넘은 금액은 바로 위에 있으니 조언만
-        XCTAssertEqual(LedgerBudgetNote.line(for: status(budget: 100_000, spent: 150_000))?.fullText, "남은 10일은 꼭 필요한 곳에만 써 봐요")
-        XCTAssertEqual(LedgerBudgetNote.line(for: status(budget: 100_000, spent: 50_000, phase: .past))?.fullText.contains("50,000"), false)
+        XCTAssertEqual(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 150_000)), "남은 10일은 꼭 필요한 곳에만 써 봐요")
+        XCTAssertEqual(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 50_000, phase: .past))?.contains("50,000"), false)
     }
 
-    private func status(budget: Won, spent: Won, phase: MonthPhase = .current) -> BudgetStatus {
+    func testNoteForAComingMonthSaysTheAmountIsAfterPlannedSpending() {
+        XCTAssertNil(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 0, phase: .future)))
+        XCTAssertEqual(
+            LedgerBudgetNote.text(for: status(budget: 100_000, spent: 0, pending: 30_000, phase: .future)),
+            "미리 잡힌 지출을 뺀 금액이에요"
+        )
+    }
+
+    func testBudgetMarkStaysAtTheEndUntilTheBudgetIsPassed() {
+        let under = LedgerBudgetGauge(status: status(budget: 200_000, spent: 50_000, pending: 50_000))
+        XCTAssertEqual(under.mark, 1)
+        XCTAssertEqual(under.spent, 0.25, accuracy: 0.0001)
+        XCTAssertEqual(under.planned, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(under.amount, 150_000)
+        // 딱 맞춰 쓴 것은 넘은 것이 아니다
+        let exact = LedgerBudgetGauge(status: status(budget: 200_000, spent: 200_000))
+        XCTAssertFalse(exact.isOver)
+        XCTAssertEqual(exact.mark, 1)
+        XCTAssertEqual(exact.amount, 0)
+    }
+
+    func testBudgetMarkMovesBackWhenOverBudget() {
+        // 시안 v4.3의 검수 값: 933,390원 쓰고 예산 800,000원 → 116.7%, 133,390원 초과
+        let over = LedgerBudgetGauge(status: status(budget: 800_000, spent: 933_390))
+        XCTAssertTrue(over.isOver)
+        XCTAssertEqual(over.mark, 800_000.0 / 933_390.0, accuracy: 0.0001)
+        XCTAssertEqual(over.spent, 1, accuracy: 0.0001)
+        XCTAssertEqual(over.amount, 133_390)
+        XCTAssertEqual(LedgerPercent.text(over.ratio), "116.7%")
+        XCTAssertTrue(LedgerBudgetGauge(status: status(budget: 800_000, spent: 800_001)).isOver)
+    }
+
+    func testComingMonthIsMeasuredByPlannedSpending() {
+        let coming = LedgerBudgetGauge(status: status(budget: 100_000, spent: 0, pending: 30_000, phase: .future))
+        XCTAssertEqual(coming.spent, 0)
+        XCTAssertEqual(coming.planned, 0.3, accuracy: 0.0001)
+        XCTAssertEqual(coming.amount, 70_000)
+        XCTAssertEqual(LedgerPercent.text(coming.ratio), "30%")
+        XCTAssertTrue(LedgerBudgetGauge(status: status(budget: 100_000, spent: 0, pending: 130_000, phase: .future)).isOver)
+    }
+
+    func testNoBudgetDoesNotDivideByZero() {
+        let none = LedgerBudgetGauge(status: status(budget: 0, spent: 5_000))
+        XCTAssertFalse(none.isOver)
+        XCTAssertEqual(none.ratio, 0)
+    }
+
+    func testPercentKeepsOneDecimal() {
+        XCTAssertEqual(LedgerPercent.text(0.4853), "48.5%")
+        XCTAssertEqual(LedgerPercent.text(0.5), "50%")
+        XCTAssertEqual(LedgerPercent.text(0), "0%")
+        XCTAssertEqual(LedgerPercent.text(12.3456), "1,234.6%")
+        XCTAssertEqual(LedgerPercent.text(.infinity), "0%")
+    }
+
+    private func status(budget: Won, spent: Won, pending: Won = 0, phase: MonthPhase = .current) -> BudgetStatus {
         BudgetStatus(
             month: TestDates.month(2026, 12),
             phase: phase,
             budget: budget,
             spent: spent,
-            pendingExpense: 0,
+            pendingExpense: pending,
             remaining: budget - spent,
-            remainingAfterPending: budget - spent,
+            remainingAfterPending: budget - spent - pending,
             progress: budget > 0 ? Double(spent) / Double(budget) : 0,
-            progressIncludingPending: budget > 0 ? Double(spent) / Double(budget) : 0,
+            progressIncludingPending: budget > 0 ? Double(spent + pending) / Double(budget) : 0,
             daysInMonth: 31,
             daysElapsed: 22,
             daysLeft: phase == .past ? 0 : 10,

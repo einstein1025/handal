@@ -7,8 +7,6 @@ import UIKit
 
 /// 달력 격자 배치 상수 (요일 줄과 격자가 같은 좌우 여백을 써야 칸이 맞는다)
 enum CalGridStyle {
-    /// 달력과 탭 바 사이 여백
-    static let bottomInset: CGFloat = 8
     /// 일정 칩과 칸 사이 여백
     static let chipInset: CGFloat = 1.5
     /// 첫 칸·마지막 칸의 칩이 화면 끝에 붙어 보이지 않게 두는 여백
@@ -138,6 +136,10 @@ struct CalWeekLayout: Identifiable, Equatable {
     /// 항상 7칸
     var days: [CalDayInfo]
     var items: [CalLaneItem]
+
+    func contains(_ day: DayKey) -> Bool {
+        days.contains { $0.day == day }
+    }
 }
 
 /// 실제로 그릴 막대 조각 (칸이 모자라 가려진 칸에서는 끊긴다)

@@ -135,7 +135,7 @@ struct OnboardingView: View {
 
     private func go(to target: ShellOnboardingStep) {
         dismissKeyboard()
-        withAnimation(.snappy(duration: 0.42)) {
+        withAnimation(Motion.settle) {
             step = target
         }
     }
@@ -196,7 +196,7 @@ private enum ShellOnboardingStep: Int, CaseIterable {
 
 // MARK: - Progress
 
-/// 단계 표시: 지금 단계는 긴 파란 알약, 지난 단계는 옅은 파랑, 남은 단계는 회색 점.
+/// 단계 표시: 지금 단계는 긴 노란 알약, 지난 단계는 옅은 노랑, 남은 단계는 회색 점.
 private struct ShellOnboardingProgress: View {
     let current: Int
     let total: Int
@@ -209,7 +209,7 @@ private struct ShellOnboardingProgress: View {
                     .frame(width: index == current ? 22 : 7, height: 7)
             }
         }
-        .animation(Theme.snappy, value: current)
+        .animation(Motion.settle, value: current)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }

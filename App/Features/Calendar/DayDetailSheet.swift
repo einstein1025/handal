@@ -7,12 +7,13 @@ import SwiftUI
 /// - "일정 +" "지출 +" "수입 +" 알약 아래에 그 날의 줄을 모은다. 알약을 누르면 이 날짜 + 지금 시각으로 추가한다
 ///   (투두메이트처럼, 사용자 요청 2026-12-26). 한 묶음에 내역이 둘 이상이면 알약 오른쪽에 합계를 적는다.
 /// - 아무것도 없는 날에도 알약 세 개는 같은 자리에 있다. 오늘이고 예산이 있으면 맨 아래에 "남은 예산으로 하루 12,400원씩 쓸 수 있어요".
-/// - 일정(EventRow) → 일정 편집, 내역(TransactionRow) → 내역 편집 / 아직 기록 전인 반복 항목은 반복 설정.
+/// - 일정(EventRow) → 일정 창(언제·어디서, 거기에 쓴 돈), 내역(TransactionRow) → 내역 편집 / 아직 기록 전인 반복 항목은 반복 설정.
 /// - 밀어서 삭제(되돌리기 토스트), 반복 일정은 범위를 묻고, 할부는 전체 삭제를 한 번 더 확인한다.
 struct DayDetailSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var shownDay: DayKey
     @State private var nestedSheet: AppSheet?
@@ -107,6 +108,7 @@ struct DayDetailSheet: View {
     private func dayList(occurrences: [EventOccurrence], entries: [LedgerEntry]) -> some View {
         let expenses = entries.filter { $0.kind == .expense }
         let incomes = entries.filter { $0.kind == .income }
+        let rowIDs: [String] = occurrences.map { $0.id } + entries.map { $0.id }
         return List {
             groupHeader(.event)
                 .modifier(CalPlainListRow())
@@ -136,21 +138,27 @@ struct DayDetailSheet: View {
         .environment(\.defaultMinListRowHeight, 1)
         .scrollContentBackground(.hidden)
         .background(Theme.background)
+        // 적거나 지운 줄이 툭 생기거나 사라지지 않게
+        .animation(reduceMotion ? nil : Motion.settle, value: rowIDs)
     }
 
     /// "지출 +" 알약. 내역이 둘 이상이면 오른쪽에 합계
     private func groupHeader(_ kind: QuickAddKind, entries: [LedgerEntry] = []) -> some View {
-        HStack(spacing: 8) {
+        let total: Won = entries.reduce(0) { $0 + $1.amount }
+        return HStack(spacing: 8) {
             CalAddPill(kind: kind) { add(kind) }
             Spacer(minLength: 0)
             if entries.count > 1 {
-                Text("모두 " + WonFormat.full(entries.reduce(0) { $0 + $1.amount }))
+                Text("모두 " + WonFormat.full(total))
                     .font(.subheadline.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
+                    .contentTransition(.numericText(value: Double(total)))
                     .shrinksOnlyIfNeeded(0.7)
+                    .transition(.opacity)
             }
         }
+        .animation(Motion.settle, value: total)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
@@ -173,9 +181,9 @@ struct DayDetailSheet: View {
 
     private func eventRow(_ occurrence: EventOccurrence) -> some View {
         Button {
-            nestedSheet = AppRouter.editorSheet(for: occurrence)
+            nestedSheet = AppRouter.detailSheet(for: occurrence)
         } label: {
-            EventRow(occurrence: occurrence, day: shownDay)
+            EventRow(occurrence: occurrence, day: shownDay, spending: store.spending(for: occurrence))
         }
         .modifier(CalPlainListRow())
         .swipeActions(edge: .trailing, allowsFullSwipe: !occurrence.isRepeating) {
@@ -207,6 +215,10 @@ struct DayDetailSheet: View {
                 category: store.category(entry.categoryID),
                 paymentMethod: store.paymentMethod(entry.paymentMethodID)
             )
+            // 방금 적은 줄이 잠깐 노랗게 켜진다. 색은 줄 양옆으로 조금 넓게 깐다
+            .padding(.horizontal, 10)
+            .ledgerJustAddedGlow(entry.transactionID)
+            .padding(.horizontal, -10)
         }
         .modifier(CalPlainListRow())
         .swipeActions(edge: .trailing, allowsFullSwipe: entry.origin != .installment) {

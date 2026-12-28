@@ -13,10 +13,14 @@ struct ReceiptToastView: View {
         self.receipt = receipt
     }
 
-    // 종이는 어두운 모드에서도 종이색이라 글자색을 따로 정한다
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isCheckShown = false
+
+    // 종이는 어두운 모드에서도 종이색이라 글자색을 따로 정한다 (밝은 화면의 `Theme` 글자색과 같은 값)
     private let paper = Color.dynamic(light: "#FFFFFF", dark: "#F5F5F7")
-    private let ink = Color(hex: "#1B1C1F")
-    private let faint = Color(hex: "#62666D")
+    private let ink = Color(hex: "#2C3440")
+    private let faint = Color(hex: "#66717F")
+    private let income = Color(hex: "#C9423D")
 
     var body: some View {
         paperView
@@ -27,6 +31,10 @@ struct ReceiptToastView: View {
             .accessibilityLabel(spokenText)
             .onAppear {
                 AccessibilityNotification.Announcement(spokenText).post()
+                // 영수증이 자리를 잡을 즈음 체크가 톡 커진다. 저장한 창은 기다리지 않고 바로 닫는다
+                withAnimation(Motion.bounce.delay(0.12)) {
+                    isCheckShown = true
+                }
             }
     }
 
@@ -35,6 +43,7 @@ struct ReceiptToastView: View {
             HStack(spacing: 6) {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(Color(hex: "#2E9E6B"))
+                    .scaleEffect(isCheckShown || reduceMotion ? 1 : 0.3)
                 Text(message)
                     .foregroundStyle(faint)
                     .lineLimit(1)
@@ -57,7 +66,7 @@ struct ReceiptToastView: View {
                     showsSign: receipt.kind == .income,
                     size: 18,
                     weight: .bold,
-                    color: receipt.kind == .income ? Color(hex: "#D03A34") : ink,
+                    color: receipt.kind == .income ? income : ink,
                     keepsSize: true
                 )
                 .layoutPriority(1)

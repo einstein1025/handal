@@ -204,6 +204,7 @@ struct EventEditorView: View {
                             .fill(draft.color.color)
                             .frame(width: 12, height: 12)
                             .animation(Theme.quick, value: draft.color)
+                            .pops(on: draft.color, scale: 1.3)
                     }
                     // 길게 쓰면 옆으로 밀리지 않고 아래로 늘어나 전체가 보인다 (줄바꿈은 넣지 않는다)
                     TextField("일정 제목", text: $draft.title, axis: .vertical)
@@ -612,9 +613,16 @@ struct EventEditorView: View {
 
     private var deleteMessage: String {
         if originalEvent?.isRepeating == true {
-            return "반복되는 일정이 모두 삭제돼요. 삭제한 뒤 바로 되돌릴 수 있어요"
+            return "반복되는 일정이 모두 삭제돼요. " + linkedExpensesNote + "삭제한 뒤 바로 되돌릴 수 있어요"
         }
-        return "삭제한 뒤 바로 되돌릴 수 있어요"
+        return linkedExpensesNote + "삭제한 뒤 바로 되돌릴 수 있어요"
+    }
+
+    /// 일정에 지출을 연결해 두었으면, 일정을 지워도 지출은 남는다고 알려 준다
+    private var linkedExpensesNote: String {
+        guard let id = editingID,
+              store.data.transactions.contains(where: { $0.eventLink?.eventID == id }) else { return "" }
+        return "연결한 지출은 그대로 남아요. "
     }
 
     // MARK: - Scope dialog
@@ -664,7 +672,7 @@ struct EventEditorView: View {
             }
             return "바꾼 내용을 어디까지 적용할지 골라 주세요"
         case .delete:
-            return "삭제할 범위를 골라 주세요. 삭제한 뒤 바로 되돌릴 수 있어요"
+            return "삭제할 범위를 골라 주세요. " + linkedExpensesNote + "삭제한 뒤 바로 되돌릴 수 있어요"
         }
     }
 

@@ -11,6 +11,10 @@ final class AppRouter {
     var month: MonthKey
     /// 캘린더에서 선택한 날
     var selectedDay: DayKey
+    /// 가계부에서 보고 있는 화면 (요약·내역·분석). 바꿀 때는 `showLedgerPage`
+    private(set) var ledgerPage: LedgerPage = .summary
+    /// 마지막으로 오른쪽 화면으로 갔는지 (화면이 밀려 들어오는 방향)
+    private(set) var ledgerPageStepsForward = true
     /// RootView 가 띄우는 시트
     var sheet: AppSheet? = nil
     /// 빠른 입력 창이 이어받을, 단축어로 적다 만 글 (창이 받으면 비운다)
@@ -135,12 +139,24 @@ final class AppRouter {
         }
     }
 
-    /// 일정 회차의 편집 시트를 띄운다.
+    /// 일정 회차를 눌렀을 때 먼저 여는 창: 언제·어디서인지와 거기에 쓴 돈. 고치기는 그 창의 "수정"으로 간다.
+    static func detailSheet(for occurrence: EventOccurrence) -> AppSheet {
+        .eventDetail(id: occurrence.eventID, start: occurrence.start)
+    }
+
+    /// 일정 회차의 창을 띄운다.
     func present(occurrence: EventOccurrence) {
-        sheet = AppRouter.editorSheet(for: occurrence)
+        sheet = AppRouter.detailSheet(for: occurrence)
     }
 
     // MARK: - Navigation
+
+    /// 가계부의 요약·내역·분석을 바꾼다. 부르는 쪽에서 `withAnimation(Motion.settle)` 로 감싼다.
+    func showLedgerPage(_ page: LedgerPage) {
+        guard page != ledgerPage else { return }
+        ledgerPageStepsForward = page.rawValue > ledgerPage.rawValue
+        ledgerPage = page
+    }
 
     /// 그 날을 선택하고 날짜 시트를 띄운다 (관리 탭이면 캘린더 탭으로).
     func showDay(_ day: DayKey) {
@@ -210,6 +226,7 @@ final class AppRouter {
         case .ledger(let target):
             tab = .ledger
             sheet = nil
+            showLedgerPage(.summary)
             if let target {
                 goTo(month: target, now: now)
             } else {

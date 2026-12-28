@@ -41,11 +41,17 @@ struct QuickEntryView: View {
                         inputBox
                         methodChips
                     }
-                    if items.isEmpty {
-                        guide
-                    } else {
-                        preview(items)
+                    // 적는 칸은 그대로 두고 아래 미리보기만 움직인다
+                    VStack(alignment: .leading, spacing: 0) {
+                        if items.isEmpty {
+                            guide
+                                .transition(.opacity)
+                        } else {
+                            preview(items)
+                                .transition(.dropIn)
+                        }
                     }
+                    .animation(Motion.settle, value: items.count)
                 }
                 .padding(.horizontal, Theme.screenPadding)
                 .padding(.top, 12)
@@ -199,6 +205,7 @@ struct QuickEntryView: View {
                     InsetHairline(leadingInset: Theme.rowTextInset)
                 }
                 row(item, color: colors[item.line] ?? .blue)
+                    .transition(.dropIn)
             }
         }
         .padding(.horizontal, 4)
@@ -216,6 +223,8 @@ struct QuickEntryView: View {
                     kind: item.kind,
                     isUpcoming: item.form == .transaction && item.day > store.today
                 )
+                // 카테고리를 알아듣거나 눌러서 바꾸면 아이콘이 톡 튄다
+                .pops(on: item.categoryID)
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -466,7 +475,7 @@ struct QuickEntryView: View {
     private func change(_ line: Int, _ edit: (inout QuickEntryFix) -> Void) {
         var fix = fixes[line] ?? QuickEntryFix()
         edit(&fix)
-        withAnimation(Theme.quick) {
+        withAnimation(Motion.settle) {
             fixes[line] = fix
         }
         Haptics.selection()

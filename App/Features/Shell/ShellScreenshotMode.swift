@@ -50,14 +50,29 @@ enum ScreenshotMode {
         case subscriptions
         /// 예산을 넘긴 가계부 (오리가 배불러 힘들어한다)
         case overBudget
+        /// 가계부의 내역 · 분석 탭 (요약은 `ledger`)
+        case ledgerHistory
+        case ledgerAnalysis
+        /// 달력 보기 방식: 스택형 · 목록 (상세형은 `calendar`)
+        case calendarStack
+        case calendarList
+        /// 달력에서 지출을 이어 둔 일정이 있는 날을 고른 모습
+        case calendarDay
+        /// 일정 창 (그 일정에 쓴 돈)
+        case eventDetail
+        /// 일정에 지출 여러 건을 잇는 창
+        case linkExpenses
+        /// 지출 한 건을 어느 일정에 이을지 고르는 창
+        case linkEvent
 
         /// 이 장면이 보여 줄 탭
         var tab: AppTab {
             switch self {
-            case .onboarding, .calendar, .day, .event, .leave, .emptyDay, .subscriptions:
+            case .onboarding, .calendar, .day, .event, .leave, .emptyDay, .subscriptions,
+                 .calendarStack, .calendarList, .calendarDay, .eventDetail, .linkExpenses:
                 return .calendar
             case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping,
-                 .overBudget:
+                 .overBudget, .ledgerHistory, .ledgerAnalysis, .linkEvent:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .lockGuide, .recurringAdd:
                 return .manage
@@ -94,8 +109,34 @@ enum ScreenshotMode {
                 return latest.map { .transaction(.edit(id: $0.id)) }
             case .card, .cardStyle:
                 return store.activeCards.first.map { .paymentMethod(id: $0.id, month: store.currentMonth) }
-            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .lockGuide, .saved, .overBudget:
+            case .eventDetail:
+                return ScreenshotMode.linkedEvent(in: store).map { .eventDetail(id: $0.id, start: $0.start) }
+            case .linkExpenses:
+                return ScreenshotMode.linkedEvent(in: store).map { .linkExpenses(eventID: $0.id, start: $0.start) }
+            case .linkEvent:
+                let linked = store.data.transactions.first { $0.eventLink != nil }
+                return linked.map { .linkEvent(transactionID: $0.id) }
+            case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .lockGuide, .saved, .overBudget,
+                 .ledgerHistory, .ledgerAnalysis, .calendarStack, .calendarList, .calendarDay:
                 return nil
+            }
+        }
+
+        /// 가계부 안에서 보여 줄 탭 (가계부 장면이 아니면 요약)
+        var ledgerPage: LedgerPage {
+            switch self {
+            case .ledgerHistory, .linkEvent: return .history
+            case .ledgerAnalysis: return .analysis
+            default: return .summary
+            }
+        }
+
+        /// 달력 보기 방식
+        var calendarStyle: CalendarStyle {
+            switch self {
+            case .calendarStack: return .stack
+            case .calendarList: return .list
+            default: return .detail
             }
         }
     }
@@ -110,12 +151,26 @@ enum ScreenshotMode {
     /// 시뮬레이터가 느린 날에도 켜지는 중인 빈 화면이나 덜 내린 화면을 찍지 않으려는 것.
     static let readyFileName = "handal-screenshot-ready"
 
+    /// 지출을 이어 둔 일정 (예시 데이터의 지난 여행)
+    @MainActor
+    static func linkedEvent(in store: AppStore) -> CalendarEvent? {
+        let ids = Set(store.data.transactions.compactMap { $0.eventLink?.eventID })
+        return store.data.events.first { ids.contains($0.id) }
+    }
+
     /// 탭·시트·스크롤을 장면에 맞춘다. 화면이 그려진 뒤 조금씩 기다렸다가 바꾸고, 다 되면 신호 파일을 남긴다.
     @MainActor
     static func stage(_ scene: Scene, store: AppStore, router: AppRouter) async {
         let readyURL = FileManager.default.temporaryDirectory.appendingPathComponent(readyFileName)
         try? FileManager.default.removeItem(at: readyURL)
         router.tab = scene.tab
+        router.showLedgerPage(scene.ledgerPage)
+        if store.settings.calendarStyle != scene.calendarStyle {
+            store.updateSettings { $0.calendarStyle = scene.calendarStyle }
+        }
+        if scene == .calendarDay, let event = linkedEvent(in: store) {
+            router.selectedDay = event.firstDay
+        }
         if scene == .overBudget {
             // 쓴 돈의 80%로 예산을 줄인다
             store.setDefaultBudget(max(10_000, store.ledger(for: store.currentMonth).expenseTotal / 10 * 8))
@@ -123,7 +178,7 @@ enum ScreenshotMode {
         if scene == .subscriptions {
             addUpcomingSubscriptions(to: store)
         }
-        if scene == .ledger {
+        if scene == .ledger || scene == .ledgerHistory {
             addMeals(to: store)
         }
         // 가게 아이콘까지 다 받은 모습을 찍는다 (처음 한 번만 오래 걸린다)
@@ -145,6 +200,9 @@ enum ScreenshotMode {
         } else if scene == .ledger || scene == .saved || scene == .overBudget {
             // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지 (예산을 넘으면 넘어질 때까지)
             try? await Task.sleep(nanoseconds: scene == .overBudget ? 6_400_000_000 : 4_600_000_000)
+        } else if scene == .ledgerHistory || scene == .ledgerAnalysis || scene == .calendarDay {
+            // 방금 더한 줄의 노란빛이 가시고 그래프가 다 차오를 때까지
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
         }
         if scene == .saved {
             store.showToast(

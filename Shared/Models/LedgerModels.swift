@@ -129,6 +129,8 @@ struct TransactionRecord: Identifiable, Hashable, Sendable {
     var recurringRuleID: UUID? = nil
     var recurringMonth: MonthKey? = nil
     var note: String = ""
+    /// 이 지출을 쓴 일정 (없으면 nil)
+    var eventLink: EventLink? = nil
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
 
@@ -141,7 +143,7 @@ struct TransactionRecord: Identifiable, Hashable, Sendable {
 extension TransactionRecord: Codable {
     enum CodingKeys: String, CodingKey {
         case id, kind, amount, title, date, categoryID, paymentMethodID, installment
-        case recurringRuleID, recurringMonth, note, createdAt, updatedAt
+        case recurringRuleID, recurringMonth, note, eventLink, createdAt, updatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -157,6 +159,7 @@ extension TransactionRecord: Codable {
         recurringRuleID = c.value(.recurringRuleID, default: nil)
         recurringMonth = c.value(.recurringMonth, default: nil)
         note = c.value(.note, default: "")
+        eventLink = c.value(.eventLink, default: nil)
         createdAt = c.value(.createdAt, default: Date())
         updatedAt = c.value(.updatedAt, default: Date())
     }

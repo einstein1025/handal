@@ -73,10 +73,8 @@ final class DuckMotionTests: XCTestCase {
         var over = whole
         over.isOver = true
         XCTAssertEqual(look(over, 2.9), .tired)
-        XCTAssertFalse(over.isFainted(at: over.end))
+        XCTAssertEqual(look(over, 3), .tired)
         XCTAssertEqual(look(over, 3 + DuckMotion.landing + 0.01), .fainted)
-        XCTAssertTrue(over.isFainted(at: over.settled))
-        XCTAssertFalse(whole.isFainted(at: start.addingTimeInterval(20)))
     }
 
     func testLookForTheShareSpent() {

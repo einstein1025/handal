@@ -41,6 +41,34 @@ enum AppAppearance: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// 달력 보기 방식 (아이폰 캘린더의 세부사항 · 겹쳐보기 · 목록과 같은 셋)
+enum CalendarStyle: String, Codable, CaseIterable, Identifiable, Sendable {
+    /// 칸마다 일정 이름과 금액
+    case detail
+    /// 칸마다 일정 색 막대만. 아래 하루 내용이 넓어진다
+    case stack
+    /// 날짜별로 늘어놓기
+    case list
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .detail: return "상세형"
+        case .stack: return "스택형"
+        case .list: return "목록"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .detail: return "rectangle.grid.1x2"
+        case .stack: return "square.stack.3d.up"
+        case .list: return "list.bullet"
+        }
+    }
+}
+
 /// 지출 / 수입
 enum TransactionKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case expense

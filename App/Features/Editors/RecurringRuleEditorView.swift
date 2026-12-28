@@ -8,6 +8,7 @@ import SwiftUI
 struct RecurringRuleEditorView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let mode: RecurringEditorMode
 
@@ -320,9 +321,10 @@ struct RecurringRuleEditorView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .transition(.dropIn)
             }
         }
-        .animation(Theme.quick, value: draft.dayOfMonth >= 29)
+        .animation(Motion.settle, value: draft.dayOfMonth >= 29)
     }
 
     private func dayCell(_ day: Int) -> some View {
@@ -338,9 +340,12 @@ struct RecurringRuleEditorView: View {
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background {
+                    // 고른 날의 동그라미는 가운데에서 톡 커지며 나타난다
                     Circle()
-                        .fill(isSelected ? Theme.accent : Color.clear)
+                        .fill(Theme.accent)
                         .frame(width: 38, height: 38)
+                        .scaleEffect(isSelected || reduceMotion ? 1 : 0.5)
+                        .opacity(isSelected ? 1 : 0)
                 }
                 .contentShape(Rectangle())
         }
@@ -361,14 +366,14 @@ struct RecurringRuleEditorView: View {
                     MonthSwitcher(month: endMonthBinding, bounds: endBounds)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
-                        .transition(.opacity)
+                        .transition(.dropIn)
                 }
             }
             .padding(.horizontal, Theme.cardPadding)
             .padding(.vertical, 8)
         }
-        .animation(Theme.quick, value: draft.hasEndMonth)
-        .animation(Theme.quick, value: isCustomStart)
+        .animation(Motion.settle, value: draft.hasEndMonth)
+        .animation(Motion.settle, value: isCustomStart)
     }
 
     private var startSection: some View {
@@ -405,7 +410,7 @@ struct RecurringRuleEditorView: View {
             if isCustomStart {
                 MonthSwitcher(month: startMonthBinding, bounds: startBounds)
                     .frame(maxWidth: .infinity)
-                    .transition(.opacity)
+                    .transition(.dropIn)
             }
         }
         .padding(.vertical, 12)
@@ -706,14 +711,14 @@ struct RecurringRuleEditorView: View {
     private func showKeypad() {
         focusedField = nil
         guard !isKeypadVisible else { return }
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             isKeypadVisible = true
         }
     }
 
     private func hideKeypad() {
         guard isKeypadVisible else { return }
-        withAnimation(Theme.snappy) {
+        withAnimation(Motion.settle) {
             isKeypadVisible = false
         }
     }
@@ -740,7 +745,7 @@ struct RecurringRuleEditorView: View {
     private func selectDay(_ day: Int) {
         hideKeypad()
         guard draft.dayOfMonth != day else { return }
-        withAnimation(Theme.quick) {
+        withAnimation(Motion.bounce) {
             draft.dayOfMonth = day
         }
         Haptics.selection()
@@ -748,7 +753,7 @@ struct RecurringRuleEditorView: View {
 
     private func chooseStart(_ month: MonthKey) {
         hideKeypad()
-        withAnimation(Theme.quick) {
+        withAnimation(Motion.settle) {
             isCustomStart = false
             draft.startMonth = month
             if draft.endMonth < month {

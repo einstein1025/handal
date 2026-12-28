@@ -14,6 +14,8 @@ struct EditorPaymentChipsRow: View {
     private let onInteract: () -> Void
 
     @State private var isAddingMethod = false
+    /// 새로 고른 카드 그림만 한 번 튀게 하는 카운터 (선택을 풀 때는 튀지 않는다)
+    @State private var bounceCounts: [UUID: Int] = [:]
 
     @ScaledMetric(relativeTo: .subheadline) private var cardHeight: CGFloat = 62
 
@@ -40,6 +42,11 @@ struct EditorPaymentChipsRow: View {
         }
         .padding(.horizontal, Theme.cardPadding)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // 직접 고를 때뿐 아니라 추천을 누르거나 새로 만들어서 골라졌을 때도 튄다
+        .onChange(of: selection) { _, newValue in
+            guard let id = newValue else { return }
+            bounceCounts[id, default: 0] += 1
+        }
         .sheet(isPresented: $isAddingMethod) {
             PaymentMethodEditorView(methodID: nil, onSaved: { newID in
                 selection = newID
@@ -80,6 +87,7 @@ struct EditorPaymentChipsRow: View {
             HStack(spacing: 11) {
                 PaymentCardFace(method: method)
                     .frame(width: 27)
+                    .pops(on: bounceCounts[method.id] ?? 0)
                 Text(title(of: method))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary)
@@ -91,7 +99,7 @@ struct EditorPaymentChipsRow: View {
                     Image(systemName: "checkmark")
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(Theme.accentText)
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(.scale(scale: 0.4).combined(with: .opacity))
                 }
             }
             .padding(.horizontal, 12)
@@ -154,7 +162,7 @@ struct EditorPaymentChipsRow: View {
     private func toggle(_ id: UUID) {
         onInteract()
         Haptics.selection()
-        withAnimation(Theme.quick) {
+        withAnimation(Motion.bounce) {
             selection = selection == id ? nil : id
         }
     }

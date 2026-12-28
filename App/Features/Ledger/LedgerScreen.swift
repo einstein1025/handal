@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// 가계부 탭.
-/// 위쪽 고정 줄(2026년 12월 ‹ ›, 이번 달, 검색, +) 아래로 한 달의 카드가 이어진다.
+/// 위쪽 고정 줄(2026년 12월 ‹ ›, 이번 달, 검색, +)과 요약·내역·분석 탭 아래로 그 달의 내용이 이어진다.
+/// 달을 넘겨도 보던 탭과 내역 조건은 그대로 남는다.
 /// 달은 캘린더 탭과 함께 쓰는 `router.month` 이고, 화살표·달 고르기·좌우로 넘기기로 바꾼다.
 /// 넘기는 동작은 캘린더와 같은 `MonthPager` 가 맡는다 (앞뒤 달을 미리 그려 두어 끊기지 않는다).
 struct LedgerScreen: View {
@@ -11,7 +12,7 @@ struct LedgerScreen: View {
     @State private var path: [LedgerDestination] = []
     @State private var showsMonthPicker = false
     @State private var budgetTarget: LedgerBudgetTarget? = nil
-    @State private var historyFilter: LedgerHistoryFilter = .all
+    @State private var historyScope = LedgerHistoryScope()
 
     init() {}
 
@@ -51,9 +52,12 @@ struct LedgerScreen: View {
             MonthPager(tab: .ledger, initialMonth: router.month, currentMonth: store.currentMonth, reach: 1) { month in
                 LedgerMonthPage(
                     month: month,
+                    page: router.ledgerPage,
+                    stepsForward: router.ledgerPageStepsForward,
                     bottomInset: bottomInset,
-                    historyFilter: historyFilter,
-                    onFilter: { newValue in historyFilter = newValue },
+                    historyScope: historyScope,
+                    onScope: { newValue in historyScope = newValue },
+                    onShowPage: { page in show(page) },
                     onEditBudget: { target in openBudgetEditor(for: target) },
                     onNavigate: { destination in path.append(destination) }
                 )
@@ -68,19 +72,29 @@ struct LedgerScreen: View {
     /// 자리가 모자라면 "이번 달" → "오늘" → 화살표 아이콘 순서로 짧아진다.
     private var topBar: some View {
         let isCurrent = router.month == store.currentMonth
-        return ViewThatFits(in: .horizontal) {
-            topBarContent(isCurrent: isCurrent, jump: .full)
-            topBarContent(isCurrent: isCurrent, jump: .short)
-            topBarContent(isCurrent: isCurrent, jump: .icon)
+        return VStack(spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                topBarContent(isCurrent: isCurrent, jump: .full)
+                topBarContent(isCurrent: isCurrent, jump: .short)
+                topBarContent(isCurrent: isCurrent, jump: .icon)
+            }
+            .padding(.leading, 20)
+            .padding(.trailing, 12)
+            LedgerTabs(selection: router.ledgerPage) { page in show(page) }
+                .padding(.horizontal, 20)
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
         .padding(.top, 4)
         .frame(maxWidth: .infinity)
         .background {
             topBarBackground
         }
         .animation(Theme.quick, value: isCurrent)
+    }
+
+    private func show(_ page: LedgerPage) {
+        withAnimation(Motion.settle) {
+            router.showLedgerPage(page)
+        }
     }
 
     /// 카드가 머리글 밑에서 뚝 잘리지 않고 옅어지며 사라지게, 바탕 아래쪽을 투명하게 푼다.

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 가계부 한 줄: 동그란 아이콘(`LedgerIcon`), 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
-/// 색은 아이콘에만 쓰고 설명은 회색 글자로만 적는다.
+/// 가계부 한 줄: 아이콘(`LedgerIcon`), 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
+/// 색은 아이콘에만 쓰고 설명은 회색 글자로만 적는다. 줄 높이는 50 (사용자가 준 시안 v4.3 처럼 촘촘하게, 2026-12-29).
 ///
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
 /// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(빨간색). 예정이면 옅은 색 + "예정" 태그 + 점선 동그라미 아이콘.
@@ -61,7 +61,7 @@ struct TransactionRow: View {
         HStack(spacing: 12) {
             LedgerIcon(title: entry.title, category: category, kind: entry.kind, isUpcoming: entry.isPending)
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(title)
                         .font(.subheadline.weight(.medium))
@@ -90,8 +90,8 @@ struct TransactionRow: View {
             )
             .layoutPriority(1)
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: Theme.rowHeight)
+        .padding(.vertical, 6)
+        .frame(minHeight: 50)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

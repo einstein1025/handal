@@ -25,6 +25,23 @@ enum AppTab: String, Hashable, CaseIterable, Identifiable {
     }
 }
 
+/// 가계부 안의 세 화면 (사용자가 준 시안 v4.3, 2026-12-29). 달을 넘겨도 보던 화면이 그대로 남는다.
+enum LedgerPage: Int, Hashable, CaseIterable, Identifiable {
+    case summary
+    case history
+    case analysis
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .summary: return "요약"
+        case .history: return "내역"
+        case .analysis: return "분석"
+        }
+    }
+}
+
 /// + 버튼으로 추가할 수 있는 것
 enum QuickAddKind: String, Hashable, CaseIterable, Identifiable {
     /// 한 줄로 적으면 알아서 나눠 적는 빠른 입력
@@ -107,6 +124,12 @@ enum AppSheet: Identifiable, Hashable {
     case paymentMethod(id: UUID, month: MonthKey)
     /// 구독과 고정 지출이 언제 나가는지 보는 달력
     case subscriptions(month: MonthKey)
+    /// 일정 하나와 거기에 쓴 돈. start 는 반복 일정에서 누른 회차의 시작 시각
+    case eventDetail(id: UUID, start: Date)
+    /// 일정에 지출 여러 건을 잇는 창
+    case linkExpenses(eventID: UUID, start: Date)
+    /// 지출 한 건을 어느 일정에 이을지 고르는 창
+    case linkEvent(transactionID: UUID)
     case search
 
     var id: String {
@@ -118,6 +141,9 @@ enum AppSheet: Identifiable, Hashable {
         case .day(let day): return "day-\(day.description)"
         case .paymentMethod(let id, let month): return "payment-\(id.uuidString)-\(month.description)"
         case .subscriptions(let month): return "subscriptions-\(month.description)"
+        case .eventDetail(let id, let start): return "eventDetail-\(id.uuidString)-\(start.timeIntervalSince1970)"
+        case .linkExpenses(let id, let start): return "linkExpenses-\(id.uuidString)-\(start.timeIntervalSince1970)"
+        case .linkEvent(let id): return "linkEvent-\(id.uuidString)"
         case .search: return "search"
         }
     }
