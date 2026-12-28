@@ -192,6 +192,7 @@ final class QuickAddTests: XCTestCase {
 
         let rule = try XCTUnwrap(receipt(add("매달 5일 월세 50만원 아빠카드", to: store)))
         XCTAssertEqual(rule.headline, "고정 지출을 적었어요")
+        XCTAssertEqual(rule.lines.map(\.detail), ["매달 5일 · 아빠카드"])
         XCTAssertEqual(rule.notes, ["이번 달 5일 것도 적었어요"])
 
         // 일정은 금액이 없고, 달력에 칠해지는 색과 같다
@@ -209,6 +210,18 @@ final class QuickAddTests: XCTestCase {
         XCTAssertEqual(many.headline, "5건을 적었어요")
         XCTAssertEqual(many.lines.map(\.title), ["점심", "커피", "택시"])
         XCTAssertEqual(many.more, 2)
+        // 그리지 않은 줄의 안내는 무슨 말인지 알 수 없어서 뺀다
+        let hidden = try XCTUnwrap(receipt(add("점심 9000\n커피 4500\n택시 8000\n매달 5일 월세 50만원", to: store)))
+        XCTAssertEqual(hidden.more, 1)
+        XCTAssertEqual(hidden.notes, [])
+    }
+
+    /// 금액만 적으면 가계부에서처럼 카테고리 이름으로 보인다
+    func testReceiptWithoutAName() throws {
+        let store = makeStore(in: makeDirectory())
+        let line = try XCTUnwrap(receipt(add("6000원 아빠", to: store))?.lines.first)
+        XCTAssertEqual(line.title, "기타")
+        XCTAssertEqual(line.detail, "오늘 · 아빠카드")
     }
 
     /// 숨기기로 한 사람에게는 내용을 소리 내어 말하지 않는다. 방금 이 화면에서 적은 것이라 영수증에는 그대로 나온다
@@ -220,9 +233,12 @@ final class QuickAddTests: XCTestCase {
         let answer = add("커피 4500", to: store)
         XCTAssertEqual(said(answer), "적었어요")
         XCTAssertEqual(receipt(answer)?.lines.map(\.amount), [4_500])
-        XCTAssertEqual(store.data.transactions.count, 2)
+        // 적지 않은 카드 이름은 전에 쓴 내역에서 온 것이라 보여 주지 않는다
+        XCTAssertEqual(receipt(add("간식 1500 아빠", to: store))?.lines.map(\.detail), ["오늘 · 식비 · 아빠카드"])
+        XCTAssertEqual(receipt(add("커피 1000", to: store))?.lines.map(\.detail), ["오늘 · 카페"])
+        XCTAssertEqual(store.data.transactions.count, 4)
         // 예산 안내는 한 달에 한 번뿐이라 이때도 들려준다 (금액은 없다)
-        store.setDefaultBudget(17_000)
+        store.setDefaultBudget(21_000)
         XCTAssertEqual(said(add("간식 1000", to: store)), "적었어요. 이번 달 예산의 80%를 썼어요")
     }
 

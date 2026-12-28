@@ -18,6 +18,8 @@ final class BrandIconStore {
     @ObservationIgnored private var marks: [Int: (icon: UIImage, mark: BrandMark?)] = [:]
     @ObservationIgnored private var loading: Task<Void, Never>? = nil
     @ObservationIgnored private var lastAttempt: Date? = nil
+    /// 화면 없이 켜졌을 때 읽었는데 오래된 것. 앱을 열면 새로 받는다
+    @ObservationIgnored private var oldOnes: Set<Int> = []
 
     private init() {}
 
@@ -33,9 +35,11 @@ final class BrandIconStore {
     /// 앱이 화면 없이 켜졌을 때 이 내용에 나오는 가게의 그림만 바로 읽는다. 새로 받지는 않는다.
     func readSaved(for titles: [String]) {
         let ids = Set(titles.compactMap { Brand.named(in: $0)?.id }).filter { images[$0] == nil }
-        for (id, image) in BrandIconFiles.read(Array(ids)).images {
+        let saved = BrandIconFiles.read(Array(ids))
+        for (id, image) in saved.images {
             images[id] = image
         }
+        oldOnes.formUnion(saved.outdated)
     }
 
     /// 저장해 둔 것을 읽고, 없거나 오래된 것만 받는다. 앱이 앞으로 올 때마다 불러도 된다.
@@ -56,7 +60,8 @@ final class BrandIconStore {
 
     private func refresh() async {
         // 이미 보여 주고 있는 것은 다시 읽지 않는다
-        let brands = Brand.all.filter { images[$0.id] == nil }
+        let brands = Brand.all.filter { images[$0.id] == nil || oldOnes.contains($0.id) }
+        oldOnes = []
         guard !brands.isEmpty else { return }
         let ids = brands.map(\.id)
         let saved = await Task.detached(priority: .utility) { BrandIconFiles.read(ids) }.value

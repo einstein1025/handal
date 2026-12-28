@@ -76,7 +76,7 @@ struct QuickAddError: Error, CustomLocalizedStringResourceConvertible {
 struct QuickAddIntent: AppIntent {
     static let title: LocalizedStringResource = "바로 적기"
     static let description = IntentDescription("한달을 열지 않고 지출, 수입, 일정을 한 줄로 적어요")
-    /// 적기만 하고 아무것도 보여 주지 않으므로 잠긴 채로도 된다 (버튼에 따라 아이폰이 먼저 얼굴을 확인할 수 있다)
+    /// 방금 적은 것만 보여 주므로 잠긴 채로도 된다 (버튼에 따라 아이폰이 먼저 얼굴을 확인할 수 있다)
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     /// 기본값이 없어서 실행할 때마다 아이폰이 물어본다. 자판 종류를 정하지 않으면 한글 자판이 안 나올 수 있다
