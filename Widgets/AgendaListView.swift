@@ -108,7 +108,7 @@ struct AgendaListView: View {
                 .font(.system(size: metrics.titleSize, weight: .semibold))
                 .foregroundStyle(ink.primary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .minimumScaleFactor(0.8)
                 .truncationMode(.tail)
         }
         .frame(height: metrics.rowHeight)
@@ -193,7 +193,7 @@ struct AgendaMetrics {
     var hasSpareLine = false
 
     /// "오늘" 알약이 들어가는 폭
-    var labelWidth: CGFloat { labelSize * 2.95 }
+    var labelWidth: CGFloat { labelSize * 2.75 }
     /// "16:00"이 들어가는 폭
     var timeWidth: CGFloat { timeSize * 2.72 }
 
@@ -201,11 +201,11 @@ struct AgendaMetrics {
     static func lock(rows: Int) -> AgendaMetrics {
         switch rows {
         case ...2:
-            return AgendaMetrics(titleSize: 15, timeSize: 13.5, labelSize: 12, rowHeight: 22, sectionGap: 4, railGap: 3.5, timeGap: 6)
+            return AgendaMetrics(titleSize: 15, timeSize: 13, labelSize: 12, rowHeight: 22, sectionGap: 4, railGap: 4, timeGap: 7)
         case 3:
-            return AgendaMetrics(titleSize: 14, timeSize: 12.5, labelSize: 11.5, rowHeight: 18.5, sectionGap: 3.5, railGap: 3.5, timeGap: 5)
+            return AgendaMetrics(titleSize: 14, timeSize: 12, labelSize: 11.5, rowHeight: 18.5, sectionGap: 3.5, railGap: 4, timeGap: 7)
         default:
-            return AgendaMetrics(titleSize: 12.5, timeSize: 11.5, labelSize: 10.5, rowHeight: 15.4, sectionGap: 2.4, railGap: 3.5, timeGap: 6)
+            return AgendaMetrics(titleSize: 12.5, timeSize: 11, labelSize: 10.5, rowHeight: 15.4, sectionGap: 2.4, railGap: 4, timeGap: 7)
         }
     }
 
@@ -213,13 +213,13 @@ struct AgendaMetrics {
     static func home(rows: Int) -> AgendaMetrics {
         let isLoose = rows <= 4
         return AgendaMetrics(
-            titleSize: isLoose ? 14 : 13,
-            timeSize: isLoose ? 12.5 : 12,
+            titleSize: isLoose ? 13.5 : 13,
+            timeSize: isLoose ? 12 : 11.5,
             labelSize: 11.5,
             rowHeight: isLoose ? 23 : 19.5,
             sectionGap: isLoose ? 6 : 5,
             railGap: 4,
-            timeGap: 7,
+            timeGap: 9,
             hasSpareLine: true
         )
     }

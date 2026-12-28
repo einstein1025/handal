@@ -106,8 +106,10 @@ struct StandingDuck: View {
             if pose.isBlinking, pose.look == .calm {
                 picture("DuckCalmBlink")
             }
-            if pose.isMouthOpen, pose.look == .calm || pose.look == .full {
+            // 위젯에서도 이어 그리게 없앴다 만들지 않고 비치는 정도만 바꾼다
+            if pose.look == .calm || pose.look == .full {
                 picture(joints.name + "Mouth")
+                    .opacity(pose.isMouthOpen ? 1 : 0)
             }
         }
         .overlay(alignment: .topLeading) {

@@ -1212,9 +1212,7 @@ final class AppStore {
         }
         let previous = data
         isLocked = false
-        isPuttingBack = true
-        commit(imported)
-        isPuttingBack = false
+        replaceEverything(with: imported)
         showToast("백업을 불러왔어요", systemImage: "checkmark.circle.fill", undo: { [weak self] in
             self?.replaceAll(with: previous, message: "불러오기 전으로 되돌렸어요")
         })
@@ -1237,9 +1235,7 @@ final class AppStore {
         sample.settings.recurringRemindersEnabled = current.recurringRemindersEnabled
         sample.settings.defaultEventAlert = current.defaultEventAlert
         sample.settings.hasCompletedOnboarding = true
-        isPuttingBack = true
-        commit(sample)
-        isPuttingBack = false
+        replaceEverything(with: sample)
         showToast("예시 데이터를 넣었어요", systemImage: "sparkles", undo: { [weak self] in
             self?.replaceAll(with: previous, message: "예시 데이터를 넣기 전으로 되돌렸어요")
         })
@@ -1572,6 +1568,14 @@ final class AppStore {
         }
         commit(copy)
         showToast("되돌렸어요", systemImage: "arrow.uturn.backward")
+    }
+
+    /// 다른 데이터로 통째로 바꾼다. 앞의 데이터에서 남긴 영수증은 버리고 새로 주지도 않는다
+    private func replaceEverything(with other: AppData) {
+        if sideEffectsEnabled { DuckMealStore(directory: fileStore.directoryURL).save(nil) }
+        isPuttingBack = true
+        commit(other)
+        isPuttingBack = false
     }
 
     private func replaceAll(with previous: AppData, message: String) {

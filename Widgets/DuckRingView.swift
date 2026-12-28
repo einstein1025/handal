@@ -16,16 +16,17 @@ struct DuckRingView: View {
 
     /// 가장 큰 잠금 화면 원(76pt)에서 47pt
     private var duckHeight: CGFloat { diameter * 0.615 }
-    private var lineWidth: CGFloat { diameter * 0.058 }
+    private var lineWidth: CGFloat { diameter * 0.054 }
 
     var body: some View {
         ZStack {
             ring
             ZStack {
-                ForEach(DuckLook.allCases, id: \.self) { look in
-                    duck(look)
-                        .opacity(scene.look == look ? 1 : 0)
-                }
+                // 되풀이(ForEach)로 그리면 위젯이 앞뒤 장면의 같은 오리를 못 알아봐서 이어 그리지 못한다
+                layer(.calm)
+                layer(.full)
+                layer(.tired)
+                layer(.fainted)
             }
             .scaleEffect(x: bodyScale.width, y: bodyScale.height, anchor: UnitPoint(x: 0.5, y: 0.8))
             .animation(.easeInOut(duration: 0.45), value: scene.step)
@@ -63,6 +64,11 @@ struct DuckRingView: View {
         case .eating: return CGSize(width: 0.97, height: 1.06)
         case .swallowing: return CGSize(width: 1.12, height: 0.95)
         }
+    }
+
+    private func layer(_ look: DuckLook) -> some View {
+        duck(look)
+            .opacity(scene.look == look ? 1 : 0)
     }
 
     private var isMouthOpen: Bool { scene.step == .showing || scene.step == .eating }
@@ -132,7 +138,7 @@ struct DuckRingView: View {
         case .calm: place = (-0.01, -0.09)
         case .full: place = (0.01, -0.13)
         case .tired: place = (0, -0.11)
-        case .fainted: place = (-0.19, 0)
+        case .fainted: place = (-0.19, 0.04)
         }
         return CGSize(width: duckHeight * place.x, height: duckHeight * place.y)
     }
@@ -145,12 +151,9 @@ struct DuckRingView: View {
             .frame(width: diameter * 0.24, height: diameter * 0.31)
             .rotationEffect(.degrees(hasArrived ? -20 : 10))
             .scaleEffect(scene.step == .showing ? 1 : 0.2)
-            .animation(scene.step == .eating ? .easeIn(duration: 1) : .easeOut(duration: 0.4), value: scene.step)
-            // 위로 살짝 떠올랐다가 입으로 떨어지게 가로와 세로의 빠르기를 달리한다
-            .offset(x: spot.width)
-            .animation(.easeOut(duration: 1), value: scene.step)
-            .offset(y: spot.height)
-            .animation(.easeIn(duration: 1), value: scene.step)
+            .offset(spot)
+            // 작아지면서 곧장 부리로 간다. 돌아가면 얼굴을 가린다
+            .animation(scene.step == .eating ? .easeInOut(duration: 1) : .easeOut(duration: 0.4), value: scene.step)
             .opacity(isShown ? 1 : 0)
             .animation(.easeOut(duration: 0.25), value: scene.step)
             .accessibilityHidden(true)
