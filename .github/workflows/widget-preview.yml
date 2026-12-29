@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, want: "26.2", branch: widget-preview-shots-p, config: Release, xcode: /Applications/Xcode.app, variant: record, only: HandalUITests/ButtonUITests/test16Record }
-          - { os: macos-15, want: "18.6", branch: widget-preview-shots-q, config: Release, xcode: /Applications/Xcode_26.3.app, variant: record, only: HandalUITests/ButtonUITests/test16Record }
+          - { os: macos-26, want: "26.2", branch: widget-preview-shots-p, config: Release, xcode: /Applications/Xcode.app, variant: record, only: HandalUITests/ButtonUITests/test17Record }
+          - { os: macos-15, want: "18.6", branch: widget-preview-shots-q, config: Release, xcode: /Applications/Xcode_26.3.app, variant: record, only: HandalUITests/ButtonUITests/test17Record }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:

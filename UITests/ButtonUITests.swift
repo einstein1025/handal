@@ -1188,6 +1188,137 @@ final class ButtonUITests: XCTestCase {
         showSaved("z.saved")
     }
 
+    // MARK: - 일정·오리 옆에 단축어 위젯을 놓고 바로 적기
+
+    private func frameOf(_ names: [String]) -> CGRect? {
+        for name in names { if let found = element(name, in: board, exact: true) { return found.frame } }
+        return nil
+    }
+
+    /// 빈칸을 눌러 앱 목록을 연다. 다른 위젯을 눌렀으면 닫고 다른 칸을 누른다
+    private func openAppList(_ prefix: String, _ spots: [CGPoint]) -> Bool {
+        for spot in spots {
+            pressAt(spot.x, spot.y)
+            sleep(6)
+            snap("\(prefix).spot\(Int(spot.x))")
+            if labelsShow(["건강"]), labelsShow(["단축어"]) { return true }
+            closeGallery(prefix)
+        }
+        return false
+    }
+
+    func test17Record() {
+        openApp()
+        app.terminate()
+        wakeLocked()
+        sleep(3)
+        clearNotice()
+        at(0.5, 0.45).press(forDuration: 2)
+        sleep(3)
+        guard enterEditor("g") else { return }
+        guard let box = wait(["위젯 추가"], 20) else { note("w: 위젯 추가가 안 보여요"); snap("w.nobox"); return }
+        let row = box.frame
+        let isNew = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26
+        // 고르는 창이 떠 있으면 위젯 줄은 늘 시계 바로 아래로 온다
+        let open: CGFloat = isNew ? 297 : 255
+        note("위젯 자리 \(row)")
+        press(box)
+        sleep(6)
+        guard openInGallery("o", "한달") else { return }
+        for page in 0..<2 {
+            if page > 0 { at(0.85, 0.72).press(forDuration: 0.05, thenDragTo: at(0.15, 0.72)) }
+            sleep(7)
+            at(0.5, 0.71).tap()
+            sleep(6)
+            snap("o.added\(page)")
+        }
+        closeGallery("o")
+        guard openAppList("s", [CGPoint(x: 335, y: row.midY), CGPoint(x: 245, y: row.midY)]) else { note("s: 앱 목록을 못 열었어요"); return }
+        shot("s.list", frameOf(["단축어"]))
+        guard tapFirst(["단축어"], exact: true) else { return }
+        sleep(8)
+        shot("s.widget", CGRect(x: 165, y: 610, width: 72, height: 72))
+        at(0.5, 0.75).tap()
+        sleep(6)
+        snap("s.added")
+
+        // 놓인 위젯을 눌러 무엇을 돌릴지 고른다
+        var ready = false
+        for (turn, spot) in [(245, open), (335, open), (245, row.midY), (335, row.midY), (245, open), (335, open)].enumerated() {
+            if turn == 2 { closeGallery("c") }
+            pressAt(CGFloat(spot.0), spot.1)
+            sleep(7)
+            snap("c.try\(turn)")
+            if labelsShow(["선택", "바로 적기"]) { note("c: \(turn)번째에 고르는 창 (\(spot.0), \(spot.1))"); ready = true; break }
+            dump("c 창\(turn)", CGRect(x: 0, y: 0, width: board.frame.width, height: board.frame.height))
+        }
+        if ready {
+            dump("c 창", CGRect(x: 0, y: 0, width: board.frame.width, height: board.frame.height))
+            shot("c.card", frameOf(["선택"]))
+            tapFirst(["선택", "바로 적기"], exact: true)
+            sleep(5)
+            for _ in 0..<45 {
+                if labelsShow(["한달", "바로 적기"]) { break }
+                sleep(2)
+            }
+            var picked = 0
+            for turn in 0..<10 {
+                if picked > 0, !labelsShow(["단축어 검색"]) || picked > 2 { note("c: \(turn)번 만에 골랐어요"); break }
+                shot("c.pick\(turn)", frameOf(["바로 적기", "한달"]))
+                if tapFirst(["바로 적기"], exact: true) { picked += 1 } else if !tapFirst(["한달"], exact: true) { scrollDown() }
+                sleep(5)
+            }
+            snap("c.chosen")
+            dump("c 고른 뒤", CGRect(x: 0, y: 0, width: board.frame.width, height: board.frame.height))
+        }
+        for turn in 0..<5 {
+            if let done = element("완료", in: board, exact: true), done.isHittable, done.frame.midY < 80 { break }
+            if turn % 2 == 0 { closeGallery("d") } else { at(0.5, 0.12).tap() }
+            sleep(4)
+            snap("d.closing\(turn)")
+        }
+        sleep(6)
+        shot("d.done", frameOf(["완료"]))
+        for turn in 0..<3 {
+            tapFirst(["완료"], exact: true)
+            sleep(6)
+            snap("d.after\(turn)")
+            tapFirst(["배경화면 쌍으로 설정"])
+            sleep(3)
+            if element("사용자화", in: board, exact: true) != nil { break }
+        }
+        at(0.5, 0.45).tap()
+        sleep(4)
+        wakeLocked()
+        sleep(5)
+        snap("x.locked")
+        let area = CGRect(x: 0, y: row.minY - 10, width: board.frame.width, height: row.height + 60)
+        dump("잠금", area)
+
+        for (index, text) in ["점심 12000", "커피 4500"].enumerated() {
+            let prefix = "p\(index)"
+            wakeLocked()
+            sleep(2)
+            let found = board.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS 'RunShortcutWidget'")).firstMatch
+            if found.exists { note("\(prefix): \(found.label) \(found.frame)"); press(found) } else { note("\(prefix): 위젯을 못 찾아 자리로"); pressAt(245, row.midY + 30) }
+            sleep(1)
+            snap("\(prefix).soon")
+            sleep(4)
+            snap("\(prefix).asked")
+            note("\(prefix): 칸 \(field() != nil) 우리 앱 \(app.state.rawValue) 상태 \(states())")
+            guard field() != nil || shows("무엇을") else { continue }
+            answer(prefix, text)
+            sleep(3)
+            closeReply()
+            snap("\(prefix).closed")
+            sleep(6)
+            snap("\(prefix).later")
+        }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        showSaved("z.saved")
+    }
+
     func test13Lock() {
         openApp()
         app.terminate()
