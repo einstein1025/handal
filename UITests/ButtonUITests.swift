@@ -1262,8 +1262,10 @@ final class ButtonUITests: XCTestCase {
         var taps = 0
         for turn in 0..<24 {
             if taps > 0, pickerIsGone() { note("c: \(taps)번 눌러 골랐어요"); break }
-            let target = element("바로 적기", in: board, exact: true) ?? element("한달", in: board, exact: true)
-            if let target, target.frame.midY < board.frame.height * 0.92 {
+            // 목록 맨 끝이라 화면 아래쪽에 멈춘다. 앱 줄을 먼저 누르고, 그다음 화면에서 바로 적기를 누른다
+            let names = taps == 0 ? ["한달", "바로 적기"] : ["바로 적기", "한달"]
+            let target = names.lazy.compactMap { self.element($0, in: self.board, exact: true) }.first
+            if let target, target.frame.midY < board.frame.height * (turn < 3 ? 0.9 : 0.97) {
                 note("c: 누름 '\(target.label)' \(target.frame)")
                 shot("c.pick\(taps)", target.frame)
                 press(target)
