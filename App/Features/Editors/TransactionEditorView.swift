@@ -16,6 +16,8 @@ struct TransactionEditorView: View {
     @State private var draft = EditorTxDraft()
     @State private var baseline = EditorTxDraft()
     @State private var didLoad = false
+    /// 새로 적을 때 최근에 쓴 결제수단을 골라 두었는지
+    @State private var didPickMethod = false
     @State private var isMissing = false
     @State private var isClosing = false
 
@@ -31,6 +33,22 @@ struct TransactionEditorView: View {
 
     init(mode: TransactionEditorMode) {
         self._mode = State(initialValue: mode)
+        // 새로 적는 창은 처음부터 금액 화면으로 그린다. 빈 화면을 먼저 그렸다가 바꾸면 창이 한 박자 늦게 올라온다
+        guard case .create(let kind, let date) = mode else { return }
+        let new = EditorTxDraft(kind: kind, day: date)
+        self._draft = State(initialValue: new)
+        self._baseline = State(initialValue: new)
+        self._isKeypadVisible = State(initialValue: true)
+        self._didLoad = State(initialValue: true)
+        #if DEBUG
+        // 화면 캡처용: 금액을 적고 "다음"까지 누른 모습
+        if ScreenshotMode.scene == .expenseNext {
+            var typed = new
+            typed.amount = 12_000
+            self._draft = State(initialValue: typed)
+            self._isKeypadVisible = State(initialValue: false)
+        }
+        #endif
     }
 
     var body: some View {
@@ -667,30 +685,28 @@ struct TransactionEditorView: View {
     // MARK: - Loading
 
     private func loadIfNeeded() {
-        guard !didLoad else { return }
+        guard !didLoad else {
+            pickRecentMethod()
+            return
+        }
         load(mode)
         didLoad = true
     }
 
+    /// 새로 적는 지출은 최근에 쓴 결제수단을 미리 골라 둔다. 창을 열 때 한 번만 한다 (직접 뺀 것을 되살리지 않게)
+    private func pickRecentMethod() {
+        guard isCreateMode, !didPickMethod else { return }
+        didPickMethod = true
+        guard draft.kind == .expense, let id = EditorDefaults.recentPaymentMethodID(in: store) else { return }
+        draft.paymentMethodID = id
+        baseline.paymentMethodID = id
+    }
+
     private func load(_ mode: TransactionEditorMode) {
         switch mode {
-        case .create(let kind, let date):
-            var new = EditorTxDraft()
-            new.kind = kind
-            new.date = initialDate(from: date)
-            if kind == .expense {
-                new.paymentMethodID = EditorDefaults.recentPaymentMethodID(in: store)
-            }
-            draft = new
-            baseline = new
-            isKeypadVisible = true
-            #if DEBUG
-            // 화면 캡처용: 금액을 적고 "다음"까지 누른 모습
-            if ScreenshotMode.scene == .expenseNext {
-                draft.amount = 12_000
-                isKeypadVisible = false
-            }
-            #endif
+        case .create:
+            // `init` 에서 채웠다
+            break
         case .edit(let id):
             guard let record = store.transaction(id) else {
                 isMissing = true
@@ -711,12 +727,6 @@ struct TransactionEditorView: View {
             baseline = copy
             isKeypadVisible = false
         }
-    }
-
-    /// 고른 날 + 지금 시각 (같은 날 기록끼리 입력한 순서대로 보이게)
-    private func initialDate(from date: Date) -> Date {
-        let day = DayKey(date: date, calendar: store.calendar)
-        return CalendarMath.combine(day: day, timeOf: Date(), calendar: store.calendar)
     }
 
     // MARK: - Actions
@@ -916,6 +926,13 @@ private struct EditorTxDraft: Equatable {
 }
 
 private extension EditorTxDraft {
+    /// 새로 적기: 고른 날 + 지금 시각 (같은 날 기록끼리 입력한 순서대로 보이게)
+    init(kind: TransactionKind, day date: Date) {
+        self.init()
+        self.kind = kind
+        self.date = CalendarMath.combine(day: DayKey(date: date, calendar: .app), timeOf: Date(), calendar: .app)
+    }
+
     init(record: TransactionRecord) {
         self.init()
         kind = record.kind

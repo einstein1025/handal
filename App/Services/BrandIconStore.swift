@@ -43,7 +43,10 @@ final class BrandIconStore {
     }
 
     /// 저장해 둔 것을 읽고, 없거나 오래된 것만 받는다. 앱이 앞으로 올 때마다 불러도 된다.
-    func load() async {
+    ///
+    /// `titles` 는 기록에 있는 내용들. 거기에 나오는 가게는 로고까지 떼어 놓은 다음에 보여 준다.
+    /// 그 일을 줄이 처음 보이는 순간에 하면, 가게가 많은 내역을 열거나 "다음"을 누를 때 화면이 멈칫한다.
+    func load(for titles: [String] = []) async {
         // 단위 테스트에서는 인터넷을 쓰지 않는다
         guard NSClassFromString("XCTestCase") == nil else { return }
         if let loading {
@@ -52,20 +55,22 @@ final class BrandIconStore {
         }
         if let lastAttempt, Date().timeIntervalSince(lastAttempt) < 600 { return }
         lastAttempt = Date()
-        let task = Task { await self.refresh() }
+        let task = Task { await self.refresh(titles) }
         loading = task
         await task.value
         loading = nil
     }
 
-    private func refresh() async {
+    private func refresh(_ titles: [String]) async {
         // 이미 보여 주고 있는 것은 다시 읽지 않는다
         let brands = Brand.all.filter { images[$0.id] == nil || oldOnes.contains($0.id) }
         oldOnes = []
         guard !brands.isEmpty else { return }
         let ids = brands.map(\.id)
-        let saved = await Task.detached(priority: .utility) { BrandIconFiles.read(ids) }.value
+        let used = await Task.detached(priority: .userInitiated) { BrandIconFiles.brandIDs(in: titles) }.value
+        let saved = await Task.detached(priority: .userInitiated) { BrandIconFiles.read(ids, cuttingOut: used) }.value
         for (id, image) in saved.images {
+            if let mark = saved.marks[id] { marks[id] = (image, mark) }
             images[id] = image
         }
         guard !saved.outdated.isEmpty else { return }
@@ -76,12 +81,17 @@ final class BrandIconStore {
         // 한꺼번에 몰아 받지 않는다
         for start in stride(from: 0, to: wanted.count, by: 8) {
             let part = wanted[start..<min(start + 8, wanted.count)]
-            await withTaskGroup(of: (Int, UIImage?).self) { group in
+            await withTaskGroup(of: (Int, UIImage?, BrandMark?).self) { group in
                 for (id, url) in part {
-                    group.addTask { (id, await BrandIconFiles.download(id, from: url)) }
+                    group.addTask {
+                        let image = await BrandIconFiles.download(id, from: url)
+                        return (id, image, used.contains(id) ? image.flatMap { BrandMark(icon: $0) } : nil)
+                    }
                 }
-                for await (id, image) in group {
-                    if let image { images[id] = image }
+                for await (id, image, mark) in group {
+                    guard let image else { continue }
+                    if let mark { marks[id] = (image, mark) }
+                    images[id] = image
                 }
             }
         }
@@ -108,8 +118,18 @@ private enum BrandIconFiles {
         folder.appending(path: String(id) + ".jpg", directoryHint: .notDirectory)
     }
 
-    static func read(_ ids: [Int]) -> (images: [Int: UIImage], outdated: [Int]) {
+    /// 이 내용들에 나오는 가게
+    static func brandIDs(in titles: [String]) -> Set<Int> {
+        Set(Set(titles).compactMap { Brand.named(in: $0)?.id })
+    }
+
+    /// 저장해 둔 그림을 읽는다. `used` 에 든 가게는 로고도 떼어 둔다.
+    static func read(
+        _ ids: [Int],
+        cuttingOut used: Set<Int> = []
+    ) -> (images: [Int: UIImage], marks: [Int: BrandMark], outdated: [Int]) {
         var images: [Int: UIImage] = [:]
+        var marks: [Int: BrandMark] = [:]
         var outdated: [Int] = []
         for id in ids {
             let url = file(id)
@@ -118,12 +138,13 @@ private enum BrandIconFiles {
                 continue
             }
             images[id] = image
+            if used.contains(id) { marks[id] = BrandMark(icon: image) }
             let savedAt = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             if Date().timeIntervalSince(savedAt ?? .distantPast) > maxAge {
                 outdated.append(id)
             }
         }
-        return (images, outdated)
+        return (images, marks, outdated)
     }
 
     private struct Lookup: Decodable {

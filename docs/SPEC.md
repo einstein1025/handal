@@ -391,7 +391,8 @@ Tokens (`Theme`):
   `CategoryIcon`: `.line` = the same line icon, `.selected` = the picked one, with a pale circle behind it.
   `Brand.all` = about 250 places: `apps` (App Store number; `country` is kr, or us/jp when there is no Korean app) and
   `sites` (no app: a logo picture on the shop's own website over https, squared up by `BrandMarkMaker.squared`).
-  `BrandIconStore` fetches all of them at once (never only what the user bought), with a user agent that does not name this
+  `BrandIconStore` fetches all of them at once (never only what the user bought; logos of shops found in the records are cut out
+  in the background before they show, so a list never stops for it), with a user agent that does not name this
   app, and keeps the pictures in Caches for 30 days. Company pictures are never committed to this public repository. Offline →
   category icon. Never used in the main month calendar (only the subscription calendar shows icons).
 - Radius: card 22, inner 14, chip capsule. Spacing scale 4/8/12/16/20/24/32. Card padding 20.
@@ -585,8 +586,8 @@ Rules that make the pieces fit:
   `router.handle(url:)`; `scenePhase` active → `store.refreshNow()`; day change
   (`.NSCalendarDayChanged`) → `refreshNow()`. Sets notification delegate.
 - `RootView`: `TabView(selection:)` with `.tabItem` (iOS 17 API) — 캘린더 (`calendar`),
-  가계부 (`wonsign.circle` / `chart.pie`), 설정 (`gearshape`). Global `.sheet(item: $router.sheet)`
-  presenting the editors / day sheet / search per `AppSheet`. Toast overlay (bottom, above tab
+  가계부 (`wonsign.circle` / `chart.pie`), 설정 (`gearshape`). Global `.sheet(item: $router.sheet)` (in its own modifier `ShellGlobalSheet`, so opening one does not
+  read the tabs again) presenting the editors / day sheet / search per `AppSheet`. Toast overlay (bottom, above tab
   bar). Privacy cover when `scenePhase != .active` and lock enabled (blurred logo screen).
   `LockScreenView` overlay when `store.isLocked`. Onboarding `fullScreenCover` when
   `!settings.hasCompletedOnboarding`.
@@ -625,7 +626,9 @@ Rules that make the pieces fit:
   (range current ± 120 months). Programmatic jumps use `scrollTo(anchor: .top)` so the page top
   always sits under the weekday row; the card's bottom inset is padding outside the pager so the
   scroll view never touches the safe area. Sync with `router.month` both ways. Selection haptic on
-  change.
+  change. While `router.sheet` is up the pager keeps only the month on screen and builds its neighbours again after the sheet has
+  gone (0.65 s after a button, at once after a pull): opening or closing any sheet lays out everything behind it again, so every
+  kept month made sheets slower. A neighbour therefore starts at its top again; a month change under a sheet fades in, it does not slide.
 - Look (user requests 2026-12-26): layout like TodoMate, event colors like the iPhone calendar — white page, only a hairline
   between weeks; number and events are stacked from the top of each cell, amounts sit at its bottom. No icons, stickers or duck in the calendar: only 일정·지출·수입.
 - Three looks (`CalendarStyle`, menu in the header, saved in the settings): 상세형 / 스택형 / 목록. Each month page scrolls vertically.
@@ -685,7 +688,8 @@ space and one hairline.
    2026-12-28): 0–49 % calm (blinks, looks around, flaps), 50–79 % round belly (pats it), 80–100 % tired (pants and sweats),
    over 100 % faints: staggers at the end of the bar and falls on its back. It walks through
    the looks on its way (a small squash hides each change). `DuckMotion` works out one pose per frame, `StandingDuck` draws
-   the parts cut by `docs/make_duck.py` from `docs/duck-stages.webp`. With Reduce Motion it stands (or lies) still.
+   the parts cut by `docs/make_duck.py` from `docs/duck-stages.webp`. With Reduce Motion it stands (or lies) still. It also
+   stops while it is scrolled away, on another tab or month, or behind a full-height sheet (it then walks after the sheet closed).
 3. **오늘 쓴 돈** (`LedgerTodayCard`, current month only): total and up to three rows of today, "전체 내역 ›" → 내역.
 4. **결제수단별 지출** (`LedgerSpendingSection`): biggest first, small card picture (cash = the bills), name with its share, amount,
    thin bar. Cards with a 실적 target are shown even at 0원; more than 4 → 3 + "그 외 N곳", which opens in place. Tap →
@@ -725,7 +729,8 @@ Empty month → friendly empty state with add button (`LedgerEmptyMonthCard`) on
 
 ### 8.4 Editors — `App/Features/Editors/*` (owner W3)
 - `TransactionEditorView(mode: TransactionEditorMode)` — `NavigationStack` sheet,
-  `.presentationDetents([.large])`. Top segmented 지출/수입 (create only). Amount header: label
+  `.presentationDetents([.large])`. A new record is filled in `init` so the sheet draws its amount step at once (an empty first
+  frame made it come up late). Top segmented 지출/수입 (create only). Amount header: label
   ("얼마를 썼나요?" / "얼마가 들어왔나요?", with the date in front when it is not today), big amount (`+` prefix for income, red), quick add chips
   (+1천 +5천 +1만 +5만), custom `AmountKeypad` (1–9, 00, 0, ⌫; long-press ⌫ clears) shown while
   amount field focused; max 999,999,999. Title `TextField` ("내용" placeholder e.g. "스타벅스") with
