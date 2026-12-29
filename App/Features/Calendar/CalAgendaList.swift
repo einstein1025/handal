@@ -146,8 +146,8 @@ private struct CalAgendaRow: View, Equatable {
     let onOpenEvent: (EventOccurrence) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .title3) private var numberSize: CGFloat = 20
-    @ScaledMetric(relativeTo: .title3) private var numberHeight: CGFloat = 28
+    @ScaledMetric(relativeTo: .title3) private var numberSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .title3) private var numberHeight: CGFloat = 25
 
     private static let dayWidth: CGFloat = 52
 
@@ -226,7 +226,8 @@ private struct CalAgendaRow: View, Equatable {
                     .foregroundStyle(info.holidayNames.isEmpty ? Theme.textSecondary : Theme.holiday)
                     .lineLimit(1)
             }
-            .padding(.top, 5)
+            // 숫자 가운데를 옆의 첫 줄(일정 44, 공휴일 40) 가운데쯤에 맞춘다
+            .padding(.top, 8)
             .frame(width: Self.dayWidth)
             .frame(minHeight: 50, alignment: .top)
             .contentShape(Rectangle())

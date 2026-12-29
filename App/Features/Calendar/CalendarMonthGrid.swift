@@ -17,10 +17,11 @@ struct CalMonthPage: View, Equatable {
 
     // 아이폰 캘린더를 재서 맞춘 크기 (사용자 요청 2026-12-27): 숫자 18 · 오늘 동그라미 39 · 띠 16 · 띠 사이 3 · 글자 11 조금 굵게.
     // 아이폰에는 없는 금액 줄이 칸 아래에 있어서, 숫자와 동그라미만 하루에 보이는 일정 수가 줄지 않을 만큼 작게 잡았다.
+    // 그래도 숫자가 크다고 해서 세 달력(상세형·스택형·구독)을 모두 15로 맞췄다 (사용자 요청 2026-12-29).
     // 격자는 상위에서 Dynamic Type 을 xLarge 까지로 묶는다.
-    @ScaledMetric(relativeTo: .footnote) private var numberFontSize: CGFloat = 17
-    @ScaledMetric(relativeTo: .footnote) private var badgeHeight: CGFloat = 24
-    @ScaledMetric(relativeTo: .footnote) private var stackNumberFontSize: CGFloat = 16
+    @ScaledMetric(relativeTo: .footnote) private var numberFontSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .footnote) private var badgeHeight: CGFloat = 22
+    @ScaledMetric(relativeTo: .footnote) private var stackNumberFontSize: CGFloat = 15
     @ScaledMetric(relativeTo: .footnote) private var stackBadgeHeight: CGFloat = 22
     @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 16
     @ScaledMetric(relativeTo: .caption2) private var chipFontSize: CGFloat = 11

@@ -6,8 +6,8 @@ final class CalendarViewsTests: XCTestCase {
     // MARK: - 상세형 한 주의 높이
 
     private let metrics = CalGridMetrics(
-        numberFontSize: 17,
-        badgeHeight: 24,
+        numberFontSize: 15,
+        badgeHeight: 22,
         laneHeight: 16,
         laneSpacing: 3,
         chipFontSize: 11,
@@ -35,7 +35,7 @@ final class CalendarViewsTests: XCTestCase {
 
     func testDetailRowsAlwaysFitTwoEventsAndOneAmount() {
         let height = CalPageLayout.detailRowHeight(available: 420, weekCount: 6, metrics: metrics)
-        XCTAssertEqual(height, 85)
+        XCTAssertEqual(height, 83)
         XCTAssertEqual(metrics.laneCapacity(rowHeight: height, amountLines: 1), 2)
     }
 
@@ -79,7 +79,7 @@ final class CalendarViewsTests: XCTestCase {
         XCTAssertEqual(bars.first?.roundsLeading, true)
         XCTAssertEqual(bars.first?.roundsTrailing, false)
 
-        let stack = CalStackMetrics(numberFontSize: 16, badgeHeight: 22)
+        let stack = CalStackMetrics(numberFontSize: 15, badgeHeight: 22)
         let rect = stack.rect(for: bars[0], cellWidth: 50)
         XCTAssertEqual(rect.maxX, 350)
         XCTAssertGreaterThan(rect.minX, 250)

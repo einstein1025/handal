@@ -637,8 +637,9 @@ Rules that make the pieces fit:
   only days of the month are drawn (leading/trailing blanks empty). Under the grid `CalDayPanel` shows the picked day.
 - Sizes follow the iPhone Calendar app, measured from pictures (user request 2026-12-27): there the event chip is
   16 high, 3 apart, 11 pt semibold, the day number 18, the today circle 39. Ours has amount lines at the bottom of the
-  cell, so number and circle are a little smaller.
-- Day cell: day number (17 pt semibold) on a 24 pt line, over a 28 pt circle — today = coral + white number;
+  cell, and the user found the numbers too large (2026-12-29), so number and circle are smaller: 15 pt in all month grids
+  (상세형, 스택형, subscription calendar), 17 pt in 목록.
+- Day cell: day number (15 pt semibold) on a 22 pt line, over a 26 pt circle — today = coral + white number;
   selected = pale yellow + dark number (user's design v4.3, 2026-12-29; today and selected at once = coral with a thin yellow
   ring); weekend gray, holiday red. Holiday name (11 pt, red,
   1 line) under the number when space allows. Event chips (height 16, gap 3, 11 pt semibold,

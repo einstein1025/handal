@@ -5,7 +5,7 @@ import SwiftUI
 /// (사용자가 준 시안 v4.3, 2026-12-29). 고르는 순간 동그라미가 작게 시작해 톡 커진다.
 ///
 ///     CalDayBadge(day: 22, isToday: false, isSelected: true, numberColor: Theme.textPrimary,
-///                 fontSize: 17, height: 24, diameter: 28)
+///                 fontSize: 15, height: 22, diameter: 26)
 struct CalDayBadge: View {
     private let day: Int
     private let isToday: Bool

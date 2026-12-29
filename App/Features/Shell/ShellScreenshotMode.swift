@@ -205,8 +205,9 @@ enum ScreenshotMode {
             try? await Task.sleep(nanoseconds: 2_600_000_000)
         }
         if scene == .saved {
-            store.showToast(
-                "지출을 저장했어요",
+            // `showToast` 로 띄우면 느린 날에는 찍기 전에 사라진다. 찍을 때까지 그대로 둔다
+            store.toast = Toast(
+                message: "지출을 저장했어요",
                 receipt: ToastReceipt(title: "스타벅스", amount: 6_100, kind: .expense)
             )
         }
