@@ -53,6 +53,8 @@ enum ScreenshotMode {
         /// 가계부의 내역 · 분석 탭 (요약은 `ledger`)
         case ledgerHistory
         case ledgerAnalysis
+        /// 가계부에서 지난달을 볼 때 (머리글에 "이번 달" 단추가 나온다)
+        case ledgerPast
         /// 달력 보기 방식: 스택형 · 목록 (상세형은 `calendar`)
         case calendarStack
         case calendarList
@@ -72,7 +74,7 @@ enum ScreenshotMode {
                  .calendarStack, .calendarList, .calendarDay, .eventDetail, .linkExpenses:
                 return .calendar
             case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping,
-                 .overBudget, .ledgerHistory, .ledgerAnalysis, .linkEvent:
+                 .overBudget, .ledgerHistory, .ledgerAnalysis, .ledgerPast, .linkEvent:
                 return .ledger
             case .manage, .budget, .payments, .recurring, .categories, .lockGuide, .recurringAdd:
                 return .manage
@@ -117,7 +119,7 @@ enum ScreenshotMode {
                 let linked = store.data.transactions.first { $0.eventLink != nil }
                 return linked.map { .linkEvent(transactionID: $0.id) }
             case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .lockGuide, .saved, .overBudget,
-                 .ledgerHistory, .ledgerAnalysis, .calendarStack, .calendarList, .calendarDay:
+                 .ledgerHistory, .ledgerAnalysis, .ledgerPast, .calendarStack, .calendarList, .calendarDay:
                 return nil
             }
         }
@@ -171,6 +173,9 @@ enum ScreenshotMode {
         if scene == .calendarDay, let event = linkedEvent(in: store) {
             router.selectedDay = event.firstDay
         }
+        if scene == .ledgerPast {
+            router.goTo(month: store.currentMonth.previous, now: store.now)
+        }
         if scene == .overBudget {
             // 쓴 돈의 80%로 예산을 줄인다
             store.setDefaultBudget(max(10_000, store.ledger(for: store.currentMonth).expenseTotal / 10 * 8))
@@ -197,7 +202,7 @@ enum ScreenshotMode {
         } else if page > 0 {
             try? await Task.sleep(nanoseconds: 900_000_000)
             await scrollMainContent(toPage: page)
-        } else if scene == .ledger || scene == .saved || scene == .overBudget {
+        } else if scene == .ledger || scene == .ledgerPast || scene == .saved || scene == .overBudget {
             // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지 (예산을 넘으면 넘어질 때까지)
             try? await Task.sleep(nanoseconds: scene == .overBudget ? 6_400_000_000 : 4_600_000_000)
         } else if scene == .ledgerHistory || scene == .ledgerAnalysis || scene == .calendarDay {

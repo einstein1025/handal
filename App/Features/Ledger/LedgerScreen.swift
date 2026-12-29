@@ -131,13 +131,13 @@ struct LedgerScreen: View {
     private func jumpButton(_ style: LedgerJumpStyle) -> some View {
         switch style {
         case .full:
-            JumpToTodayButton("이번 달") {
+            // 작은 모양이라야 390pt 폭에서도 "이번 달"이 다 들어간다
+            JumpToTodayButton("이번 달", isCompact: true) {
                 goToCurrentMonth()
             }
-            // 더 떼면 402pt 폭에서 "이번 달"이 들어가지 않아 "오늘"로 짧아진다
-            .padding(.trailing, 2)
+            .padding(.trailing, 4)
         case .short:
-            JumpToTodayButton("오늘") {
+            JumpToTodayButton("오늘", isCompact: true) {
                 goToCurrentMonth()
             }
         case .icon:

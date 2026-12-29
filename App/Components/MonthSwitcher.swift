@@ -107,34 +107,39 @@ struct JumpToTodayButton: View {
     private let title: String
     private let isActive: Bool
     private let inactiveBackground: Color
+    private let isCompact: Bool
     private let action: () -> Void
 
-    /// - Parameter inactiveBackground: 이미 오늘을 보고 있을 때의 캡슐 바탕. 회색 화면 바탕(`Theme.background`)
-    ///   위에서는 `Theme.card`를 넘긴다 (라이트 모드에서 `elevated`는 바탕과 같은 색이라 캡슐이 사라진다).
+    /// - Parameters:
+    ///   - inactiveBackground: 이미 오늘을 보고 있을 때의 캡슐 바탕. 회색 화면 바탕(`Theme.background`)
+    ///     위에서는 `Theme.card`를 넘긴다 (라이트 모드에서 `elevated`는 바탕과 같은 색이라 캡슐이 사라진다).
+    ///   - isCompact: 자리가 좁은 머리글에서 쓰는 작은 모양 (캘린더의 "구독"과 같은 크기). 눌리는 높이는 그대로 44pt
     init(
         _ title: String = "오늘",
         isActive: Bool = true,
         inactiveBackground: Color = Theme.elevated,
+        isCompact: Bool = false,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.isActive = isActive
         self.inactiveBackground = inactiveBackground
+        self.isCompact = isCompact
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(isCompact ? .footnote.weight(.semibold) : .subheadline.weight(.semibold))
                 .foregroundStyle(isActive ? Theme.accentText : Theme.textTertiary)
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .frame(minHeight: 32)
+                .padding(.horizontal, isCompact ? 11 : 14)
+                .padding(.vertical, isCompact ? 4 : 6)
+                .frame(minHeight: isCompact ? 28 : 32)
                 .background(isActive ? Theme.accentSoft : inactiveBackground, in: Capsule())
-                .padding(.vertical, 6)
+                .padding(.vertical, isCompact ? 8 : 6)
                 .contentShape(Rectangle())
         }
         .buttonStyle(SoftPressButtonStyle())

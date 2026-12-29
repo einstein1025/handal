@@ -107,14 +107,18 @@ struct ShellTabBar: View {
             }
     }
 
-    /// 막대 밑으로 지나가는 글자가 홈 표시선과 겹쳐 지저분해 보이지 않게 화면 맨 아래만 바탕색으로 옅게 덮는다
+    /// 막대 옆과 밑으로 지나가는 글자가 비쳐 지저분해 보이지 않게, 막대에 닿으면서 바탕색으로 사라지게 한다
     private var fade: some View {
         LinearGradient(
-            colors: [Theme.background.opacity(0), Theme.background.opacity(0.94)],
+            stops: [
+                Gradient.Stop(color: Theme.background.opacity(0), location: 0),
+                Gradient.Stop(color: Theme.background.opacity(0.82), location: 0.34),
+                Gradient.Stop(color: Theme.background, location: 0.66),
+            ],
             startPoint: .top,
             endPoint: .bottom
         )
-        .frame(height: bottomGap + ShellTabBarLayout.height / 2)
+        .frame(height: bottomGap + ShellTabBarLayout.height + 8)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

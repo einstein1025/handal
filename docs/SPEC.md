@@ -599,7 +599,7 @@ Rules that make the pieces fit:
   (`.NSCalendarDayChanged`) → `refreshNow()`. Sets notification delegate.
 - `RootView`: `TabView(selection:)` for 캘린더 / 가계부 / 설정 with the **system tab bar hidden** and `ShellTabBar` drawn over it
   (user's picture, user request 2026-12-29): a white capsule, 58 pt high, 38 pt from both sides, 25 pt above the screen edge
-  (10 pt on phones without a home indicator), with a faint shadow. Line icons drawn on the same 24×24 grid as `LineIcon`
+  (10 pt on phones without a home indicator), with a faint shadow; rows that scroll behind it fade into the page color. Line icons drawn on the same 24×24 grid as `LineIcon`
   (calendar, wallet, gear — `ShellTabIconArt`), 11 pt labels; the picked tab sits on a pale yellow pill (`Theme.accentSoft`) in brown
   (`Theme.accentText`) and the pill slides when another tab is tapped. It is always there, also on pushed screens, and does not
   move up with the keyboard.
