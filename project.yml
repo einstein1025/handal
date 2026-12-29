@@ -73,6 +73,18 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Handal.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Handal
         BUNDLE_LOADER: $(TEST_HOST)
+  HandalUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Handal
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).handal.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Handal
 schemes:
   Handal:
     build:
@@ -80,6 +92,6 @@ schemes:
         Handal: all
     test:
       targets:
-        - HandalTests
+        - HandalUITests
     run:
       config: Debug
