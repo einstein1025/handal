@@ -142,7 +142,7 @@ struct HandalShortcuts: AppShortcutsProvider {
                 "\(.applicationName)에 적어 줘",
             ],
             shortTitle: "바로 적기",
-            systemImageName: "plus"
+            systemImageName: "square.and.pencil"
         )
     }
 }

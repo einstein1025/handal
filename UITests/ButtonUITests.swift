@@ -1207,7 +1207,103 @@ final class ButtonUITests: XCTestCase {
         return false
     }
 
-    func test17Record() {
+    /// 단축어 앱 안에서 이름으로 찾아 누르고, 무엇을 눌렀는지 적는다
+    @discardableResult
+    private func pressIn(_ prefix: String, _ names: [String], exact: Bool = true) -> Bool {
+        for name in names {
+            if let found = element(name, in: shortcuts, exact: exact) {
+                note("\(prefix): 누름 '\(found.label)' \(found.frame)")
+                press(found)
+                sleep(4)
+                snap("\(prefix).after", in: shortcuts)
+                return true
+            }
+        }
+        note("\(prefix): 못 찾음 \(names)")
+        snap("\(prefix).missing", in: shortcuts)
+        return false
+    }
+
+    private func dumpShortcuts(_ prefix: String) {
+        guard let tree = try? shortcuts.snapshot() else { note("\(prefix): 목록을 못 읽었어요"); return }
+        var count = 0
+        func walk(_ item: XCUIElementSnapshot) {
+            let frame = item.frame
+            if count < 90, frame.width > 0, frame.width < 300, frame.height < 300, !(item.label.isEmpty && item.identifier.isEmpty) {
+                note("\(prefix) 있음: \(item.elementType.rawValue) '\(item.label)' #\(item.identifier) \(Int(frame.minX)) \(Int(frame.minY)) \(Int(frame.width)) \(Int(frame.height))")
+                count += 1
+            }
+            for child in item.children { walk(child) }
+        }
+        walk(tree)
+    }
+
+    private func typeIn(_ prefix: String, _ text: String) {
+        let box = shortcuts.searchFields.allElementsBoundByIndex.last(where: { isOnScreen($0) })
+            ?? shortcuts.textFields.allElementsBoundByIndex.last(where: { isOnScreen($0) })
+        guard let box else { note("\(prefix): 적을 칸이 없어요"); snap("\(prefix).nobox", in: shortcuts); return }
+        note("\(prefix): 칸 \(box.frame) '\((box.value as? String) ?? "-")'")
+        press(box)
+        sleep(3)
+        box.typeText(text)
+        sleep(5)
+        snap("\(prefix).typed", in: shortcuts)
+    }
+
+    /// 단축어 앱에서 '바로 적기' 하나만 든 단축어 '기록'을 만들고 그림을 고른다
+    private func buildMine() {
+        shortcuts.launch()
+        sleep(8)
+        snap("m.open", in: shortcuts)
+        for _ in 0..<3 { if !tapFirst(["계속", "Continue"], in: shortcuts, exact: true) { break }; sleep(3) }
+        if !pressIn("m1", ["단축어 생성", "새로운 단축어", "단축어 추가", "생성", "추가"]) { at(362 / 402, 84 / 874).tap(); sleep(5); snap("m1.byplace", in: shortcuts) }
+        dumpShortcuts("m1")
+        typeIn("m2", "바로 적기")
+        dumpShortcuts("m2")
+        pressIn("m3", ["바로 적기"])
+        dumpShortcuts("m3")
+        // 이름과 그림: 위쪽 제목을 누르면 나온다
+        if !pressIn("m4", ["새로운 단축어", "바로 적기 단축어", "이름"]) { at(0.5, 84 / 874).tap(); sleep(4); snap("m4.byplace", in: shortcuts) }
+        dumpShortcuts("m4")
+        if pressIn("m5", ["이름 변경"]) {
+            for key in ["텍스트 지우기", "지우기"] { if tapFirst([key], in: shortcuts, exact: true) { break } }
+            shortcuts.typeText("기록\n")
+            sleep(4)
+            snap("m5.named", in: shortcuts)
+            if !pressIn("m6", ["기록"]) { at(0.5, 84 / 874).tap(); sleep(4) }
+        }
+        if pressIn("m7", ["아이콘 선택", "아이콘 변경"]) {
+            dumpShortcuts("m7")
+            pressIn("m8", ["기호", "그림 문자", "글리프"])
+            typeIn("m9", "plus")
+            dumpShortcuts("m9")
+            if let glyph = shortcuts.cells.allElementsBoundByIndex.first(where: { isOnScreen($0) && $0.frame.width < 90 && $0.frame.minY > 180 }) {
+                note("m9: 그림 '\(glyph.label)' \(glyph.frame)")
+                press(glyph)
+                sleep(3)
+            }
+            snap("m9.chosen", in: shortcuts)
+            pressIn("m10", ["완료"])
+        }
+        pressIn("m11", ["완료"])
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        shortcuts.launch()
+        sleep(6)
+        snap("m.list", in: shortcuts)
+        dumpShortcuts("m12")
+        shortcuts.terminate()
+    }
+
+    func test18Mine() {
+        openApp()
+        buildMine()
+        recordFlow(["기록", "바로 적기", "새로운 단축어"])
+    }
+
+    func test17Record() { recordFlow(["한달", "바로 적기"]) }
+
+    private func recordFlow(_ first: [String]) {
         openApp()
         app.terminate()
         wakeLocked()
@@ -1263,7 +1359,7 @@ final class ButtonUITests: XCTestCase {
         for turn in 0..<24 {
             if taps > 0, pickerIsGone() { note("c: \(taps)번 눌러 골랐어요"); break }
             // 목록 맨 끝이라 화면 아래쪽에 멈춘다. 앱 줄을 먼저 누르고, 그다음 화면에서 바로 적기를 누른다
-            let names = taps == 0 ? ["한달", "바로 적기"] : ["바로 적기", "한달"]
+            let names = taps == 0 ? first : ["바로 적기", "한달"]
             let target = names.lazy.compactMap { self.element($0, in: self.board, exact: true) }.first
             if let target, target.frame.midY < board.frame.height * (turn < 3 ? 0.9 : 0.97) {
                 note("c: 누름 '\(target.label)' \(target.frame)")
