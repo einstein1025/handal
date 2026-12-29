@@ -116,8 +116,10 @@ final class MotionUITests: XCTestCase {
             note("== round \(round)")
             tap("추가", wait: 1.5)
             tap("지출 입력", wait: 4.5)
-            tap("+1만", wait: 1)
-            tap("다음", wait: 3.5)
+            for key in ["1", "2", "5", "0", "0"] { tap(key, wait: 0.3) }
+            rest(1.5)
+            tap("다음", wait: 4.5)
+            tap("카페", wait: 1.5)
             if !tap("저장", wait: 5) { tap("지출 저장", wait: 5) }
         }
         rest(6)

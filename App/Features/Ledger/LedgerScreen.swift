@@ -95,6 +95,7 @@ struct LedgerScreen: View {
         .background {
             topBarBackground
         }
+        .background { LabEnvProbe() }
         .animation(Theme.quick, value: isCurrent)
     }
 

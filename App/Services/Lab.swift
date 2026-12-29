@@ -1,3 +1,4 @@
+import SwiftUI
 import Darwin
 import Foundation
 import QuartzCore
@@ -189,5 +190,52 @@ enum LabStacks {
         dump(root, 0)
         try? out.write(toFile: "/tmp/handal-ui/stack-" + label + ".txt", atomically: true, encoding: .utf8)
         Lab.mark("report " + label)
+    }
+}
+
+/// 뒤 화면을 다시 재게 만드는 값이 무엇인지 적는다
+struct LabEnvProbe: View {
+    @Environment(\.self) private var values
+
+    var body: some View {
+        let _ = LabEnvLog.note(String(describing: values))
+        LabTraitProbe()
+    }
+}
+
+@MainActor
+enum LabEnvLog {
+    private static var last: Set<String> = []
+    private static var count = 0
+
+    static func note(_ text: String) {
+        count += 1
+        guard count < 60 else { return }
+        let parts = Set(text.components(separatedBy: ", ").map { String($0.prefix(220)) })
+        let added = parts.subtracting(last).sorted().prefix(6).joined(separator: " | ")
+        let gone = last.subtracting(parts).sorted().prefix(6).joined(separator: " | ")
+        last = parts
+        Lab.mark("env #" + String(count) + " +[" + String(added.prefix(700)) + "] -[" + String(gone.prefix(700)) + "]")
+    }
+}
+
+struct LabTraitProbe: UIViewRepresentable {
+    func makeUIView(context: Context) -> Probe { Probe() }
+    func updateUIView(_ view: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        override func tintColorDidChange() {
+            super.tintColorDidChange()
+            Lab.mark("tint changed, mode " + String(tintAdjustmentMode.rawValue))
+        }
+
+        override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+            super.traitCollectionDidChange(previous)
+            let now = Set(String(describing: traitCollection).components(separatedBy: ";").map { String($0.prefix(160)) })
+            let old = Set(String(describing: previous as Any).components(separatedBy: ";").map { String($0.prefix(160)) })
+            let added: String = String(now.subtracting(old).sorted().joined(separator: "|").prefix(600))
+            let gone: String = String(old.subtracting(now).sorted().joined(separator: "|").prefix(600))
+            Lab.mark("traits +[" + added + "] -[" + gone + "]")
+        }
     }
 }

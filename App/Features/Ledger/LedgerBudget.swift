@@ -403,6 +403,14 @@ private struct LedgerBudgetDuck: View {
     /// 이 달을 보고 있을 때만 움직인다 (옆 달은 미리 그려 두기만 한다)
     private var isShown: Bool { router.tab == .ledger && router.month == month }
 
+    /// 화면을 다 가리는 창이 떠 있으면 보이지 않는 오리를 그리지 않는다. 반만 올라오는 창 뒤에서는 계속 움직인다
+    private var isCovered: Bool {
+        switch router.sheet {
+        case nil, .day?, .eventDetail?, .linkEvent?: return false
+        default: return true
+        }
+    }
+
     var body: some View {
         content
             .frame(height: duckHeight)
@@ -431,7 +439,7 @@ private struct LedgerBudgetDuck: View {
         if reduceMotion {
             scene(ratio: goal, pose: DuckMotion.still(isOver ? .fainted : DuckLook(walkedTo: goal)), facesLeft: false)
         } else {
-            TimelineView(.animation(minimumInterval: isWalking ? nil : 1.0 / 30, paused: !(isShown && isInSight))) { context in
+            TimelineView(.animation(minimumInterval: isWalking ? nil : 1.0 / 30, paused: !(isShown && isInSight && !isCovered))) { context in
                 let now = context.date
                 scene(
                     ratio: trip?.ratio(at: now) ?? 0,

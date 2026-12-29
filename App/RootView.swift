@@ -21,11 +21,7 @@ struct RootView: View {
     var body: some View {
         @Bindable var router = router
         tabView(selection: $router.tab)
-            .sheet(item: $router.sheet) { sheet in
-                AppSheetView(sheet: sheet)
-                    .environment(store)
-                    .environment(router)
-            }
+            .modifier(ShellGlobalSheet())
             .overlay {
                 onboardingBackdrop
             }
@@ -153,5 +149,23 @@ struct RootView: View {
     /// 잠길 때 키보드를 내린다 (잠금 화면 위에 키보드가 남지 않게).
     private func dismissKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
+
+// MARK: - Global sheet
+
+/// 어느 탭에서나 뜨는 창. 창을 여닫을 때마다 뼈대(탭 세 개)까지 다시 읽지 않게 `router.sheet` 는 여기서만 읽는다.
+private struct ShellGlobalSheet: ViewModifier {
+    @Environment(AppStore.self) private var store
+    @Environment(AppRouter.self) private var router
+
+    func body(content: Content) -> some View {
+        @Bindable var router = router
+        content
+            .sheet(item: $router.sheet) { sheet in
+                AppSheetView(sheet: sheet)
+                    .environment(store)
+                    .environment(router)
+            }
     }
 }

@@ -9,6 +9,8 @@ import SwiftUI
 /// - 보고 있는 달의 앞뒤 달은 손이 쉬는 동안 하나씩 미리 그려 둔다. 넘기는 도중에는 새로 그리지 않는다.
 /// - 내용이 바뀌면(저장·삭제) 보고 있는 달만 바로 고치고, 미리 그려 둔 달은 버렸다가 나중에 다시 그린다.
 /// - 다른 탭에 가려져 있을 때는 달이 바뀌어도 따라 그리지 않고, 잠잠해지면 그 달 하나만 맞춰 둔다.
+/// - 창(`router.sheet`)이 뜨면 옆 달을 내려놓고, 닫힌 뒤에 다시 그려 둔다. 창을 여닫을 때마다 뒤 화면 전체의 글자와
+///   자리를 다시 재서, 그려 둔 달이 많을수록 창이 늦게 떴다 (잰 값: 가계부에서 창 하나를 여는 일의 절반이 넘었다).
 ///
 /// `router.month` 와 맞추기:
 /// - 손으로 넘기면 절반을 넘는 순간 `router.goTo(month:)`.
@@ -79,25 +81,33 @@ struct MonthPager<Page: View>: View {
     var body: some View {
         let month = router.month
         let isActive = router.tab == tab
+        let isCovered = isActive && router.sheet != nil
         let freshness = MonthPagerFreshness(version: store.version, now: store.now, contentKey: contentKey)
         return GeometryReader { geometry in
             let size = geometry.size
             // 크기를 아직 모르는 첫 배치에서는 그리지 않는다
             if size.width > 1, size.height > 1 {
-                pager(size: size, month: month, isActive: isActive, freshness: freshness)
+                pager(size: size, month: month, isActive: isActive, isCovered: isCovered, freshness: freshness)
             }
         }
         .environment(\.monthPagerMotion, motion)
         .sensoryFeedback(.selection, trigger: stepFeedback)
     }
 
-    private func pager(size: CGSize, month: MonthKey, isActive: Bool, freshness: MonthPagerFreshness) -> some View {
-        let isFresh = readyFor == freshness
+    private func pager(
+        size: CGSize,
+        month: MonthKey,
+        isActive: Bool,
+        isCovered: Bool,
+        freshness: MonthPagerFreshness
+    ) -> some View {
+        // 창이 뜨는 바로 그 순간에 옆 달을 뺀다. 한 박자 늦으면 창이 옆 달까지 다 잰 뒤에 올라온다
+        let showsNeighbors = readyFor == freshness && !isCovered
         return ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 HStack(spacing: 0) {
                     ForEach(0..<MonthPagerRange.pageCount, id: \.self) { index in
-                        slot(index, isFresh: isFresh)
+                        slot(index, showsNeighbors: showsNeighbors)
                             // 페이지 = 잰 자리 크기 그대로 (안전 영역 계산에 맡기지 않는다)
                             .frame(width: size.width, height: size.height)
                     }
@@ -126,6 +136,14 @@ struct MonthPager<Page: View>: View {
                     becomeActive(proxy: proxy)
                 }
             }
+            .onChange(of: isCovered) { _, covered in
+                if covered {
+                    dropNeighbors()
+                } else {
+                    // 창이 다 내려간 다음에 그린다
+                    prepareNeighbors(after: 650)
+                }
+            }
             .onChange(of: freshness) { _, newValue in
                 resetReady(for: newValue)
             }
@@ -137,10 +155,10 @@ struct MonthPager<Page: View>: View {
     }
 
     @ViewBuilder
-    private func slot(_ index: Int, isFresh: Bool) -> some View {
+    private func slot(_ index: Int, showsNeighbors: Bool) -> some View {
         let isShown = index == position
         Group {
-            if isShown || (isFresh && ready.contains(index)) {
+            if isShown || (showsNeighbors && ready.contains(index)) {
                 page(month(at: index))
                     // 버리는 옆 달은 옅어지기를 기다리지 않고 바로 지운다. 움직이는 동안 그릴 것이 줄어든다
                     .transition(.identity)
@@ -167,18 +185,25 @@ struct MonthPager<Page: View>: View {
 
     /// 내용이 바뀌었다: 보고 있는 달만 남기고, 옆 달은 잠잠해진 뒤 다시 그린다.
     private func resetReady(for freshness: MonthPagerFreshness) {
-        ready = Set([position].compactMap { $0 })
+        dropNeighbors()
         readyFor = freshness
         // 저장한 뒤 숫자가 굴러가거나 보기 방식이 바뀌는 움직임(약 0.6초)이 다 끝난 다음에 그린다
         prepareNeighbors(after: 850)
     }
 
+    /// 보고 있는 달만 남긴다
+    private func dropNeighbors() {
+        motion.buildTask?.cancel()
+        ready = Set([position].compactMap { $0 })
+    }
+
     /// 앞뒤 달을 하나씩 미리 그려 둔다. 바로 옆 달을 먼저, 그다음 달은 손이 쉴 때만.
+    /// 창이 떠 있으면 그리지 않는다. 닫힐 때 다시 불린다.
     private func prepareNeighbors(after milliseconds: UInt64) {
         motion.buildTask?.cancel()
         motion.buildTask = Task { @MainActor in
             await MonthPagerMotion.pause(milliseconds)
-            guard !Task.isCancelled, router.tab == tab, let center = position else { return }
+            guard !Task.isCancelled, router.tab == tab, router.sheet == nil, let center = position else { return }
             for distance in 1...reach {
                 for index in [center + distance, center - distance]
                 where MonthPagerRange.indices.contains(index) && !ready.contains(index) {
