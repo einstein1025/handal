@@ -187,20 +187,20 @@ jobs:
           # 장면:더 내려 찍을 쪽수 (App/Features/Shell/ShellScreenshotMode.swift 의 이름과 같아야 해요)
           # 앱의 기본인 밝은 화면으로는 모두 찍고, 어두운 화면으로는 색이 많이 달라지는 곳만 찍는다 (한 번에 30분 안팎이 되게)
           xcrun simctl ui "$UDID" appearance light
-          capture light NO "calendar calendarDay:1 calendarStack calendarList:1 subscriptions:1 day emptyDay"
+          capture light NO "calendar calendarDay:1 subscriptions:1 day emptyDay"
           capture light NO "eventDetail:1 linkExpenses linkEvent"
           capture light NO "ledger:2 ledgerHistory:3 ledgerAnalysis:3 overBudget card:1 cardStyle search"
           capture light NO "quick quickTyping expense expenseNext expenseEdit event leave saved recurringAdd"
           capture light NO "manage:5 budget:2 payments:2 recurring:2 categories:3 lockGuide:3 onboarding"
           xcrun simctl ui "$UDID" appearance dark
-          capture dark NO "calendar calendarDay:1 calendarStack calendarList subscriptions day eventDetail"
+          capture dark NO "calendar calendarDay:1 subscriptions day eventDetail"
           capture dark NO "ledger:2 ledgerHistory:1 ledgerAnalysis:3 overBudget card search expense event"
           capture dark NO "manage budget payments recurring categories onboarding"
 
           # 긴 제목으로 바꾼 예시 데이터: 글자가 잘리거나 겹치지 않는지 본다.
           # 이때만 앱 설정이 "밝게"라서, 아이폰은 어두운 모드로 두고 찍어 앱 설정이 먼저인지도 함께 본다
           xcrun simctl ui "$UDID" appearance dark
-          capture long YES "calendar calendarDay calendarList day ledger:2 ledgerHistory:2 ledgerAnalysis:3 card recurring:1 payments:1 expenseNext"
+          capture long YES "calendar calendarDay day ledger:2 ledgerHistory:2 ledgerAnalysis:3 card recurring:1 payments:1 expenseNext"
           xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
           find "$RAW" -name '*.png' | sort
 
@@ -220,7 +220,7 @@ jobs:
           import datetime, os, sys
           root = sys.argv[1]
           titles = [
-              ("calendar", "캘린더"), ("calendarDay", "캘린더: 여행한 날을 골랐을 때"), ("calendarStack", "캘린더: 스택형"), ("calendarList", "캘린더: 목록"),
+              ("calendar", "캘린더"), ("calendarDay", "캘린더: 여행한 날을 골랐을 때"),
               ("subscriptions", "구독 달력"), ("day", "날짜 상세"), ("emptyDay", "아무것도 없는 날"),
               ("eventDetail", "일정과 거기에 쓴 돈"), ("linkExpenses", "일정에 지출 잇기"), ("linkEvent", "지출을 일정에 잇기"),
               ("ledger", "가계부: 요약"), ("ledgerHistory", "가계부: 내역"), ("ledgerAnalysis", "가계부: 분석"), ("overBudget", "예산을 넘겼을 때"),

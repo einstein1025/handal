@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 가계부 "내역" 탭의 한 달 (사용자가 준 시안 v4.3, 2026-12-29).
 /// 위: 전체·지출·수입 칩 + 결제수단으로 골라 보는 단추. 아래: "예정" 묶음과 날짜별 줄 (`LedgerEntryList`).
+/// 날짜 옆의 합계도 고른 조건에 맞는 줄만 더한다.
 /// 고른 조건은 바깥(`LedgerScreen`)이 갖고 있어 달을 넘겨도 그대로다. 스크롤은 `LedgerMonthPage` 가 맡는다.
 struct LedgerHistoryPage: View {
     private let month: MonthKey

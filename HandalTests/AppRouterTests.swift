@@ -107,22 +107,37 @@ final class AppRouterTests: XCTestCase {
         XCTAssertEqual(router.selectedDay, TestDates.day(2026, 12, 4))
     }
 
-    /// 요약·내역·분석: 오른쪽으로 가는지 왼쪽으로 가는지에 맞춰 화면이 밀려 들어오고, 달을 넘겨도 보던 화면이 남는다
-    func testLedgerPagesRememberTheDirection() {
+    /// 요약·내역·분석을 오가도 달은 그대로이고, 달을 바꿔도 보던 화면이 남는다
+    func testLedgerPagesAndMonthsChangeSeparately() {
         XCTAssertEqual(LedgerPage.allCases.map(\.title), ["요약", "내역", "분석"])
+        // 밑줄의 자리와 넘기는 순서가 번호를 따른다
+        XCTAssertEqual(LedgerPage.allCases.map(\.rawValue), [0, 1, 2])
         let router = makeRouter()
         router.showLedgerPage(.analysis)
         XCTAssertEqual(router.ledgerPage, .analysis)
-        XCTAssertTrue(router.ledgerPageStepsForward)
         router.showLedgerPage(.history)
         XCTAssertEqual(router.ledgerPage, .history)
-        XCTAssertFalse(router.ledgerPageStepsForward)
-        // 보던 화면을 다시 눌러도 방향이 바뀌지 않는다
-        router.showLedgerPage(.history)
-        XCTAssertFalse(router.ledgerPageStepsForward)
+        XCTAssertEqual(router.month, TestDates.month(2026, 12))
 
         router.goTo(month: TestDates.month(2026, 11), now: now)
         XCTAssertEqual(router.ledgerPage, .history)
+    }
+
+    /// 화면마다 내려 본 자리를 따로 기억하고, 달이 바뀌면 모두 맨 위부터 시작한다
+    func testLedgerScrollMemoryStartsOverWithTheMonth() {
+        let december = TestDates.month(2026, 12)
+        let november = TestDates.month(2026, 11)
+        let memory = LedgerScrollMemory(month: december)
+        memory.keep(0.4, of: .history, in: december)
+        XCTAssertEqual(memory.share(of: .history, in: december), 0.4)
+        XCTAssertEqual(memory.share(of: .analysis, in: december), 0)
+
+        memory.startOver(in: november)
+        // 사라지고 있는 12월 화면이 늦게 보낸 자리는 받지 않는다
+        memory.keep(0.7, of: .history, in: december)
+        XCTAssertEqual(memory.share(of: .history, in: november), 0)
+        memory.startOver(in: december)
+        XCTAssertEqual(memory.share(of: .history, in: december), 0)
     }
 
     // MARK: - 편집 시트

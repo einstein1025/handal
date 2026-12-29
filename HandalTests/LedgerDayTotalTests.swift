@@ -1,0 +1,105 @@
+import XCTest
+@testable import Handal
+
+/// 내역 목록의 날짜 옆 합계와 날짜 글자
+final class LedgerDayTotalTests: XCTestCase {
+    private func entry(_ amount: Won, kind: TransactionKind = .expense, isPending: Bool = false) -> LedgerEntry {
+        LedgerEntry(
+            id: UUID().uuidString,
+            origin: .manual,
+            kind: kind,
+            amount: amount,
+            title: "",
+            date: TestDates.date(2026, 12, 28),
+            day: TestDates.day(2026, 12, 28),
+            categoryID: nil,
+            paymentMethodID: nil,
+            note: "",
+            transactionID: nil,
+            recurringRuleID: nil,
+            installmentRound: nil,
+            installmentTotal: nil,
+            isPending: isPending,
+            isVirtual: false
+        )
+    }
+
+    // MARK: Total
+
+    func testTwoExpensesAreSummed() {
+        // 사용자가 만든 그림의 오늘: 점심 7,900원 + 아이스 라떼 6,000원
+        let total = LedgerDayTotal(of: [entry(7_900), entry(6_000)])
+        XCTAssertEqual(total?.kind, .expense)
+        XCTAssertEqual(total?.amount, 13_900)
+        XCTAssertEqual(total?.spokenText, "지출 합계 13,900원")
+    }
+
+    func testOneRecordHasNoTotal() {
+        XCTAssertNil(LedgerDayTotal(of: []))
+        XCTAssertNil(LedgerDayTotal(of: [entry(6_000)]))
+        XCTAssertNil(LedgerDayTotal(of: [entry(500_000, kind: .income)]))
+    }
+
+    func testIncomeIsNotMixedIntoExpenses() {
+        let entries = [entry(7_900), entry(500_000, kind: .income), entry(6_000), entry(30_000, kind: .income)]
+        let total = LedgerDayTotal(of: entries)
+        XCTAssertEqual(total?.kind, .expense)
+        XCTAssertEqual(total?.amount, 13_900)
+    }
+
+    func testOneExpenseHidesTheTotalEvenWithIncome() {
+        // 지출이 하나라도 있으면 수입 합계를 적지 않는다 (그 날 쓴 돈으로 잘못 읽히지 않게)
+        XCTAssertNil(LedgerDayTotal(of: [entry(7_900), entry(500_000, kind: .income)]))
+        XCTAssertNil(LedgerDayTotal(of: [entry(7_900), entry(500_000, kind: .income), entry(30_000, kind: .income)]))
+    }
+
+    func testOnlyIncomesAreSummedAsIncome() {
+        let total = LedgerDayTotal(of: [entry(500_000, kind: .income), entry(30_000, kind: .income)])
+        XCTAssertEqual(total?.kind, .income)
+        XCTAssertEqual(total?.amount, 530_000)
+        XCTAssertEqual(total?.spokenText, "수입 합계 530,000원")
+    }
+
+    func testTotalFollowsWhatIsListed() {
+        let entries = [entry(7_900), entry(6_000), entry(500_000, kind: .income), entry(30_000, kind: .income)]
+        let incomes = entries.filter { $0.kind == .income }
+        XCTAssertEqual(LedgerDayTotal(of: incomes)?.kind, .income)
+        XCTAssertEqual(LedgerDayTotal(of: incomes)?.amount, 530_000)
+        // 결제수단으로 골라 한 줄만 남으면 합계도 사라진다
+        XCTAssertNil(LedgerDayTotal(of: Array(entries.prefix(1))))
+    }
+
+    func testPendingRecordsAreNotCounted() {
+        XCTAssertNil(LedgerDayTotal(of: [entry(7_900), entry(6_000, isPending: true)]))
+        let total = LedgerDayTotal(of: [entry(7_900), entry(6_000), entry(50_000, isPending: true)])
+        XCTAssertEqual(total?.amount, 13_900)
+    }
+
+    // MARK: Title
+
+    func testTodayAndYesterdayAreFollowedByTheDate() {
+        let today = TestDates.day(2026, 12, 28)
+        let todayTitle = DaySummaryTitle(day: today, today: today)
+        XCTAssertEqual(todayTitle.name, "오늘")
+        XCTAssertEqual(todayTitle.detail, "12월 28일")
+        XCTAssertEqual(todayTitle.spokenText, "오늘, 12월 28일 월요일")
+
+        let yesterdayTitle = DaySummaryTitle(day: TestDates.day(2026, 12, 27), today: today)
+        XCTAssertEqual(yesterdayTitle.name, "어제")
+        XCTAssertEqual(yesterdayTitle.detail, "12월 27일")
+        XCTAssertEqual(yesterdayTitle.spokenText, "어제, 12월 27일 일요일")
+    }
+
+    func testOtherDaysAreFollowedByTheWeekday() {
+        let title = DaySummaryTitle(day: TestDates.day(2026, 12, 24), today: TestDates.day(2026, 12, 28))
+        XCTAssertEqual(title.name, "12월 24일")
+        XCTAssertEqual(title.detail, "목요일")
+        XCTAssertEqual(title.spokenText, "12월 24일 목요일")
+    }
+
+    func testYesterdayAcrossTheYear() {
+        let title = DaySummaryTitle(day: TestDates.day(2026, 12, 31), today: TestDates.day(2027, 1, 1))
+        XCTAssertEqual(title.name, "어제")
+        XCTAssertEqual(title.detail, "12월 31일")
+    }
+}

@@ -2,7 +2,9 @@ import SwiftUI
 
 // MARK: - MonthPager
 
-/// 좌우로 넘기는 달 화면 (이번 달 ±120개월). 캘린더와 가계부가 함께 쓴다.
+/// 좌우로 넘기는 달 화면 (이번 달 ±120개월). 캘린더가 쓴다.
+/// 가계부도 썼지만, 거기서 옆으로 밀면 이제 달이 아니라 요약·내역·분석을 오간다 (`LedgerPagePager`, 사용자 요청 2026-12-29).
+/// 그쪽도 아래와 같은 방법으로 넘기니, 여기서 배운 것이 달라지면 함께 고친다.
 ///
 /// 넘길 때 늦거나 끊기지 않게 (사용자 요청 2026-12-27):
 /// - 화면이 손가락을 그대로 따라온다. 손을 뗀 뒤에 달을 바꾸는 방식이 아니다.
@@ -10,7 +12,7 @@ import SwiftUI
 /// - 내용이 바뀌면(저장·삭제) 보고 있는 달만 바로 고치고, 미리 그려 둔 달은 버렸다가 나중에 다시 그린다.
 /// - 다른 탭에 가려져 있을 때는 달이 바뀌어도 따라 그리지 않고, 잠잠해지면 그 달 하나만 맞춰 둔다.
 /// - 창(`router.sheet`)이 뜨면 옆 달을 내려놓고, 닫힌 뒤에 다시 그려 둔다. 창을 여닫을 때마다 뒤 화면 전체의 글자와
-///   자리를 다시 재서, 그려 둔 달이 많을수록 창이 늦게 떴다 (잰 값: 가계부에서 창 하나를 여는 일의 절반이 넘었다).
+///   자리를 다시 재서, 그려 둔 달이 많을수록 창이 늦게 떴다 (가계부에서 잰 값: 창 하나를 여는 일의 절반이 넘었다).
 ///
 /// `router.month` 와 맞추기:
 /// - 손으로 넘기면 절반을 넘는 순간 `router.goTo(month:)`.
@@ -54,7 +56,7 @@ struct MonthPager<Page: View>: View {
     ///   - initialMonth: 처음 보여 줄 달
     ///   - currentMonth: 이번 달 (범위의 가운데)
     ///   - reach: 앞뒤로 미리 그려 둘 달 수
-    ///   - contentKey: 달마다 보여 주는 내용의 종류 (가계부의 요약·내역·분석, 캘린더의 보기 방식). 바뀌면 보고 있는 달만 바로 그리고 옆 달은 나중에 그린다
+    ///   - contentKey: 달마다 보여 주는 내용의 종류 (캘린더의 보기 방식). 바뀌면 보고 있는 달만 바로 그리고 옆 달은 나중에 그린다
     ///   - page: 한 달 화면
     init(
         tab: AppTab,
@@ -396,7 +398,7 @@ private struct MonthPagerMotionKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// 이 화면을 담고 있는 `MonthPager` 의 움직임 (안쪽 세로 스크롤도 알려 주려고 쓴다)
+    /// 이 화면을 담고 있는 `MonthPager` 나 `LedgerPagePager` 의 움직임 (안쪽 세로 스크롤도 알려 주려고 쓴다)
     var monthPagerMotion: MonthPagerMotion? {
         get { self[MonthPagerMotionKey.self] }
         set { self[MonthPagerMotionKey.self] = newValue }
@@ -404,7 +406,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// 이 스크롤 뷰가 움직이는 동안에는 `MonthPager` 가 먼 달을 미리 그리지 않게 알린다 (iOS 18 이상)
+    /// 이 스크롤 뷰가 움직이는 동안에는 `MonthPager` 가 먼 달을(`LedgerPagePager` 는 옆 화면을) 미리 그리지 않게 알린다 (iOS 18 이상)
     @ViewBuilder
     func monthPagerTracksScrolling(_ name: String, motion: MonthPagerMotion?) -> some View {
         if #available(iOS 18.0, *) {

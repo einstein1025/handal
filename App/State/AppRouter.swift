@@ -13,8 +13,6 @@ final class AppRouter {
     var selectedDay: DayKey
     /// 가계부에서 보고 있는 화면 (요약·내역·분석). 바꿀 때는 `showLedgerPage`
     private(set) var ledgerPage: LedgerPage = .summary
-    /// 마지막으로 오른쪽 화면으로 갔는지 (화면이 밀려 들어오는 방향)
-    private(set) var ledgerPageStepsForward = true
     /// RootView 가 띄우는 시트
     var sheet: AppSheet? = nil
     /// 빠른 입력 창이 이어받을, 단축어로 적다 만 글 (창이 받으면 비운다)
@@ -22,6 +20,8 @@ final class AppRouter {
     /// 탭 화면들이 스스로 띄운 시트(달 고르기, 예산 입력, 관리 화면 시트 등)를 닫으라는 신호.
     /// 값이 바뀔 때마다 `shellClosesLocalSheets` 를 붙인 화면이 자기 시트를 닫는다.
     private(set) var localSheetCloseRequests = 0
+    /// 열려 있는 탭을 또 눌러 그 탭의 첫 화면으로 돌아가라는 신호. 값이 바뀌면 지금 탭의 화면이 안쪽 화면을 닫는다.
+    private(set) var firstScreenRequests = 0
 
     /// 저장하지 않은 변경이 있는 편집 화면들 (딥링크가 덮어 입력을 잃지 않게)
     @ObservationIgnored private var dirtyEditors: Set<UUID> = []
@@ -50,6 +50,11 @@ final class AppRouter {
     /// 탭 화면들이 띄운 시트를 닫게 한다 (딥링크로 다른 화면을 열기 전에).
     func closeLocalSheets() {
         localSheetCloseRequests &+= 1
+    }
+
+    /// 지금 탭에서 들어가 있던 안쪽 화면을 모두 닫게 한다.
+    func returnToFirstScreen() {
+        firstScreenRequests &+= 1
     }
 
     /// 빠른 입력 창이 떠 있는지
@@ -151,10 +156,10 @@ final class AppRouter {
 
     // MARK: - Navigation
 
-    /// 가계부의 요약·내역·분석을 바꾼다. 부르는 쪽에서 `withAnimation(Motion.settle)` 로 감싼다.
+    /// 가계부의 요약·내역·분석을 바꾼다. 달은 그대로다.
+    /// 옆으로 밀려 가는 움직임은 `LedgerPagePager` 와 `LedgerTabs` 가 스스로 하니 `withAnimation` 으로 감싸지 않는다.
     func showLedgerPage(_ page: LedgerPage) {
         guard page != ledgerPage else { return }
-        ledgerPageStepsForward = page.rawValue > ledgerPage.rawValue
         ledgerPage = page
     }
 

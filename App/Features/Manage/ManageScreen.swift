@@ -33,12 +33,19 @@ struct ManageScreen: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .clearsTabBar()
             .background(Theme.background)
             .tint(Theme.accentText)
             .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.large)
             .navigationDestination(for: ManageRoute.self) { route in
                 destination(for: route)
+                    .clearsTabBar()
+            }
+            .onChange(of: router.firstScreenRequests) { _, _ in
+                // 열려 있는 설정 탭을 또 누르면 첫 화면으로
+                guard router.tab == .manage, !path.isEmpty else { return }
+                path = NavigationPath()
             }
             .sheet(isPresented: $showsBudgetInput) {
                 budgetInputSheet

@@ -19,6 +19,7 @@ enum Motion {
 }
 
 /// 처음 보일 때 0에서 1로 차오르는 값을 내용에 넘겨 준다. 막대 길이나 선의 끝에 곱해서 쓴다.
+/// 화면 밖에 미리 그려 둔 가계부 화면에서는 기다렸다가, 그 화면으로 넘어왔을 때 차오른다 (`isPageOnScreen`).
 ///
 ///     GrowingIn(delay: 0.05) { grown in
 ///         ProgressBar(progress: share * grown)
@@ -28,6 +29,7 @@ struct GrowingIn<Content: View>: View {
     private let content: (Double) -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isPageOnScreen) private var isPageOnScreen
     @State private var isShown = false
 
     init(delay: Double = 0, @ViewBuilder content: @escaping (Double) -> Content) {
@@ -38,11 +40,31 @@ struct GrowingIn<Content: View>: View {
     var body: some View {
         content(isShown || reduceMotion ? 1 : 0)
             .onAppear {
-                guard !isShown else { return }
-                withAnimation(reduceMotion ? nil : Motion.grow.delay(delay)) {
-                    isShown = true
-                }
+                if isPageOnScreen { grow(after: delay) }
             }
+            .onChange(of: isPageOnScreen) { _, isOnScreen in
+                // 절반쯤 넘어왔을 때 불린다. 넘어가는 움직임이 멎은 다음에 차오르게 조금 더 기다린다
+                if isOnScreen { grow(after: delay + 0.25) }
+            }
+    }
+
+    private func grow(after seconds: Double) {
+        guard !isShown else { return }
+        withAnimation(reduceMotion ? nil : Motion.grow.delay(seconds)) {
+            isShown = true
+        }
+    }
+}
+
+private struct PageOnScreenKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// 이 화면이 지금 보이는지. `LedgerPagePager` 가 미리 그려 둔 옆 화면에만 false 를 넘긴다
+    var isPageOnScreen: Bool {
+        get { self[PageOnScreenKey.self] }
+        set { self[PageOnScreenKey.self] = newValue }
     }
 }
 

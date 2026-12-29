@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// 가계부 한 달 화면. 요약·내역·분석 가운데 하나를 보여 주고, 달마다 따로 위아래로 내려 본다.
+/// 한 달의 요약·내역·분석 가운데 한 화면. `LedgerPagePager` 가 셋을 나란히 놓고 옆으로 넘긴다.
+/// 화면마다 따로 위아래로 내려 보고, 오가도 보던 자리가 남는다. 다른 달로 가면 새로 만들어져 맨 위부터 보인다.
 /// 같은 달, 같은 화면이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다.
 /// 저장소 내용이 바뀌면 알아서 다시 그린다.
 struct LedgerMonthPage: View, Equatable {
     private let month: MonthKey
     private let page: LedgerPage
-    private let stepsForward: Bool
     private let bottomInset: CGFloat
     private let historyScope: LedgerHistoryScope
     private let onScope: (LedgerHistoryScope) -> Void
@@ -15,22 +15,22 @@ struct LedgerMonthPage: View, Equatable {
     private let onNavigate: (LedgerDestination) -> Void
 
     @Environment(\.monthPagerMotion) private var pagerMotion
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.ledgerScrollMemory) private var memory
+    /// 처음 자리를 잡았는지. 그 전의 맨 위 자리는 적어 두지 않는다 (적어 둔 자리를 지우지 않게)
+    @State private var isPlaced = false
 
     /// - Parameters:
     ///   - month: 보여 줄 달
     ///   - page: 요약·내역·분석
-    ///   - stepsForward: 오른쪽 화면으로 가는 중인지 (밀려 들어오는 방향)
     ///   - bottomInset: 탭 바에 가리는 높이. 마지막 줄 아래에 그만큼 더 비운다
-    ///   - historyScope: 내역에서 고른 조건 (달을 바꿔도 유지)
+    ///   - historyScope: 내역에서 고른 조건 (달이나 화면을 바꿔도 유지)
     ///   - onScope: 내역 조건을 바꿨을 때
-    ///   - onShowPage: "전체 내역"처럼 다른 탭으로 보낼 때
+    ///   - onShowPage: "전체 내역"처럼 옆 화면으로 보낼 때
     ///   - onEditBudget: 예산을 눌렀을 때
     ///   - onNavigate: 상세 화면을 밀어 넣을 때 (카테고리, 고정 지출·수입 관리)
     init(
         month: MonthKey,
         page: LedgerPage,
-        stepsForward: Bool,
         bottomInset: CGFloat,
         historyScope: LedgerHistoryScope,
         onScope: @escaping (LedgerHistoryScope) -> Void,
@@ -40,7 +40,6 @@ struct LedgerMonthPage: View, Equatable {
     ) {
         self.month = month
         self.page = page
-        self.stepsForward = stepsForward
         self.bottomInset = bottomInset
         self.historyScope = historyScope
         self.onScope = onScope
@@ -49,24 +48,72 @@ struct LedgerMonthPage: View, Equatable {
         self.onNavigate = onNavigate
     }
 
+    /// 내역 조건은 내역 화면에만 쓰인다. 조건을 바꿀 때 옆의 요약과 분석까지 다시 그리지 않는다
     nonisolated static func == (lhs: LedgerMonthPage, rhs: LedgerMonthPage) -> Bool {
-        lhs.month == rhs.month && lhs.page == rhs.page && lhs.bottomInset == rhs.bottomInset
-            && lhs.historyScope == rhs.historyScope
+        guard lhs.month == rhs.month, lhs.page == rhs.page, lhs.bottomInset == rhs.bottomInset else { return false }
+        return lhs.page != .history || lhs.historyScope == rhs.historyScope
     }
 
     var body: some View {
-        ZStack {
+        ScrollViewReader { scroller in
             ScrollView {
                 content
                     .padding(.horizontal, Theme.screenPadding + 4)
                     .padding(.top, 14)
                     .padding(.bottom, 32 + bottomInset)
+                    .onGeometryChange(for: Double.self) { proxy in
+                        LedgerScrollMemory.share(in: proxy)
+                    } action: { newValue in
+                        if isPlaced {
+                            memory?.keep(newValue, of: page, in: month)
+                        }
+                    }
+                    .id(LedgerScrollSpot.whole)
             }
             .contentMargins(.bottom, bottomInset, for: .scrollIndicators)
-            .monthPagerTracksScrolling("ledger-" + month.id, motion: pagerMotion)
-            // 탭을 바꾸면 맨 위부터 보이고, 가는 쪽에서 살짝 밀려 들어온다
-            .id(page)
-            .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.sideStep(forward: stepsForward))
+            .monthPagerTracksScrolling(scrollName, motion: pagerMotion)
+            .onAppear {
+                place(scroller)
+            }
+            .onChange(of: topRequests) { _, _ in
+                scroll(scroller, to: 0)
+            }
+            .onDisappear {
+                // 굴러가던 중에 사라지면 멈췄다는 소식이 오지 않는다
+                pagerMotion?.set(false, for: scrollName)
+            }
+        }
+    }
+
+    private var scrollName: String { "ledger-" + month.id + "-" + String(page.rawValue) }
+
+    /// 맨 위부터 보여 달라고 한 횟수. 내역에만 있다
+    private var topRequests: Int {
+        guard page == .history, let memory else { return 0 }
+        return memory.historyTopRequests
+    }
+
+    /// 버렸다가 다시 그린 화면이면 보던 자리로 돌려놓는다. 처음 보는 화면은 맨 위 그대로 둔다
+    private func place(_ scroller: ScrollViewProxy) {
+        guard !isPlaced else { return }
+        let share = memory?.share(of: page, in: month) ?? 0
+        guard share > 0 else {
+            isPlaced = true
+            return
+        }
+        scroll(scroller, to: share)
+        // 처음 놓이는 순간에는 스크롤이 먹지 않을 때가 있어 한 번 더 맞춘다
+        Task { @MainActor in
+            scroll(scroller, to: share)
+            isPlaced = true
+        }
+    }
+
+    private func scroll(_ scroller: ScrollViewProxy, to share: Double) {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            scroller.scrollTo(LedgerScrollSpot.whole, anchor: UnitPoint(x: 0.5, y: share))
         }
     }
 
@@ -77,7 +124,10 @@ struct LedgerMonthPage: View, Equatable {
             LedgerSummaryPage(
                 month: month,
                 onEditBudget: { onEditBudget(month) },
-                onShowHistory: { onShowPage(.history) },
+                onShowHistory: {
+                    memory?.startHistoryFromTop()
+                    onShowPage(.history)
+                },
                 onManageRecurring: { onNavigate(.recurringRules) }
             )
         case .history:
@@ -86,6 +136,11 @@ struct LedgerMonthPage: View, Equatable {
             LedgerAnalysisPage(month: month, onNavigate: onNavigate)
         }
     }
+}
+
+/// 스크롤로 찾아갈 곳: 화면의 내용 전체
+private enum LedgerScrollSpot: Hashable {
+    case whole
 }
 
 /// 내역 탭에서 고른 조건. 달을 넘겨도 그대로 남는다.

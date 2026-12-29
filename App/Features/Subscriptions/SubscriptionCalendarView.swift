@@ -423,7 +423,6 @@ private struct SubscriptionMonthGrid: View {
                 isSelected: day == selectedDay,
                 numberColor: numberColor(day),
                 fontSize: 15,
-                weight: .medium,
                 height: 21,
                 diameter: 25
             )

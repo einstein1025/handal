@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 머리글 오른쪽의 + 버튼. 누르면 메뉴가 열린다: 빠른 입력 / 지출 입력 / 수입 입력 / 일정 추가 (순서 고정).
 /// 캘린더와 가계부가 같은 자리에 같은 모양으로 쓴다. 화면 아래에 떠 있으면 달력 칸이나 금액을 가리기 때문이다.
+/// 왼쪽의 검색 단추(`GlyphCircleButton` 의 `.header`)와 크기가 같은 노란 원이다 (사용자가 준 그림, 2026-12-29).
 ///
 ///     HeaderAddButton { kind in router.quickAdd(kind) }
 struct HeaderAddButton: View {
@@ -23,13 +24,11 @@ struct HeaderAddButton: View {
             Divider()
             menuButton(.event, title: "일정 추가")
         } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Theme.textOnAccent)
+            HeaderGlyph(.plus, color: Theme.textOnAccent)
                 // 메뉴에서 고르면 + 가 반의반 바퀴 돌며 톡 튄다 (다 돌면 처음과 같은 모양이다)
                 .rotationEffect(.degrees(Double(selectionCount) * 90))
                 .animation(reduceMotion ? nil : Motion.bounce, value: selectionCount)
-                .frame(width: 34, height: 34)
+                .frame(width: GlyphCircleButton.headerDiameter, height: GlyphCircleButton.headerDiameter)
                 .background(Theme.accent, in: Circle())
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())

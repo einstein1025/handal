@@ -2,9 +2,9 @@ import SwiftUI
 
 /// 가계부 탭.
 /// 위쪽 고정 줄(2026년 12월 ‹ ›, 이번 달, 검색, +)과 요약·내역·분석 탭 아래로 그 달의 내용이 이어진다.
-/// 달을 넘겨도 보던 탭과 내역 조건은 그대로 남는다.
-/// 달은 캘린더 탭과 함께 쓰는 `router.month` 이고, 화살표·달 고르기·좌우로 넘기기로 바꾼다.
-/// 넘기는 동작은 캘린더와 같은 `MonthPager` 가 맡는다 (앞뒤 달을 미리 그려 두어 끊기지 않는다).
+/// 옆으로 밀면 요약·내역·분석을 오간다. 달은 바뀌지 않는다 (사용자 요청 2026-12-29, `LedgerPagePager`).
+/// 달은 캘린더 탭과 함께 쓰는 `router.month` 이고, 화살표·달 고르기·"이번 달"로만 바꾼다.
+/// 달을 바꿔도 보던 탭과 내역 조건은 그대로 남는다.
 struct LedgerScreen: View {
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
@@ -18,7 +18,8 @@ struct LedgerScreen: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            monthPages
+            pages
+                .clearsTabBar()
                 .background(Theme.background.ignoresSafeArea())
                 .safeAreaInset(edge: .top, spacing: 0) {
                     topBar
@@ -26,6 +27,11 @@ struct LedgerScreen: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: LedgerDestination.self) { destination in
                     destinationView(destination)
+                        .clearsTabBar()
+                }
+                .onChange(of: router.firstScreenRequests) { _, _ in
+                    guard router.tab == .ledger, !path.isEmpty else { return }
+                    path.removeAll()
                 }
                 .sheet(isPresented: $showsMonthPicker) {
                     MonthPickerSheet(month: monthBinding, currentMonth: store.currentMonth)
@@ -42,28 +48,21 @@ struct LedgerScreen: View {
         }
     }
 
-    // MARK: - Month pages
+    // MARK: - Pages
 
-    /// 달마다 따로 위아래로 내려 본다. 탭 바 밑으로 내용이 비치도록 화면 맨 아래까지 펴고,
+    /// 요약·내역·분석을 저마다 따로 위아래로 내려 본다. 탭 바 밑으로 내용이 비치도록 화면 맨 아래까지 펴고,
     /// 마지막 줄이 탭 바에 가리지 않을 만큼의 여백은 페이지에 넘긴다.
-    private var monthPages: some View {
+    private var pages: some View {
         GeometryReader { geometry in
             let bottomInset = geometry.safeAreaInsets.bottom
-            MonthPager(
-                tab: .ledger,
-                initialMonth: router.month,
-                currentMonth: store.currentMonth,
-                reach: 1,
-                contentKey: router.ledgerPage.rawValue
-            ) { month in
+            LedgerPagePager(initialMonth: router.month, initialPage: router.ledgerPage) { month, page in
                 LedgerMonthPage(
                     month: month,
-                    page: router.ledgerPage,
-                    stepsForward: router.ledgerPageStepsForward,
+                    page: page,
                     bottomInset: bottomInset,
                     historyScope: historyScope,
                     onScope: { newValue in historyScope = newValue },
-                    onShowPage: { page in show(page) },
+                    onShowPage: { target in router.showLedgerPage(target) },
                     onEditBudget: { target in openBudgetEditor(for: target) },
                     onNavigate: { destination in path.append(destination) }
                 )
@@ -85,9 +84,9 @@ struct LedgerScreen: View {
                 topBarContent(isCurrent: isCurrent, jump: .icon)
             }
             .padding(.leading, 20)
-            // + 원(34, 눌리는 자리 44)의 오른쪽 끝을 아래 본문의 끝(20)에 맞춘다
-            .padding(.trailing, 15)
-            LedgerTabs(selection: router.ledgerPage) { page in show(page) }
+            // + 원(40, 눌리는 자리 44)의 오른쪽 끝을 아래 본문의 끝(20)에 맞춘다 (캘린더와 같다)
+            .padding(.trailing, 18)
+            LedgerTabs()
                 .padding(.horizontal, 20)
         }
         .padding(.top, 4)
@@ -96,12 +95,6 @@ struct LedgerScreen: View {
             topBarBackground
         }
         .animation(Theme.quick, value: isCurrent)
-    }
-
-    private func show(_ page: LedgerPage) {
-        withAnimation(Motion.settle) {
-            router.showLedgerPage(page)
-        }
     }
 
     /// 내용은 탭 밑의 가는 선에서 가려진다. 선 위로 글자가 비치지 않게 바탕을 꽉 채우고,
@@ -118,17 +111,18 @@ struct LedgerScreen: View {
             }
             .layoutPriority(1)
             MonthStepButtons(month: monthBinding, bounds: monthBounds)
-                .padding(.leading, 2)
             Spacer(minLength: 0)
             if !isCurrent {
                 jumpButton(jump)
                     .transition(.opacity)
             }
-            GlyphCircleButton("magnifyingglass", label: "검색") {
-                router.present(.search)
-            }
-            HeaderAddButton { kind in
-                router.quickAdd(kind, now: Date())
+            HStack(spacing: GlyphCircleButton.headerSpacing) {
+                GlyphCircleButton("magnifyingglass", label: "검색", style: .header) {
+                    router.present(.search)
+                }
+                HeaderAddButton { kind in
+                    router.quickAdd(kind, now: Date())
+                }
             }
         }
     }
@@ -140,13 +134,14 @@ struct LedgerScreen: View {
             JumpToTodayButton("이번 달") {
                 goToCurrentMonth()
             }
-            .padding(.trailing, 4)
+            // 더 떼면 402pt 폭에서 "이번 달"이 들어가지 않아 "오늘"로 짧아진다
+            .padding(.trailing, 2)
         case .short:
             JumpToTodayButton("오늘") {
                 goToCurrentMonth()
             }
         case .icon:
-            GlyphCircleButton("arrow.uturn.backward", label: "이번 달로") {
+            GlyphCircleButton("arrow.uturn.backward", label: "이번 달로", style: .header) {
                 goToCurrentMonth()
             }
         }

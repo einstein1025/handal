@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 카테고리 전체를 지난달 같은 기간과 견주는 창 (분석의 "전체 비교").
 /// 줄마다 이번 달 금액과 차이, 두 달을 겹쳐 보는 가는 막대. 줄을 누르면 창이 닫히고 그 카테고리 내역이 열린다.
+/// 견줄 지난달 기록이 없는 달에도 열린다. 그때는 금액만 늘어놓고, 왜 비교가 없는지 맨 위에 적는다.
 struct LedgerCategoryCompareView: View {
     private let month: MonthKey
     private let onOpen: (UUID?) -> Void
@@ -66,18 +67,18 @@ struct LedgerCategoryCompareView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    /// 무엇과 견주는지 한 줄로. 견줄 기록이 없으면 그렇다고만 말한다
+    /// 무엇과 견주는지 한 줄로. "전체 비교"를 눌러 들어왔으니, 견주지 않았으면 그 까닭을 말한다
     private func explanation(_ ledger: MonthLedger, hasBasis: Bool) -> String {
         let previousName = DateText.monthShort(month.previous)
         switch ledger.phase {
         case .future:
-            return "미리 잡힌 지출 기준이에요"
+            return "미리 잡힌 지출이라 비교는 하지 않았어요"
         case .past:
             return hasBasis
                 ? "회색 막대는 " + previousName + " 한 달 동안 쓴 돈이에요"
-                : previousName + " 기록이 없어서 비교는 하지 않았어요"
+                : previousName + " 지출 기록이 없어서 비교는 하지 않았어요"
         case .current:
-            guard hasBasis else { return "지난달 기록이 없어서 비교는 하지 않았어요" }
+            guard hasBasis else { return "지난달 지출 기록이 없어서 비교는 하지 않았어요" }
             let day = ledger.today.day
             let period = day > 1 ? "1일부터 " + String(day) + "일까지" : "1일에"
             return period + " 쓴 돈이에요. 회색 막대는 " + previousName + " 같은 기간이에요"

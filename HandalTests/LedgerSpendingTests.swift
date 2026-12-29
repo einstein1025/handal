@@ -26,9 +26,39 @@ final class LedgerSpendingTests: XCTestCase {
 
     func testBudgetNoteDoesNotRepeatTheAmountAbove() {
         XCTAssertNil(LedgerBudgetNote.text(for: status(budget: 0, spent: 5_000)))
-        // 넘은 달: 넘은 금액은 바로 위에 있으니 조언만
-        XCTAssertEqual(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 150_000)), "남은 10일은 꼭 필요한 곳에만 써 봐요")
         XCTAssertEqual(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 50_000, phase: .past))?.contains("50,000"), false)
+    }
+
+    func testNoNoteOnceTheBudgetIsPassed() {
+        // 예산을 넘으면 조언도 결과도 적지 않는다 (사용자 요청 2026-12-29)
+        XCTAssertNil(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 150_000)))
+        XCTAssertNil(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 100_001, phase: .past)))
+        XCTAssertNil(LedgerBudgetNote.text(for: status(budget: 100_000, spent: 0, pending: 130_000, phase: .future)))
+        // 딱 맞춰 쓴 것은 넘은 것이 아니다
+        XCTAssertEqual(
+            LedgerBudgetNote.text(for: status(budget: 100_000, spent: 100_000, phase: .past)),
+            "예산을 딱 맞춰 다 썼어요"
+        )
+    }
+
+    func testDuckGrowsSmoothlyWhileItFalls() {
+        // 누운 그림은 더 크게 그리므로 넘어지는 동안 그 크기까지 커진다
+        XCTAssertEqual(LedgerDuckSize.height(grown: LedgerDuckSize.grown(fall: 0)), LedgerDuckSize.standing)
+        XCTAssertEqual(LedgerDuckSize.height(grown: LedgerDuckSize.grown(fall: 1)), LedgerDuckSize.lying)
+        var last = LedgerDuckSize.standing
+        for step in 1...20 {
+            let height = LedgerDuckSize.height(grown: LedgerDuckSize.grown(fall: Double(step) / 20))
+            XCTAssertGreaterThan(height, last)
+            // 한 번에 훌쩍 커지지 않는다
+            XCTAssertLessThan(height - last, 5)
+            last = height
+        }
+    }
+
+    @MainActor
+    func testDuckSizeMatchesItsPictures() {
+        XCTAssertEqual(StandingDuck.width(forHeight: LedgerDuckSize.standing), LedgerDuckSize.standingWidth, accuracy: 0.5)
+        XCTAssertEqual(StandingDuck.lyingWidth(forHeight: LedgerDuckSize.lying), LedgerDuckSize.lyingSize.width, accuracy: 0.5)
     }
 
     func testNoteForAComingMonthSaysTheAmountIsAfterPlannedSpending() {

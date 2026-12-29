@@ -476,11 +476,13 @@ private struct EventDetailOverview: View {
                 .lineLimit(5)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(EventDetailText.time(of: occurrence))
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let time = EventDetailText.time(of: occurrence) {
+                Text(time)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .modifier(EventColorBar(color: occurrence.color))
     }
@@ -833,13 +835,14 @@ enum EventDetailText {
         return year + longDay(first, calendar: calendar) + " – " + end
     }
 
-    /// "하루 종일", "3일 동안", "오후 7:00 – 10:00", 여러 날에 걸치면 "22일 오후 2:00 – 24일 오전 11:00"
-    static func time(of occurrence: EventOccurrence, calendar: Calendar = .app) -> String {
+    /// "하루 종일", "오후 7:00 – 10:00", 여러 날에 걸치면 "22일 오후 2:00 – 24일 오전 11:00".
+    /// 시각 없이 여러 날인 일정은 창 맨 위의 날짜("12월 23일 (수) – 24일 (목)")로 충분해서 nil 이다.
+    /// 며칠 동안인지는 다시 적지 않는다 (사용자 요청 2026-12-29).
+    static func time(of occurrence: EventOccurrence, calendar: Calendar = .app) -> String? {
         let first = EventExpander.firstDay(of: occurrence, calendar: calendar)
         let last = EventExpander.lastDay(of: occurrence, calendar: calendar)
         if occurrence.isAllDay {
-            let days = first.days(to: last, calendar: calendar) + 1
-            return days > 1 ? "\(days)일 동안" : "하루 종일"
+            return last > first ? nil : "하루 종일"
         }
         guard last > first else {
             return DateText.timeRange(start: occurrence.start, end: occurrence.end, calendar: calendar)

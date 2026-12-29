@@ -29,8 +29,9 @@ enum LedgerHistoryFilter: String, CaseIterable, Identifiable {
 
 // MARK: - Entry list
 
-/// 내역 목록: 맨 위 "예정" 묶음(가까운 날 먼저) + 날짜별 묶음(최신 날 먼저). 선은 날짜 묶음 사이에만 긋는다.
-/// 날짜는 그 날의 줄 위에 작은 회색 글씨로 한 번만 적는다 (머니차곡·돈업·토스처럼, 사용자 요청 2026-12-26).
+/// 내역 목록: 맨 위 "예정" 묶음(가까운 날 먼저) + 날짜별 묶음(최신 날 먼저).
+/// 날짜는 그 날의 줄 위에 굵게 한 번만 적고, 더할 것이 두 건 이상인 날은 오른쪽에 합계를 적는다 (`LedgerDayTotal`).
+/// 묶음 사이에는 선을 긋지 않고 여백만 둔다 (사용자가 만든 그림, 2026-12-29).
 /// 누르면 편집, 길게 누르면 수정 · 복사해서 새로 기록 · 일정 연결 · 삭제(확인 후).
 /// 새로 적은 줄은 위에서 살짝 내려오며 들어오고 잠깐 노랗게 빛난다.
 /// 가계부 탭과 카테고리·결제수단 상세에서 함께 쓴다. 시트(카드 창) 안에서는 `onPresent` 로 그 시트 위에 편집 창을 띄운다.
@@ -95,32 +96,33 @@ struct LedgerEntryList: View {
 
     // MARK: Header
 
+    /// 선 없이도 묶음이 나뉘어 보이게 위를 넉넉히 비운다
     private func sectionHeader(_ section: LedgerEntrySection, isFirst: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !isFirst {
-                InsetHairline()
-                    .padding(.top, 8)
-            }
-            sectionTitle(section)
-                .padding(.top, isFirst ? 8 : 14)
-                .padding(.bottom, 2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        sectionTitle(section)
+            .padding(.top, isFirst ? 8 : 20)
+            .padding(.bottom, 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
     private func sectionTitle(_ section: LedgerEntrySection) -> some View {
         if let day = section.day {
-            // 날짜별 합계 금액은 숫자가 많아 헷갈린다는 의견으로 뺐다 (사용자 요청 2026-12-07)
-            DaySummaryHeader(day: day, today: store.today)
+            // 날짜별 합계는 숫자가 많아 헷갈린다는 의견으로 뺐다가(2026-12-07) 다시 넣었다 (사용자 요청 2026-12-29).
+            // 한 건뿐인 날은 바로 아래 줄에 금액이 있으니 적지 않는다
+            DaySummaryHeader(day: day, today: store.today, total: section.total)
         } else {
-            Text("예정 " + String(section.entries.count) + "건")
-                .font(.footnote.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
+            pendingTitle(count: section.entries.count)
         }
+    }
+
+    /// "예정 3건". 아직 오가지 않은 돈이라 합계는 적지 않는다
+    private func pendingTitle(count: Int) -> some View {
+        let detail = String(count) + "건"
+        return ListGroupTitle("예정", detail: detail)
+            .shrinksOnlyIfNeeded(0.6)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("예정 " + detail)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -358,6 +360,8 @@ private struct LedgerEntrySection: Identifiable {
     /// nil = "예정" 묶음
     let day: DayKey?
     let entries: [LedgerEntry]
+    /// 날짜 오른쪽에 적을 합계. "예정" 묶음과 더할 것이 없는 날은 nil
+    let total: LedgerDayTotal?
 
     var id: String { day?.description ?? "pending" }
 
@@ -394,6 +398,6 @@ private struct LedgerEntrySection: Identifiable {
     }
 
     private static func section(day: DayKey?, entries: [LedgerEntry]) -> LedgerEntrySection {
-        LedgerEntrySection(day: day, entries: entries)
+        LedgerEntrySection(day: day, entries: entries, total: day == nil ? nil : LedgerDayTotal(of: entries))
     }
 }

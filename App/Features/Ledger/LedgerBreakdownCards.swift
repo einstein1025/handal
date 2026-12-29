@@ -131,10 +131,10 @@ struct LedgerCategorySection: View {
         }
     }
 
-    /// 견줄 기록이 없어도 "그 외"에 묶인 것은 볼 수 있게 한다
+    /// 이름은 견줄 지난달 기록이 없어도 늘 "전체 비교"다 (사용자 요청 2026-12-29).
+    /// 견줄 기록이 없어도 "그 외"에 묶인 것은 볼 수 있게 하고, 둘 다 없으면 더 볼 것이 없어 감춘다
     private var compareTitle: String? {
-        if breakdown.hasBasis { return "전체 비교" }
-        return breakdown.hasRest ? "전체 보기" : nil
+        breakdown.hasBasis || breakdown.hasRest ? "전체 비교" : nil
     }
 
     /// 옆으로 나란히 놓을 자리가 모자라면(작은 화면, 큰 글자) 그래프를 줄이고, 그래도 모자라면 위아래로 놓는다

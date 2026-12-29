@@ -1,33 +1,128 @@
 import SwiftUI
 
-/// 내역 목록의 날짜 머리글: "오늘", "어제", "12월 24일". 작은 회색 글씨로 그 날의 줄 위에 한 번만 적는다.
-/// 날짜 이름은 한 가지만 쓰고 요일은 적지 않는다 (사용자가 준 시안 v4.3, 2026-12-29). VoiceOver 는 요일까지 읽는다.
+/// 내역 목록의 날짜 머리글: 왼쪽에 굵은 날짜와 작은 회색 설명, 오른쪽에 그 날의 합계 (사용자가 만든 그림, 2026-12-29).
+/// 합계가 없는 날(한 건뿐인 날)은 날짜만 적는다. 한 줄에 안 들어가면(큰 글자, 긴 금액) 합계가 아래로 내려간다.
+/// VoiceOver 는 날짜와 합계를 한 번에 읽는다.
 ///
-///     DaySummaryHeader(day: day, today: store.today)
+///     DaySummaryHeader(day: day, today: store.today, total: LedgerDayTotal(of: entries))
 struct DaySummaryHeader: View {
-    private let day: DayKey
-    private let today: DayKey
+    private let title: DaySummaryTitle
+    private let total: LedgerDayTotal?
 
-    init(day: DayKey, today: DayKey) {
-        self.day = day
-        self.today = today
+    init(day: DayKey, today: DayKey, total: LedgerDayTotal? = nil) {
+        self.title = DaySummaryTitle(day: day, today: today)
+        self.total = total
     }
 
     var body: some View {
-        Text(label)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Theme.textSecondary)
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(DateText.dayTitle(day))
-            .accessibilityAddTraits(.isHeader)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                titleLine
+                    .fixedSize()
+                Spacer(minLength: 0)
+                if let total {
+                    totalLine(total, canShrink: false)
+                        .fixedSize()
+                        .transition(.opacity)
+                }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                titleLine
+                    .shrinksOnlyIfNeeded(0.6)
+                if let total {
+                    totalLine(total, canShrink: true)
+                        .transition(.opacity)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenText)
+        .accessibilityAddTraits(.isHeader)
     }
 
-    private var label: String {
+    private var titleLine: some View {
+        ListGroupTitle(title.name, detail: title.detail)
+    }
+
+    /// "합계 13,900원". 수입만 있는 날은 "합계 +500,000원"이고 금액이 수입 색이다
+    private func totalLine(_ total: LedgerDayTotal, canShrink: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text("합계")
+                .font(.footnote)
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+            AmountText(
+                total.amount,
+                kind: total.kind,
+                showsSign: total.kind == .income,
+                size: 14,
+                weight: .bold,
+                minimumScale: canShrink ? 0.5 : 1
+            )
+        }
+    }
+
+    private var spokenText: String {
+        guard let total else { return title.spokenText }
+        return title.spokenText + ", " + total.spokenText
+    }
+}
+
+// MARK: - Group title
+
+/// 목록 묶음의 이름: 굵은 이름 + 작은 회색 설명 ("오늘 12월 28일", "예정 3건").
+/// 자리가 모자랄 수 있는 곳에서는 `.shrinksOnlyIfNeeded` 를 함께 붙인다.
+struct ListGroupTitle: View {
+    private let name: String
+    private let detail: String
+
+    init(_ name: String, detail: String) {
+        self.name = name
+        self.detail = detail
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(name)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Theme.textPrimary)
+            Text(detail)
+                .font(.footnote)
+                .foregroundStyle(Theme.textSecondary)
+        }
+        .lineLimit(1)
+    }
+}
+
+// MARK: - Title text
+
+/// 날짜 머리글의 글자. 오늘과 어제는 뒤에 날짜를, 다른 날은 날짜 뒤에 요일을 붙인다.
+struct DaySummaryTitle: Equatable {
+    /// 굵게 적는 이름: "오늘", "어제", "12월 24일"
+    let name: String
+    /// 뒤에 붙는 작은 회색 글자: "12월 28일", "목요일"
+    let detail: String
+    /// VoiceOver 가 읽는 말. 오늘과 어제도 요일까지 읽는다: "오늘, 12월 28일 월요일"
+    let spokenText: String
+
+    init(day: DayKey, today: DayKey) {
+        let date = DateText.monthDayLong(day)
+        let fullDate = DateText.dayTitle(day)
         switch today.days(to: day) {
-        case 0: return "오늘"
-        case -1: return "어제"
-        default: return DateText.monthDayLong(day)
+        case 0:
+            name = "오늘"
+            detail = date
+            spokenText = "오늘, " + fullDate
+        case -1:
+            name = "어제"
+            detail = date
+            spokenText = "어제, " + fullDate
+        default:
+            name = date
+            detail = DateText.weekdayName(day.weekday())
+            spokenText = fullDate
         }
     }
 }

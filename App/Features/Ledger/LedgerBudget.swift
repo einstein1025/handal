@@ -3,7 +3,9 @@ import SwiftUI
 // MARK: - Section
 
 /// 예산: "이번 달 예산 ›"과 사용률, 남은(넘은) 돈, 막대, 예산 금액, 안내 한 줄. 흰 바탕에 상자 없이 둔다 (사용자가 준 시안 v4.3, 2026-12-29).
-/// 오리는 오른쪽 막대 위에 서 있고, 어디를 눌러도 예산 창이 열린다 (오리를 누르면 오리가 움직인다).
+/// 예산을 넘은 달에는 안내 한 줄이 없다 (사용자 요청 2026-12-29).
+/// 오리는 오른쪽에서 남은(넘은) 돈과 같은 높이에 발을 딛고 있고, 어디를 눌러도 예산 창이 열린다 (오리를 누르면 오리가 움직인다).
+/// 줄 사이 간격과 오리의 크기·자리는 사용자가 그린 그림에서 잰 값이다 (2026-12-29).
 /// 예산이 없으면 정해 보라는 한 줄.
 struct LedgerBudgetSection: View {
     private let status: BudgetStatus
@@ -15,8 +17,8 @@ struct LedgerBudgetSection: View {
 
     /// 글자 오른쪽에서 오리가 걷는 길의 폭
     private let roadWidth: CGFloat = 150
-    /// 오리의 발이 막대 윗면에 닿게 살짝 겹친다
-    private let footOverlap: CGFloat = 2
+    /// 서 있는 오리는 제목보다 위로 올라온다. 거기도 눌리게 위의 빈 곳까지 버튼을 넓히되 높이에는 넣지 않는다
+    private let headroom: CGFloat = 24
 
     /// - Parameters:
     ///   - status: 그 달 예산 상태
@@ -32,8 +34,11 @@ struct LedgerBudgetSection: View {
         if status.hasBudget {
             Button(action: onEdit) {
                 budget
+                    .padding(.top, headroom)
             }
             .buttonStyle(SoftPressButtonStyle(scale: 0.98))
+            // 오리 머리가 위의 글자에 붙지 않게 조금만 비운다
+            .padding(.top, 4 - headroom)
             .accessibilityLabel(spokenText)
             .accessibilityHint("두 번 탭하면 예산을 고칠 수 있어요")
         } else {
@@ -70,9 +75,6 @@ struct LedgerBudgetSection: View {
         let gauge = LedgerBudgetGauge(status: status)
         return VStack(alignment: .leading, spacing: 0) {
             stage(gauge)
-                .padding(.bottom, -footOverlap)
-                // 오리가 막대와 100% 눈금 앞에 선다
-                .zIndex(1)
             LedgerBudgetBar(gauge: gauge)
             LedgerBudgetMarkRow(mark: gauge.mark) {
                 Text(budgetText)
@@ -83,7 +85,7 @@ struct LedgerBudgetSection: View {
             .monospacedDigit()
             .lineLimit(1)
             .foregroundStyle(Theme.textSecondary)
-            .padding(.top, 7)
+            .padding(.top, 8)
             if let note = LedgerBudgetNote.text(for: status) {
                 Text(note)
                     .font(.footnote)
@@ -97,7 +99,8 @@ struct LedgerBudgetSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// 막대 위: 왼쪽에 글자, 오른쪽에 오리. 글자가 커지면 겹치지 않게 오리가 글자 아래로 내려간다.
+    /// 막대 위: 왼쪽에 글자, 오른쪽에 오리. 오리의 발은 남은(넘은) 돈의 글자 밑줄에 맞추고, 키는 이 구역의 높이에 넣지 않는다.
+    /// 글자가 커지면 겹치지 않게 오리가 글자 아래로 내려간다.
     @ViewBuilder
     private func stage(_ gauge: LedgerBudgetGauge) -> some View {
         if dynamicTypeSize > .large {
@@ -105,13 +108,15 @@ struct LedgerBudgetSection: View {
                 figures(gauge)
                 duck(roadWidth: nil)
             }
+            .padding(.bottom, 16)
         } else {
-            ZStack(alignment: .bottomLeading) {
-                figures(gauge)
-                    .padding(.trailing, roadWidth)
-                    .padding(.bottom, 13)
-                duck(roadWidth: roadWidth)
-            }
+            figures(gauge)
+                .padding(.trailing, roadWidth)
+                .overlay(alignment: Alignment(horizontal: .trailing, vertical: .lastTextBaseline)) {
+                    duck(roadWidth: roadWidth)
+                        .alignmentGuide(.lastTextBaseline) { size in size[.bottom] }
+                }
+                .padding(.bottom, 20)
         }
     }
 
@@ -125,7 +130,7 @@ struct LedgerBudgetSection: View {
     }
 
     private func figures(_ gauge: LedgerBudgetGauge) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 title
                 if let badge = badgeText(gauge) {
@@ -368,9 +373,10 @@ private struct LedgerBudgetMarkRow: Layout {
 
 // MARK: - Duck
 
-/// 막대 위를 걸어와 쓴 만큼의 자리에 서는 오리. 그 달을 처음 볼 때와 지출이 달라졌을 때만 걷고, 다 오면 쉬면서 꼼지락거린다.
+/// 예산 막대 위에서 걸어와 쓴 만큼의 자리에 서는 오리. 그 달을 처음 볼 때와 지출이 달라졌을 때만 걷고, 다 오면 쉬면서 꼼지락거린다.
 /// 걸어오는 동안 배가 불러 온다: 절반부터 배가 볼록해지고, 80%부터 땀을 흘리고, 예산을 넘으면 끝에서 기절한다 (사용자 요청 2026-12-28).
-/// 왼쪽의 글자를 가리지 않게 오른쪽 길(roadWidth) 안에서만 걷는다. 움직임은 `DuckMotion`, 그림은 `StandingDuck`.
+/// 왼쪽의 글자를 가리지 않게 오른쪽 길(roadWidth) 안에서만 걷는다. 움직임은 `DuckMotion`, 그림은 `StandingDuck`, 크기는 `LedgerDuckSize`.
+/// 서 있을 때나 누웠을 때나 이 뷰의 아랫변을 딛는다. 누우면 더 크게 그려져 왼쪽 위로 삐져나온다.
 private struct LedgerBudgetDuck: View {
     let month: MonthKey
     /// 쓴 비율 (1보다 클 수 있다)
@@ -388,8 +394,6 @@ private struct LedgerBudgetDuck: View {
     /// 위아래로 내려서 오리가 안 보이면 멈춘다
     @State private var isInSight = true
 
-    private let duckHeight: CGFloat = 64
-
     init(month: MonthKey, progress: Double, isOver: Bool, roadWidth: CGFloat?) {
         self.month = month
         self.progress = progress
@@ -400,8 +404,10 @@ private struct LedgerBudgetDuck: View {
 
     private var goal: Double { progress.isFinite ? min(max(progress, 0), 1) : 0 }
 
-    /// 이 달을 보고 있을 때만 움직인다 (옆 달은 미리 그려 두기만 한다)
-    private var isShown: Bool { router.tab == .ledger && router.month == month }
+    /// 이 달의 요약을 보고 있을 때만 움직인다 (내역·분석을 볼 때는 미리 그려 두기만 한다)
+    private var isShown: Bool {
+        router.tab == .ledger && router.month == month && router.ledgerPage == .summary
+    }
 
     /// 화면을 다 가리는 창이 떠 있으면 보이지 않는 오리를 그리지 않는다. 반만 올라오는 창 뒤에서는 계속 움직인다
     private var isCovered: Bool {
@@ -413,7 +419,7 @@ private struct LedgerBudgetDuck: View {
 
     var body: some View {
         content
-            .frame(height: duckHeight)
+            .frame(height: LedgerDuckSize.standing)
             .onGeometryChange(for: Bool.self) { proxy in
                 guard let visible = proxy.bounds(of: .scrollView(axis: .vertical)) else { return true }
                 return visible.intersects(CGRect(origin: .zero, size: proxy.size))
@@ -454,29 +460,32 @@ private struct LedgerBudgetDuck: View {
     }
 
     private func scene(ratio: Double, pose: DuckPose, facesLeft: Bool) -> some View {
-        GeometryReader { proxy in
-            StandingDuck(pose: pose, height: duckHeight)
+        let grown = LedgerDuckSize.grown(fall: pose.fall)
+        let height = LedgerDuckSize.height(grown: grown)
+        return GeometryReader { proxy in
+            StandingDuck(pose: pose, height: height)
                 .scaleEffect(x: facesLeft ? -1 : 1)
-                .contentShape(DuckTouchArea(extraLeft: pose.look == .fainted ? lyingOverhang : 0))
+                .contentShape(DuckTouchArea(isLying: pose.look == .fainted))
                 .onTapGesture {
                     Haptics.lightImpact()
                     // 뛰는 동안 또 누르면 하던 것을 마저 한다
                     if let tappedAt, Date().timeIntervalSince(tappedAt) < 0.62 { return }
                     tappedAt = Date()
                 }
+                // 커져도 오른쪽 끝과 딛는 자리는 그대로다
+                .frame(width: LedgerDuckSize.standingWidth, height: LedgerDuckSize.standing, alignment: .bottomTrailing)
+                .offset(y: -LedgerDuckSize.lyingDrop * grown)
+                .background(alignment: .bottomTrailing) {
+                    LedgerDuckShadow(grown: grown)
+                }
                 .offset(x: duckOffset(ratio, width: proxy.size.width))
         }
-    }
-
-    /// 누운 오리가 서 있던 자리보다 왼쪽으로 나온 길이
-    private var lyingOverhang: CGFloat {
-        StandingDuck.lyingWidth(forHeight: duckHeight) - StandingDuck.width(forHeight: duckHeight)
     }
 
     /// 길의 왼쪽 끝이 0, 오른쪽 끝이 1
     private func duckOffset(_ ratio: Double, width: CGFloat) -> CGFloat {
         let road = min(roadWidth ?? width, width)
-        let steps = max(0, road - StandingDuck.width(forHeight: duckHeight))
+        let steps = max(0, road - LedgerDuckSize.standingWidth - LedgerDuckSize.trailing)
         return width - road + steps * CGFloat(ratio)
     }
 
@@ -484,9 +493,14 @@ private struct LedgerBudgetDuck: View {
 
     private func pose(at now: Date) -> DuckPose {
         guard let trip else { return DuckPose() }
-        let pose = trip.pose(at: now)
-        guard let tappedAt else { return pose }
-        return DuckMotion.tapped(now.timeIntervalSince(tappedAt), as: trip.pose(at: tappedAt).look, on: pose)
+        let resting = trip.pose(at: now)
+        guard let tappedAt else { return resting }
+        let start = trip.pose(at: tappedAt).look
+        var pose = DuckMotion.tapped(now.timeIntervalSince(tappedAt), as: start, on: resting)
+        // 오리가 커져서 바로 위에 수입 금액이 있으므로 닿지 않게 낮게 뛴다
+        pose.hop *= start == .calm ? 0.45 : 0.8
+        pose.squash = min(pose.squash, 1.03)
+        return pose
     }
 
     /// 보고 있는 달이고 갈 자리가 달라졌으면 지금 자리에서 걸어간다. 창에 가려 있으면 창이 닫힌 뒤에 걷는다
@@ -530,8 +544,8 @@ private struct LedgerBudgetDuck: View {
     }
 }
 
-/// 달마다 오리가 마지막으로 걸은 길. 요약·내역·분석을 오가면 요약 화면이 새로 만들어지는데,
-/// 그때마다 맨 앞에서 다시 걸어오지 않고 서 있던 자리에 그대로 있게 한다 (앱을 새로 켜면 다시 걸어온다).
+/// 달마다 오리가 마지막으로 걸은 길. 달이나 화면을 오가다 요약 화면이 새로 만들어져도
+/// 맨 앞에서 다시 걸어오지 않고 서 있던 자리에 그대로 있게 한다 (앱을 새로 켜면 다시 걸어온다).
 @MainActor
 private enum LedgerDuckMemory {
     static var trips: [MonthKey: DuckTrip] = [:]
@@ -599,44 +613,88 @@ struct DuckTrip: Equatable {
     }
 }
 
-/// 오리를 누를 수 있는 자리. 누우면 왼쪽으로 넓어진다.
+/// 예산 막대 위 오리의 크기와 자리 (사용자가 그린 그림에서 잰 값, 2026-12-29).
+/// 누운 그림은 서 있는 그림보다 크게 그리므로 넘어지는 동안 그만큼 커지고, 일어나는 동안 다시 작아진다.
+enum LedgerDuckSize {
+    /// 서 있을 때의 키와 폭
+    static let standing: CGFloat = 74
+    static let standingWidth: CGFloat = 45
+    /// 누운 그림을 그리는 키와, 그때 누운 오리가 보이는 크기
+    static let lying: CGFloat = 118
+    static let lyingSize = CGSize(width: 120, height: 56)
+    /// 길 오른쪽 끝에 남기는 자리
+    static let trailing: CGFloat = 6
+    /// 누운 오리의 손끝이 바닥보다 내려온 길이. 그만큼 올려서 손끝이 바닥에 닿게 한다
+    static let lyingDrop: CGFloat = 2.7
+
+    /// 넘어진 정도(`DuckPose.fall`)만큼 커진 정도 0(서 있음)...1(누움).
+    /// 넘어가는 중간에 위의 글자에 닿지 않게 처음에는 천천히, 바닥에 닿을 때 다 커진다.
+    static func grown(fall: Double) -> CGFloat {
+        CGFloat(fall * fall)
+    }
+
+    /// 커진 정도에 맞는 그림의 키
+    static func height(grown: CGFloat) -> CGFloat {
+        standing + (lying - standing) * grown
+    }
+}
+
+/// 오리 밑의 옅은 그림자. 가장자리로 갈수록 저절로 사라지고, 어두운 화면에서는 거의 보이지 않는다.
+/// 매 순간 다시 그리므로 흐리게 만드는 대신 번지는 색으로 칠한다.
+private struct LedgerDuckShadow: View {
+    /// 0(서 있음)...1(누움)
+    let grown: CGFloat
+
+    private static let color: Color = .dynamic(light: "#B78E37", dark: "#000000")
+    private static let stops: [Gradient.Stop] = [
+        Gradient.Stop(color: color.opacity(0.13), location: 0),
+        Gradient.Stop(color: color.opacity(0.113), location: 0.25),
+        Gradient.Stop(color: color.opacity(0.07), location: 0.5),
+        Gradient.Stop(color: color.opacity(0.022), location: 0.75),
+        Gradient.Stop(color: color.opacity(0), location: 1),
+    ]
+
+    private var width: CGFloat { 58 + 82 * grown }
+    private var height: CGFloat { 10 + 12 * grown }
+
+    /// 오른쪽 끝에서 오리 몸 가운데까지
+    private var middle: CGFloat {
+        let standing = LedgerDuckSize.standingWidth / 2
+        return standing + (LedgerDuckSize.lyingSize.width / 2 - standing) * grown
+    }
+
+    var body: some View {
+        EllipticalGradient(stops: LedgerDuckShadow.stops, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+            .frame(width: width, height: height)
+            .offset(x: width / 2 - middle, y: height / 2 - 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// 오리를 누를 수 있는 자리. 누우면 왼쪽으로 넓어지고 위쪽의 빈 곳은 빠진다.
 private struct DuckTouchArea: Shape {
-    let extraLeft: CGFloat
+    let isLying: Bool
 
     func path(in rect: CGRect) -> Path {
-        Path(CGRect(x: rect.minX - extraLeft, y: rect.minY, width: rect.width + extraLeft, height: rect.height))
+        guard isLying else { return Path(rect) }
+        let size = LedgerDuckSize.lyingSize
+        return Path(CGRect(x: rect.maxX - size.width, y: rect.maxY - size.height, width: size.width, height: size.height))
     }
 }
 
 // MARK: - Budget note
 
-/// 예산 상태 한 줄. 남은 금액과 넘은 금액은 바로 위에 크게 있으므로 문장에서 되풀이하지 않는다.
+/// 예산 상태 한 줄. 남은 금액은 바로 위에 크게 있으므로 문장에서 되풀이하지 않는다.
+/// 예산을 넘은 달에는 아무 말도 하지 않는다 (사용자 요청 2026-12-29).
 /// 월말 예측 금액은 말하지 않는다 (사용자 결정 2026-12-05). 남은 날로 나눈 하루 금액만 알려 준다.
 enum LedgerBudgetNote {
     static func text(for status: BudgetStatus) -> String? {
-        guard status.hasBudget else { return nil }
-        if status.spent > status.budget {
-            return overText(status)
-        }
+        guard status.hasBudget, !LedgerBudgetGauge(status: status).isOver else { return nil }
         switch status.phase {
         case .past: return pastText(status)
         case .future: return futureText(status)
         case .current: return currentText(status)
-        }
-    }
-
-    /// 이미 넘음: 지난 달은 결과로, 이번 달은 남은 날의 조언으로
-    private static func overText(_ status: BudgetStatus) -> String {
-        switch status.phase {
-        case .past:
-            return "예산보다 조금 더 쓴 달이에요"
-        case .current:
-            if status.daysLeft > 1 {
-                return "남은 " + String(status.daysLeft) + "일은 꼭 필요한 곳에만 써 봐요"
-            }
-            return "오늘은 지출을 쉬어 가요"
-        case .future:
-            return "예산을 이미 넘었어요"
         }
     }
 
@@ -648,8 +706,7 @@ enum LedgerBudgetNote {
 
     /// 다음 달 이후의 남은 금액은 미리 잡힌 지출을 이미 뺀 것이다
     private static func futureText(_ status: BudgetStatus) -> String? {
-        if status.pendingExpense > status.budget { return "미리 잡힌 지출만으로 예산을 넘어요" }
-        return status.pendingExpense > 0 ? "미리 잡힌 지출을 뺀 금액이에요" : nil
+        status.pendingExpense > 0 ? "미리 잡힌 지출을 뺀 금액이에요" : nil
     }
 
     private static func currentText(_ status: BudgetStatus) -> String {

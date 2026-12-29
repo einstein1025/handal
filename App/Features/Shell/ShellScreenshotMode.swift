@@ -378,7 +378,7 @@ enum ScreenshotMode {
         var best: UIScrollView? = nil
         var bestArea: CGFloat = 0
 
-        // 미리 그려 둔 옆 달(화면 밖)의 스크롤 영역은 건너뛴다
+        // 미리 그려 둔 캘린더의 옆 달과 가계부의 옆 화면(화면 밖)의 스크롤 영역은 건너뛴다
         func isOnScreen(_ view: UIView) -> Bool {
             guard let window = view.window else { return false }
             let frame = view.convert(view.bounds, to: window)

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 달 고르기 시트: 연도·월 휠 + "이번 달" + "완료".
 /// - "완료"를 눌러야 바뀐다 (아래로 밀어 닫으면 그대로).
-/// - "이번 달"은 바로 이번 달로 이동하고 닫힌다.
+/// - "이번 달"은 바로 이번 달로 이동하고 닫힌다. 캘린더는 `onCurrentMonth` 를 줘서 오늘까지 고른다.
 /// - 시트 높이와 손잡이는 이 뷰가 스스로 정한다.
 ///
 ///     .sheet(isPresented: $showMonthPicker) {
@@ -11,6 +11,8 @@ import SwiftUI
 struct MonthPickerSheet: View {
     @Binding private var month: MonthKey
     private let currentMonth: MonthKey
+    private let isAwayFromToday: Bool
+    private let onCurrentMonth: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @State private var year: Int
@@ -23,9 +25,18 @@ struct MonthPickerSheet: View {
     /// - Parameters:
     ///   - month: 고른 달이 들어갈 곳
     ///   - currentMonth: "이번 달" (기본: 기기 시각 기준)
-    init(month: Binding<MonthKey>, currentMonth: MonthKey = MonthKey.current()) {
+    ///   - isAwayFromToday: 이번 달을 보고 있어도 오늘이 아닌 날을 골라 둔 상태인지. 그러면 "이번 달"이 계속 강조색이다
+    ///   - onCurrentMonth: "이번 달"을 눌렀을 때 달만 바꾸는 대신 할 일 (nil 이면 달만 바꾼다)
+    init(
+        month: Binding<MonthKey>,
+        currentMonth: MonthKey = MonthKey.current(),
+        isAwayFromToday: Bool = false,
+        onCurrentMonth: (() -> Void)? = nil
+    ) {
         self._month = month
         self.currentMonth = currentMonth
+        self.isAwayFromToday = isAwayFromToday
+        self.onCurrentMonth = onCurrentMonth
         self._year = State(initialValue: month.wrappedValue.year)
         self._monthNumber = State(initialValue: month.wrappedValue.month)
     }
@@ -83,8 +94,12 @@ struct MonthPickerSheet: View {
                 .foregroundStyle(Theme.textPrimary)
                 .shrinksOnlyIfNeeded(0.8)
             Spacer(minLength: 8)
-            JumpToTodayButton("이번 달", isActive: !isShowingCurrentMonth) {
-                month = currentMonth
+            JumpToTodayButton("이번 달", isActive: !isShowingCurrentMonth || isAwayFromToday) {
+                if let onCurrentMonth {
+                    onCurrentMonth()
+                } else {
+                    month = currentMonth
+                }
                 dismiss()
             }
         }
