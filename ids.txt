@@ -1,0 +1,2 @@
+com.apple.ShortcutsUI
+com.apple.ShortcutsActions

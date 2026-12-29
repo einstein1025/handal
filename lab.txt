@@ -1,0 +1,277 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-29 07:35:43.021 Df chronod[7725:636c] [com.apple.chrono:localActivityScheduler] Data protection level changed to ClassA available
+2026-12-29 07:36:35.501 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.511 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.516 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.517 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.517 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.517 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.518 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.518 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.518 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.519 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.519 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.520 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.520 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.520 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.520 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.521 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.523 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.523 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.523 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.523 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.524 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.525 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.528 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.529 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.529 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:35.529 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:55.060 Df chronod[7725:63cd] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--8840315265043253018-scene::0D9F6CCD-B1FD-4106-B04B-CBC48F11D45E::0x10bf5a300-[com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget:systemSmall::164.33/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include
+2026-12-29 07:36:55.532 Df chronod[7725:63ab] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:55.551 Df chronod[7725:63ab] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:36:59.911 Df chronod[7725:63ce] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:00.943 Df chronod[7725:66a9] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:01.933 Df chronod[7725:63d0] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--6797698218194998677-scene::EEB0E31C-60A3-4E2F-BFBB-40BF02932BD5::0x10bf5aa00-[com.apple.news::com.apple.news.widget:today:systemExtraLargePortrait::349.67/565.67/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=false, sho
+2026-12-29 07:37:01.958 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:01.958 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:01.982 Df chronod[7725:63d0] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--8285286945052165673-scene::1B65BF83-C7C9-4271-B540-5A3B5CB4099C::0x10be6c000-[com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps:systemMedium::349.67/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=fa
+2026-12-29 07:37:02.044 Df chronod[7725:63d0] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-5336469077344783382-scene::E4EDD5D3-250C-42CE-B4EE-2779A0EDB843::0x10be6c700-[com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps:systemSmall::164.33/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=fal
+2026-12-29 07:37:02.110 Df chronod[7725:63d0] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-1060577598751903825-scene::6893CB1E-ECD0-4158-B5C1-BBA39C454664::0x10be6d500-[com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall::164.33/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundVie
+2026-12-29 07:37:02.156 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:02.164 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:02.166 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:02.166 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:05.435 Df chronod[7725:63cd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:08.012 Df chronod[7725:63cd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:08.013 Df chronod[7725:63cd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:20.810 Df chronod[7725:6aee] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:20.811 Df chronod[7725:6aee] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:20.811 Df chronod[7725:6aee] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:20.812 Df chronod[7725:6aee] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:20.812 Df chronod[7725:6aee] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:20.812 Df chronod[7725:6aee] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:21.845 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:22.237 Df chronod[7725:6aee] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:26.274 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:27.273 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:27.572 Df chronod[7725:63d0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:41.339 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:46.917 Df chronod[7725:6af9] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:47.679 Df chronod[7725:6af9] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:57.210 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:57.263 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:59.880 Df chronod[7725:6db0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:37:59.886 Df chronod[7725:6db0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:38:00.708 Df chronod[7725:6db0] [com.apple.chrono:configuration] Control configuration requested before it's available to the server... waiting.
+2026-12-29 07:38:02.183 Df chronod[7725:6aee] [com.apple.chrono:configuration] Control configuration requested before it's available to the server... waiting.
+2026-12-29 07:38:33.332 Df chronod[7725:6db0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:38:40.796 Df chronod[7725:6db0] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:38:40.810 E  chronod[7725:7019] [com.apple.chrono:placeholder.store] Reload com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension: No descriptors available
+2026-12-29 07:38:40.852 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:38:44.057 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:38:56.578 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:38:56.879 E  chronod[7725:6eda] [com.apple.chrono:placeholder.store] Reload com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget: No descriptors available
+2026-12-29 07:38:56.893 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:02.790 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:03.035 E  chronod[7725:6f08] [com.apple.chrono:placeholder.store] Reload com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension: No descriptors available
+2026-12-29 07:39:03.044 Df chronod[7725:6eda] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:03.927 E  chronod[7725:6f08] [com.apple.chrono:placeholder.store] Reload com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension: No descriptors available
+2026-12-29 07:39:03.946 Df chronod[7725:701a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:03.949 E  chronod[7725:6eda] [com.apple.chrono:placeholder.store] Reload com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension: No descriptors available
+2026-12-29 07:39:03.960 Df chronod[7725:6f08] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:04.757 E  chronod[7725:728a] [com.apple.chrono:placeholder.store] Reload com.apple.Maps::com.apple.Maps.GeneralMapsWidget: No descriptors available
+2026-12-29 07:39:04.774 Df chronod[7725:6eda] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:04.792 E  chronod[7725:6a10] [com.apple.chrono:placeholder.store] Reload com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension: No descriptors available
+2026-12-29 07:39:04.803 Df chronod[7725:728a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:04.821 E  chronod[7725:6f08] [com.apple.chrono:placeholder.store] Reload com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension: No descriptors available
+2026-12-29 07:39:04.834 E  chronod[7725:6a10] [com.apple.chrono:placeholder.store] Reload com.apple.Maps::com.apple.Maps.GeneralMapsWidget: No descriptors available
+2026-12-29 07:39:04.846 Df chronod[7725:728a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:04.879 E  chronod[7725:6f08] [com.apple.chrono:placeholder.store] Reload com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension: No descriptors available
+2026-12-29 07:39:04.899 E  chronod[7725:6a10] [com.apple.chrono:placeholder.store] Reload com.apple.Maps::com.apple.Maps.GeneralMapsWidget: No descriptors available
+2026-12-29 07:39:05.639 Df chronod[7725:6f08] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:05.646 E  chronod[7725:6eda] [com.apple.chrono:placeholder.store] Reload com.apple.news::com.apple.news.widget: No descriptors available
+2026-12-29 07:39:05.655 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:05.678 Df chronod[7725:6eda] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:05.682 E  chronod[7725:63be] [com.apple.chrono:placeholder.store] Reload com.apple.news::com.apple.news.widget: No descriptors available
+2026-12-29 07:39:05.691 Df chronod[7725:6f08] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:05.705 E  chronod[7725:6a10] [com.apple.chrono:placeholder.store] Reload com.apple.news::com.apple.news.widget: No descriptors available
+2026-12-29 07:39:09.891 E  chronod[7725:6a10] [com.apple.chrono:placeholder.store] Reload com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget: No descriptors available
+2026-12-29 07:39:09.893 Df chronod[7725:6f08] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:09.901 Df chronod[7725:701a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:09.928 E  chronod[7725:728a] [com.apple.chrono:placeholder.store] Reload com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget: No descriptors available
+2026-12-29 07:39:18.468 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:19.903 Df chronod[7725:701a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:20.999 Df chronod[7725:6f08] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:20.999 E  chronod[7725:701a] [com.apple.chrono:placeholder.store] Reload com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension: No descriptors available
+2026-12-29 07:39:21.013 Df chronod[7725:701a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:21.096 E  chronod[7725:6f08] [com.apple.chrono:placeholder.store] Reload com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension: No descriptors available
+2026-12-29 07:39:24.600 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:28.840 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:32.054 Df chronod[7725:63be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:35.386 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:39:36.364 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:40:07.335 Df chronod[7725:6a10] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:07.315 Df chronod[9456:83a5] [com.apple.chrono:localActivityScheduler] Data protection level changed to ClassA available
+2026-12-29 07:41:13.830 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.877 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.961 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.961 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.977 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.989 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.989 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.989 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.990 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.990 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.990 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.990 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.990 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.990 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.991 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.992 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.992 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.992 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.992 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.992 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.992 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.992 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.993 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.993 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.993 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.993 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.993 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.993 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.994 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.994 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:13.994 Df chronod[9456:849d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:19.520 Df chronod[9456:8572] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-2614717604053066650-scene::0D9F6CCD-B1FD-4106-B04B-CBC48F11D45E::0x10ba67100-[com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget:systemSmall::164.33/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>
+2026-12-29 07:41:19.667 Df chronod[9456:8572] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--339081491430840678-scene::EEB0E31C-60A3-4E2F-BFBB-40BF02932BD5::0x10ba67800-[com.apple.news::com.apple.news.widget:today:systemExtraLargePortrait::349.67/565.67/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=false, show
+2026-12-29 07:41:19.714 Df chronod[9456:8580] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--914193515885227585-scene::1B65BF83-C7C9-4271-B540-5A3B5CB4099C::0x1245c0000-[com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps:systemMedium::349.67/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=fal
+2026-12-29 07:41:19.744 Df chronod[9456:845f] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-7068939887010107270-scene::E4EDD5D3-250C-42CE-B4EE-2779A0EDB843::0x1245c0e00-[com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps:systemSmall::164.33/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=fal
+2026-12-29 07:41:19.854 Df chronod[9456:845f] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--937372392305536485-scene::6893CB1E-ECD0-4158-B5C1-BBA39C454664::0x1245c1500-[com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall::164.33/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundVie
+2026-12-29 07:41:28.574 Df chronod[9456:849f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:28.879 Df chronod[9456:849f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:29.572 Df chronod[9456:849f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:32.857 Df chronod[9456:849f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:32.858 Df chronod[9456:849f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:40.951 Df chronod[9456:8581] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:40.959 Df chronod[9456:8581] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:42.275 Df chronod[9456:849e] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:44.006 Df chronod[9456:8580] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:44.013 Df chronod[9456:8580] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:47.156 Df chronod[9456:846a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:50.697 Df chronod[9456:8582] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:52.768 Df chronod[9456:849e] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:53.567 Df chronod[9456:8582] [com.apple.chrono:configuration] Control configuration requested before it's available to the server... waiting.
+2026-12-29 07:41:53.663 Df chronod[9456:849e] [com.apple.chrono:configuration] Control configuration requested before it's available to the server... waiting.
+2026-12-29 07:41:55.204 Df chronod[9456:849e] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:55.908 Df chronod[9456:849e] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:56.318 Df chronod[9456:8582] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:41:58.513 Df chronod[9456:8584] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:04.197 Df chronod[9456:845f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:04.289 Df chronod[9456:8581] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:04.512 E  chronod[9456:849e] [com.apple.chrono:placeholder.store] Reload com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension: No descriptors available
+2026-12-29 07:42:04.523 Df chronod[9456:849e] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:07.438 Df chronod[9456:846a] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--7023401098963573442-scene::6893CB1E-ECD0-4158-B5C1-BBA39C454664::0x1245c1500-[com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall:2474718758988609311:164.33/164.33/27.94:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=full
+2026-12-29 07:42:07.451 Df chronod[9456:846a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:12.220 Df chronod[9456:8584] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:12.220 E  chronod[9456:845f] [com.apple.chrono:placeholder.store] Reload com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget: No descriptors available
+2026-12-29 07:42:12.232 Df chronod[9456:8581] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:12.263 Df chronod[9456:846a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:13.541 Df chronod[9456:8bbd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:13.578 E  chronod[9456:8584] [com.apple.chrono:placeholder.store] Reload com.apple.news::com.apple.news.widget: No descriptors available
+2026-12-29 07:42:13.580 Df chronod[9456:8581] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:13.589 Df chronod[9456:8584] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:13.606 E  chronod[9456:8581] [com.apple.chrono:placeholder.store] Reload com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget: No descriptors available
+2026-12-29 07:42:13.615 Df chronod[9456:845f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:13.620 E  chronod[9456:8581] [com.apple.chrono:placeholder.store] Reload com.apple.news::com.apple.news.widget: No descriptors available
+2026-12-29 07:42:13.632 Df chronod[9456:846a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:13.634 E  chronod[9456:845f] [com.apple.chrono:placeholder.store] Reload com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget: No descriptors available
+2026-12-29 07:42:13.660 E  chronod[9456:846a] [com.apple.chrono:placeholder.store] Reload com.apple.news::com.apple.news.widget: No descriptors available
+2026-12-29 07:42:15.746 Df chronod[9456:8bbd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:15.774 E  chronod[9456:896d] [com.apple.chrono:placeholder.store] Reload com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension: No descriptors available
+2026-12-29 07:42:15.785 Df chronod[9456:8bbd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:15.807 Df chronod[9456:8581] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:15.808 E  chronod[9456:845f] [com.apple.chrono:placeholder.store] Reload com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension: No descriptors available
+2026-12-29 07:42:15.816 Df chronod[9456:896d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:15.833 E  chronod[9456:845f] [com.apple.chrono:placeholder.store] Reload com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension: No descriptors available
+2026-12-29 07:42:36.665 Df chronod[9456:896d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:40.872 Df chronod[9456:8584] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:43.356 Df chronod[9456:845f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:43.392 Df chronod[9456:896d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:43.894 Df chronod[9456:8ecd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:42:51.951 Df chronod[9456:846a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:43:09.018 Df chronod[9456:8584] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:43:09.023 E  chronod[9456:896d] [com.apple.chrono:placeholder.store] Reload com.apple.Passbook::com.apple.Passbook.PassbookLockedWidgets: No descriptors available
+2026-12-29 07:43:09.037 Df chronod[9456:896d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:43:13.759 Df chronod[9456:8ecd] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:43:13.768 Df chronod[9456:896d] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:43:18.212 Df chronod[9456:8582] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:43:30.021 E  chronod[9456:8582] [com.apple.chrono:placeholder.store] Reload com.apple.Passbook::com.apple.Passbook.PassbookLockedWidgets: No descriptors available
+2026-12-29 07:43:30.052 E  chronod[9456:8582] [com.apple.chrono:placeholder.store] Reload com.apple.Passbook::com.apple.Passbook.PassbookLockedWidgets: No descriptors available
+2026-12-29 07:45:35.375 Df chronod[9456:abd0] [com.apple.chrono:controlSession] [ControlSession-4028028824282814187-[com.apple.springboard::com.apple.ControlCenter.ControlCenterControlsExtension:com.apple.ControlCenter.ControlCenterControlsExtension.flashlight:-]- Preview)] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[], wantsLowLuminanceContent=false, showsWidgetLabel=false, supportedDisplayProperties=[], supportedProximities=CHSWidgetProximities(
+2026-12-29 07:45:35.425 Df chronod[9456:abd0] [com.apple.chrono:controlSession] [ControlSession--1652039987387870281-[com.apple.springboard::com.apple.ControlCenter.ControlCenterControlsExtension:com.apple.ControlCenter.ControlCenterControlsExtension.flashlight:-]- Preview)] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=[light, dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[], wantsLowLuminanceContent=false, showsWidgetLabel=false, supportedDisplayProperties=[], supportedProximities=CHSWidgetProximities
+2026-12-29 07:45:48.811 Df chronod[9456:aa8a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:45:55.322 Df chronod[9456:ac69] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:45:55.520 Df chronod[9456:ac69] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:45:55.788 Df chronod[9456:abd6] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:46:34.121 Df chronod[9456:abfb] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:46:34.871 Df chronod[9456:abfb] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:46:35.121 Df chronod[9456:b1ab] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:46:35.259 Df chronod[9456:b1a9] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:46:44.688 Df chronod[9456:abfb] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:46:50.865 Df chronod[9456:b2be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:46:51.351 Df chronod[9456:b1ab] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:47:18.879 Df chronod[9456:b1ab] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:47:21.744 Df chronod[9456:b1ab] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:47:23.543 Df chronod[9456:b1a8] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:47:24.966 Df chronod[9456:b2be] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:47:35.356 Df chronod[9456:b1ab] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:49:13.348 Df chronod[9456:bc28] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-7517161961740409710-scene::65C8017B-184C-4805-BAA7-4FD54AD9F16B::0x106a5aa00-[com.yourname.handal::com.yourname.handal.widgets:HandalAgendaAccessoryWidget:accessoryRectangular::162.00/72.00/0.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=vibrant, backgroundViewPolicy=Remove>, <WidgetRenderScheme:
+2026-12-29 07:49:13.928 Df chronod[9456:bc28] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--4059556077065969578-scene::1DF7DDCB-BE93-4928-9A78-53B3A297C99A::0x106a58e00-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=vibrant, backgroundViewPolicy=Remove>, <WidgetRenderScheme: renderingMod
+2026-12-29 07:49:14.011 Df chronod[9456:bc28] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-3083032791779505505-scene::B7C2018F-16B8-4491-A308-DC7777D3F97F::0x106a59c00-[com.yourname.handal::com.yourname.handal.widgets:HandalQuickEntryWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=vibrant, backgroundViewPolicy=Remove>, <WidgetRenderScheme: renderi
+2026-12-29 07:49:14.230 Df chronod[9456:bc28] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-8090615978491892644-scene::5D0D9C1B-5DCF-48CA-BFFE-6E055174A169::0x106a58700-[com.yourname.handal::com.yourname.handal.widgets:HandalBudgetWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Remove>, <WidgetRenderScheme: rendering
+2026-12-29 07:49:14.302 Df chronod[9456:bc28] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:49:14.302 Df chronod[9456:bc28] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:49:14.306 Df chronod[9456:bc28] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:49:14.306 Df chronod[9456:bc28] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:49:24.603 Df chronod[9456:bc28] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:49:25.990 Df chronod[9456:bbc4] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:49:32.942 Df chronod[9456:b1a9] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-4644088987870771258-scene::A798DCE0-00CF-4FCB-9E0A-9E135951DAA9::0x106a58000-[com.yourname.handal::com.yourname.handal.widgets:HandalAgendaAccessoryWidget:accessoryRectangular::162.00/72.00/0.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Remove>, <WidgetRenderSchem
+2026-12-29 07:49:33.173 Df chronod[9456:b1a9] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:50:01.718 Df chronod[9456:c290] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-7854373932707748838-scene::A283C6D7-27D3-4B29-9386-B447260BDE16::0x106a5b800-[com.yourname.handal::com.yourname.handal.widgets:HandalDuckWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=vibrant, backgroundViewPolicy=Remove>, <WidgetRenderScheme: renderingMode
+2026-12-29 07:50:02.392 Df chronod[9456:c35f] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:50:21.935 Df chronod[9456:c458] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:50:24.823 Df chronod[9456:c290] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:52:18.943 Df chronod[9456:cbe9] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:52:19.225 Df chronod[9456:cbe9] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:52:19.784 Df chronod[9456:c7c1] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:52:20.225 Df chronod[9456:cc18] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:52:27.754 Df chronod[9456:cad1] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-4619220174699991070-scene::567E0440-26E4-4F4C-AAA3-3C27A9067E8A::0x106a58e00-[com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget:RunShortcutWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Remove>, <WidgetRenderScheme: re
+2026-12-29 07:52:27.902 Df chronod[9456:cd82] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--6475270677096238112-scene::567E0440-26E4-4F4C-AAA3-3C27A9067E8A::0x106a58e00-[com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget:RunShortcutWidget:accessoryCircular:-7503756775907139043:72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=vibrant, backgroundViewPolicy=Remove>, <Wid
+2026-12-29 07:52:27.917 Df chronod[9456:cd80] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:52:30.546 Df chronod[9456:cad1] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:52:37.915 Df chronod[9456:cd80] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-6885704986717362370-scene::E61B2236-EC13-4C1F-874A-C3731E58AF3B::0x106a59c00-[com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget:RunShortcutWidget:accessoryCircular::72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=vibrant, backgroundViewPolicy=Remove>, <WidgetRenderScheme: rend
+2026-12-29 07:52:37.966 Df chronod[9456:cd80] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-8301129384993603864-scene::E61B2236-EC13-4C1F-874A-C3731E58AF3B::0x106a59c00-[com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget:RunShortcutWidget:accessoryCircular:-7503756775907139043:72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=vibrant, backgroundViewPolicy=Remove>, <Widg
+2026-12-29 07:52:37.986 Df chronod[9456:cd80] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:05.315 Df chronod[9456:d6b8] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:05.316 Df chronod[9456:d6b8] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:17.664 Df chronod[9456:ce07] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:17.854 Df chronod[9456:cd83] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:26.173 Df chronod[9456:ce07] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:26.232 Df chronod[9456:ce07] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:29.937 Df chronod[9456:cb88] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:41.891 Df chronod[9456:ce07] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:53:42.086 Df chronod[9456:cb88] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:54:07.937 Df chronod[9456:db30] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:54:25.428 Df chronod[9456:db35] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:54:43.083 Df chronod[9456:dd4a] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:55:42.390 Df chronod[9456:e9a6] [com.apple.chrono:taskservice] No available queue to process pending tasks
+2026-12-29 07:55:54.037 Df chronod[9456:eb31] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-8145921077028253718-scene::E61B2236-EC13-4C1F-874A-C3731E58AF3B::0x106a59c00-[com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget:RunShortcutWidget:accessoryCircular:-1538577504512548716:72.00/72.00/36.00:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=true, supportedColorSchemes=[dark], allowsContentPreferredColorSchemes=[], supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Remove>, <Wi
+2026-12-29 07:57:00.327 Df chronod[9456:fe42] [com.apple.chrono:configuration] Control configuration requested before it's available to the server... waiting.
