@@ -1250,48 +1250,65 @@ final class ButtonUITests: XCTestCase {
         snap("\(prefix).typed", in: shortcuts)
     }
 
-    /// 단축어 앱에서 '바로 적기' 하나만 든 단축어 '기록'을 만들고 그림을 고른다
+    /// 단축어 앱의 한달 칸에서 '바로 적기'를 길게 눌러 새 단축어 '기록'을 만들고 그림을 고른다
     private func buildMine() {
-        shortcuts.launch()
-        sleep(8)
-        snap("m.open", in: shortcuts)
-        for _ in 0..<3 { if !tapFirst(["계속", "Continue"], in: shortcuts, exact: true) { break }; sleep(3) }
-        if !pressIn("m1", ["단축어 생성", "새로운 단축어", "단축어 추가", "생성", "추가"]) { at(362 / 402, 84 / 874).tap(); sleep(5); snap("m1.byplace", in: shortcuts) }
+        var tile: XCUIElement?
+        for turn in 0..<14 {
+            shortcuts.launch()
+            sleep(8)
+            for _ in 0..<3 { if !tapFirst(["계속", "Continue"], in: shortcuts, exact: true) { break }; sleep(3) }
+            for _ in 0..<3 {
+                tile = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '바로 적기'")).allElementsBoundByIndex.last(where: { isOnScreen($0) && $0.frame.midY < board.frame.height * 0.85 })
+                if tile != nil { break }
+                scrollDown()
+            }
+            if tile != nil { note("m0: \(turn)번 기다려 찾음 '\(tile!.label)' \(tile!.frame)"); break }
+            if turn == 0 { snap("m0.first", in: shortcuts) }
+            shortcuts.terminate()
+            sleep(12)
+        }
+        guard let tile else { note("m0: 한달이 목록에 안 떴어요"); snap("m0.none", in: shortcuts); return }
+        snap("m0.found", in: shortcuts)
+        let frame = tile.frame
+        board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).press(forDuration: 1.6)
+        sleep(3)
+        snap("m1.held", in: shortcuts)
         dumpShortcuts("m1")
-        typeIn("m2", "바로 적기")
+        if !pressIn("m2", ["새로운 단축어에", "단축어에 추가", "단축어에서 사용", "새로운 단축어"], exact: false) { return }
+        sleep(4)
+        snap("m2.made", in: shortcuts)
         dumpShortcuts("m2")
-        pressIn("m3", ["바로 적기"])
+        guard pressIn("m3", ["동작 메뉴"], exact: false) else { return }
         dumpShortcuts("m3")
-        // 이름과 그림: 위쪽 제목을 누르면 나온다
-        if !pressIn("m4", ["새로운 단축어", "바로 적기 단축어", "이름"]) { at(0.5, 84 / 874).tap(); sleep(4); snap("m4.byplace", in: shortcuts) }
-        dumpShortcuts("m4")
-        if pressIn("m5", ["이름 변경"]) {
-            for key in ["텍스트 지우기", "지우기"] { if tapFirst([key], in: shortcuts, exact: true) { break } }
+        if pressIn("m4", ["이름 변경"]) {
             shortcuts.typeText("기록\n")
             sleep(4)
-            snap("m5.named", in: shortcuts)
-            if !pressIn("m6", ["기록"]) { at(0.5, 84 / 874).tap(); sleep(4) }
+            snap("m4.named", in: shortcuts)
+            guard pressIn("m5", ["동작 메뉴"], exact: false) else { return }
         }
-        if pressIn("m7", ["아이콘 선택", "아이콘 변경"]) {
-            dumpShortcuts("m7")
-            pressIn("m8", ["기호", "그림 문자", "글리프"])
-            typeIn("m9", "plus")
-            dumpShortcuts("m9")
-            if let glyph = shortcuts.cells.allElementsBoundByIndex.first(where: { isOnScreen($0) && $0.frame.width < 90 && $0.frame.minY > 180 }) {
-                note("m9: 그림 '\(glyph.label)' \(glyph.frame)")
-                press(glyph)
-                sleep(3)
-            }
-            snap("m9.chosen", in: shortcuts)
-            pressIn("m10", ["완료"])
+        guard pressIn("m6", ["아이콘 선택", "아이콘 변경"]) else { return }
+        sleep(3)
+        dumpShortcuts("m6")
+        typeIn("m7", "더하기")
+        dumpShortcuts("m7")
+        // 찾은 그림 가운데 첫째. 못 찾으면 사진을 보고 다음에 정한다
+        let glyphs = shortcuts.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'plus' OR label CONTAINS '더하기' OR label CONTAINS '추가'")).allElementsBoundByIndex
+            .filter { isOnScreen($0) && $0.frame.width < 110 && $0.frame.width > 25 && $0.frame.minY > 120 }
+        for glyph in glyphs.prefix(8) { note("m7 그림: '\(glyph.label)' #\(glyph.identifier) \(glyph.frame)") }
+        if let glyph = glyphs.first { press(glyph) } else if let cell = shortcuts.cells.allElementsBoundByIndex.first(where: { isOnScreen($0) && $0.frame.width < 110 && $0.frame.minY > 180 }) {
+            note("m7 칸: '\(cell.label)' \(cell.frame)")
+            press(cell)
         }
-        pressIn("m11", ["완료"])
+        sleep(3)
+        snap("m7.chosen", in: shortcuts)
+        pressIn("m8", ["완료"])
+        sleep(2)
+        pressIn("m9", ["완료"])
         XCUIDevice.shared.press(.home)
         sleep(3)
         shortcuts.launch()
         sleep(6)
-        snap("m.list", in: shortcuts)
-        dumpShortcuts("m12")
+        snap("m9.list", in: shortcuts)
         shortcuts.terminate()
     }
 
