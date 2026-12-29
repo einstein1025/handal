@@ -149,7 +149,7 @@ struct DayDetailSheet: View {
             CalAddPill(kind: kind) { add(kind) }
             Spacer(minLength: 0)
             if entries.count > 1 {
-                Text("모두 " + WonFormat.full(total))
+                Text("합계 " + WonFormat.full(total))
                     .font(.subheadline.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)

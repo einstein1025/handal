@@ -49,6 +49,12 @@ final class ScreenshotModeTests: XCTestCase {
         }
         XCTAssertNotNil(ScreenshotMode.Scene.linkEvent.sheet(store: store))
         XCTAssertNil(ScreenshotMode.Scene.calendarDay.sheet(store: store))
+        // 한 건만 적은 날에는 합계를 적지 않는다
+        let single = ScreenshotMode.singleEntryDay(in: store)
+        XCTAssertNotNil(single)
+        if let single {
+            XCTAssertNil(LedgerDayTotal(of: store.entries(on: single), includesPending: true))
+        }
         XCTAssertEqual(ScreenshotMode.Scene.eventDetail.tab, .calendar)
         XCTAssertEqual(ScreenshotMode.Scene.linkEvent.tab, .ledger)
         // 가계부의 세 화면과 달력의 세 보기 방식을 하나씩 찍는다
@@ -62,7 +68,7 @@ final class ScreenshotModeTests: XCTestCase {
         let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
                      "recurring", "categories", "lockGuide", "search", "expense", "event", "expenseEdit", "leave", "recurringAdd",
                      "expenseNext", "card", "saved", "cardStyle", "emptyDay", "quick", "quickTyping", "subscriptions", "overBudget",
-                     "ledgerHistory", "ledgerAnalysis", "ledgerPast", "calendarStack", "calendarList", "calendarDay", "eventDetail",
+                     "ledgerHistory", "ledgerAnalysis", "ledgerPast", "calendarStack", "calendarList", "calendarDay", "calendarSingle", "eventDetail",
                      "linkExpenses", "linkEvent"]
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
         // 캡처 작업이 찍기 전에 기다리는 신호 파일 이름

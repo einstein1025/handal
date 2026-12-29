@@ -187,7 +187,7 @@ jobs:
           # 장면:더 내려 찍을 쪽수 (App/Features/Shell/ShellScreenshotMode.swift 의 이름과 같아야 해요)
           # 앱의 기본인 밝은 화면으로는 모두 찍고, 어두운 화면으로는 색이 많이 달라지는 곳만 찍는다 (한 번에 30분 안팎이 되게)
           xcrun simctl ui "$UDID" appearance light
-          capture light NO "calendar calendarDay:1 subscriptions:1 day emptyDay"
+          capture light NO "calendar calendarDay:1 calendarSingle:1 subscriptions:1 day emptyDay"
           capture light NO "eventDetail:1 linkExpenses linkEvent"
           capture light NO "ledger:2 ledgerPast ledgerHistory:3 ledgerAnalysis:3 overBudget card:1 cardStyle search"
           capture light NO "quick quickTyping expense expenseNext expenseEdit event leave saved recurringAdd"
@@ -220,7 +220,7 @@ jobs:
           import datetime, os, sys
           root = sys.argv[1]
           titles = [
-              ("calendar", "캘린더"), ("calendarDay", "캘린더: 여행한 날을 골랐을 때"),
+              ("calendar", "캘린더"), ("calendarDay", "캘린더: 여행한 날을 골랐을 때"), ("calendarSingle", "캘린더: 한 건만 적은 날"),
               ("subscriptions", "구독 달력"), ("day", "날짜 상세"), ("emptyDay", "아무것도 없는 날"),
               ("eventDetail", "일정과 거기에 쓴 돈"), ("linkExpenses", "일정에 지출 잇기"), ("linkEvent", "지출을 일정에 잇기"),
               ("ledger", "가계부: 요약"), ("ledgerPast", "가계부: 지난달"), ("ledgerHistory", "가계부: 내역"), ("ledgerAnalysis", "가계부: 분석"), ("overBudget", "예산을 넘겼을 때"),

@@ -487,7 +487,7 @@ Files:
   5 tones), `KeyFigureTile` (flat metric column for search and fixed-expense totals; lay out with `Grid`; no
   background, because cards do not hold inner boxes), `PaymentCardFace` (card preview),
   `LegendSwatch` (chart legend), `DaySummaryHeader(day:today:total:)` (bold "오늘" + small gray "12월 28일",
-  or bold "12월 24일" + "목요일"; `total` on the right as "합계 13,900원"; built on `ListGroupTitle`, user request 2026-12-29),
+  or bold "12월 24일" + "목요일"; `total` on the right as "합계 13,900원" = `DayTotalLabel`; built on `ListGroupTitle`, user request 2026-12-29),
   `EmptyStateView(isCompact: true)` for empty sections in sheets/cards, `MonthSwitcher(bounds:)`.
 - `TransactionRow(..., showsDate:, showsCategoryName:)`, `CardHeader(title:subtitle:trailingText:actionTitle:action:)`.
 
@@ -628,7 +628,7 @@ Rules that make the pieces fit:
   (sample data, preview store: no disk writes, widgets or notifications, lock off), and
   `handalScreenshotStage` sets the tab, presents the scene's `AppSheet`, or scrolls the largest
   vertical scroll view down n screens. `ManageScreen` starts its `NavigationPath` at the scene's
-  `ManageRoute`. Ledger scenes choose the page (`Scene.ledgerPage`), and `calendarDay` the day of the sample trip
+  `ManageRoute`. Ledger scenes choose the page (`Scene.ledgerPage`), `calendarSingle` a day with one entry, and `calendarDay` the day of the sample trip
   (`calendarStack` / `calendarList` are not captured any more: the calendar has one look).
   `.github/workflows/screenshots.yml` drives it on an iPhone simulator (light + dark, TZ Asia/Seoul, ko locale), drops pages identical to the previous one, and force-pushes a
   `README.md` gallery to the `screenshots` branch. Scene names there must match the enum.
@@ -656,7 +656,10 @@ Rules that make the pieces fit:
   between weeks; number and events are stacked from the top of each cell, amounts sit at its bottom. No icons, stickers or duck in the calendar: only 일정·지출·수입.
 - Each month page scrolls vertically. The grid takes the height that is left minus `CalPageLayout.panelPeek` (96 pt, so the top of the day panel shows above the
   tab bar), never less than two event lines plus one amount per week (`CalPageLayout.detailRowHeight`); rows = 4–6 for that month;
-  only days of the month are drawn (leading/trailing blanks empty). Under the grid `CalDayPanel` shows the picked day.
+  only days of the month are drawn (leading/trailing blanks empty). Under the grid `CalDayPanel` shows the picked day:
+  "23일 수요일 ›", its events and entries. "합계 125,300원" stands on the right **only when two or more were recorded** — a single one
+  already shows its amount in the row below (user request 2026-12-30). Same rule and look as 내역 (`LedgerDayTotal`, `DayTotalLabel`),
+  but 예정 rows count too, because they are listed right there.
 - Sizes follow the iPhone Calendar app, measured from pictures (user request 2026-12-27): there the event chip is
   16 high, 3 apart, 11 pt semibold, the day number 18, the today circle 39. Ours has amount lines at the bottom of the
   cell, and the user found the numbers too large (2026-12-29), so number and circle are smaller: 15 pt in the month
@@ -690,7 +693,7 @@ Rules that make the pieces fit:
   오늘/내일/D-n tag beside the date, holiday names under it. Three groups, each under a pill that is both its name
   and its add button (`CalAddPill`, like TodoMate): "일정 +" (`EventRow`s; tap → event window), "지출 +" and "수입 +"
   (`TransactionRow`s; tap → transaction editor / recurring editor for virtual rows; swipe delete with confirmation
-  where needed). With two or more entries the group total is written beside the pill ("모두 21,000원"). The pills stay
+  where needed). With two or more entries the group total is written beside the pill ("합계 21,000원"). The pills stay
   on an empty day; no boxes, no duck, no bottom bar. Editors open via nested `.sheet`.
 
 ### 8.3 Ledger — `App/Features/Ledger/*` (owner W2)

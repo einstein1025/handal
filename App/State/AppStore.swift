@@ -411,11 +411,6 @@ final class AppStore {
         ledger(for: day.monthKey).dayEntries(day)
     }
 
-    /// 그 날의 합계
-    func dayTotal(on day: DayKey) -> MonthLedger.DayTotal {
-        ledger(for: day.monthKey).dayTotal(on: day)
-    }
-
     /// 특정 카테고리의 그 달 항목 (상세 화면)
     func entries(categoryID: UUID?, kind: TransactionKind, month: MonthKey) -> [LedgerEntry] {
         ledger(for: month).categoryEntries(categoryID, kind: kind)

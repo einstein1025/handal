@@ -3,7 +3,8 @@ import SwiftUI
 // MARK: - CalDayPanel
 
 /// 달력 아래에 이어지는, 고른 날의 내용 (사용자가 준 시안 v4.3, 2026-12-29).
-/// - 머리글 "22일 화요일 ›"과 그 날 쓴 돈. 누르면 하루 창이 열린다.
+/// - 머리글 "22일 화요일 ›". 누르면 하루 창이 열린다. 지출이 두 건 이상일 때만 오른쪽에 "합계 13,900원"을 적는다.
+///   한 건이면 바로 아래 줄에 같은 금액이 있어서 적지 않는다 (사용자 요청 2026-12-30, 내역 목록과 같은 규칙).
 /// - 일정 카드: 시간과 장소, 이어 둔 지출이 있으면 카테고리별 막대. 누르면 일정 창.
 /// - 그 날의 내역 몇 줄. 많으면 "모두 보기"로 하루 창에 보낸다.
 /// - "일정 +" "지출 +" "수입 +": 이 날짜로 바로 적는다.
@@ -33,7 +34,7 @@ struct CalDayPanel: View, Equatable {
                 day: day,
                 today: store.today,
                 holidayName: store.holidays(on: day).first?.name,
-                total: store.dayTotal(on: day),
+                total: LedgerDayTotal(of: entries, includesPending: true),
                 calendar: store.calendar
             ) {
                 router.showDay(day)
@@ -181,12 +182,13 @@ struct CalDayPanel: View, Equatable {
 
 // MARK: - Header
 
-/// "22일 화요일 ›  D-3" 과 오른쪽의 그 날 쓴 돈
+/// "22일 화요일 ›  D-3" 과, 여러 건 적은 날에는 오른쪽에 합계
 private struct CalPanelHeader: View {
     let day: DayKey
     let today: DayKey
     let holidayName: String?
-    let total: MonthLedger.DayTotal
+    /// 한 건뿐이면 nil
+    let total: LedgerDayTotal?
     let calendar: Calendar
     let action: () -> Void
 
@@ -199,8 +201,11 @@ private struct CalPanelHeader: View {
                     // 빈칸보다 먼저 남은 폭을 다 받아야 들어갈 수 있는 이름표를 빼지 않는다
                     .layoutPriority(0.5)
                 Spacer(minLength: 8)
-                amounts
-                    .layoutPriority(1)
+                if let total {
+                    DayTotalLabel(total, size: 15, isPending: day > today, minimumScale: 0.6, keepsSize: true)
+                        .layoutPriority(1)
+                        .transition(.opacity)
+                }
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -260,37 +265,6 @@ private struct CalPanelHeader: View {
         }
     }
 
-    // MARK: Amounts
-
-    private var expense: Won { total.expense + total.pendingExpense }
-    private var income: Won { total.income + total.pendingIncome }
-
-    @ViewBuilder
-    private var amounts: some View {
-        if expense > 0 || income > 0 {
-            VStack(alignment: .trailing, spacing: 1) {
-                if expense > 0 {
-                    amount(expense, kind: .expense, isMain: true)
-                }
-                if income > 0 {
-                    amount(income, kind: .income, isMain: expense == 0)
-                }
-            }
-        }
-    }
-
-    private func amount(_ value: Won, kind: TransactionKind, isMain: Bool) -> some View {
-        AmountText(
-            value,
-            kind: kind,
-            showsSign: true,
-            size: isMain ? 16 : 12,
-            weight: isMain ? .bold : .semibold,
-            isPending: day > today,
-            keepsSize: true
-        )
-    }
-
     private var spokenText: String {
         var pieces: [String] = [DateText.dayTitle(day, calendar: calendar)]
         if let relativeText {
@@ -299,12 +273,8 @@ private struct CalPanelHeader: View {
         if let holidayName {
             pieces.append(holidayName)
         }
-        let prefix = day > today ? "예정 " : ""
-        if expense > 0 {
-            pieces.append(prefix + "지출 " + WonFormat.full(expense))
-        }
-        if income > 0 {
-            pieces.append(prefix + "수입 " + WonFormat.full(income))
+        if let total {
+            pieces.append((day > today ? "예정 " : "") + total.spokenText)
         }
         return pieces.joined(separator: ", ")
     }

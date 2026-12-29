@@ -60,6 +60,8 @@ enum ScreenshotMode {
         case calendarList
         /// 달력에서 지출을 이어 둔 일정이 있는 날을 고른 모습
         case calendarDay
+        /// 달력에서 한 건만 적은 날을 고른 모습 (날짜 옆에 합계가 없어야 한다)
+        case calendarSingle
         /// 일정 창 (그 일정에 쓴 돈)
         case eventDetail
         /// 일정에 지출 여러 건을 잇는 창
@@ -71,7 +73,7 @@ enum ScreenshotMode {
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave, .emptyDay, .subscriptions,
-                 .calendarStack, .calendarList, .calendarDay, .eventDetail, .linkExpenses:
+                 .calendarStack, .calendarList, .calendarDay, .calendarSingle, .eventDetail, .linkExpenses:
                 return .calendar
             case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping,
                  .overBudget, .ledgerHistory, .ledgerAnalysis, .ledgerPast, .linkEvent:
@@ -119,7 +121,7 @@ enum ScreenshotMode {
                 let linked = store.data.transactions.first { $0.eventLink != nil }
                 return linked.map { .linkEvent(transactionID: $0.id) }
             case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .lockGuide, .saved, .overBudget,
-                 .ledgerHistory, .ledgerAnalysis, .ledgerPast, .calendarStack, .calendarList, .calendarDay:
+                 .ledgerHistory, .ledgerAnalysis, .ledgerPast, .calendarStack, .calendarList, .calendarDay, .calendarSingle:
                 return nil
             }
         }
@@ -160,6 +162,14 @@ enum ScreenshotMode {
         return store.data.events.first { ids.contains($0.id) }
     }
 
+    /// 한 건만 적은 가장 가까운 지난 날
+    @MainActor
+    static func singleEntryDay(in store: AppStore) -> DayKey? {
+        (0...60).lazy.map { store.today.adding(days: -$0) }.first {
+            store.entries(on: $0).count == 1 && store.occurrences(on: $0).isEmpty
+        }
+    }
+
     /// 탭·시트·스크롤을 장면에 맞춘다. 화면이 그려진 뒤 조금씩 기다렸다가 바꾸고, 다 되면 신호 파일을 남긴다.
     @MainActor
     static func stage(_ scene: Scene, store: AppStore, router: AppRouter) async {
@@ -172,6 +182,12 @@ enum ScreenshotMode {
         }
         if scene == .calendarDay, let event = linkedEvent(in: store) {
             router.selectedDay = event.firstDay
+        }
+        if scene == .calendarSingle, let day = singleEntryDay(in: store) {
+            if router.month != day.monthKey {
+                router.goTo(month: day.monthKey, now: store.now)
+            }
+            router.selectedDay = day
         }
         if scene == .ledgerPast {
             router.goTo(month: store.currentMonth.previous, now: store.now)
@@ -205,7 +221,7 @@ enum ScreenshotMode {
         } else if scene == .ledger || scene == .ledgerPast || scene == .saved || scene == .overBudget {
             // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지 (예산을 넘으면 넘어질 때까지)
             try? await Task.sleep(nanoseconds: scene == .overBudget ? 6_400_000_000 : 4_600_000_000)
-        } else if scene == .ledgerHistory || scene == .ledgerAnalysis || scene == .calendarDay {
+        } else if scene == .ledgerHistory || scene == .ledgerAnalysis || scene == .calendarDay || scene == .calendarSingle {
             // 방금 더한 줄의 노란빛이 가시고 그래프가 다 차오를 때까지
             try? await Task.sleep(nanoseconds: 2_600_000_000)
         }

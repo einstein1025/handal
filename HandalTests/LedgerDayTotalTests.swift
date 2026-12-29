@@ -71,6 +71,9 @@ final class LedgerDayTotalTests: XCTestCase {
 
     func testPendingRecordsAreNotCounted() {
         XCTAssertNil(LedgerDayTotal(of: [entry(7_900), entry(6_000, isPending: true)]))
+        // 달력 아래 하루 내용에서는 예정도 줄로 보이므로 함께 센다. 한 건뿐이면 그래도 적지 않는다
+        XCTAssertEqual(LedgerDayTotal(of: [entry(7_900), entry(6_000, isPending: true)], includesPending: true)?.amount, 13_900)
+        XCTAssertNil(LedgerDayTotal(of: [entry(17_000, isPending: true)], includesPending: true))
         let total = LedgerDayTotal(of: [entry(7_900), entry(6_000), entry(50_000, isPending: true)])
         XCTAssertEqual(total?.amount, 13_900)
     }

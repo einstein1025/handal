@@ -21,7 +21,7 @@ struct DaySummaryHeader: View {
                     .fixedSize()
                 Spacer(minLength: 0)
                 if let total {
-                    totalLine(total, canShrink: false)
+                    DayTotalLabel(total)
                         .fixedSize()
                         .transition(.opacity)
                 }
@@ -30,7 +30,7 @@ struct DaySummaryHeader: View {
                 titleLine
                     .shrinksOnlyIfNeeded(0.6)
                 if let total {
-                    totalLine(total, canShrink: true)
+                    DayTotalLabel(total, minimumScale: 0.5)
                         .transition(.opacity)
                 }
             }
@@ -45,8 +45,41 @@ struct DaySummaryHeader: View {
         ListGroupTitle(title.name, detail: title.detail)
     }
 
-    /// "합계 13,900원". 수입만 있는 날은 "합계 +500,000원"이고 금액이 수입 색이다
-    private func totalLine(_ total: LedgerDayTotal, canShrink: Bool) -> some View {
+    private var spokenText: String {
+        guard let total else { return title.spokenText }
+        return title.spokenText + ", " + total.spokenText
+    }
+}
+
+// MARK: - Day total
+
+/// "합계 13,900원". 수입만 있는 날은 "합계 +530,000원"이고 금액이 수입 색이다
+struct DayTotalLabel: View {
+    private let total: LedgerDayTotal
+    private let size: CGFloat
+    private let isPending: Bool
+    private let minimumScale: CGFloat
+    private let keepsSize: Bool
+
+    /// - Parameters:
+    ///   - isPending: 앞으로 오갈 돈이면 옅은 색
+    ///   - minimumScale: 자리가 모자랄 때 줄어드는 비율 (1이면 줄이지 않는다)
+    ///   - keepsSize: 보통 글자 크기에서는 제 크기를 지킨다 (`AmountText`)
+    init(
+        _ total: LedgerDayTotal,
+        size: CGFloat = 14,
+        isPending: Bool = false,
+        minimumScale: CGFloat = 1,
+        keepsSize: Bool = false
+    ) {
+        self.total = total
+        self.size = size
+        self.isPending = isPending
+        self.minimumScale = minimumScale
+        self.keepsSize = keepsSize
+    }
+
+    var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text("합계")
                 .font(.footnote)
@@ -57,16 +90,13 @@ struct DaySummaryHeader: View {
                 total.amount,
                 kind: total.kind,
                 showsSign: total.kind == .income,
-                size: 14,
+                size: size,
                 weight: .bold,
-                minimumScale: canShrink ? 0.5 : 1
+                isPending: isPending,
+                minimumScale: minimumScale,
+                keepsSize: keepsSize
             )
         }
-    }
-
-    private var spokenText: String {
-        guard let total else { return title.spokenText }
-        return title.spokenText + ", " + total.spokenText
     }
 }
 
