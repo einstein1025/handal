@@ -42,19 +42,20 @@ struct CalendarScreen: View {
     /// 탭 바 밑으로 내용이 비치도록 화면 맨 아래까지 펴고, 탭 바에 가리는 높이는 페이지에 넘긴다 (가계부와 같다).
     /// 요일 줄은 페이지 위에 얹는다. 보기 방식을 바꿔도 넘기는 영역의 크기가 그대로라 달이 흔들리지 않는다.
     private var monthPages: some View {
-        GeometryReader { geometry in
+        let style = calendarStyle
+        return GeometryReader { geometry in
             let bottomInset = geometry.safeAreaInsets.bottom
             MonthPager(
                 tab: .calendar,
                 initialMonth: router.month,
                 currentMonth: store.currentMonth,
-                contentKey: CalendarStyle.allCases.firstIndex(of: calendarStyle) ?? 0
+                contentKey: CalendarStyle.allCases.firstIndex(of: style) ?? 0
             ) { month in
-                CalMonthPage(month: month, bottomInset: bottomInset, textSize: textSize)
+                CalMonthPage(month: month, style: style, bottomInset: bottomInset, textSize: textSize)
                     .equatable()
             }
             .overlay(alignment: .top) {
-                if calendarStyle != .list {
+                if style != .list {
                     CalWeekdayRow(weekdays: store.weekdayOrder)
                         .transition(.opacity)
                 }
@@ -66,7 +67,7 @@ struct CalendarScreen: View {
 
     // MARK: View style
 
-    private var calendarStyle: CalendarStyle { store.settings.calendarStyle }
+    private var calendarStyle: CalendarStyle { store.calendarStyle }
 
     private var styleSelection: Binding<CalendarStyle> {
         Binding(

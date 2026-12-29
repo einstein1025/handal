@@ -4,9 +4,11 @@ import SwiftUI
 
 /// 달력 한 페이지(한 달). 상세형·스택형이면 격자와 그 아래 하루 내용(`CalDayPanel`), 목록이면 날짜별 목록(`CalAgendaList`).
 /// 날짜 아래에 일정, 칸 맨 아래에 그 날 금액 (사용자 요청 2026-12-27). 주 사이에는 아이폰 캘린더처럼 옅은 선.
-/// 같은 달이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다. 저장소 내용이나 보기 방식이 바뀌면 알아서 다시 그린다.
+/// 같은 달이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다. 저장소 내용이 바뀌면 알아서 다시 그린다.
+/// 보기 방식은 밖에서 받는다. 여기서 저장소를 읽으면 곧 버릴 옆 달까지 새 방식으로 한 번 더 그린다.
 struct CalMonthPage: View, Equatable {
     private let month: MonthKey
+    private let style: CalendarStyle
     private let bottomInset: CGFloat
     private let textSize: DynamicTypeSize
 
@@ -29,28 +31,30 @@ struct CalMonthPage: View, Equatable {
 
     /// - Parameters:
     ///   - month: 보여 줄 달
+    ///   - style: 상세형·스택형·목록
     ///   - bottomInset: 탭 바에 가리는 높이. 마지막 줄 아래에 그만큼 더 비운다
     ///   - textSize: 아이폰에 맞춰 둔 글자 크기. 격자는 xLarge 까지만 커지지만 아래 하루 내용은 더 커진다
-    init(month: MonthKey, bottomInset: CGFloat, textSize: DynamicTypeSize) {
+    init(month: MonthKey, style: CalendarStyle, bottomInset: CGFloat, textSize: DynamicTypeSize) {
         self.month = month
+        self.style = style
         self.bottomInset = bottomInset
         self.textSize = min(textSize, .accessibility1)
     }
 
     nonisolated static func == (lhs: CalMonthPage, rhs: CalMonthPage) -> Bool {
-        lhs.month == rhs.month && lhs.bottomInset == rhs.bottomInset && lhs.textSize == rhs.textSize
+        lhs.month == rhs.month && lhs.style == rhs.style
+            && lhs.bottomInset == rhs.bottomInset && lhs.textSize == rhs.textSize
     }
 
     var body: some View {
         let weeks = makeWeeks()
-        let style = store.settings.calendarStyle
         return GeometryReader { proxy in
             ZStack(alignment: .top) {
                 if style == .list {
                     agenda(weeks: weeks)
                         .transition(styleTransition)
                 } else {
-                    gridPage(weeks: weeks, style: style, size: proxy.size)
+                    gridPage(weeks: weeks, size: proxy.size)
                         .transition(styleTransition)
                 }
             }
@@ -77,7 +81,7 @@ struct CalMonthPage: View, Equatable {
     }
 
     /// 요일 줄은 달을 넘겨도 제자리에 있게 `CalendarScreen` 이 위에 얹는다. 여기서는 그 자리만 비운다.
-    private func gridPage(weeks: [CalWeekLayout], style: CalendarStyle, size: CGSize) -> some View {
+    private func gridPage(weeks: [CalWeekLayout], size: CGSize) -> some View {
         CalGridPage(
             month: month,
             weeks: weeks,

@@ -304,7 +304,7 @@ Single source of truth. Holds `private(set) var data: AppData`, `private(set) va
   `setRuleActive(_:_:)` (re-activating sets `startMonth` = current month so paused months are not
   backfilled), `skipRecurring(_:month:)`, `setDefaultBudget(_:)`, `setBudget(_:for:)` (nil clears
   override), `updateSettings(_ change: (inout AppSettings) -> Void)` (when only `calendarStyle` changed it just saves: caches,
-  widgets and notifications stay as they are, so the switch does not stutter), `refreshNow()` (date rollover,
+  widgets and notifications stay as they are and only readers of `store.calendarStyle` are told, so the switch does not stutter), `refreshNow()` (date rollover,
   materialize, reload widgets), `exportBackupFile() throws -> URL`, `importBackup(from:) throws`,
   `loadSampleData()`, `eraseAllData()`.
 - Toast: `showToast(_ message: String, systemImage: String? = nil, undo: (() -> Void)? = nil)`;
@@ -613,7 +613,7 @@ Rules that make the pieces fit:
 ### 8.2 Calendar — `App/Features/Calendar/*` (owner W1)
 - Custom header: big "12월" (34 bold) + "2026" (secondary) — tap → `MonthPickerSheet`.
   Trailing: search button (opens `.search` sheet), "오늘" capsule (only when not on
-  the current month / day), and a menu for the three looks (`settings.calendarStyle`). Weekday row 일…토 (weekend gray; honors
+  the current month / day), and a menu for the three looks (saved in `settings.calendarStyle`; views read `store.calendarStyle` and pass it to `CalMonthPage`). Weekday row 일…토 (weekend gray; honors
   `settings.weekStartsOnMonday`).
 - Looks (user's design v4.3, 2026-12-29): **상세형** (default) as described below; **스택형** — the cell shows one colored bar per
   event instead of titles, so rows are lower and the day's contents get more room; **목록** — every day that has something, in

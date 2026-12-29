@@ -142,6 +142,8 @@ struct MonthPager<Page: View>: View {
         Group {
             if isShown || (isFresh && ready.contains(index)) {
                 page(month(at: index))
+                    // 버리는 옆 달은 옅어지기를 기다리지 않고 바로 지운다. 움직이는 동안 그릴 것이 줄어든다
+                    .transition(.identity)
             } else {
                 Color.clear
             }

@@ -1,3 +1,4 @@
+import Observation
 import XCTest
 @testable import Handal
 
@@ -657,6 +658,42 @@ final class AppStoreTests: XCTestCase {
         }
         XCTAssertGreaterThan(store.version, version)
         XCTAssertEqual(DataFileStore(directory: directory).load().settings.calendarStyle, .list)
+    }
+
+    /// 보기 방식만 바꾸면 그 값을 읽는 화면에만 알린다. 미리 그려 둔 옆 달까지 다시 그리지 않게
+    func testCalendarStyleAloneTellsOnlyWhoeverReadsIt() {
+        let store = makeStore()
+        let everyone = expectation(description: "data")
+        everyone.isInverted = true
+        let styleReader = expectation(description: "calendarStyle")
+        withObservationTracking {
+            _ = store.settings.showHolidays
+            _ = store.version
+        } onChange: {
+            everyone.fulfill()
+        }
+        withObservationTracking {
+            _ = store.calendarStyle
+        } onChange: {
+            styleReader.fulfill()
+        }
+        store.updateSettings { $0.calendarStyle = .stack }
+        wait(for: [styleReader, everyone], timeout: 0.1)
+        XCTAssertEqual(store.calendarStyle, .stack)
+
+        // 다른 설정이 바뀌어도 보기 방식을 읽는 화면은 새 값을 받는다
+        let afterOtherChange = expectation(description: "calendarStyle again")
+        withObservationTracking {
+            _ = store.calendarStyle
+        } onChange: {
+            afterOtherChange.fulfill()
+        }
+        store.updateSettings { settings in
+            settings.calendarStyle = .list
+            settings.showHolidays.toggle()
+        }
+        wait(for: [afterOtherChange], timeout: 0.1)
+        XCTAssertEqual(store.calendarStyle, .list)
     }
 
     func testLoadSampleDataKeepsDisplaySettings() {

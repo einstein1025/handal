@@ -19,6 +19,8 @@ final class AppStore {
     private(set) var now: Date
     /// 데이터가 바뀔 때마다 1씩 증가
     private(set) var version: Int = 0
+    /// 캘린더 보기 방식만 바뀐 횟수. 화면에서는 `calendarStyle` 로 읽는다
+    private var calendarStyleRevision: Int = 0
     /// 화면 아래 토스트 (RootView 가 보여준다)
     var toast: Toast? = nil
     /// 잠금 화면을 보여줄지
@@ -242,6 +244,13 @@ final class AppStore {
     /// 이번 달
     var currentMonth: MonthKey { today.monthKey }
     var settings: AppSettings { data.settings }
+
+    /// 캘린더 보기 방식. 화면을 그릴 때는 `settings.calendarStyle` 대신 이것을 읽는다.
+    /// 보기 방식만 바꾸면 이 값을 읽은 화면에만 알린다 (`updateSettings`)
+    var calendarStyle: CalendarStyle {
+        _ = calendarStyleRevision
+        return data.settings.calendarStyle
+    }
 
     /// 보관하지 않은 결제수단 (현금 먼저, 그다음 정렬 순서)
     var activePaymentMethods: [PaymentMethod] {
@@ -1242,8 +1251,10 @@ final class AppStore {
         }
         if AppStore.differOnlyInCalendarStyle(data.settings, copy.settings) {
             // 보는 방식만 바뀌면 돈과 일정은 그대로다. 계산해 둔 것을 지우거나 위젯과 알림까지
-            // 새로 고치면 화면이 바뀌는 도중에 잠깐 멈춘다
-            data = copy
+            // 새로 고치면 화면이 바뀌는 도중에 잠깐 멈춘다. `data` 를 읽는 모든 화면(미리 그려 둔 옆 달까지)이
+            // 다시 그려지지 않게, 알리지 않고 바꾼 뒤 `calendarStyle` 을 읽는 화면에만 알린다
+            _data = copy
+            calendarStyleRevision &+= 1
             persist()
             return
         }
