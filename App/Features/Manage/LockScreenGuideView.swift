@@ -2,14 +2,15 @@ import SwiftUI
 
 /// 잠금 화면에 빠른 입력 넣는 방법 (설정 → 도움말, 사용자 요청 2026-12-28).
 /// 맨 위 그림으로 어디에 놓이는지 먼저 보여 주고, 그 아래에 아이폰 화면 사진으로 순서대로 보여 준다 (`LockGuideShots`).
-/// 앱을 열지 않고 적는 방법(아이폰의 단축어 버튼에 "바로 적기")을 먼저, 시계 아래에 나란히 놓는 위젯 셋을 다음에 둔다.
-/// 맨 아래 버튼과 제어 센터 버튼은 iOS 18부터라서 그 전 아이폰에는 위젯 방법만 보인다.
+/// 앱을 열지 않고 적는 두 자리(시계 아래의 단축어 위젯, 맨 아래 단축어 버튼)를 먼저, 일정·오리 위젯을 다음에 둔다.
+/// 바로 적기는 iOS 18.2부터 목록에 나와서, 그 전 아이폰에는 앱을 여는 위젯 방법만 보인다.
 struct LockScreenGuideView: View {
     var body: some View {
         List {
             Group {
                 pictureSection
                 if hasControls {
+                    recordSection
                     buttonSection
                 }
                 widgetSection
@@ -28,7 +29,7 @@ struct LockScreenGuideView: View {
     }
 
     private var hasControls: Bool {
-        if #available(iOS 18.0, *) { return true }
+        if #available(iOS 18.2, *) { return true }
         return false
     }
 
@@ -40,17 +41,28 @@ struct LockScreenGuideView: View {
         }
     }
 
-    private var widgetSection: some View {
+    private var recordSection: some View {
         Section {
-            LockGuideShots(shots: LockGuideShot.widget)
+            LockGuideShots(shots: LockGuideShot.record)
                 .listRowInsets(EdgeInsets())
         } header: {
-            Text(hasControls ? "2. 일정 · 오리 · 기록 위젯 넣기" : "일정 · 오리 · 기록 위젯 넣기")
+            Text("1. 시계 아래에서 바로 적기")
+        } footer: {
+            Text("사진에는 일정과 오리가 먼저 들어 있어요. 비어 있어도 똑같이 하면 돼요. 넣은 그림을 누르면 화면 위쪽에 글자 칸이 떠요. \"점심 12000 아빠\"처럼 적고 파란 버튼을 누르면 앱을 열지 않고 저장돼요. 화면이 잠겨 있으면 얼굴이나 지문을 먼저 확인할 수 있어요.")
+        }
+    }
+
+    private var widgetSection: some View {
+        Section {
+            LockGuideShots(shots: hasControls ? LockGuideShot.widget : LockGuideShot.widgetWithQuickEntry)
+                .listRowInsets(EdgeInsets())
+        } header: {
+            Text(hasControls ? "3. 일정 · 오리 위젯 넣기" : "일정 · 오리 · 기록 위젯 넣기")
         } footer: {
             if hasControls {
-                Text("일정은 캘린더에 적은 대로 저절로 나와요. 기록을 누르면 빠른 입력 창이 열려요. 이미 위젯이 꽉 찼으면 먼저 빼야 넣을 수 있어요.")
+                Text("일정은 캘린더에 적은 대로 저절로 나와요. 위젯 줄이 꽉 찼으면 먼저 빼야 넣을 수 있어요. 한달의 빠른 입력 위젯(기록)은 누르면 앱이 열려요.")
             } else {
-                Text("일정은 캘린더에 적은 대로 저절로 나와요. 기록을 누르면 빠른 입력 창이 열려요. 이미 위젯이 꽉 찼으면 먼저 빼야 넣을 수 있어요. iOS 18부터는 화면 맨 아래의 손전등 자리와 제어 센터에도 넣을 수 있어요.")
+                Text("일정은 캘린더에 적은 대로 저절로 나와요. 기록을 누르면 빠른 입력 창이 열려요. 이미 위젯이 꽉 찼으면 먼저 빼야 넣을 수 있어요. iOS 18.2부터는 앱을 열지 않고 바로 적는 방법도 있어요.")
             }
         }
     }
@@ -60,9 +72,9 @@ struct LockScreenGuideView: View {
             LockGuideShots(shots: LockGuideShot.button)
                 .listRowInsets(EdgeInsets())
         } header: {
-            Text("1. 앱을 열지 않고 바로 적기")
+            Text("2. 맨 아래 버튼으로 바로 적기")
         } footer: {
-            Text("넣은 버튼을 손전등처럼 지그시 누르면 글자 칸이 떠요. \"점심 12000 아빠\"처럼 적고 파란 버튼을 누르면 저장돼요. 홈 버튼이 있는 아이폰(SE)에는 이 자리가 없으니 아래의 위젯이나 제어 센터를 써 주세요.")
+            Text("넣은 버튼을 손전등처럼 지그시 누르면 똑같은 글자 칸이 떠요. 홈 버튼이 있는 아이폰(SE)에는 이 자리가 없으니 시계 아래나 제어 센터를 써 주세요.")
         }
     }
 
@@ -165,9 +177,11 @@ private struct LockGuidePicture: View {
             LockGuidePhone(showsButton: showsButton)
             VStack(alignment: .leading, spacing: 20) {
                 if showsButton {
-                    place(1, title: "맨 아래 버튼", detail: "앱을 열지 않고 바로 적어요")
+                    place(1, title: "시계 아래", detail: "일정, 오리와 나란히 놓고, 누르면 앱을 열지 않고 바로 적어요")
+                    place(2, title: "맨 아래 버튼", detail: "지그시 누르면 똑같이 바로 적어요")
+                } else {
+                    place(1, title: "위젯 세 개", detail: "일정과 예산이 보이고, 기록을 누르면 빠른 입력 창이 열려요")
                 }
-                place(2, title: "위젯 세 개", detail: "일정과 예산이 보이고, 기록을 누르면 빠른 입력 창이 열려요")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -232,7 +246,7 @@ private struct LockGuidePhone: View {
             Spacer(minLength: 0)
             HStack {
                 if showsButton {
-                    spot(1) {
+                    spot(2) {
                         Image(systemName: "square.and.pencil")
                             .font(.system(size: 14, weight: .semibold))
                             .offset(x: 0.5, y: -0.5)
@@ -283,12 +297,18 @@ private struct LockGuidePhone: View {
     }
 
     private var record: some View {
-        spot(2) {
-            VStack(spacing: 0) {
-                Image(systemName: "plus")
-                    .font(.system(size: 10, weight: .bold))
-                Text(verbatim: "기록")
-                    .font(.system(size: 7, weight: .semibold))
+        spot(1) {
+            if showsButton {
+                // 아이폰의 단축어 위젯. "+ 기록"은 앱을 여는 우리 위젯의 모양이라 여기에 그리면 헷갈린다
+                Image(systemName: "square.stack.3d.up.fill")
+                    .font(.system(size: 14, weight: .semibold))
+            } else {
+                VStack(spacing: 0) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 10, weight: .bold))
+                    Text(verbatim: "기록")
+                        .font(.system(size: 7, weight: .semibold))
+                }
             }
         }
         .frame(width: 30, height: 30)

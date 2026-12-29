@@ -49,23 +49,53 @@ extension LockGuideShot {
         ]
     }
 
-    /// 시계 아래에 일정·오리·기록 위젯을 나란히 넣기
+    /// 위젯 줄 열기. 비어 있으면 "위젯 추가"라고 적혀 있다
+    private static func box(_ whenFilled: String) -> LockGuideShot {
+        LockGuideShot(
+            id: "box",
+            title: "위젯 추가를 눌러요",
+            detail: isNewLook ? "시계 바로 아래나 화면 아래쪽에 있어요. \(whenFilled)" : whenFilled
+        )
+    }
+
+    /// iOS 26은 위젯 줄을 화면 아래쪽으로 옮기기도 한다
+    private static var closing: String {
+        isNewLook ? "작은 창을 X 로 먼저 닫아요. 위젯이 화면 아래쪽으로 내려가도 괜찮아요" : "작은 창을 X 로 먼저 닫아요"
+    }
+
+    /// 시계 아래에서 앱을 열지 않고 적기: 아이폰의 단축어 위젯에 "바로 적기"를 맞춘다 (사용자 요청 2026-12-29)
+    static var record: [LockGuideShot] {
+        opening + [
+            box("위젯이 이미 있으면 그 줄을 누르고, 꽉 찼으면 − 를 눌러 하나를 빼요"),
+            LockGuideShot(id: "shortcut", title: "단축어를 눌러요", detail: "목록이 안 보이면 X 를 누르고 위젯 줄을 다시 눌러요"),
+            LockGuideShot(id: "run", title: "가운데 그림을 눌러요", detail: "누르면 위 빈칸에 바로 놓여요"),
+            LockGuideShot(id: "placed", title: "방금 놓인 그림을 눌러요", detail: "무엇을 할지 고르는 목록이 떠요"),
+            LockGuideShot(id: "ours", title: "한달을 눌러요", detail: "안 보이면 아래로 내려요"),
+            LockGuideShot(id: "pick", title: "바로 적기를 눌러요"),
+            LockGuideShot(id: "recorded", title: "완료를 눌러요", detail: closing),
+        ]
+    }
+
+    /// 시계 아래에 일정·오리 위젯을 나란히 넣기. 남는 한 칸은 바로 적기 자리다
     static var widget: [LockGuideShot] {
         opening + [
-            LockGuideShot(
-                id: "box",
-                title: "위젯 추가를 눌러요",
-                detail: isNewLook ? "시계 바로 아래나 화면 아래쪽에 있어요. 위젯이 이미 있으면 그 칸을 눌러요" : "위젯이 이미 있으면 그 칸을 눌러요"
-            ),
+            box("위젯이 이미 있으면 그 줄을 눌러요"),
+            LockGuideShot(id: "widgets", title: "한달을 눌러요", detail: "안 보이면 아래로 내려요"),
+            LockGuideShot(id: "agenda", title: "일정 목록을 눌러요", detail: "누르면 위 칸에 바로 놓여요"),
+            LockGuideShot(id: "duck", title: "오리를 눌러요", detail: "옆으로 한 번 넘기면 나와요"),
+            LockGuideShot(id: "recorded", title: "완료를 눌러요", detail: closing),
+        ]
+    }
+
+    /// iOS 17: 바로 적기 대신 앱의 빠른 입력 창을 여는 기록 위젯까지 셋
+    static var widgetWithQuickEntry: [LockGuideShot] {
+        opening + [
+            box("위젯이 이미 있으면 그 줄을 눌러요"),
             LockGuideShot(id: "widgets", title: "한달을 눌러요", detail: "안 보이면 아래로 내려요"),
             LockGuideShot(id: "agenda", title: "일정 목록을 눌러요", detail: "누르면 위 칸에 바로 놓여요"),
             LockGuideShot(id: "duck", title: "오리를 눌러요", detail: "옆으로 한 번 넘기면 나와요"),
             LockGuideShot(id: "quick", title: "기록을 눌러요", detail: "한 번 더 넘기면 나와요"),
-            LockGuideShot(
-                id: "saved",
-                title: "완료를 눌러요",
-                detail: isNewLook ? "목록을 먼저 닫아요. 위젯이 화면 아래쪽으로 내려가도 괜찮아요" : "목록을 먼저 닫아요"
-            ),
+            LockGuideShot(id: "saved", title: "완료를 눌러요", detail: closing),
         ]
     }
 }

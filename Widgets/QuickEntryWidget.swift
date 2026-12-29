@@ -4,7 +4,8 @@ import WidgetKit
 
 // 잠금 화면에서 빠른 입력 창으로 바로 가는 두 가지 길.
 // 위젯과 우리 버튼 안에는 글자 칸을 넣을 수 없어서(아이폰 제한) 누르면 앱의 빠른 입력 창을 연다.
-// 앱을 열지 않고 적는 길은 아이폰의 '단축어' 버튼으로 쓰는 "바로 적기"다 (App/Services/QuickAddIntent.swift).
+// 앱을 열지 않고 적는 길은 아이폰의 '단축어' 위젯이나 버튼에 맞춰 쓰는 "바로 적기"다 (App/Services/QuickAddIntent.swift).
+// 우리 위젯 단추로는 안 된다: iOS 26.2에서 네 가지로 눌러 봤지만 글자 칸이 뜨지 않았다 (2026-12-29, SPEC §9).
 
 /// 앱의 + 메뉴에 있는 빠른 입력과 같은 그림 (맨 아래 버튼)
 private let quickEntrySymbol = "square.and.pencil"
@@ -20,7 +21,7 @@ struct QuickEntryWidget: Widget {
             QuickEntryAccessoryView()
         }
         .configurationDisplayName("빠른 입력")
-        .description("누르면 빠른 입력 창이 바로 열려요")
+        .description("누르면 앱의 빠른 입력 창이 열려요")
         .supportedFamilies([.accessoryCircular])
     }
 }

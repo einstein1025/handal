@@ -191,7 +191,7 @@ jobs:
           capture light NO "eventDetail:1 linkExpenses linkEvent"
           capture light NO "ledger:2 ledgerHistory:3 ledgerAnalysis:3 overBudget card:1 cardStyle search"
           capture light NO "quick quickTyping expense expenseNext expenseEdit event leave saved recurringAdd"
-          capture light NO "manage:5 budget:2 payments:2 recurring:2 categories:3 lockGuide:2 onboarding"
+          capture light NO "manage:5 budget:2 payments:2 recurring:2 categories:3 lockGuide:3 onboarding"
           xcrun simctl ui "$UDID" appearance dark
           capture dark NO "calendar calendarDay:1 calendarStack calendarList subscriptions day eventDetail"
           capture dark NO "ledger:2 ledgerHistory:1 ledgerAnalysis:3 overBudget card search expense event"

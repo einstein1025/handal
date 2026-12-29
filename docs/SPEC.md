@@ -792,7 +792,7 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
 - 데이터: 백업 내보내기 (`ShareLink`/`fileExporter`), 백업 불러오기 (`fileImporter`, confirmation
   that current data will be replaced), 모든 데이터 지우기
   (destructive confirmation).
-- 도움말: 잠금 화면에서 빠른 입력 (앱을 열지 않고 적는 맨 아래 버튼, 일정·오리·기록 위젯 셋, 제어 센터에 넣는 방법. 순서마다 아이폰 화면 사진 `LockGuideShots`, iOS 18용과 26용이 따로 있다. `LockScreenGuideView`).
+- 도움말: 잠금 화면에서 빠른 입력 (앱을 열지 않고 적는 두 자리 = 시계 아래 단축어 위젯과 맨 아래 단축어 버튼, 일정·오리 위젯, 제어 센터에 넣는 방법. iOS 18.2 전에는 앱을 여는 일정·오리·기록 위젯만 보인다. 순서마다 아이폰 화면 사진 `LockGuideShots`, iOS 18용과 26용이 따로 있다. `LockScreenGuideView`).
 - 정보: 버전 (CFBundleShortVersionString).
 
 ### 8.6 Ledger details — owner W2
@@ -863,13 +863,18 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
      Screen (waking redraws the widget two or three times in a row, and a shorter wait lost the meal in between), and 4.5 s after
      "바로 적기" (`isBehindCard`), because the reply card covers the widget and iOS tells nobody when the card is closed.
   6. `QuickEntryWidget` — `.accessoryCircular`: "+" and "기록", opens the quick entry sheet
-     (`handal://add/quick`). iOS allows no text field in a widget, and buttons do nothing while the phone is locked,
-     so it opens the app (user request 2026-12-27).
+     (`handal://add/quick`). iOS allows no text field in a widget, so it opens the app (user request 2026-12-27).
+     The user wants the text box to come up at the top instead (2026-12-29). Our own widget cannot do that: on iOS 26.2 four kinds
+     of `Button(intent:)` were pressed (required value left empty, `requestValue` in `perform`, `opensIntent`, `LiveActivityIntent`
+     in the app process); none showed a prompt, `requestValue` fails with `LNActionExecutorErrorDomain` 2010. Apple's Shortcuts
+     widget in the same place does it, see below. This widget stays for those who want the full sheet.
   7. `QuickEntryControl` — iOS 18+ `ControlWidget` for the bottom of the Lock Screen (flashlight / camera places),
      Control Center and the Action button. Controls cannot open a URL: `OpenQuickEntryIntent` (`OpenIntent`, in `Shared/`,
      so in both targets) runs in the app and leaves an `OpenRequest`, which `HandalApp` handles like a deep link.
-  - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control on the Lock Screen runs our App
-    Shortcut "바로 적기" (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). iOS asks for the line of text, the app runs in
+  - Typing without opening the app (user request 2026-12-28): Apple's own Shortcuts control at the bottom of the Lock Screen, or
+    Apple's round Shortcuts widget under the clock next to 5 and 5b (2026-12-29), runs our App Shortcut "바로 적기"
+    (`QuickAddIntent`, `App/Services/QuickAddIntent.swift`). The widget is set up by hand: add it, tap it while editing, choose
+    한달 → 바로 적기; it always draws Apple's own picture, not our symbol. iOS asks for the line of text, the app runs in
     the background without a window, `QuickEntrySaver.add` reads it with the same parser as the quick entry sheet and saves it
     through the same `AppStore` (`saveFromShortcut`), and iOS shows the reply (`QuickAddReceiptView`): one row like the ledger,
     icon with a yellow check on the left, name and "오늘 · 식비 · 아빠카드", amount on the right, at most three rows. There is no
@@ -887,7 +892,8 @@ All lists here are inset grouped on the white page with `Theme.card` rows (pale 
     refused, so nothing is saved twice. The prompt stays on top when the app is opened and hides the toast, so the toast is
     shown once more after the prompt is cancelled or on the next open. The intent must stay in the app target: the widget
     process cannot write the data file.
-    Tried in simulators (Korean, app closed, locked): iOS 18.6 and 26.2 work from the Lock Screen button. Simulators from
+    Tried in simulators (Korean, app closed, screen locked without a passcode): iOS 18.6 and 26.2 work from the Lock Screen button
+    and from the widget under the clock. Simulators from
     iOS 26.5 on refuse App Shortcuts of builds without a real signing team ("앱 단축어를 실행할 수 없음"), so test on 26.2 or a phone.
   - Quick entry already open: today's empty sheet stays, a sheet with text stays without the "작성 중인" toast, another
     day's sheet is replaced. With the app lock on, the keyboard comes up only after unlocking.

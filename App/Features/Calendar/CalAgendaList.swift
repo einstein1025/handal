@@ -226,7 +226,7 @@ private struct CalAgendaRow: View, Equatable {
                     .foregroundStyle(info.holidayNames.isEmpty ? Theme.textSecondary : Theme.holiday)
                     .lineLimit(1)
             }
-            // 숫자 가운데를 옆의 첫 줄(일정 44, 공휴일 40) 가운데쯤에 맞춘다
+            // 숫자 가운데를 옆의 첫 줄(일정 44, 공휴일 40, 금액만 있는 날 40) 가운데쯤에 맞춘다
             .padding(.top, 8)
             .frame(width: Self.dayWidth)
             .frame(minHeight: 50, alignment: .top)
@@ -294,7 +294,8 @@ private struct CalAgendaRow: View, Equatable {
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.8)
-        .frame(minHeight: 32)
+        // 금액만 있는 날에는 이 줄이 첫 줄이라, 날짜 숫자와 높이를 맞춘다
+        .frame(minHeight: info.holidayNames.isEmpty && info.occurrences.isEmpty ? 40 : 32)
         .accessibilityHidden(true)
     }
 }
