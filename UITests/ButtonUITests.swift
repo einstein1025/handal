@@ -1269,12 +1269,32 @@ final class ButtonUITests: XCTestCase {
         }
         guard let tile else { note("m0: 한달이 목록에 안 떴어요"); snap("m0.none", in: shortcuts); return }
         snap("m0.found", in: shortcuts)
-        let frame = tile.frame
+        // 글자가 아니라 그 위의 동그란 그림을 길게 눌러야 메뉴가 뜬다
+        let icon = shortcuts.descendants(matching: .any).matching(identifier: "square.and.pencil").allElementsBoundByIndex.first(where: { isOnScreen($0) })
+        let frame = icon?.frame ?? tile.frame.offsetBy(dx: 0, dy: -38)
+        note("m1: 길게 누를 곳 \(frame)")
         board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).press(forDuration: 1.6)
         sleep(3)
         snap("m1.held", in: shortcuts)
         dumpShortcuts("m1")
-        if !pressIn("m2", ["새로운 단축어에", "단축어에 추가", "단축어에서 사용", "새로운 단축어"], exact: false) { return }
+        if !pressIn("m2", ["새로운 단축어", "단축어에 추가", "단축어에서 사용", "단축어 생성에"], exact: false) {
+            // 메뉴에 없으면 빈 단축어를 만들고 동작을 찾아 넣는다
+            shortcuts.terminate()
+            sleep(2)
+            shortcuts.launch()
+            sleep(6)
+            guard pressIn("m2b", ["단축어 생성", "생성", "추가"]) else { return }
+            typeIn("m2c", "바로 적기")
+            sleep(4)
+            if !pressIn("m2d", ["바로 적기"], exact: false) {
+                for _ in 0..<8 { shortcuts.typeText(XCUIKeyboardKey.delete.rawValue) }
+                shortcuts.typeText("한달")
+                sleep(6)
+                snap("m2e.typed", in: shortcuts)
+                dumpShortcuts("m2e")
+                guard pressIn("m2f", ["바로 적기"], exact: false) else { return }
+            }
+        }
         sleep(4)
         snap("m2.made", in: shortcuts)
         dumpShortcuts("m2")
