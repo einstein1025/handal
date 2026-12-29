@@ -177,7 +177,8 @@ struct HandalApp: App {
             refreshForTimeChange()
             store.showWhatHappenedOffScreen()
             // 가게·서비스 아이콘 (이미 받아 두었으면 저장한 것을 읽기만 한다)
-            Task { await BrandIconStore.shared.load() }
+            let titles = store.data.transactions.map(\.title) + store.data.recurringRules.map(\.title)
+            Task { await BrandIconStore.shared.load(for: titles) }
         case .background:
             store.lockIfNeeded()
             store.showWidgets()

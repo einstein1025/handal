@@ -111,7 +111,18 @@ final class MotionUITests: XCTestCase {
             tap("추가", wait: 1.5)
             tap("일정 추가", wait: 4.5)
             tap("취소", wait: 3)
+            tap("빈창", wait: 4.5)
+            tap("취소", wait: 3)
         }
+        for tab in ["설정", "캘린더"] {
+            note("== tab " + tab)
+            tap(tab, wait: 5)
+            for _ in 1...2 {
+                tap("빈창", wait: 4.5)
+                tap("취소", wait: 3)
+            }
+        }
+        tap("가계부", wait: 5)
         for round in 3...4 {
             note("== round \(round)")
             tap("추가", wait: 1.5)

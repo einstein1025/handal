@@ -423,6 +423,9 @@ private struct LedgerBudgetDuck: View {
             .onChange(of: isShown, initial: true) {
                 walkIfNeeded(after: 0.35)
             }
+            .onChange(of: isCovered) {
+                walkIfNeeded(after: 0.35)
+            }
             .onChange(of: progress) {
                 walkIfNeeded(after: 0.3)
             }
@@ -486,9 +489,9 @@ private struct LedgerBudgetDuck: View {
         return DuckMotion.tapped(now.timeIntervalSince(tappedAt), as: trip.pose(at: tappedAt).look, on: pose)
     }
 
-    /// 보고 있는 달이고 갈 자리가 달라졌으면 지금 자리에서 걸어간다
+    /// 보고 있는 달이고 갈 자리가 달라졌으면 지금 자리에서 걸어간다. 창에 가려 있으면 창이 닫힌 뒤에 걷는다
     private func walkIfNeeded(after delay: Double) {
-        guard isShown, !reduceMotion else { return }
+        guard isShown, !isCovered, !reduceMotion else { return }
         let target = goal
         guard trip?.to != target || trip?.isOver != isOver else { return }
         let now = Date()

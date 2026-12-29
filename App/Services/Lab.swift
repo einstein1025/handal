@@ -220,6 +220,10 @@ enum LabEnvLog {
 }
 
 struct LabTraitProbe: UIViewRepresentable {
+    static func parts(_ text: String) -> Set<String> {
+        Set(text.replacingOccurrences(of: ";", with: ",").components(separatedBy: ",").map { String($0.prefix(120)) }.filter { !$0.hasPrefix("<UITraitCollection") })
+    }
+
     func makeUIView(context: Context) -> Probe { Probe() }
     func updateUIView(_ view: Probe, context: Context) {}
 
@@ -231,11 +235,35 @@ struct LabTraitProbe: UIViewRepresentable {
 
         override func traitCollectionDidChange(_ previous: UITraitCollection?) {
             super.traitCollectionDidChange(previous)
-            let now = Set(String(describing: traitCollection).components(separatedBy: ";").map { String($0.prefix(160)) })
-            let old = Set(String(describing: previous as Any).components(separatedBy: ";").map { String($0.prefix(160)) })
+            let now = LabTraitProbe.parts(String(describing: traitCollection))
+            let old = previous.map { LabTraitProbe.parts(String(describing: $0)) } ?? []
             let added: String = String(now.subtracting(old).sorted().joined(separator: "|").prefix(600))
             let gone: String = String(old.subtracting(now).sorted().joined(separator: "|").prefix(600))
             Lab.mark("traits +[" + added + "] -[" + gone + "]")
+        }
+    }
+}
+
+/// 견줄 빈 창: 아무것도 없는 창 하나를 여닫는 데 드는 시간
+struct LabEmptySheet: View {
+    @State private var isShown = false
+
+    var body: some View {
+        Button("빈창") {
+            LabStacks.watch("open-빈창")
+            isShown = true
+        }
+        .padding(.leading, 6)
+        .padding(.bottom, 110)
+        .sheet(isPresented: $isShown) {
+            NavigationStack {
+                Text("비어 있음")
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("취소") { isShown = false }
+                        }
+                    }
+            }
         }
     }
 }

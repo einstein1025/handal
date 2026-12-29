@@ -22,6 +22,7 @@ struct RootView: View {
         @Bindable var router = router
         tabView(selection: $router.tab)
             .modifier(ShellGlobalSheet())
+            .overlay(alignment: .bottomLeading) { LabEmptySheet() }
             .overlay {
                 onboardingBackdrop
             }

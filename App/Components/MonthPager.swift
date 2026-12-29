@@ -140,8 +140,8 @@ struct MonthPager<Page: View>: View {
                 if covered {
                     dropNeighbors()
                 } else {
-                    // 창이 다 내려간 다음에 그린다
-                    prepareNeighbors(after: 650)
+                    // 버튼으로 닫으면 창이 다 내려간 다음에 그린다. 손으로 끌어내렸으면 이미 내려가 있으니 바로 그린다
+                    prepareNeighbors(after: ShellPresentationProbe.hasPresentedScreen ? 650 : 50)
                 }
             }
             .onChange(of: freshness) { _, newValue in
@@ -271,7 +271,8 @@ struct MonthPager<Page: View>: View {
         let target = index(of: newMonth)
         // 손으로 넘긴 경우에는 위치가 이미 그 달이다
         guard position != target else { return }
-        if isSyncEnabled, !reduceMotion, MonthPagerRange.indices.contains(target),
+        // 창이 떠 있는 동안에는 옆 달을 내려놓아서 밀 수 없다. 건너뛸 때처럼 그 달이 피어난다
+        if isSyncEnabled, !reduceMotion, router.sheet == nil, MonthPagerRange.indices.contains(target),
            let position, abs(target - position) == 1 {
             slide(to: target, proxy: proxy)
         } else {
