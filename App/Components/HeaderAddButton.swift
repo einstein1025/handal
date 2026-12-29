@@ -46,6 +46,7 @@ struct HeaderAddButton: View {
 
     private func menuButton(_ kind: QuickAddKind, title: String) -> some View {
         Button {
+            LabStacks.watch("open-" + title.replacingOccurrences(of: " ", with: ""))
             selectionCount += 1
             onSelect(kind)
         } label: {

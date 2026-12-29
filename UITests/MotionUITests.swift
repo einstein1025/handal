@@ -96,6 +96,34 @@ final class MotionUITests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent(name + ".png"))
     }
 
+    /// 창을 여닫을 때 무엇이 오래 걸리는지. 영상은 찍지 않는다 (찍는 일도 맥을 바쁘게 한다)
+    func testSheets() {
+        open("ledger")
+        rest(5)
+        for round in 1...2 {
+            note("== round \(round)")
+            tap("추가", wait: 1.5)
+            tap("지출 입력", wait: 4.5)
+            tap("취소", wait: 3)
+            tap("추가", wait: 1.5)
+            tap("빠른 입력", wait: 4.5)
+            tap("취소", wait: 3)
+            tap("추가", wait: 1.5)
+            tap("일정 추가", wait: 4.5)
+            tap("취소", wait: 3)
+        }
+        for round in 3...4 {
+            note("== round \(round)")
+            tap("추가", wait: 1.5)
+            tap("지출 입력", wait: 4.5)
+            tap("+1만", wait: 1)
+            tap("다음", wait: 3.5)
+            if !tap("저장", wait: 5) { tap("지출 저장", wait: 5) }
+        }
+        rest(6)
+        note("== done")
+    }
+
     func testMotion() {
         // 요약 → 내역 → 분석
         open("ledger")

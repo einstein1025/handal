@@ -668,6 +668,7 @@ struct TransactionEditorView: View {
 
     private func loadIfNeeded() {
         guard !didLoad else { return }
+        Lab.mark("editor appears")
         load(mode)
         didLoad = true
     }
@@ -731,6 +732,7 @@ struct TransactionEditorView: View {
 
     private func hideKeypad() {
         guard isKeypadVisible else { return }
+        LabStacks.watch("next", seconds: 2)
         withAnimation(Motion.settle) {
             isKeypadVisible = false
         }
@@ -818,6 +820,7 @@ struct TransactionEditorView: View {
     private func save() {
         guard !isClosing else { return }
         Lab.mark("save tap")
+        LabStacks.watch("save")
         guard draft.amount > 0 else {
             showKeypad()
             withAnimation(.linear(duration: 0.4)) {
