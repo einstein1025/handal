@@ -1,0 +1,558 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal -configuration Debug "-only-testing:HandalUITests/MotionUITests/testSheets" -destination id=E532DC3C-15C7-4959-93EC-4FB8FC0D4585 -derivedDataPath /Users/runner/work/_temp/dd
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:E532DC3C-15C7-4959-93EC-4FB8FC0D4585, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:E532DC3C-15C7-4959-93EC-4FB8FC0D4585, OS:26.2, name:iPhone 17 Pro }
+2026-12-29 02:48:20.124600+0000 HandalUITests-Runner[13913:46610] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 02:48:28.259.
+Test Suite 'HandalUITests.xctest' started at 2026-12-29 02:48:28.260.
+Test Suite 'MotionUITests' started at 2026-12-29 02:48:28.260.
+Test Case '-[HandalUITests.MotionUITests testSheets]' started.
+    t =     0.00s Start Test at 2026-12-29 02:48:28.264
+    t =     1.21s Set Up
+    t =     1.21s Terminate com.yourname.handal:0
+    t =     1.22s Open com.yourname.handal
+    t =     1.22s     Launch com.yourname.handal
+2026-12-29 02:48:32.616 xcodebuild[12633:43737] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-29 02:48:32.617 xcodebuild[12633:43737] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    12.93s         Setting up automation session
+    t =    29.81s Find the Target Application 'com.yourname.handal'
+    t =    30.63s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =    32.60s Find the Any (Element at index 1)
+    t =    35.01s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (365.0, 88.0)
+    t =    35.02s     Find the Target Application 'com.yourname.handal'
+    t =    35.33s     Check for interrupting elements affecting "한달" Application
+    t =    37.14s     Synthesize event
+    t =    37.21s         Find the Target Application 'com.yourname.handal'
+    t =    37.55s         Find the Target Application 'com.yourname.handal'
+    t =    38.08s         Find the Target Application 'com.yourname.handal'
+    t =    40.34s Find the Target Application 'com.yourname.handal'
+    t =    42.99s Get all elements bound by index for: Elements matching predicate 'label == "지출 입력"'
+    t =    46.50s Find the Any (Element at index 0)
+    t =    48.17s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (262.0, 160.0)
+    t =    48.17s     Find the Target Application 'com.yourname.handal'
+    t =    48.54s     Check for interrupting elements affecting "한달" Application
+    t =    49.42s     Synthesize event
+    t =    49.43s         Find the Target Application 'com.yourname.handal'
+    t =    50.05s         Find the Target Application 'com.yourname.handal'
+    t =    50.45s         Find the Target Application 'com.yourname.handal'
+    t =    55.81s Find the Target Application 'com.yourname.handal'
+    t =    56.21s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =    56.51s Find the Any (Element at index 1)
+    t =    57.19s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =    57.19s     Find the Target Application 'com.yourname.handal'
+    t =    57.41s     Check for interrupting elements affecting "한달" Application
+    t =    57.82s     Synthesize event
+    t =    57.82s         Find the Target Application 'com.yourname.handal'
+    t =    57.93s         Find the Target Application 'com.yourname.handal'
+    t =    58.11s         Find the Target Application 'com.yourname.handal'
+    t =    61.58s Find the Target Application 'com.yourname.handal'
+    t =    61.71s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =    61.87s Find the Any (Element at index 1)
+    t =    62.08s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (365.0, 88.0)
+    t =    62.08s     Find the Target Application 'com.yourname.handal'
+    t =    62.23s     Check for interrupting elements affecting "한달" Application
+    t =    62.40s     Synthesize event
+    t =    62.43s         Find the Target Application 'com.yourname.handal'
+    t =    62.56s         Find the Target Application 'com.yourname.handal'
+    t =    62.68s         Find the Target Application 'com.yourname.handal'
+    t =    64.57s Find the Target Application 'com.yourname.handal'
+    t =    64.96s Get all elements bound by index for: Elements matching predicate 'label == "빠른 입력"'
+    t =    65.24s Find the Any (Element at index 0)
+    t =    65.76s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (262.0, 97.0)
+    t =    65.76s     Find the Target Application 'com.yourname.handal'
+    t =    65.96s     Check for interrupting elements affecting "한달" Application
+    t =    66.17s     Synthesize event
+    t =    66.18s         Find the Target Application 'com.yourname.handal'
+    t =    66.31s         Find the Target Application 'com.yourname.handal'
+    t =    66.43s         Find the Target Application 'com.yourname.handal'
+    t =    71.34s Find the Target Application 'com.yourname.handal'
+    t =    73.09s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =    73.34s Find the Any (Element at index 1)
+    t =    73.59s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =    73.59s     Find the Target Application 'com.yourname.handal'
+    t =    73.77s     Check for interrupting elements affecting "한달" Application
+    t =    74.07s     Synthesize event
+    t =    74.08s         Find the Target Application 'com.yourname.handal'
+    t =    74.33s         Find the Target Application 'com.yourname.handal'
+    t =    74.54s         Find the Target Application 'com.yourname.handal'
+    t =    78.13s Find the Target Application 'com.yourname.handal'
+    t =    78.86s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =    80.56s Find the Any (Element at index 1)
+    t =    81.25s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (365.0, 88.0)
+    t =    81.25s     Find the Target Application 'com.yourname.handal'
+    t =    81.38s     Check for interrupting elements affecting "한달" Application
+    t =    83.60s     Synthesize event
+    t =    83.64s         Find the Target Application 'com.yourname.handal'
+    t =    84.00s         Find the Target Application 'com.yourname.handal'
+    t =    84.18s         Find the Target Application 'com.yourname.handal'
+    t =    86.07s Find the Target Application 'com.yourname.handal'
+    t =    86.38s Get all elements bound by index for: Elements matching predicate 'label == "일정 추가"'
+    t =    86.87s Find the Any (Element at index 0)
+    t =    87.28s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (262.0, 265.0)
+    t =    87.28s     Find the Target Application 'com.yourname.handal'
+    t =    87.47s     Check for interrupting elements affecting "한달" Application
+    t =    87.70s     Synthesize event
+    t =    87.71s         Find the Target Application 'com.yourname.handal'
+    t =    87.81s         Find the Target Application 'com.yourname.handal'
+    t =    87.95s         Find the Target Application 'com.yourname.handal'
+    t =    92.89s Find the Target Application 'com.yourname.handal'
+    t =    93.86s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =    94.28s Find the Any (Element at index 1)
+    t =    94.68s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =    94.68s     Find the Target Application 'com.yourname.handal'
+    t =    94.96s     Check for interrupting elements affecting "한달" Application
+    t =    95.25s     Synthesize event
+    t =    95.26s         Find the Target Application 'com.yourname.handal'
+    t =    95.47s         Find the Target Application 'com.yourname.handal'
+    t =    95.77s         Find the Target Application 'com.yourname.handal'
+    t =    99.23s Find the Target Application 'com.yourname.handal'
+    t =    99.39s Get all elements bound by index for: Elements matching predicate 'label == "빈창"'
+    t =   100.03s Find the Any (Element at index 0)
+    t =   100.39s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (20.8, 719.8)
+    t =   100.39s     Find the Target Application 'com.yourname.handal'
+    t =   100.67s     Check for interrupting elements affecting "한달" Application
+    t =   101.88s     Synthesize event
+    t =   102.00s         Find the Target Application 'com.yourname.handal'
+    t =   102.31s         Find the Target Application 'com.yourname.handal'
+    t =   102.50s         Find the Target Application 'com.yourname.handal'
+    t =   107.41s Find the Target Application 'com.yourname.handal'
+    t =   107.58s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   107.73s Find the Any (Element at index 1)
+    t =   107.86s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   107.86s     Find the Target Application 'com.yourname.handal'
+    t =   107.96s     Check for interrupting elements affecting "한달" Application
+    t =   108.10s     Synthesize event
+    t =   108.11s         Find the Target Application 'com.yourname.handal'
+    t =   108.22s         Find the Target Application 'com.yourname.handal'
+    t =   108.30s         Find the Target Application 'com.yourname.handal'
+    t =   111.68s Find the Target Application 'com.yourname.handal'
+    t =   111.75s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =   111.86s Find the Any (Element at index 1)
+    t =   111.96s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (365.0, 88.0)
+    t =   111.96s     Find the Target Application 'com.yourname.handal'
+    t =   112.05s     Check for interrupting elements affecting "한달" Application
+    t =   112.14s     Synthesize event
+    t =   112.15s         Find the Target Application 'com.yourname.handal'
+    t =   112.21s         Find the Target Application 'com.yourname.handal'
+    t =   112.29s         Find the Target Application 'com.yourname.handal'
+    t =   114.15s Find the Target Application 'com.yourname.handal'
+    t =   114.40s Get all elements bound by index for: Elements matching predicate 'label == "지출 입력"'
+    t =   114.58s Find the Any (Element at index 0)
+    t =   114.70s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (262.0, 160.0)
+    t =   114.70s     Find the Target Application 'com.yourname.handal'
+    t =   114.84s     Check for interrupting elements affecting "한달" Application
+    t =   115.03s     Synthesize event
+    t =   115.03s         Find the Target Application 'com.yourname.handal'
+    t =   115.11s         Find the Target Application 'com.yourname.handal'
+    t =   115.24s         Find the Target Application 'com.yourname.handal'
+    t =   120.18s Find the Target Application 'com.yourname.handal'
+    t =   120.28s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   120.41s Find the Any (Element at index 1)
+    t =   120.50s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   120.50s     Find the Target Application 'com.yourname.handal'
+    t =   120.59s     Check for interrupting elements affecting "한달" Application
+    t =   120.71s     Synthesize event
+    t =   120.72s         Find the Target Application 'com.yourname.handal'
+    t =   120.82s         Find the Target Application 'com.yourname.handal'
+    t =   120.93s         Find the Target Application 'com.yourname.handal'
+    t =   124.32s Find the Target Application 'com.yourname.handal'
+    t =   124.50s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =   124.68s Find the Any (Element at index 1)
+    t =   125.19s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (365.0, 88.0)
+    t =   125.19s     Find the Target Application 'com.yourname.handal'
+    t =   125.41s     Check for interrupting elements affecting "한달" Application
+    t =   125.55s     Synthesize event
+    t =   125.58s         Find the Target Application 'com.yourname.handal'
+    t =   125.70s         Find the Target Application 'com.yourname.handal'
+    t =   125.83s         Find the Target Application 'com.yourname.handal'
+    t =   127.71s Find the Target Application 'com.yourname.handal'
+    t =   127.95s Get all elements bound by index for: Elements matching predicate 'label == "빠른 입력"'
+    t =   128.23s Find the Any (Element at index 0)
+    t =   128.79s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (262.0, 97.0)
+    t =   128.79s     Find the Target Application 'com.yourname.handal'
+    t =   129.35s     Check for interrupting elements affecting "한달" Application
+    t =   129.95s     Synthesize event
+    t =   130.00s         Find the Target Application 'com.yourname.handal'
+    t =   130.18s         Find the Target Application 'com.yourname.handal'
+    t =   130.32s         Find the Target Application 'com.yourname.handal'
+    t =   135.33s Find the Target Application 'com.yourname.handal'
+    t =   135.47s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   135.61s Find the Any (Element at index 1)
+    t =   135.80s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   135.80s     Find the Target Application 'com.yourname.handal'
+    t =   135.89s     Check for interrupting elements affecting "한달" Application
+    t =   136.01s     Synthesize event
+    t =   136.01s         Find the Target Application 'com.yourname.handal'
+    t =   136.13s         Find the Target Application 'com.yourname.handal'
+    t =   136.23s         Find the Target Application 'com.yourname.handal'
+    t =   139.62s Find the Target Application 'com.yourname.handal'
+    t =   139.77s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =   139.90s Find the Any (Element at index 1)
+    t =   140.07s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (365.0, 88.0)
+    t =   140.07s     Find the Target Application 'com.yourname.handal'
+    t =   140.19s     Check for interrupting elements affecting "한달" Application
+    t =   140.37s     Synthesize event
+    t =   140.37s         Find the Target Application 'com.yourname.handal'
+    t =   140.46s         Find the Target Application 'com.yourname.handal'
+    t =   140.53s         Find the Target Application 'com.yourname.handal'
+    t =   142.40s Find the Target Application 'com.yourname.handal'
+    t =   142.92s Get all elements bound by index for: Elements matching predicate 'label == "일정 추가"'
+    t =   143.10s Find the Any (Element at index 0)
+    t =   143.27s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (262.0, 265.0)
+    t =   143.27s     Find the Target Application 'com.yourname.handal'
+    t =   143.37s     Check for interrupting elements affecting "한달" Application
+    t =   143.50s     Synthesize event
+    t =   143.51s         Find the Target Application 'com.yourname.handal'
+    t =   143.63s         Find the Target Application 'com.yourname.handal'
+    t =   143.73s         Find the Target Application 'com.yourname.handal'
+    t =   148.61s Find the Target Application 'com.yourname.handal'
+    t =   148.87s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   149.13s Find the Any (Element at index 1)
+    t =   149.45s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   149.45s     Find the Target Application 'com.yourname.handal'
+    t =   149.69s     Check for interrupting elements affecting "한달" Application
+    t =   149.93s     Synthesize event
+    t =   149.94s         Find the Target Application 'com.yourname.handal'
+    t =   150.09s         Find the Target Application 'com.yourname.handal'
+    t =   150.24s         Find the Target Application 'com.yourname.handal'
+    t =   153.70s Find the Target Application 'com.yourname.handal'
+    t =   153.85s Get all elements bound by index for: Elements matching predicate 'label == "빈창"'
+    t =   153.98s Find the Any (Element at index 0)
+    t =   154.12s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (20.8, 719.8)
+    t =   154.12s     Find the Target Application 'com.yourname.handal'
+    t =   154.24s     Check for interrupting elements affecting "한달" Application
+    t =   155.21s     Synthesize event
+    t =   155.21s         Find the Target Application 'com.yourname.handal'
+    t =   155.28s         Find the Target Application 'com.yourname.handal'
+    t =   155.38s         Find the Target Application 'com.yourname.handal'
+    t =   160.29s Find the Target Application 'com.yourname.handal'
+    t =   160.39s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   160.53s Find the Any (Element at index 1)
+    t =   160.66s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   160.66s     Find the Target Application 'com.yourname.handal'
+    t =   160.76s     Check for interrupting elements affecting "한달" Application
+    t =   160.92s     Synthesize event
+    t =   160.93s         Find the Target Application 'com.yourname.handal'
+    t =   161.03s         Find the Target Application 'com.yourname.handal'
+    t =   161.15s         Find the Target Application 'com.yourname.handal'
+    t =   164.59s Find the Target Application 'com.yourname.handal'
+    t =   164.68s Get all elements bound by index for: Elements matching predicate 'label == "설정"'
+    t =   164.82s Find the Any (Element at index 0)
+    t =   164.95s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (287.0, 822.0)
+    t =   164.95s     Find the Target Application 'com.yourname.handal'
+    t =   165.03s     Check for interrupting elements affecting "한달" Application
+    t =   167.15s     Synthesize event
+    t =   167.17s         Find the Target Application 'com.yourname.handal'
+    t =   167.26s         Find the Target Application 'com.yourname.handal'
+    t =   167.36s         Find the Target Application 'com.yourname.handal'
+    t =   172.81s Find the Target Application 'com.yourname.handal'
+    t =   174.46s Get all elements bound by index for: Elements matching predicate 'label == "빈창"'
+    t =   175.95s Find the Any (Element at index 0)
+    t =   176.76s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (20.8, 719.8)
+    t =   176.76s     Find the Target Application 'com.yourname.handal'
+    t =   176.83s     Check for interrupting elements affecting "한달" Application
+    t =   180.60s     Synthesize event
+    t =   180.68s         Find the Target Application 'com.yourname.handal'
+    t =   181.09s         Find the Target Application 'com.yourname.handal'
+    t =   181.58s         Find the Target Application 'com.yourname.handal'
+    t =   186.87s Find the Target Application 'com.yourname.handal'
+    t =   186.98s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   187.16s Find the Any (Element at index 1)
+    t =   187.33s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   187.34s     Find the Target Application 'com.yourname.handal'
+    t =   187.45s     Check for interrupting elements affecting "한달" Application
+    t =   187.57s     Synthesize event
+    t =   187.57s         Find the Target Application 'com.yourname.handal'
+    t =   187.69s         Find the Target Application 'com.yourname.handal'
+    t =   187.81s         Find the Target Application 'com.yourname.handal'
+    t =   191.30s Find the Target Application 'com.yourname.handal'
+    t =   193.04s Get all elements bound by index for: Elements matching predicate 'label == "빈창"'
+    t =   197.09s Find the Any (Element at index 0)
+    t =   201.73s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (20.8, 719.8)
+    t =   201.73s     Find the Target Application 'com.yourname.handal'
+    t =   202.14s     Check for interrupting elements affecting "한달" Application
+    t =   205.80s     Synthesize event
+    t =   205.99s         Find the Target Application 'com.yourname.handal'
+    t =   206.27s         Find the Target Application 'com.yourname.handal'
+    t =   206.58s         Find the Target Application 'com.yourname.handal'
+    t =   211.57s Find the Target Application 'com.yourname.handal'
+    t =   211.67s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   213.00s Find the Any (Element at index 1)
+    t =   213.19s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   213.19s     Find the Target Application 'com.yourname.handal'
+    t =   213.29s     Check for interrupting elements affecting "한달" Application
+    t =   213.38s     Synthesize event
+    t =   213.38s         Find the Target Application 'com.yourname.handal'
+    t =   213.45s         Find the Target Application 'com.yourname.handal'
+    t =   213.52s         Find the Target Application 'com.yourname.handal'
+    t =   216.89s Find the Target Application 'com.yourname.handal'
+    t =   216.94s Get all elements bound by index for: Elements matching predicate 'label == "캘린더"'
+    t =   217.02s Find the Any (Element at index 2)
+    t =   217.12s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.2, 753.0)
+    t =   217.12s     Find the Target Application 'com.yourname.handal'
+    t =   217.18s     Check for interrupting elements affecting "한달" Application
+    t =   217.28s     Synthesize event
+    t =   217.28s         Find the Target Application 'com.yourname.handal'
+    t =   217.34s         Find the Target Application 'com.yourname.handal'
+    t =   217.39s         Find the Target Application 'com.yourname.handal'
+    t =   222.74s Find the Target Application 'com.yourname.handal'
+    t =   222.83s Get all elements bound by index for: Elements matching predicate 'label == "빈창"'
+    t =   222.93s Find the Any (Element at index 0)
+    t =   223.03s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (20.8, 719.8)
+    t =   223.03s     Find the Target Application 'com.yourname.handal'
+    t =   223.10s     Check for interrupting elements affecting "한달" Application
+    t =   223.17s     Synthesize event
+    t =   223.17s         Find the Target Application 'com.yourname.handal'
+    t =   223.22s         Find the Target Application 'com.yourname.handal'
+    t =   223.27s         Find the Target Application 'com.yourname.handal'
+    t =   228.13s Find the Target Application 'com.yourname.handal'
+    t =   228.21s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   228.29s Find the Any (Element at index 1)
+    t =   228.40s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   228.40s     Find the Target Application 'com.yourname.handal'
+    t =   228.47s     Check for interrupting elements affecting "한달" Application
+    t =   228.55s     Synthesize event
+    t =   228.56s         Find the Target Application 'com.yourname.handal'
+    t =   228.62s         Find the Target Application 'com.yourname.handal'
+    t =   228.69s         Find the Target Application 'com.yourname.handal'
+    t =   232.05s Find the Target Application 'com.yourname.handal'
+    t =   232.14s Get all elements bound by index for: Elements matching predicate 'label == "빈창"'
+    t =   232.23s Find the Any (Element at index 0)
+    t =   232.34s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (20.8, 719.8)
+    t =   232.34s     Find the Target Application 'com.yourname.handal'
+    t =   232.41s     Check for interrupting elements affecting "한달" Application
+    t =   232.48s     Synthesize event
+    t =   232.48s         Find the Target Application 'com.yourname.handal'
+    t =   232.53s         Find the Target Application 'com.yourname.handal'
+    t =   232.58s         Find the Target Application 'com.yourname.handal'
+    t =   237.42s Find the Target Application 'com.yourname.handal'
+    t =   237.50s Get all elements bound by index for: Elements matching predicate 'label == "취소"'
+    t =   237.59s Find the Any (Element at index 1)
+    t =   237.69s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (46.8, 100.0)
+    t =   237.69s     Find the Target Application 'com.yourname.handal'
+    t =   237.76s     Check for interrupting elements affecting "한달" Application
+    t =   237.84s     Synthesize event
+    t =   237.85s         Find the Target Application 'com.yourname.handal'
+    t =   237.91s         Find the Target Application 'com.yourname.handal'
+    t =   238.00s         Find the Target Application 'com.yourname.handal'
+    t =   241.37s Find the Target Application 'com.yourname.handal'
+    t =   241.45s Get all elements bound by index for: Elements matching predicate 'label == "가계부"'
+    t =   241.56s Find the Any (Element at index 1)
+    t =   241.65s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 301.2)
+    t =   241.65s     Find the Target Application 'com.yourname.handal'
+    t =   241.70s     Check for interrupting elements affecting "한달" Application
+    t =   241.76s     Synthesize event
+    t =   241.77s         Find the Target Application 'com.yourname.handal'
+    t =   241.82s         Find the Target Application 'com.yourname.handal'
+    t =   241.87s         Find the Target Application 'com.yourname.handal'
+    t =   247.24s Find the Target Application 'com.yourname.handal'
+    t =   247.35s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =   247.43s Find the Target Application 'com.yourname.handal'
+    t =   247.48s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "추가"'
+    t =   247.55s Find the Target Application 'com.yourname.handal'
+    t =   247.61s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "추가"'
+    t =   247.69s Find the Target Application 'com.yourname.handal'
+    t =   247.73s Get all elements bound by index for: Elements matching predicate 'label == "지출 입력"'
+    t =   247.80s Find the Target Application 'com.yourname.handal'
+    t =   247.86s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "지출 입력"'
+    t =   247.95s Find the Target Application 'com.yourname.handal'
+    t =   248.00s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "지출 입력"'
+    t =   248.08s Find the Target Application 'com.yourname.handal'
+    t =   248.12s Get all elements bound by index for: Elements matching predicate 'label == "1"'
+    t =   248.19s Find the Target Application 'com.yourname.handal'
+    t =   248.25s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "1"'
+    t =   248.34s Find the Any (Element at index 3)
+    t =   248.44s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (152.3, 215.7)
+    t =   248.44s     Find the Target Application 'com.yourname.handal'
+    t =   248.53s     Check for interrupting elements affecting "한달" Application
+    t =   248.68s     Synthesize event
+    t =   248.69s         Find the Target Application 'com.yourname.handal'
+    t =   248.76s         Find the Target Application 'com.yourname.handal'
+    t =   248.81s         Find the Target Application 'com.yourname.handal'
+    t =   249.48s Find the Target Application 'com.yourname.handal'
+    t =   250.24s Get all elements bound by index for: Elements matching predicate 'label == "2"'
+    t =   250.42s Find the Target Application 'com.yourname.handal'
+    t =   250.58s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "2"'
+    t =   250.84s Find the Any (Element at index 7)
+    t =   251.12s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (71.7, 853.7)
+    t =   251.12s     Find the Target Application 'com.yourname.handal'
+    t =   251.30s     Check for interrupting elements affecting "한달" Application
+    t =   251.41s     Synthesize event
+    t =   251.41s         Find the Target Application 'com.yourname.handal'
+    t =   251.49s         Find the Target Application 'com.yourname.handal'
+    t =   251.55s         Find the Target Application 'com.yourname.handal'
+    t =   252.21s Find the Target Application 'com.yourname.handal'
+    t =   252.48s Get all elements bound by index for: Elements matching predicate 'label == "5"'
+    t =   252.74s Find the Any (Element at index 0)
+    t =   252.87s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 632.0)
+    t =   252.87s     Find the Target Application 'com.yourname.handal'
+    t =   252.97s     Check for interrupting elements affecting "한달" Application
+    t =   253.26s     Synthesize event
+    t =   253.27s         Find the Target Application 'com.yourname.handal'
+    t =   253.35s         Find the Target Application 'com.yourname.handal'
+    t =   253.46s         Find the Target Application 'com.yourname.handal'
+    t =   254.13s Find the Target Application 'com.yourname.handal'
+    t =   254.21s Get all elements bound by index for: Elements matching predicate 'label == "0"'
+    t =   254.31s Find the Any (Element at index 0)
+    t =   254.43s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 744.0)
+    t =   254.43s     Find the Target Application 'com.yourname.handal'
+    t =   254.50s     Check for interrupting elements affecting "한달" Application
+    t =   254.59s     Synthesize event
+    t =   254.60s         Find the Target Application 'com.yourname.handal'
+    t =   254.67s         Find the Target Application 'com.yourname.handal'
+    t =   254.74s         Find the Target Application 'com.yourname.handal'
+    t =   255.41s Find the Target Application 'com.yourname.handal'
+    t =   255.51s Get all elements bound by index for: Elements matching predicate 'label == "0"'
+    t =   255.81s Find the Any (Element at index 0)
+    t =   255.95s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 744.0)
+    t =   255.95s     Find the Target Application 'com.yourname.handal'
+    t =   256.05s     Check for interrupting elements affecting "한달" Application
+    t =   256.14s     Synthesize event
+    t =   256.15s         Find the Target Application 'com.yourname.handal'
+    t =   256.23s         Find the Target Application 'com.yourname.handal'
+    t =   256.30s         Find the Target Application 'com.yourname.handal'
+    t =   258.54s Find the Target Application 'com.yourname.handal'
+    t =   258.62s Get all elements bound by index for: Elements matching predicate 'label == "다음"'
+    t =   258.71s Find the Target Application 'com.yourname.handal'
+    t =   258.77s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "다음"'
+    t =   258.90s Find the Target Application 'com.yourname.handal'
+    t =   258.97s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "다음"'
+    t =   259.07s Find the Any (Element at index 1)
+    t =   259.18s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 538.8)
+    t =   259.18s     Find the Target Application 'com.yourname.handal'
+    t =   259.26s     Check for interrupting elements affecting "한달" Application
+    t =   259.37s     Synthesize event
+    t =   259.37s         Find the Target Application 'com.yourname.handal'
+    t =   259.45s         Find the Target Application 'com.yourname.handal'
+    t =   259.55s         Find the Target Application 'com.yourname.handal'
+    t =   264.43s Find the Target Application 'com.yourname.handal'
+    t =   264.51s Get all elements bound by index for: Elements matching predicate 'label == "카페"'
+    t =   264.59s Find the Target Application 'com.yourname.handal'
+    t =   264.65s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "카페"'
+    t =   264.76s Find the Target Application 'com.yourname.handal'
+    t =   264.83s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "카페"'
+    t =   264.92s Find the Target Application 'com.yourname.handal'
+    t =   265.01s Get all elements bound by index for: Elements matching predicate 'label == "저장"'
+    t =   265.15s Find the Any (Element at index 0)
+    t =   265.29s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 807.0)
+    t =   265.29s     Find the Target Application 'com.yourname.handal'
+    t =   265.40s     Check for interrupting elements affecting "한달" Application
+    t =   265.54s     Synthesize event
+    t =   265.54s         Find the Target Application 'com.yourname.handal'
+    t =   265.61s         Find the Target Application 'com.yourname.handal'
+    t =   265.72s         Find the Target Application 'com.yourname.handal'
+    t =   271.11s Find the Target Application 'com.yourname.handal'
+    t =   271.20s Get all elements bound by index for: Elements matching predicate 'label == "추가"'
+    t =   271.27s Find the Target Application 'com.yourname.handal'
+    t =   271.39s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "추가"'
+    t =   271.53s Find the Target Application 'com.yourname.handal'
+    t =   271.61s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "추가"'
+    t =   271.69s Find the Target Application 'com.yourname.handal'
+    t =   271.76s Get all elements bound by index for: Elements matching predicate 'label == "지출 입력"'
+    t =   271.92s Find the Target Application 'com.yourname.handal'
+    t =   271.98s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "지출 입력"'
+    t =   272.10s Find the Target Application 'com.yourname.handal'
+    t =   272.16s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "지출 입력"'
+    t =   272.26s Find the Target Application 'com.yourname.handal'
+    t =   272.33s Get all elements bound by index for: Elements matching predicate 'label == "1"'
+    t =   272.44s Find the Target Application 'com.yourname.handal'
+    t =   272.49s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "1"'
+    t =   272.58s Find the Any (Element at index 8)
+    t =   272.67s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (109.8, 215.7)
+    t =   272.67s     Find the Target Application 'com.yourname.handal'
+    t =   272.76s     Check for interrupting elements affecting "한달" Application
+    t =   272.84s     Synthesize event
+    t =   272.84s         Find the Target Application 'com.yourname.handal'
+    t =   272.89s         Find the Target Application 'com.yourname.handal'
+    t =   272.94s         Find the Target Application 'com.yourname.handal'
+    t =   273.60s Find the Target Application 'com.yourname.handal'
+    t =   273.80s Get all elements bound by index for: Elements matching predicate 'label == "2"'
+    t =   274.03s Find the Any (Element at index 0)
+    t =   274.18s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 576.0)
+    t =   274.18s     Find the Target Application 'com.yourname.handal'
+    t =   274.29s     Check for interrupting elements affecting "한달" Application
+    t =   274.46s     Synthesize event
+    t =   274.46s         Find the Target Application 'com.yourname.handal'
+    t =   274.55s         Find the Target Application 'com.yourname.handal'
+    t =   274.63s         Find the Target Application 'com.yourname.handal'
+    t =   275.29s Find the Target Application 'com.yourname.handal'
+    t =   275.38s Get all elements bound by index for: Elements matching predicate 'label == "5"'
+    t =   275.52s Find the Any (Element at index 0)
+    t =   275.63s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 632.0)
+    t =   275.63s     Find the Target Application 'com.yourname.handal'
+    t =   275.70s     Check for interrupting elements affecting "한달" Application
+    t =   275.82s     Synthesize event
+    t =   275.82s         Find the Target Application 'com.yourname.handal'
+    t =   275.90s         Find the Target Application 'com.yourname.handal'
+    t =   275.95s         Find the Target Application 'com.yourname.handal'
+    t =   276.61s Find the Target Application 'com.yourname.handal'
+    t =   276.69s Get all elements bound by index for: Elements matching predicate 'label == "0"'
+    t =   276.76s Find the Any (Element at index 0)
+    t =   276.86s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 744.0)
+    t =   276.86s     Find the Target Application 'com.yourname.handal'
+    t =   276.92s     Check for interrupting elements affecting "한달" Application
+    t =   276.99s     Synthesize event
+    t =   276.99s         Find the Target Application 'com.yourname.handal'
+    t =   277.05s         Find the Target Application 'com.yourname.handal'
+    t =   277.14s         Find the Target Application 'com.yourname.handal'
+    t =   277.80s Find the Target Application 'com.yourname.handal'
+    t =   277.90s Get all elements bound by index for: Elements matching predicate 'label == "0"'
+    t =   277.98s Find the Any (Element at index 0)
+    t =   278.09s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 744.0)
+    t =   278.09s     Find the Target Application 'com.yourname.handal'
+    t =   278.18s     Check for interrupting elements affecting "한달" Application
+    t =   278.31s     Synthesize event
+    t =   278.31s         Find the Target Application 'com.yourname.handal'
+    t =   278.43s         Find the Target Application 'com.yourname.handal'
+    t =   278.51s         Find the Target Application 'com.yourname.handal'
+    t =   280.68s Find the Target Application 'com.yourname.handal'
+    t =   280.75s Get all elements bound by index for: Elements matching predicate 'label == "다음"'
+    t =   280.84s Find the Target Application 'com.yourname.handal'
+    t =   280.89s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "다음"'
+    t =   280.97s Find the Target Application 'com.yourname.handal'
+    t =   281.04s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "다음"'
+    t =   281.13s Find the Any (Element at index 0)
+    t =   281.24s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 538.8)
+    t =   281.24s     Find the Target Application 'com.yourname.handal'
+    t =   281.31s     Check for interrupting elements affecting "한달" Application
+    t =   281.43s     Synthesize event
+    t =   281.44s         Find the Target Application 'com.yourname.handal'
+    t =   281.53s         Find the Target Application 'com.yourname.handal'
+    t =   281.62s         Find the Target Application 'com.yourname.handal'
+    t =   286.49s Find the Target Application 'com.yourname.handal'
+    t =   286.64s Get all elements bound by index for: Elements matching predicate 'label == "카페"'
+    t =   286.72s Find the Target Application 'com.yourname.handal'
+    t =   286.78s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH "카페"'
+    t =   286.86s Find the Target Application 'com.yourname.handal'
+    t =   286.93s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "카페"'
+    t =   287.02s Find the Target Application 'com.yourname.handal'
+    t =   287.09s Get all elements bound by index for: Elements matching predicate 'label == "저장"'
+    t =   287.17s Find the Any (Element at index 0)
+    t =   287.28s Tap Target Application 'com.yourname.handal'[0.00, 0.00] -> (201.0, 807.0)
+    t =   287.28s     Find the Target Application 'com.yourname.handal'
+    t =   287.37s     Check for interrupting elements affecting "한달" Application
+    t =   287.50s     Synthesize event
+    t =   287.51s         Find the Target Application 'com.yourname.handal'
+    t =   287.64s         Find the Target Application 'com.yourname.handal'
+    t =   287.72s         Find the Target Application 'com.yourname.handal'
+    t =   299.14s Tear Down
+Test Case '-[HandalUITests.MotionUITests testSheets]' passed (299.699 seconds).
+Test Suite 'MotionUITests' passed at 2026-12-29 02:53:27.963.
+	 Executed 1 test, with 0 failures (0 unexpected) in 299.699 (299.703) seconds
+Test Suite 'HandalUITests.xctest' passed at 2026-12-29 02:53:27.964.
+	 Executed 1 test, with 0 failures (0 unexpected) in 299.699 (299.705) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 02:53:27.965.
+	 Executed 1 test, with 0 failures (0 unexpected) in 299.699 (299.706) seconds
+2026-12-29 02:54:05.006 xcodebuild[12633:43737] [MT] IDETestOperationsObserverDebug: 358.093 elapsed -- Testing started completed.
+2026-12-29 02:54:05.007 xcodebuild[12633:43737] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 02:54:05.007 xcodebuild[12633:43737] [MT] IDETestOperationsObserverDebug: 358.094 sec, +358.094 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/dd/Logs/Test/Test-Handal-2026.12.29_02-47-54-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

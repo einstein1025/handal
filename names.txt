@@ -1,0 +1,17 @@
+ 125 BackgroundShortcutRunner
+ 125 BatteriesWidgetIntentsExtension
+ 125 BluetoothSettingsAppIntentsWidgetExtension
+ 125 CalendarIntentsExtension
+  49 com.apple.siri.embeddedspeech
+ 125 intents_helper
+ 125 RemindersIntentsExtension
+ 125 ScreenTimeWidgetIntentsExtension
+ 125 ShortcutsTopHitsExtension
+ 125 ShortcutsViewService
+ 250 ShortcutsWidgetExtension
+ 250 siriactionsd
+ 250 SiriAUSP
+ 250 siriinferenced
+ 250 siriknowledged
+ 125 SiriSuggestionsBookkeepingService
+ 158 sirittsd

@@ -1,0 +1,508 @@
+== 12-open-빈창 samples 539 cpu 493ms
+-- app functions
+539 Handal main
+1 Handal partial apply forwarder for closure #1 @Swift.MainActor () -> () in closure #1 @Sendable () -> () in static Handal.Lab.watch() -> ()
+1 Handal reabstraction thunk helper from @escaping @callee_guaranteed () -> () to @escaping @callee_unowned @convention(block) () -> ()
+-- self
+469 libsystem_kernel.dylib mach_msg2_trap
+2 libobjc.A.dylib objc_msgSend
+2 libswiftCore.dylib _ZNK5swift16MetadataCacheKeyeqERKS0_
+2 libsystem_pthread.dylib pthread_setspecific
+2 CoreFoundation __CFStringHash
+1 libswiftCore.dylib swift_retain
+1 SwiftUICore generic specialization <SwiftUI.EnvironmentPropertyKey<SwiftUI.(VerticalUserInterfaceSizeClassKey in _1B17C64D9E901A0054B49B69A4A2439D)>> of SwiftUI.(find1 in _D64CE6C88E
+1 libsystem_platform.dylib _platform_memmove
+1 libswiftCore.dylib _ZN5swift16_getWitnessTableEPKNS_35TargetProtocolConformanceDescriptorINS_9InProcessEEEPKNS_14TargetMetadataIS1_EEPKPKv
+1 libswiftCore.dylib function signature specialization <Arg[1] = Dead> of Swift.Hasher.init(_seed: Swift.Int) -> Swift.Hasher
+1 SwiftUICore generic specialization <SwiftUI.EnvironmentPropertyKey<(extension in SwiftUI):SwiftUI.EnvironmentValues.(__Key_materialColorRenderingMode in _4075E3A4E56336DD739D990E781C
+1 CoreFoundation -[NSDictionary isEqual:]
+1 UIKitCore _UITraitTokenSetEnumerate
+1 CoreFoundation -[NSArray lastObject]
+1 CoreFoundation __CFStringEqual
+1 CoreText _ZN3OTL12GlyphLookups16SetLookupInRangeILb0EEEvNSt3__14pairIttEE7CFRange
+1 CoreFoundation CFStringGetRangeOfCharacterClusterAtIndex
+1 SwiftUICore generic specialization <SwiftUI.EnvironmentPropertyKey<SwiftUI.EnvironmentValues.(LineLimitKey in _32CC33FA2019BEDFCE31FB4066945274)>> of SwiftUI.(find1 in _D64CE6C88E741
+1 libsystem_malloc.dylib tiny_malloc_from_free_list
+1 UIKitCore -[UIWindow undoManager]
+1 libobjc.A.dylib customRR_retain
+1 libsystem_malloc.dylib nanov2_realloc_type
+1 libobjc.A.dylib _ZNK4objc12DenseMapBaseINS_8DenseMapIPKvNS_15ObjcAssociationENS_17DenseMapValueInfoIS4_EENS_12DenseMapInfoIS3_EENS_6detail12DenseMapPairIS3_S4_EEEES3_S4_S6_S8_SB_E15Looku
+1 CoreText -[_CTNativeGlyphStorage dealloc]
+1 UIFoundation objc_msgSend$isSimpleRectangularTextContainerForStartingCharacterAtIndex:
+1 libicucore.A.dylib uset_contains
+1 SwiftUICore initializeWithCopy value witness for SwiftUI.DSLGraphInputs
+1 UIKitCore -[UIView _recursivelySetHiddenForBackdropMaskViews:]
+1 SwiftUI closure #1 (inout UIKit.UIMutableTraits) -> () in (extension in SwiftUI):__C.UITraitCollection.(resolvedPreTraitCollection in _005A2BB2D44F4D559B7E508DC5B95FFB)(environme
+1 SwiftUICore merged outlined destroy of Swift.Optional<Any>
+1 UIKitCore -[UIColor(DynamicColors) resolvedColorWithTraitCollection:]
+1 libsystem_malloc.dylib nanov2_calloc_type
+1 UIFoundation -[_UIFontTextStyleCacheKey _isEqualToKey:]
+1 SwiftUICore ?
+1 libswiftCore.dylib swift_release
+1 UIKitCore objc_msgSend$_enableLegacyRTL
+1 libsystem_malloc.dylib _nanov2_free
+1 libobjc.A.dylib objc_retain
+1 SwiftUICore getEnumTagSinglePayload value witness for (extension in SwiftUI):SwiftUI.Font.ModifierDefinition
+1 SwiftUICore generic specialization <SwiftUI.CAHostingLayerEvent.MouseButton> of Swift.__RawDictionaryStorage.find<A where A: Swift.Hashable>(_: A, hashValue: Swift.Int) -> (bucket: S
+1 Foundation -[NSNumber compare:]
+1 AttributeGraph _ZNK2AG4data5table13raw_page_seedENS0_3ptrINS0_4pageEEE
+1 QuartzCore ?
+1 CoreText CTFontCreateWithFontDescriptor
+1 CoreText _ZN21TTypesetterAttrString10InitializeEPK20__CFAttributedStringb
+1 SwiftUICore merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+1 CoreFoundation CFStringGetLength
+1 libswiftCore.dylib merged function signature specialization <Arg[2] = Dead> of static Swift.Hasher._hash(seed: Swift.Int, _: Swift.UInt) -> Swift.Int
+1 libsystem_pthread.dylib pthread_getspecific
+1 CoreFoundation objc_msgSend$__apply:context:
+-- all
+539 SwiftUI static (extension in SwiftUI):SwiftUI.App.main() -> ()
+539 Handal main
+539 GraphicsServices GSEventRunModal
+539 ?
+539 CoreFoundation __CFRunLoopRun
+539 UIKitCore UIApplicationMain
+539 SwiftUI SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never
+539 CoreFoundation _CFRunLoopRunSpecificWithOptions
+539 SwiftUI closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E83
+539 UIKitCore -[UIApplication _run]
+469 libsystem_kernel.dylib mach_msg_overwrite
+469 libsystem_kernel.dylib mach_msg
+469 libsystem_kernel.dylib mach_msg2_trap
+467 CoreFoundation __CFRunLoopServiceMachPort
+69 UpdateCycle _ZN2UC10DriverCore18continueProcessingEv
+69 UIKitCore schedulerStepScheduledMainSectionContinue
+69 CoreFoundation __CFMachPortPerform
+69 CoreFoundation __CFRunLoopDoSource1
+69 UIKitCore _UIUpdateSequenceRunNext
+69 CoreFoundation __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__
+68 UIKitCore __setupUpdateSequence_block_invoke_2
+68 UIKitCore _UIApplicationFlushCATransaction
+66 UIKitCore -[_UIAfterCACommitBlock run]
+66 UIKitCore -[_UIAfterCACommitQueue flush]
+66 UIKitCore __77-[UIPresentationController runTransitionForCurrentStateAnimated:handoffData:]_block_invoke_3
+66 UIKitCore _cleanUpAfterCAFlushAndRunDeferredBlocks
+66 UIKitCore _runAfterCACommitDeferredBlocks
+65 QuartzCore _ZN2CA5Layer17update_if_needed_EPNS_11TransactionENS_17LayerUpdateReasonE
+65 UIKitCore -[UIView(CALayerDelegate) layoutSublayersOfLayer:]
+65 QuartzCore _ZN2CA5Layer15perform_update_EPS0_P7CALayerjNS_17LayerUpdateReasonEPNS_11TransactionE
+64 UIKitCore -[UIViewControllerBuiltinTransitionViewAnimator animateTransition:]
+64 UIKitCore _UIViewControllerTransitioningRunCustomTransitionWithRequest
+64 UIKitCore +[UIView(Animation) _setAlongsideAnimations:toRunByEndOfBlock:animated:]
+64 UIKitCore ___UIViewControllerTransitioningRunCustomTransitionWithRequest_block_invoke_2
+64 UIKitCore +[UIKeyboardSceneDelegate _pinInputViewsForKeyboardSceneDelegate:onBehalfOfResponder:duringBlock:]
+64 UIKitCore ___UIViewControllerTransitioningRunCustomTransitionWithRequest_block_invoke_3
+64 UIKitCore -[UITransitionView transition:fromView:toView:removeFromView:]
+63 UIKitCore block_destroy_helper.13
+63 UIKitCore __UIVIEW_IS_EXECUTING_ALONGSIDE_ANIMATION_BLOCK__
+63 UIKitCore +[UIView(UIViewAnimationWithBlocks) animateWithDuration:delay:options:animations:completion:]
+63 UIKitCore +[UIView(UIViewAnimationWithBlocks) conditionallyAnimate:withAnimation:layout:completion:]
+63 UIKitCore -[UIView(Hierarchy) layoutBelowIfNeeded]
+63 UIKitCore __50-[UITransitionView _startTransition:withDuration:]_block_invoke_2
+63 UIKitCore __UIVIEWCONTROLLERTRANSITIONCOORDINATOR_IS_EXECUTING_ALONGSIDE_ANIMATION_BLOCK__
+63 UIKitCore -[_UIViewControllerTransitionCoordinator _applyBlocks:releaseBlocks:]
+63 UIKitCore +[UIView(UIViewAnimationWithBlocks) _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:]
+63 UIKitCore -[UIViewAnimationState pop]
+63 UIKitCore -[_UIViewControllerTransitionContext __runAlongsideAnimations]
+63 UIKitCore get_enum_tag_for_layout_string SD8IteratorV8_VariantOySOx__G
+63 UIKitCore -[UITransitionView _startTransition:withDuration:]
+63 UIKitCore __54-[UISheetPresentationController _transitionWillBegin:]_block_invoke_2
+63 UIKitCore -[UIViewAnimationState _runAlongsideAnimations]
+63 UIKitCore -[UISheetPresentationController _sheetLayoutInfoLayout:]
+63 UIKitCore +[UIViewAnimationState popAnimationState]
+63 UIKitCore __72+[UIView(Animation) _setAlongsideAnimations:toRunByEndOfBlock:animated:]_block_invoke
+56 UIKitCore block_destroy_helper.37
+56 SwiftUI @objc SwiftUI._UIHostingView.layoutSubviews() -> ()
+56 SwiftUICore (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.render(interval: Swift.Double, updateDisplayList: Swift.Bool, targetTimestamp: Swift.Optional<SwiftUI.Time>) -> (
+56 SwiftUICore closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.render(interval: Swift.Double, updateDisplayList: Swift.Bool, targetTimestamp: Swift.Optio
+56 SwiftUI SwiftUI._UIHostingView.layoutSubviews() -> ()
+49 AttributeGraph _ZN2AG5Graph11UpdateStack6updateEv
+43 AttributeGraph _ZN2AG8Subgraph6updateEj
+38 SwiftUICore merged function signature specialization <Arg[3] = Owned To Guaranteed> of function signature specialization <Arg[1] = [Closure Propagated : implicit closure #2 () -> () 
+38 SwiftUICore SwiftUI.GraphHost.flushTransactions() -> ()
+28 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+27 SwiftUICore protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conf
+27 SwiftUICore SwiftUI.LayoutProxy.size(in: SwiftUI._ProposedSize) -> __C.CGSize
+27 SwiftUICore protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.Layout
+27 SwiftUICore merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+26 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGrap
+26 SwiftUICore SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+26 SwiftUICore closure #1 () -> __C.CGSize in SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+26 SwiftUICore SwiftUI._FlexFrameLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+26 SwiftUICore merged protocol witness for SwiftUI.Layout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout A.Cache) -> __C.CGSize in confo
+26 SwiftUICore closure #1 (SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0)) -> __C.CGSize in SwiftUI.StackLayout.sizeThatFits(SwiftUI.ProposedViewSize
+24 SwiftUICore SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+22 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+22 SwiftUICore protocol witness for SwiftUI.LayoutEngine.explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat> in conformance SwiftUI.
+22 SwiftUICore SwiftUI.ViewSizeCache.get(_: SwiftUI._ProposedSize, makeValue: () -> __C.CGSize) -> __C.CGSize
+22 SwiftUICore SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+21 SwiftUICore SwiftUI._ViewList_Node.applySublists(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, transform: SwiftUI._ViewList_TemporarySublistTransform, to: (SwiftUI._
+21 SwiftUICore SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions
+21 SwiftUICore merged partial apply forwarder for closure #1 (inout Swift.Int, SwiftUI._ViewList_IteratorStyle, SwiftUI._ViewList_Node, SwiftUI._ViewList_TemporarySublistTransform) -> S
+21 SwiftUICore SwiftUI.(BaseViewList in _E479C0E92CDD045BAF2EF653123E2E0B).applyNodes(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.
+21 SwiftUI SwiftUI.SizeFittingState.applyChildren(selectLast: Swift.Bool, to: (SwiftUI._ViewOutputs, Swift.Bool) -> Swift.Bool) -> ()
+20 AttributeGraph _ZN2AG5Graph11with_updateENS_4data3ptrINS_4NodeEEENS_15ClosureFunctionIvJEEE
+20 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).lengthThatFits(_: SwiftUI._ProposedSize, in: SwiftUI.Axis) -> CoreGraphics.CGFloat
+20 SwiftUICore SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0).prioritize(_: Swift.UnsafeMutableBufferPointer<SwiftUI.StackLayout.(Child in _00690F480
+20 AttributeGraph _ZN2AG5Graph16update_attributeENS_4data3ptrINS_4NodeEEEj
+20 SwiftUI closure #1 (SwiftUI._ViewList_Sublist) -> Swift.Bool in SwiftUI.SizeFittingState.applyChildren(selectLast: Swift.Bool, to: (SwiftUI._ViewOutputs, Swift.Bool) -> Swift.Boo
+20 SwiftUICore function signature specialization <Arg[0] = Dead> of function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F48
+20 SwiftUICore (extension in SwiftUI):SwiftUI.ViewList.applySublists(from: inout Swift.Int, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI.ViewList>>, to: (SwiftUI._ViewList_Subl
+20 SwiftUICore (extension in SwiftUI):SwiftUI.ViewList.applySublists(from: inout Swift.Int, style: SwiftUI._ViewList_IteratorStyle, list: Swift.Optional<AttributeGraph.Attribute<SwiftUI
+20 SwiftUICore (extension in SwiftUI):SwiftUI.LayoutEngine.lengthThatFits(_: SwiftUI._ProposedSize, in: SwiftUI.Axis) -> CoreGraphics.CGFloat
+19 SwiftUICore SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).childPlacement(at: SwiftUI.ViewSize) -> SwiftUI._Placement
+19 SwiftUICore closure #1 (Swift.UnsafeMutablePointer<SwiftUI.(PlacementData in _57DDCF0A00C1B77B475771403C904EF9)>) -> () in SwiftUI.ViewLayoutEngine.childGeometries(at: SwiftUI.ViewSi
+19 SwiftUICore SwiftUI.ViewLayoutEngine.childGeometries(at: SwiftUI.ViewSize, origin: __C.CGPoint) -> Swift.Array<SwiftUI.ViewGeometry>
+19 SwiftUICore SwiftUI.LayoutComputer.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+18 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).childGeometries(at: SwiftUI.ViewSize, origin: __C.CGPoint) -> Swift.Array<SwiftUI.ViewGeometry>
+18 SwiftUICore SwiftUI.LayoutChildGeometries.value.getter : Swift.Array<SwiftUI.ViewGeometry>
+18 SwiftUICore generic specialization <Swift.Array<SwiftUI.ViewGeometry>, SwiftUI.LayoutChildGeometries> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in
+17 SwiftUICore generic specialization <SwiftUI._FrameLayout> of (extension in SwiftUI):SwiftUI.(FrameLayoutCommon in _73C64038119BBD0A6D8557B14379A404).commonPlacement(of: SwiftUI.Layou
+17 SwiftUICore protocol witness for SwiftUI.UnaryLayout.placement(of: SwiftUI.LayoutProxy, in: A.PlacementContextType) -> SwiftUI._Placement in conformance SwiftUI._FrameLayout : SwiftU
+17 SwiftUI function signature specialization <Arg[3] = Dead> of static SwiftUI.ScrollViewUtilities.sizeThatFits(in: SwiftUI._ProposedSize, contentComputer: Swift.Optional<SwiftUI.La
+17 SwiftUICore function signature specialization <Arg[1] = Dead, Arg[4] = Dead> of SwiftUI.(GeometryReaderLayout in _7D6D22DF7076CCC1FC5284D8E2D1B049).placeSubviews(in: __C.CGRect, prop
+17 SwiftUI protocol witness for SwiftUI.LayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize in conformance SwiftUI.(ScrollViewLayoutComputer in _2827C9FDBC03BB2C61476E3A6
+17 SwiftUI closure #1 () -> __C.CGSize in SwiftUI.(ScrollViewLayoutComputer in _2827C9FDBC03BB2C61476E3A694FFF5D).Engine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+16 SwiftUI protocol witness for SwiftUI.LayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize in conformance SwiftUI.(SizeFittingLayoutComputer in _F613AABF2A2A0496B4651489
+16 SwiftUI partial apply forwarder for closure #1 () -> __C.CGSize in SwiftUI.(SizeFittingLayoutComputer in _F613AABF2A2A0496B46514894D5116C3).Engine.sizeThatFits(SwiftUI._ProposedS
+16 SwiftUI closure #1 (SwiftUI._ViewOutputs, Swift.Bool) -> Swift.Bool in closure #1 () -> () in closure #1 () -> __C.CGSize in SwiftUI.(SizeFittingLayoutComputer in _F613AABF2A2A04
+16 SwiftUI partial apply forwarder for closure #1 () -> () in closure #1 () -> __C.CGSize in SwiftUI.(SizeFittingLayoutComputer in _F613AABF2A2A0496B46514894D5116C3).Engine.sizeThat
+16 SwiftUICore SwiftUI.ViewGraph.updateOutputs(at: SwiftUI.Time) -> ()
+15 SwiftUICore SwiftUI._ZStackLayout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout ()) -> __C.CGSize
+15 SwiftUICore Swift.withUnsafePointer<A, B, C where B: Swift.Error, A: ~Swift.Copyable, C: ~Swift.Copyable>(to: inout A, _: (Swift.UnsafePointer<A>) throws(B) -> C) throws(B) -> C
+15 SwiftUICore partial apply forwarder for closure #3 (SwiftUI.LayoutSubview) -> SwiftUI.ViewDimensions in SwiftUI._ZStackLayout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subview
+15 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #4 (((x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat), (x: CoreGraphics.CGFloat, y: CoreGraphi
+14 SwiftUICore SwiftUI.(ResolvedTextFilter in _641995D812913A47B866B20B88782376).updateValue() -> ()
+14 SwiftUICore generic specialization <SwiftUI.Text.Resolved> of SwiftUI.Text.resolve<A where A: SwiftUI.ResolvedTextContainer>(into: inout A, in: SwiftUI.EnvironmentValues, with: Swift
+14 SwiftUICore generic specialization <SwiftUI.Text.Resolved> of SwiftUI.Text.Storage.resolve<A where A: SwiftUI.ResolvedTextContainer>(into: inout A, in: SwiftUI.EnvironmentValues, wit
+14 SwiftUICore (extension in SwiftUI):SwiftUI.Text.resolveAttributedStringAndProperties(in: SwiftUI.EnvironmentValues, includeDefaultAttributes: Swift.Bool, options: SwiftUI.Text.Resolv
+14 SwiftUICore generic specialization <SwiftUI.ResolvedStyledText, SwiftUI.(ResolvedTextFilter in _641995D812913A47B866B20B88782376)> of implicit closure #1 (Swift.UnsafeMutableRawPoint
+14 SwiftUICore SwiftUI.ResolvedTextHelper.resolve(_: Swift.Optional<SwiftUI.Text>, with: SwiftUI.EnvironmentValues, sizeFitting: Swift.Bool) -> Swift.Optional<SwiftUI.ResolvedStyledText
+13 AttributeGraph AGGraphGetValue
+13 SwiftUICore SwiftUI.StyledTextLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+13 SwiftUICore SwiftUI.ResolvedStyledText.StringDrawing.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+13 AttributeGraph _ZN2AG5Graph20input_value_ref_slowENS_4data3ptrINS_4NodeEEENS_11AttributeIDEjjPK15AGSwiftMetadataRhl
+12 SwiftUICore implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 (Swift
+12 UIFoundation __NSStringDrawingEngine
+12 UIKit -[NSCoreTypesetterAccessibility__UIKit__UIFoundation _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOpt
+12 SwiftUICore (extension in SwiftUI):__C.NSAttributedString.MetricsCache.metrics(requestedSize: __C.CGSize, layoutMargins: SwiftUI.EdgeInsets, wantsNumberOfLineFragments: Swift.Bool, c
+11 SwiftUICore closure #1 (Swift.UnsafeMutablePointer<SwiftUI.(AlignmentData in _57DDCF0A00C1B77B475771403C904EF9)>) -> Swift.Optional<CoreGraphics.CGFloat> in closure #1 (Swift.UnsafeM
+11 SwiftUICore closure #1 (Swift.UnsafeMutablePointer<SwiftUI.ViewLayoutEngine<A>>) -> Swift.Optional<CoreGraphics.CGFloat> in SwiftUI.ViewLayoutEngine.explicitAlignment(_: SwiftUI.Alig
+11 UIKitCore +[UIView(Animation) performWithoutAnimation:]
+11 UIFoundation -[NSCoreTypesetter _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingI
+11 SwiftUICore SwiftUI.ViewLayoutEngine.explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+11 SwiftUICore partial apply forwarder for closure #1 (Swift.UnsafeMutablePointer<SwiftUI.ViewLayoutEngine<A>>) -> Swift.Optional<CoreGraphics.CGFloat> in SwiftUI.ViewLayoutEngine.expli
+11 UIFoundation -[NSAttributedString(NSExtendedStringDrawing) boundingRectWithSize:options:context:]
+11 SwiftUICore merged protocol witness for SwiftUI.Layout.explicitAlignment(of: SwiftUI.HorizontalAlignment, in: __C.CGRect, proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.Layout
+10 UIKitCore __54-[UISheetPresentationController _transitionWillBegin:]_block_invoke_3
+10 SwiftUICore SwiftUI.(TextChildQuery in _641995D812913A47B866B20B88782376).value.getter : some
+10 SwiftUICore (extension in SwiftUI):SwiftUI.Text.Style.nsAttributes(content: Swift.Optional<() -> Swift.String>, environment: SwiftUI.EnvironmentValues, includeDefaultAttributes: Swif
+10 SwiftUICore (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._updateViewGraph<A>(body: (SwiftUI.ViewGraph) -> A1) -> Swift.Optional<A1>
+9 SwiftUICore SwiftUI.LayoutProxy.explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+9 AttributeGraph _ZN2AG5Graph9value_refENS_11AttributeIDEjPK15AGSwiftMetadataRh
+9 SwiftUICore generic specialization <SwiftUI.LayoutComputer, SwiftUI.(StyledTextLayoutComputer in _641995D812913A47B866B20B88782376)> of implicit closure #1 (Swift.UnsafeMutableRawPoi
+8 AttributeGraph AGGraphGetWeakValue
+8 UIKitCore __swift_instantiateConcreteTypeFromMangledNameV2
+7 SwiftUICore generic specialization <SwiftUI._FlexFrameLayout> of (extension in SwiftUI):SwiftUI.(FrameLayoutCommon in _73C64038119BBD0A6D8557B14379A404).commonPlacement(of: SwiftUI.L
+7 CoreText CTLineCreateWithAttributedString
+7 CoreText _ZN21TTypesetterAttrString10InitializeEPK20__CFAttributedStringb
+7 SwiftUICore protocol witness for SwiftUI.UnaryLayout.placement(of: SwiftUI.LayoutProxy, in: A.PlacementContextType) -> SwiftUI._Placement in conformance SwiftUI._FlexFrameLayout : Sw
+7 UIFoundation __NSCoreTypesetterCreateBaseLineFromAttributedString
+7 CoreText _ZN21TTypesetterAttrStringC2EPK20__CFAttributedStringPK14__CFDictionaryb
+7 SwiftUICore SwiftUI._FlexFrameLayout.placement(of: SwiftUI.LayoutProxy, in: SwiftUI.PlacementContext) -> SwiftUI._Placement
+6 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 () -> () in SwiftUI.GraphHost.runTransaction() -> (), Argument Types : []> of SwiftUI.GraphHo
+6 SwiftUICore SwiftUI.AnyColorBox.apply(to: inout SwiftUI._ShapeStyle_Shape) -> ()
+6 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #4 (__C.CGPoint, SwiftUI.ViewDimensions) -> __C.CGPoint in SwiftUI._ZStackLayout.placeSubviews(i
+6 SwiftUI static SwiftUI.UIKitPlatformColorDefinition.resolvedHDRColor(_: Swift.AnyObject, environment: SwiftUI.EnvironmentValues) -> Swift.Optional<(extension in SwiftUI):SwiftUI.
+6 SwiftUICore protocol witness for static SwiftUI.(DefaultAlignmentFunction in _57DDCF0A00C1B77B475771403C904EF9).defaultAlignment(_: SwiftUI.AlignmentKey, size: SwiftUI.ViewSize, data
+6 SwiftUICore generic specialization <SwiftUI.UIKitPlatformColorProvider> of (extension in SwiftUI):SwiftUI.PlatformColorProvider.resolveHDR(in: SwiftUI.EnvironmentValues) -> (extensio
+6 SwiftUICore SwiftUI.ColorBox.apply(color: SwiftUI.Color, to: inout SwiftUI._ShapeStyle_Shape) -> ()
+6 SwiftUICore partial apply forwarder for closure #3 (SwiftUI.LayoutSubview) -> SwiftUI.ViewDimensions in SwiftUI._ZStackLayout.placeSubviews(in: __C.CGRect, proposal: SwiftUI.Proposed
+6 SwiftUICore static SwiftUI.ViewLayoutEngine.defaultAlignment(_: SwiftUI.AlignmentKey, size: SwiftUI.ViewSize, data: Swift.UnsafeMutableRawPointer) -> Swift.Optional<CoreGraphics.CGFl
+6 SwiftUICore function signature specialization <Arg[1] = Dead> of SwiftUI._ZStackLayout.placeSubviews(in: __C.CGRect, proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubvi
+6 SwiftUICore SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0).explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<Core
+6 SwiftUICore SwiftUI.StackLayout.explicitAlignment(_: SwiftUI.AlignmentKey, in: __C.CGRect, proposal: SwiftUI.ProposedViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+6 SwiftUICore merged generic specialization <SwiftUI.AppKitPlatformColorProvider> of (extension in SwiftUI):SwiftUI.ColorProvider._apply(color: SwiftUI.Color, to: inout SwiftUI._ShapeS
+5 SwiftUICore (extension in SwiftUI):SwiftUI._FixedSizeLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+5 SwiftUICore closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph() -> ()
+5 SwiftUICore (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph<A>(body: (SwiftUI.GraphHost) -> A1) -> A1
+5 SwiftUI SwiftUI._UIHostingView.updateEnvironment() -> ()
+5 SwiftUICore SwiftUI.RootGeometry.value.getter : SwiftUI.ViewGeometry
+5 SwiftUICore generic specialization <SwiftUI.ViewGeometry, SwiftUI.RootGeometry> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swi
+5 SwiftUICore (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.updateGraph() -> ()
+5 UIKitCore -[UITraitCollection _traitCollectionByModifyingTraitsCopyOnWrite:]
+5 SwiftUICore SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0).placeChildren(in: SwiftUI.ProposedViewSize) -> ()
+5 SwiftUICore partial apply forwarder for implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in closure #1 () -> (Swift.UnsafeMutableRawPointer, __C.AGAttribute
+4 SwiftUI SwiftUI._UIHostingView.preferencesDidChange() -> ()
+4 AttributeGraph _ZN2AG5Graph7Context11call_updateEv
+4 UIKitCore -[UITraitCollection traitCollectionByModifyingTraits:]
+4 SwiftUICore SwiftUI.GraphHost.updatePreferences() -> Swift.Bool
+4 libswiftCore.dylib _ZN5swift9RefCountsINS_13RefCountBitsTILNS_19RefCountInlinednessE1EEEE15doDecrementSlowILNS_13PerformDeinitE1EEEbS3_j
+4 SwiftUICore SwiftUI.Text.Style.TextStyleColor.resolve(in: SwiftUI.EnvironmentValues, with: SwiftUI.Text.ResolveOptions, properties: inout SwiftUI.Text.ResolvedProperties, includeDefa
+4 SwiftUICore generic specialization <SwiftUI.DisplayList, SwiftUI.(InterpolatedDisplayList in _7377A3587909D054D379011E12826F37)<SwiftUI.ResolvedStyledText>> of implicit closure #1 (S
+4 CoreText _ZN11TTypesetter14FinishEncodingERKNSt3__15tupleIJPK5TLinePK11TCharStreamPFPKvPK7__CTRunPK10__CFStringPvESG_PNS0_10shared_ptrI19TBidiLevelsProviderEEjhbPlEEER8TRunGluePa
+4 SwiftUICore (extension in SwiftUI):SwiftUI.ViewDimensions.subscript.getter : (SwiftUI.AlignmentKey) -> CoreGraphics.CGFloat
+4 UIKitCore block_destroy_helper
+4 SwiftUICore closure #1 () -> () in SwiftUI.GraphHost.init(data: SwiftUI.GraphHost.Data) -> SwiftUI.GraphHost
+4 SwiftUICore generic specialization <SwiftUI.ResolvedStyledText> of SwiftUI.(InterpolatedDisplayList in _7377A3587909D054D379011E12826F37).updateValue() -> ()
+4 AttributeGraph _ZN2AG5Graph11call_updateEv
+4 CoreText _ZN14TShapingEngine11ShapeGlyphsER8TRunGlueRK11TCharStream
+4 SwiftUICore function signature specialization <Arg[0] = Stack Promoted from Box, Arg[3] = Stack Promoted from Box, Arg[4] = Stack Promoted from Box> of update #1 () -> () in SwiftUI.
+4 libdispatch.dylib _dispatch_client_callout
+3 libswiftCore.dylib Swift._ContiguousArrayStorage.__deallocating_deinit
+3 libdispatch.dylib _dispatch_main_queue_callback_4CF
+3 SwiftUICore function signature specialization <Arg[3] = Dead> of static SwiftUI.ViewGraph.sizeThatFits(_: SwiftUI._ProposedSize, layoutComputer: Swift.Optional<SwiftUI.LayoutComputer
+3 CoreAutoLayout -[NSISEngine withBehaviors:performModifications:]
+3 libswiftCore.dylib _swift_release_dealloc
+3 CoreFoundation __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__
+3 Foundation hashProbe
+3 SwiftUI SwiftUI.ToolbarBridge.preferencesDidChange<A where A1: SwiftUI.View>(_: SwiftUI.PreferenceValues, hostingController: SwiftUI.UIHostingController<A1>) -> ()
+3 Foundation -[NSConcreteHashTable getItem:]
+3 SwiftUICore generic specialization <SwiftUI.Font.(FontCache in _3D5D82E35921924EBCD40D1BFB222CC3).Key, __C.CTFontRef> of SwiftUI.ObjectCache.subscript.getter : (A) -> B
+3 UIKitCore -[UILayoutContainerView layoutSubviews]
+3 SwiftUI SwiftUI.UIHostingController.preferencesDidChange(SwiftUI.PreferenceValues) -> ()
+3 SwiftUI closure #1 () -> () in SwiftUI.(SizeFittingLayoutComputer in _F613AABF2A2A0496B46514894D5116C3).Engine.explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) ->
+3 SwiftUICore (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._sizeThatFits(SwiftUI.ProposedViewSize) -> __C.CGSize
+3 UIKit -[UILayoutContainerViewAccessibility layoutSubviews]
+3 SwiftUICore generic specialization <SwiftUI._ShapeStyle_Pack, SwiftUI.ShapeStyleResolver<SwiftUI.AnyShapeStyle>> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribut
+3 UIKitCore -[UINavigationController __viewWillLayoutSubviews]
+3 UIKitCore block_destroy_helper.351
+3 libdispatch.dylib _dispatch_main_queue_drain
+3 CoreText _ZN14TOpenTypeMorph11ShapeGlyphsER9SyncState
+3 UIKitCore -[UINavigationController _positionNavigationBarHidden:edge:initialOffset:]
+3 libdispatch.dylib _dispatch_main_queue_drain.cold.7
+3 AttributeGraph _ZNK2AG11AttributeID12resolve_slowEj
+3 SwiftUICore generic specialization <SwiftUI.AnyShapeStyle> of SwiftUI.ShapeStyleResolver.updateValue() -> ()
+3 UIFoundation +[NSAttributeDictionary newWithDictionary:]
+3 SwiftUI protocol witness for SwiftUI.LayoutEngine.explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat> in conformance SwiftUI.
+3 UIKitCore block_destroy_helper.2
+3 SwiftUICore SwiftUI.Text.Resolved.(append in _7AFAB46D18FA6D189589CFA78D8B2B2E)(_: Swift.String, with: Swift.Dictionary<__C.NSAttributedStringKey, Any>, in: SwiftUI.EnvironmentValues
+3 Foundation -[NSConcreteMutableAttributedString initWithString:attributes:]
+2 UIKitCore -[UIViewAnimationState animationDidStop:finished:]
+2 QuartzCore _ZL23run_animation_callbacksPv
+2 SwiftUICore partial apply forwarder for closure #1 (SwiftUI.ViewGraph) -> A1.Value in (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._preferenceValue<A where A1: SwiftUI.Ho
+2 CoreFoundation CFStringCompareWithOptionsAndLocale
+2 SwiftUI merged closure #1 (SwiftUI.ToolbarBridge<SwiftUI.UIKitToolbarStrategy>, SwiftUI.Toolbar.UpdateContext) -> Swift.Array<__C.UIBarButtonItem> in SwiftUI.UIKitToolbarStrategy
+2 UIKitCore -[UITraitCollection _valueForNSIntegerTraitToken:]
+2 libsystem_trace.dylib _os_log_impl
+2 SwiftUICore protocol witness for Swift.Hashable._rawHashValue(seed: Swift.Int) -> Swift.Int in conformance SwiftUI._ViewList_ID.Canonical : Swift.Hashable in SwiftUI
+2 libswiftCore.dylib __swift_instantiateCanonicalPrespecializedGenericMetadata
+2 UIKit -[UIViewAnimationStateAccessibility animationDidStop:finished:]
+2 libdispatch.dylib dispatch_block_perform
+2 UIKitCore __45-[UIView(Hierarchy) _postMovedFromSuperview:]_block_invoke
+2 SwiftUI closure #1 (SwiftUI.ToolbarStorage.GroupItem) -> () in closure #1 (SwiftUI.ToolbarStorage.Entry, inout Swift.Optional<SwiftUI.Toolbar.VendedItem>) -> () in closure #1 (Sw
+2 UIAccessibility _UIAccessibilityBroadcastNotificationFunction
+2 libsystem_trace.dylib _os_log_impl_flatten_and_send
+2 CoreFoundation __CFStringHash
+2 SwiftUI partial apply forwarder for closure #1 (SwiftUI.ToolbarBridge<SwiftUI.UIKitToolbarStrategy>, SwiftUI.Toolbar.UpdateContext) -> Swift.Bool in SwiftUI.UIKitToolbarStrategy.
+2 UIKitCore +[UITraitCollection _performWithFallbackEnvironment:block:]
+2 UIKitCore block_destroy_helper.48
+2 UIKitCore -[UISheetPresentationController presentationTransitionWillBegin]
+2 CoreText CTFontCreateWithFontDescriptor
+2 CoreText _ZN11TDescriptor12InitBaseFontEmd
+2 SwiftUI closure #1 (SwiftUI.ToolbarStorage.Entry, inout Swift.Optional<SwiftUI.Toolbar.VendedItem>) -> () in closure #1 (SwiftUI.ToolbarBridge<SwiftUI.UIKitToolbarStrategy>, Swif
+2 UIKitCore -[UIButtonConfigurationVisualProvider _layoutContent]
+2 QuartzCore _ZN2CA5Layer28layout_and_display_if_neededEPNS_11TransactionE
+2 SwiftUI SwiftUI.UIKitBarButtonItemGroup.didChangeGroupItem(from: Swift.Optional<SwiftUI.ToolbarStorage.GroupItem>) -> ()
+2 SwiftUI static (extension in SwiftUI):SwiftUI.ToolbarStrategy.withUpdater<A>(_: SwiftUI.ToolbarBridge<A>, _: SwiftUI.Toolbar.UpdateContext, body: (A) -> A1) -> A1
+2 SwiftUICore generic specialization <SwiftUI.LayoutComputer, SwiftUI.(DynamicLayoutComputer in _FF3C661D9D8317A1C8FE2B7FD4EDE12C)<SwiftUI._HStackLayout>> of implicit closure #1 (Swift
+2 SwiftUI SwiftUI.ListCollectionViewCellBase.prominentConfigForContent(state: UIKit.UICellConfigurationState, contentViewMargins: __C.NSDirectionalEdgeInsets) -> UIKit.UIListConten
+2 SwiftUICore partial apply forwarder for closure #1 (SwiftUI.ViewGraph) -> __C.CGSize in (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater._sizeThatFits(SwiftUI.ProposedViewSiz
+2 CoreFoundation _CFRelease
+2 CoreText _ZN13TGlyphEncoder28RunUnicodeEncoderRecursivelyEjO6TCFRefIP5CTRunEPK8__CTFont7CFRangeR13TInlineVectorIlLm30EENS_9FallbacksERNSt3__110unique_ptrIK12TFontCascadeNSD_14defa
+2 SwiftUI function signature specialization <Arg[0] = Dead> of SwiftUI.ListCollectionViewCellBase.hostingView<A where A1: SwiftUI.View>(_: SwiftUI._UIHostingView<A1>, willUpdate: i
+2 SwiftUICore SwiftUI.ParagraphStyleResolutionContext.init(SwiftUI.EnvironmentValues) -> SwiftUI.ParagraphStyleResolutionContext
+2 SwiftUICore protocol witness for SwiftUI.TextSizingModifier.updateLayoutMargins(inout SwiftUI.EdgeInsets) -> () in conformance SwiftUI.AnyTextSizingModifier : SwiftUI.TextSizingModif
+2 AttributeGraph AGGraphGetInputValue
+2 libdispatch.dylib _dispatch_block_invoke_direct
+2 SwiftUICore SwiftUI.StackLayout.(makeChildren in _00690F480F8D293143B214DBE6D72CD0)() -> ()
+-- tree
+539 ?
+ 539 ?
+  539 Handal main
+   539 SwiftUI static (extension in SwiftUI):SwiftUI.App.main() -> ()
+    539 SwiftUI SwiftUI.runApp<A where A: SwiftUI.App>(A) -> Swift.Never
+     539 SwiftUI closure #1 (Swift.UnsafeMutablePointer<Swift.Optional<Swift.UnsafeMutablePointer<Swift.Int8>>>) -> Swift.Never in SwiftUI.(KitRendererCommon in _ACC2C5639A7D76F611E170E83
+      539 UIKitCore UIApplicationMain
+       539 UIKitCore -[UIApplication _run]
+        539 GraphicsServices GSEventRunModal
+         539 CoreFoundation _CFRunLoopRunSpecificWithOptions
+          539 CoreFoundation __CFRunLoopRun
+           467 CoreFoundation __CFRunLoopServiceMachPort
+            467 libsystem_kernel.dylib mach_msg
+             467 libsystem_kernel.dylib mach_msg_overwrite
+              467 libsystem_kernel.dylib mach_msg2_trap
+           69 CoreFoundation __CFRunLoopDoSource1
+            69 CoreFoundation __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__
+             69 CoreFoundation __CFMachPortPerform
+              69 UpdateCycle _ZN2UC10DriverCore18continueProcessingEv
+               69 UIKitCore schedulerStepScheduledMainSectionContinue
+                69 UIKitCore _UIUpdateSequenceRunNext
+                 68 UIKitCore __setupUpdateSequence_block_invoke_2
+                  68 UIKitCore _UIApplicationFlushCATransaction
+                   66 UIKitCore _cleanUpAfterCAFlushAndRunDeferredBlocks
+                    66 UIKitCore _runAfterCACommitDeferredBlocks
+                     66 UIKitCore -[_UIAfterCACommitQueue flush]
+                      66 UIKitCore -[_UIAfterCACommitBlock run]
+                       66 UIKitCore __77-[UIPresentationController runTransitionForCurrentStateAnimated:handoffData:]_block_invoke_3
+                        64 UIKitCore _UIViewControllerTransitioningRunCustomTransitionWithRequest
+                         64 UIKitCore +[UIView(Animation) _setAlongsideAnimations:toRunByEndOfBlock:animated:]
+                          64 UIKitCore ___UIViewControllerTransitioningRunCustomTransitionWithRequest_block_invoke_2
+                           64 UIKitCore +[UIKeyboardSceneDelegate _pinInputViewsForKeyboardSceneDelegate:onBehalfOfResponder:duringBlock:]
+                            64 UIKitCore ___UIViewControllerTransitioningRunCustomTransitionWithRequest_block_invoke_3
+                             64 UIKitCore -[UIViewControllerBuiltinTransitionViewAnimator animateTransition:]
+                              64 UIKitCore -[UITransitionView transition:fromView:toView:removeFromView:]
+                               63 UIKitCore -[UITransitionView _startTransition:withDuration:]
+                                63 UIKitCore +[UIView(UIViewAnimationWithBlocks) conditionallyAnimate:withAnimation:layout:completion:]
+                                 63 UIKitCore __50-[UITransitionView _startTransition:withDuration:]_block_invoke_2
+                                  63 UIKitCore +[UIView(UIViewAnimationWithBlocks) animateWithDuration:delay:options:animations:completion:]
+                                   63 UIKitCore +[UIView(UIViewAnimationWithBlocks) _setupAnimationWithDuration:delay:view:options:factory:animations:start:animationStateGenerator:completion:]
+                                    63 UIKitCore +[UIViewAnimationState popAnimationState]
+                                     63 UIKitCore -[UIViewAnimationState pop]
+                                      63 UIKitCore -[UIViewAnimationState _runAlongsideAnimations]
+                                       63 UIKitCore __72+[UIView(Animation) _setAlongsideAnimations:toRunByEndOfBlock:animated:]_block_invoke
+                                        63 UIKitCore __UIVIEW_IS_EXECUTING_ALONGSIDE_ANIMATION_BLOCK__
+                                         63 UIKitCore -[_UIViewControllerTransitionContext __runAlongsideAnimations]
+                                          63 UIKitCore -[_UIViewControllerTransitionCoordinator _applyBlocks:releaseBlocks:]
+                                           63 UIKitCore __UIVIEWCONTROLLERTRANSITIONCOORDINATOR_IS_EXECUTING_ALONGSIDE_ANIMATION_BLOCK__
+                                            63 UIKitCore __54-[UISheetPresentationController _transitionWillBegin:]_block_invoke_2
+                                             53 UIKitCore get_enum_tag_for_layout_string SD8IteratorV8_VariantOySOx__G
+                                              53 UIKitCore get_enum_tag_for_layout_string SD8IteratorV8_VariantOySOx__G
+                                               53 UIKitCore -[UISheetPresentationController _sheetLayoutInfoLayout:]
+                                                53 UIKitCore -[UIView(Hierarchy) layoutBelowIfNeeded]
+                                                 53 QuartzCore _ZN2CA5Layer17update_if_needed_EPNS_11TransactionENS_17LayerUpdateReasonE
+                                                  53 QuartzCore _ZN2CA5Layer15perform_update_EPS0_P7CALayerjNS_17LayerUpdateReasonEPNS_11TransactionE
+                                                   53 UIKitCore -[UIView(CALayerDelegate) layoutSublayersOfLayer:]
+                                                    52 UIKitCore block_destroy_helper.13
+                                                     52 UIKitCore block_destroy_helper.13
+                                                      48 SwiftUI @objc SwiftUI._UIHostingView.layoutSubviews() -> ()
+                                                       48 SwiftUI SwiftUI._UIHostingView.layoutSubviews() -> ()
+                                                        48 UIKitCore block_destroy_helper.37
+                                                         48 SwiftUICore (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.render(interval: Swift.Double, updateDisplayList: Swift.Bool, targetTimestamp: Swift.Optional<SwiftUI.Time>) -> (
+                                                          48 SwiftUICore closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.render(interval: Swift.Double, updateDisplayList: Swift.Bool, targetTimestamp: Swift.Optio
+                                                           34 SwiftUICore SwiftUI.GraphHost.flushTransactions() -> ()
+                                                            34 SwiftUICore merged function signature specialization <Arg[3] = Owned To Guaranteed> of function signature specialization <Arg[1] = [Closure Propagated : implicit closure #2 () -> () 
+                                                             34 AttributeGraph _ZN2AG8Subgraph6updateEj
+                                                              34 AttributeGraph _ZN2AG5Graph11UpdateStack6updateEv
+                                                               18 SwiftUICore generic specialization <Swift.Array<SwiftUI.ViewGeometry>, SwiftUI.LayoutChildGeometries> of implicit closure #1 (Swift.UnsafeMutableRawPointer, __C.AGAttribute) -> () in
+                                                                18 SwiftUICore SwiftUI.LayoutChildGeometries.value.getter : Swift.Array<SwiftUI.ViewGeometry>
+                                                                 18 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).childGeometries(at: SwiftUI.ViewSize, origin: __C.CGPoint) -> Swift.Array<SwiftUI.ViewGeometry>
+                                                                  18 SwiftUICore SwiftUI.ViewLayoutEngine.childGeometries(at: SwiftUI.ViewSize, origin: __C.CGPoint) -> Swift.Array<SwiftUI.ViewGeometry>
+                                                                   18 SwiftUICore closure #1 (Swift.UnsafeMutablePointer<SwiftUI.(PlacementData in _57DDCF0A00C1B77B475771403C904EF9)>) -> () in SwiftUI.ViewLayoutEngine.childGeometries(at: SwiftUI.ViewSi
+                                                                    17 SwiftUICore function signature specialization <Arg[1] = Dead, Arg[4] = Dead> of SwiftUI.(GeometryReaderLayout in _7D6D22DF7076CCC1FC5284D8E2D1B049).placeSubviews(in: __C.CGRect, prop
+                                                                     17 SwiftUICore SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions
+                                                                      17 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                       17 SwiftUICore SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                        17 SwiftUICore closure #1 () -> __C.CGSize in SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                         17 SwiftUICore merged protocol witness for SwiftUI.Layout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout A.Cache) -> __C.CGSize in confo
+                                                                          17 SwiftUICore closure #1 (SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0)) -> __C.CGSize in SwiftUI.StackLayout.sizeThatFits(SwiftUI.ProposedViewSize
+                                                                           17 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGrap
+                                                                            17 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGrap
+                                                                             17 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+                                                                              17 SwiftUICore protocol witness for SwiftUI.LayoutEngine.explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat> in conformance SwiftUI.
+                                                                               17 SwiftUICore SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+                                                                                17 SwiftUICore SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).childPlacement(at: SwiftUI.ViewSize) -> SwiftUI._Placement
+                                                                                 17 SwiftUICore protocol witness for SwiftUI.UnaryLayout.placement(of: SwiftUI.LayoutProxy, in: A.PlacementContextType) -> SwiftUI._Placement in conformance SwiftUI._FrameLayout : SwiftU
+                                                                                  17 SwiftUICore generic specialization <SwiftUI._FrameLayout> of (extension in SwiftUI):SwiftUI.(FrameLayoutCommon in _73C64038119BBD0A6D8557B14379A404).commonPlacement(of: SwiftUI.Layou
+                                                                                   17 SwiftUICore SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions
+                                                                                    17 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                     17 SwiftUI protocol witness for SwiftUI.LayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize in conformance SwiftUI.(ScrollViewLayoutComputer in _2827C9FDBC03BB2C61476E3A6
+                                                                                      17 SwiftUICore SwiftUI.ViewSizeCache.get(_: SwiftUI._ProposedSize, makeValue: () -> __C.CGSize) -> __C.CGSize
+                                                                                       17 SwiftUI closure #1 () -> __C.CGSize in SwiftUI.(ScrollViewLayoutComputer in _2827C9FDBC03BB2C61476E3A694FFF5D).Engine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                        17 SwiftUI function signature specialization <Arg[3] = Dead> of static SwiftUI.ScrollViewUtilities.sizeThatFits(in: SwiftUI._ProposedSize, contentComputer: Swift.Optional<SwiftUI.La
+                                                                                         17 SwiftUICore SwiftUI.LayoutComputer.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                          17 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                           17 SwiftUICore SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                            17 SwiftUICore closure #1 () -> __C.CGSize in SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                             17 SwiftUICore merged protocol witness for SwiftUI.Layout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout A.Cache) -> __C.CGSize in confo
+                                                                                              17 SwiftUICore closure #1 (SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0)) -> __C.CGSize in SwiftUI.StackLayout.sizeThatFits(SwiftUI.ProposedViewSize
+                                                                                               17 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGrap
+                                                                                                17 SwiftUICore function signature specialization <Arg[0] = Dead> of function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F48
+                                                                                                 17 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+                                                                                                  17 SwiftUICore protocol witness for SwiftUI.LayoutEngine.explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat> in conformance SwiftUI.
+                                                                                                   17 SwiftUICore SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).explicitAlignment(_: SwiftUI.AlignmentKey, at: SwiftUI.ViewSize) -> Swift.Optional<CoreGraphics.CGFloat>
+                                                                                                    17 SwiftUICore SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).childPlacement(at: SwiftUI.ViewSize) -> SwiftUI._Placement
+                                                                                                     17 SwiftUICore protocol witness for SwiftUI.UnaryLayout.placement(of: SwiftUI.LayoutProxy, in: A.PlacementContextType) -> SwiftUI._Placement in conformance SwiftUI._FrameLayout : SwiftU
+                                                                                                      17 SwiftUICore generic specialization <SwiftUI._FrameLayout> of (extension in SwiftUI):SwiftUI.(FrameLayoutCommon in _73C64038119BBD0A6D8557B14379A404).commonPlacement(of: SwiftUI.Layou
+                                                                                                       15 SwiftUICore SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions
+                                                                                                        15 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                         15 SwiftUICore SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                          15 SwiftUICore closure #1 () -> __C.CGSize in SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                           15 SwiftUICore SwiftUI._ZStackLayout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout ()) -> __C.CGSize
+                                                                                                            15 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #4 (((x: CoreGraphics.CGFloat, y: CoreGraphics.CGFloat), (x: CoreGraphics.CGFloat, y: CoreGraphi
+                                                                                                             15 SwiftUICore partial apply forwarder for closure #3 (SwiftUI.LayoutSubview) -> SwiftUI.ViewDimensions in SwiftUI._ZStackLayout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subview
+                                                                                                              15 SwiftUICore SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions
+                                                                                                               15 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                15 SwiftUI protocol witness for SwiftUI.LayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize in conformance SwiftUI.(ScrollViewLayoutComputer in _2827C9FDBC03BB2C61476E3A6
+                                                                                                                 15 SwiftUICore SwiftUI.ViewSizeCache.get(_: SwiftUI._ProposedSize, makeValue: () -> __C.CGSize) -> __C.CGSize
+                                                                                                                  15 SwiftUI closure #1 () -> __C.CGSize in SwiftUI.(ScrollViewLayoutComputer in _2827C9FDBC03BB2C61476E3A694FFF5D).Engine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                   15 SwiftUI function signature specialization <Arg[3] = Dead> of static SwiftUI.ScrollViewUtilities.sizeThatFits(in: SwiftUI._ProposedSize, contentComputer: Swift.Optional<SwiftUI.La
+                                                                                                                    15 SwiftUICore SwiftUI.LayoutComputer.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                     15 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                      15 SwiftUICore protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.Layout
+                                                                                                                       15 SwiftUICore merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                        15 SwiftUICore protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conf
+                                                                                                                         15 SwiftUICore SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+                                                                                                                          15 SwiftUICore SwiftUI.LayoutProxy.size(in: SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                           15 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                            15 SwiftUICore protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.Layout
+                                                                                                                             15 SwiftUICore merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                              15 SwiftUICore protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conf
+                                                                                                                               15 SwiftUICore SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+                                                                                                                                15 SwiftUICore SwiftUI.LayoutProxy.size(in: SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                 15 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                  15 SwiftUICore protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.Layout
+                                                                                                                                   15 SwiftUICore merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                    15 SwiftUICore protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conf
+                                                                                                                                     15 SwiftUICore SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+                                                                                                                                      15 SwiftUICore SwiftUI.LayoutProxy.size(in: SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                       15 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                        15 SwiftUICore SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                         15 SwiftUICore closure #1 () -> __C.CGSize in SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                          15 SwiftUICore merged protocol witness for SwiftUI.Layout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout A.Cache) -> __C.CGSize in confo
+                                                                                                                                           15 SwiftUICore closure #1 (SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0)) -> __C.CGSize in SwiftUI.StackLayout.sizeThatFits(SwiftUI.ProposedViewSize
+                                                                                                                                            15 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGrap
+                                                                                                                                             15 SwiftUICore function signature specialization <Arg[0] = Dead> of function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F48
+                                                                                                                                              12 SwiftUICore SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions
+                                                                                                                                               12 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                12 SwiftUICore protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.Layout
+                                                                                                                                                 12 SwiftUICore merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                  12 SwiftUICore protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conf
+                                                                                                                                                   12 SwiftUICore SwiftUI._FlexFrameLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+                                                                                                                                                    12 SwiftUICore SwiftUI.LayoutProxy.size(in: SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                     12 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                      12 SwiftUICore SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                       12 SwiftUICore closure #1 () -> __C.CGSize in SwiftUI.ViewLayoutEngine.sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                        12 SwiftUICore merged protocol witness for SwiftUI.Layout.sizeThatFits(proposal: SwiftUI.ProposedViewSize, subviews: SwiftUI.LayoutSubviews, cache: inout A.Cache) -> __C.CGSize in confo
+                                                                                                                                                         12 SwiftUICore closure #1 (SwiftUI.StackLayout.(UnmanagedImplementation in _00690F480F8D293143B214DBE6D72CD0)) -> __C.CGSize in SwiftUI.StackLayout.sizeThatFits(SwiftUI.ProposedViewSize
+                                                                                                                                                          12 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F480F8D293143B214DBE6D72CD0)) -> Swift.Optional<CoreGrap
+                                                                                                                                                           12 SwiftUICore function signature specialization <Arg[0] = Dead> of function signature specialization <Arg[1] = [Closure Propagated : closure #1 (SwiftUI.StackLayout.(Child in _00690F48
+                                                                                                                                                            12 SwiftUICore SwiftUI.LayoutProxy.dimensions(in: SwiftUI._ProposedSize) -> SwiftUI.ViewDimensions
+                                                                                                                                                             12 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                              12 SwiftUICore protocol witness for SwiftUI.LayoutEngine.spacing() -> SwiftUI.Spacing in conformance SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79)<A> : SwiftUI.Layout
+                                                                                                                                                               12 SwiftUICore merged SwiftUI.(UnaryLayoutEngine in _1C3B77B617AD058A6802F719E38F5D79).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                                12 SwiftUICore protocol witness for SwiftUI.UnaryLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize in conf
+                                                                                                                                                                 7 SwiftUICore SwiftUI._PaddingLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+                                                                                                                                                                  7 SwiftUICore SwiftUI.LayoutProxy.size(in: SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                                   7 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                                 5 SwiftUICore SwiftUI._FlexFrameLayout.sizeThatFits(in: SwiftUI._ProposedSize, context: SwiftUI.SizeAndSpacingContext, child: SwiftUI.LayoutProxy) -> __C.CGSize
+                                                                                                                                                                  5 SwiftUICore SwiftUI.LayoutProxy.size(in: SwiftUI._ProposedSize) -> __C.CGSize
+                                                                                                                                                                   5 SwiftUICore SwiftUI.(LayoutEngineBox in _91FCB5522C30220AE13689E45789FEF2).sizeThatFits(SwiftUI._ProposedSize) -> __C.CGSize
+                                                           12 SwiftUICore SwiftUI.ViewGraph.updateOutputs(at: SwiftUI.Time) -> ()
+                                                            6 SwiftUICore function signature specialization <Arg[1] = [Closure Propagated : closure #1 () -> () in SwiftUI.GraphHost.runTransaction() -> (), Argument Types : []> of SwiftUI.GraphHo
+                                                             6 AttributeGraph _ZN2AG8Subgraph6updateEj
+                                             10 UIKitCore +[UIView(Animation) performWithoutAnimation:]
+                                              10 UIKitCore __54-[UISheetPresentationController _transitionWillBegin:]_block_invoke_3
+                                               10 UIKitCore get_enum_tag_for_layout_string SD8IteratorV8_VariantOySOx__G
+                                                10 UIKitCore get_enum_tag_for_layout_string SD8IteratorV8_VariantOySOx__G
+                                                 10 UIKitCore -[UISheetPresentationController _sheetLayoutInfoLayout:]
+                                                  10 UIKitCore -[UIView(Hierarchy) layoutBelowIfNeeded]
+                                                   10 QuartzCore _ZN2CA5Layer17update_if_needed_EPNS_11TransactionENS_17LayerUpdateReasonE
+                                                    10 QuartzCore _ZN2CA5Layer15perform_update_EPS0_P7CALayerjNS_17LayerUpdateReasonEPNS_11TransactionE
+                                                     10 UIKitCore -[UIView(CALayerDelegate) layoutSublayersOfLayer:]
+                                                      10 UIKitCore block_destroy_helper.13
+                                                       10 UIKitCore block_destroy_helper.13
+                                                        7 SwiftUI @objc SwiftUI._UIHostingView.layoutSubviews() -> ()
+                                                         7 SwiftUI SwiftUI._UIHostingView.layoutSubviews() -> ()
+                                                          7 UIKitCore block_destroy_helper.37
+                                                           7 SwiftUICore (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.render(interval: Swift.Double, updateDisplayList: Swift.Bool, targetTimestamp: Swift.Optional<SwiftUI.Time>) -> (
+                                                            7 SwiftUICore closure #1 () -> () in (extension in SwiftUI):SwiftUI.ViewGraphRootValueUpdater.render(interval: Swift.Double, updateDisplayList: Swift.Bool, targetTimestamp: Swift.Optio

@@ -1,0 +1,2 @@
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Handal.app/Metadata.appintents/extract.actionsdata
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Handal.app/PlugIns/HandalWidgets.appex/Metadata.appintents/extract.actionsdata
