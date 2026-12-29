@@ -1242,35 +1242,42 @@ final class ButtonUITests: XCTestCase {
         sleep(6)
         snap("s.added")
 
-        // 놓인 위젯을 눌러 무엇을 돌릴지 고른다
-        var ready = false
-        for (turn, spot) in [(245, open), (335, open), (245, row.midY), (335, row.midY), (245, open), (335, open)].enumerated() {
-            if turn == 2 { closeGallery("c") }
-            pressAt(CGFloat(spot.0), spot.1)
-            sleep(7)
+        // 놓인 위젯을 눌러 무엇을 돌릴지 고른다. 단축어 고르는 창이 뜨면 앱 이름순 목록을 내려 한달을 찾는다
+        func pickerIsUp() -> Bool { labelsShow(["단축어 검색", "나의 단축어", "시작하기"]) }
+        func pickerIsGone() -> Bool { labelsShow(["탭 또는 드래그하여 위젯을 추가하십시오.", "위젯 추가", "시계 위젯"]) }
+        shot("c.placed", CGRect(x: 299, y: open - 36, width: 72, height: 72))
+        for (turn, x) in [335, 245, 335].enumerated() {
+            pressAt(CGFloat(x), open)
+            sleep(4)
             snap("c.try\(turn)")
-            if labelsShow(["선택", "바로 적기"]) { note("c: \(turn)번째에 고르는 창 (\(spot.0), \(spot.1))"); ready = true; break }
-            dump("c 창\(turn)", CGRect(x: 0, y: 0, width: board.frame.width, height: board.frame.height))
-        }
-        if ready {
-            dump("c 창", CGRect(x: 0, y: 0, width: board.frame.width, height: board.frame.height))
-            shot("c.card", frameOf(["선택"]))
-            tapFirst(["선택", "바로 적기"], exact: true)
-            sleep(5)
-            for _ in 0..<45 {
-                if labelsShow(["한달", "바로 적기"]) { break }
+            if pickerIsGone() { continue }
+            for _ in 0..<60 {
+                if pickerIsUp() { break }
                 sleep(2)
             }
-            var picked = 0
-            for turn in 0..<10 {
-                if picked > 0, !labelsShow(["단축어 검색"]) || picked > 2 { note("c: \(turn)번 만에 골랐어요"); break }
-                shot("c.pick\(turn)", frameOf(["바로 적기", "한달"]))
-                if tapFirst(["바로 적기"], exact: true) { picked += 1 } else if !tapFirst(["한달"], exact: true) { scrollDown() }
-                sleep(5)
-            }
-            snap("c.chosen")
-            dump("c 고른 뒤", CGRect(x: 0, y: 0, width: board.frame.width, height: board.frame.height))
+            break
         }
+        sleep(4)
+        snap("c.list")
+        var taps = 0
+        for turn in 0..<24 {
+            if taps > 0, pickerIsGone() { note("c: \(taps)번 눌러 골랐어요"); break }
+            let target = element("바로 적기", in: board, exact: true) ?? element("한달", in: board, exact: true)
+            if let target, target.frame.midY < board.frame.height * 0.92 {
+                note("c: 누름 '\(target.label)' \(target.frame)")
+                shot("c.pick\(taps)", target.frame)
+                press(target)
+                taps += 1
+                sleep(6)
+                snap("c.pressed\(taps)")
+                if taps > 5 { break }
+            } else {
+                scrollDown()
+                sleep(2)
+                if turn % 4 == 3 { snap("c.scroll\(turn)") }
+            }
+        }
+        snap("c.chosen")
         for turn in 0..<5 {
             if let done = element("완료", in: board, exact: true), done.isHittable, done.frame.midY < 80 { break }
             if turn % 2 == 0 { closeGallery("d") } else { at(0.5, 0.12).tap() }
