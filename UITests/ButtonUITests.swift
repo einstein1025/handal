@@ -1015,13 +1015,26 @@ final class ButtonUITests: XCTestCase {
 
     // MARK: - 시계 아래의 "+ 기록"에서 바로 적기
 
-    /// 이 자리 안에 있는 것들을 모두 적어 둔다
+    /// 이 자리 안에 있는 것들을 모두 적어 둔다 (한 번 찍은 목록에서만 읽는다. 하나씩 물으면 화면이 바뀔 때 시험이 멈춘다)
     private func dump(_ prefix: String, _ area: CGRect) {
-        let all = board.descendants(matching: .any).allElementsBoundByIndex.filter {
-            let frame = $0.frame
-            return frame.width > 0 && frame.width < board.frame.width * 0.95 && area.contains(CGPoint(x: frame.midX, y: frame.midY))
+        guard let tree = try? board.snapshot() else { note("\(prefix): 목록을 못 읽었어요"); return }
+        var count = 0
+        func walk(_ item: XCUIElementSnapshot) {
+            let frame = item.frame
+            if count < 40, frame.width > 0, frame.width < tree.frame.width * 0.95, !(item.label.isEmpty && item.identifier.isEmpty),
+               area.contains(CGPoint(x: frame.midX, y: frame.midY)) {
+                note("\(prefix) 있음: '\(item.label)' #\(item.identifier) \(frame)")
+                count += 1
+            }
+            for child in item.children { walk(child) }
         }
-        for item in all.prefix(40) { note("\(prefix) 있음: '\(item.label)' #\(item.identifier) \(item.frame)") }
+        walk(tree)
+        if count == 0 { note("\(prefix): 아무것도 없어요") }
+    }
+
+    private func labelsShow(_ words: [String]) -> Bool {
+        let all = labels(board)
+        return words.contains { word in all.contains(word) }
     }
 
     /// 위젯 고르는 창의 목록에서 앱을 찾아 연다
@@ -1057,29 +1070,25 @@ final class ButtonUITests: XCTestCase {
         snap("\(prefix).closed")
     }
 
-    /// 단축어 위젯을 눌러 한달 > 바로 적기로 맞춘다
-    private func chooseForWidget(_ prefix: String, _ place: CGPoint) -> Bool {
-        for turn in 0..<3 {
-            pressAt(place.x, place.y)
-            sleep(6)
+    /// 단축어 위젯을 눌러 한달 > 바로 적기로 맞춘다. 고르는 창이 떠 있으면 위젯 줄은 늘 시계 바로 아래에 있다
+    private func chooseForWidget(_ prefix: String, x: CGFloat, open: CGFloat, closed: CGFloat) -> Bool {
+        for turn in 0..<4 {
+            if turn == 1 { closeGallery(prefix) }
+            pressAt(x, turn == 0 || turn == 2 ? open : closed)
+            sleep(7)
             snap("\(prefix).tapped\(turn)")
-            if element("선택", in: board, exact: true) != nil { break }
+            if labelsShow(["선택", "바로 적기"]) { break }
+            dump("\(prefix) 창\(turn)", CGRect(x: 0, y: 0, width: board.frame.width, height: board.frame.height))
         }
-        if element("선택", in: board, exact: true) == nil {
-            note("\(prefix): '선택'이 안 보여요")
-            dump("\(prefix) 창", CGRect(x: 0, y: board.frame.height * 0.45, width: board.frame.width, height: board.frame.height * 0.55))
-            guard tapFirst(["단축어"], exact: true) else { return false }
-        } else {
-            tapFirst(["선택"], exact: true)
-        }
+        guard tapFirst(["선택", "바로 적기"], exact: true) else { note("\(prefix): '선택'이 안 보여요"); return false }
         sleep(5)
-        for _ in 0..<45 {
-            if element("한달", in: board, exact: true) != nil || element("바로 적기", in: board, exact: true) != nil { break }
+        for _ in 0..<30 {
+            if labelsShow(["한달", "바로 적기"]) { break }
             sleep(2)
         }
         snap("\(prefix).choose")
         for turn in 0..<8 {
-            if turn > 0, element("닫기", in: board, exact: true) == nil, element("단축어 검색", in: board, exact: true) == nil {
+            if turn > 0, !labelsShow(["닫기", "단축어 검색"]) {
                 note("\(prefix): \(turn)번 눌러 골랐어요"); snap("\(prefix).chosen"); return true
             }
             if !tapFirst(["바로 적기", "한달"], exact: true) { scrollDown() }
@@ -1118,24 +1127,23 @@ final class ButtonUITests: XCTestCase {
         snap("s.sheet")
         var hasShortcut = false
         if openInGallery("s", "단축어") {
-            dump("s 첫 장", CGRect(x: 0, y: board.frame.height * 0.5, width: board.frame.width, height: board.frame.height * 0.5))
-            at(0.5, 0.71).tap()
+            at(0.5, 0.75).tap()
             sleep(6)
             snap("s.added")
             hasShortcut = true
-            at(0.85, 0.72).press(forDuration: 0.05, thenDragTo: at(0.15, 0.72))
-            sleep(5)
-            snap("s.second")
         }
-        closeGallery("s")
+        let isNew = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26
         let area = CGRect(x: 0, y: row.minY - 10, width: board.frame.width, height: row.height + 20)
-        dump("줄", area)
         if hasShortcut {
-            let chosen = chooseForWidget("c", CGPoint(x: row.minX + 204, y: row.midY))
+            let chosen = chooseForWidget("c", x: row.minX + 217, open: isNew ? 297 : 255, closed: row.midY)
             note("고르기 \(chosen)")
-            at(0.5, 0.12).tap()
+        }
+        // 떠 있는 작은 창을 닫고 '완료'가 보일 때까지
+        for turn in 0..<4 {
+            if let done = element("완료", in: board, exact: true), done.isHittable { break }
+            if turn % 2 == 0 { at(0.5, 0.12).tap() } else { closeGallery("d") }
             sleep(4)
-            snap("c.after")
+            snap("d.closing\(turn)")
         }
         for turn in 0..<3 {
             tapFirst(["완료"], exact: true)
@@ -1152,7 +1160,7 @@ final class ButtonUITests: XCTestCase {
         snap("x.locked")
         dump("잠금", area)
         // 단축어 위젯
-        let places: [(String, String, CGFloat)] = [("p", "바로 적기", 204), ("a", "시험A", 20), ("b", "시험B", 60), ("e", "시험C", 100), ("f", "시험D", 140)]
+        let places: [(String, String, CGFloat)] = [("p", "바로 적기", 217), ("a", "시험A", 29), ("b", "시험B", 69), ("e", "시험C", 109), ("f", "시험D", 150)]
         for (prefix, name, x) in places {
             wakeLocked()
             sleep(2)
