@@ -1,0 +1,1157 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-29 07:38:45.299 Df chronod[7410:5fac] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-29 07:38:45.581 Df chronod[7410:5fac] [com.apple.chrono:localActivityScheduler] Data protection level changed to ClassA available
+2026-12-29 07:38:45.603 Df chronod[7410:603c] [com.apple.chrono:placeholder.store] Data protection level changed to ClassA available
+2026-12-29 07:38:45.611 Df chronod[7410:5fac] [com.apple.chrono:timeline.store] Data protection level changed to ClassA available
+2026-12-29 07:38:45.613 Df chronod[7410:5fac] [com.apple.chrono:snapshot.store] Data protection level changed to ClassA available
+2026-12-29 07:38:50.438 E  chronod[7410:6129] [com.apple.amp.mediaremote:MediaRemote] [ConcreteOutputContext] WARNING: AVF context unavailable for +[MRAVConcreteOutputContext sharedAudioPresentationContext]_block_invoke
+2026-12-29 07:38:50.438 E  chronod[7410:6129] [com.apple.amp.mediaremote:MediaRemote] [ConcreteOutputContext] WARNING: AVF context unavailable for SYSTEM
+2026-12-29 07:39:18.118 Df chronod[7410:6038] [com.apple.chrono:controls.store] Data protection level changed to ClassA available
+2026-12-29 07:39:18.511 Df chronod[7410:6847] [com.apple.chrono:controlPreviews.store] Data protection level changed to ClassA available
+2026-12-29 07:39:19.079 Df chronod[7410:5fac] [com.apple.chrono:activity.store] Data protection level changed to ClassA available
+2026-12-29 07:39:21.267 F  chronod[7410:603b] [com.apple.GenerativeModels:availability] GenerativeModelsAvailability.Parameters: Initialized with invalid language code: en-US. Expected to receive two-letter ISO 639 code. e.g. 'zh' or 'en'. Falling back to: en
+2026-12-29 07:39:21.267 Df chronod[7410:603b] [com.apple.GenerativeModels:general] Availability API is currently not available in simulator, visonOS, watchOS or tvOS. Returning unavailable
+2026-12-29 07:39:21.268 Df chronod[7410:603b] [com.apple.GenerativeModels:general] Availability API is currently not available in simulator, visonOS, watchOS or tvOS. Returning unavailable
+2026-12-29 07:39:21.456 Df chronod[7410:603b] [com.apple.GenerativeModels:general] Availability API is currently not available in simulator, visonOS, watchOS or tvOS. Returning unavailable
+2026-12-29 07:39:21.643 Df chronod[7410:684a] [com.apple.chrono:configuration] Widget configuration requested before it's available to the server... waiting.
+2026-12-29 07:39:21.644 Df chronod[7410:684a] [com.apple.chrono:configuration] Widget configuration requested before it's available to the server... waiting.
+2026-12-29 07:39:21.644 Df chronod[7410:684a] [com.apple.chrono:configuration] Widget configuration requested before it's available to the server... waiting.
+2026-12-29 07:39:29.016 Df chronod[7410:689f] [com.apple.chrono:taskservice] [8E711B24]: no available queue
+2026-12-29 07:39:29.016 Df chronod[7410:689f] [com.apple.chrono:taskservice] [E9A2B6FA]: no available queue
+2026-12-29 07:39:29.021 Df chronod[7410:689f] [com.apple.chrono:taskservice] [E0F47314]: no available queue
+2026-12-29 07:39:29.023 Df chronod[7410:689f] [com.apple.chrono:taskservice] [D60D48DF]: no available queue
+2026-12-29 07:39:29.024 Df chronod[7410:689f] [com.apple.chrono:taskservice] [92C85222]: no available queue
+2026-12-29 07:39:29.024 Df chronod[7410:689f] [com.apple.chrono:taskservice] [D2B79827]: no available queue
+2026-12-29 07:39:29.025 Df chronod[7410:689f] [com.apple.chrono:taskservice] [BD44E972]: no available queue
+2026-12-29 07:39:29.031 Df chronod[7410:689f] [com.apple.chrono:taskservice] [B431CDF9]: no available queue
+2026-12-29 07:39:29.032 Df chronod[7410:689f] [com.apple.chrono:taskservice] [717B0C3E]: no available queue
+2026-12-29 07:39:29.032 Df chronod[7410:689f] [com.apple.chrono:taskservice] [80F50EF3]: no available queue
+2026-12-29 07:39:29.033 Df chronod[7410:689f] [com.apple.chrono:taskservice] [1C66F882]: no available queue
+2026-12-29 07:39:29.033 Df chronod[7410:689f] [com.apple.chrono:taskservice] [63C92D30]: no available queue
+2026-12-29 07:39:29.048 Df chronod[7410:689f] [com.apple.chrono:taskservice] [2E1FA421]: no available queue
+2026-12-29 07:39:29.061 Df chronod[7410:689f] [com.apple.chrono:taskservice] [3218F1D9]: no available queue
+2026-12-29 07:39:29.064 Df chronod[7410:689f] [com.apple.chrono:taskservice] [15E8FC69]: no available queue
+2026-12-29 07:39:29.064 Df chronod[7410:689f] [com.apple.chrono:taskservice] [45A17FB1]: no available queue
+2026-12-29 07:39:29.064 Df chronod[7410:689f] [com.apple.chrono:taskservice] [E6086598]: no available queue
+2026-12-29 07:39:29.064 Df chronod[7410:689f] [com.apple.chrono:taskservice] [95A7E946]: no available queue
+2026-12-29 07:39:29.065 Df chronod[7410:689f] [com.apple.chrono:taskservice] [FD4B48D0]: no available queue
+2026-12-29 07:39:29.067 Df chronod[7410:689f] [com.apple.chrono:taskservice] [FF2ADF5A]: no available queue
+2026-12-29 07:39:29.067 Df chronod[7410:689f] [com.apple.chrono:taskservice] [5038705B]: no available queue
+2026-12-29 07:39:29.068 Df chronod[7410:689f] [com.apple.chrono:taskservice] [50D2E820]: no available queue
+2026-12-29 07:39:29.068 Df chronod[7410:689f] [com.apple.chrono:taskservice] [FA36CD17]: no available queue
+2026-12-29 07:39:29.069 Df chronod[7410:689f] [com.apple.chrono:taskservice] [42A7FB03]: no available queue
+2026-12-29 07:39:29.069 Df chronod[7410:689f] [com.apple.chrono:taskservice] [840AFE84]: no available queue
+2026-12-29 07:39:29.070 Df chronod[7410:689f] [com.apple.chrono:taskservice] [C834398F]: no available queue
+2026-12-29 07:39:34.189 Df chronod[7410:6a9e] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--2580478059157774597-scene::82F619AF-5CB4-43B9-85FD-7744AC75F812::0x10200a400-[com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps:systemSmall::158.00/158.00/21.60:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=CHSColorSchemes(rawValue: 3), supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=false, showsWidgetLabel=fa
+2026-12-29 07:39:34.249 Df chronod[7410:6a9f] [com.apple.chrono:placeholder.store] Task [0] com.apple.Maps::com.apple.Maps.GeneralMapsWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 86E9519D>]
+2026-12-29 07:39:34.260 Df chronod[7410:689f] [com.apple.chrono:timeline.store] Task [0] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 72EB7238>]
+2026-12-29 07:39:36.452 Df chronod[7410:6a9f] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--2434764612004859837-scene::A5CBD378-2602-4376-B821-AE31DC56837B::0x101022400-[com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall::158.00/158.00/21.60:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=CHSColorSchemes(rawValue: 3), supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], want
+2026-12-29 07:39:36.497 Df chronod[7410:6a99] [com.apple.chrono:placeholder.store] Task [1] com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 6C015D32>]
+2026-12-29 07:39:36.508 Df chronod[7410:6a99] [com.apple.chrono:timeline.store] Task [1] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: BECCB4EA>]
+2026-12-29 07:39:36.515 Df chronod[7410:6a9f] [com.apple.chrono:taskservice] [6C015D32]: no available queue
+2026-12-29 07:39:36.516 Df chronod[7410:6a9f] [com.apple.chrono:taskservice] [BECCB4EA]: no available queue
+2026-12-29 07:39:39.883 Df chronod[7410:689f] [com.apple.chrono:placeholder.store] Task [2] com.apple.Maps::com.apple.Maps.GeneralMapsWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: C9E150F5>]
+2026-12-29 07:39:39.885 Df chronod[7410:6a9e] [com.apple.chrono:taskservice] [C9E150F5]: no available queue
+2026-12-29 07:39:44.913 E  chronod[7410:6a9e] [com.apple.chrono:descriptor] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:39:45.596 Df chronod[7410:6873] [com.apple.chrono:taskservice] [CB71EC29]: no available queue
+2026-12-29 07:39:48.112 Df chronod[7410:689f] [com.apple.chrono:taskservice] [E60DCFBB]: no available queue
+2026-12-29 07:39:49.023 Df chronod[7410:6a99] [com.apple.chrono:placeholder.store] Task [3] com.apple.Health::com.apple.Health.HealthCycleTrackingWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 66EC8E65>]
+2026-12-29 07:39:49.024 Df chronod[7410:689f] [com.apple.chrono:taskservice] [66EC8E65]: no available queue
+2026-12-29 07:39:49.236 Df chronod[7410:6873] [com.apple.PlugInKit:lifecycle] [u 3AF5A0F3-DCD7-4BA2-A46A-51EFC1DA48E4:m (null)] [com.apple.CalendarWidget.IntentsExtension(1.0)] Ready plugins sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:39:50.844 Df chronod[7410:6873] [com.apple.PlugInKit:lifecycle] [u 3AF5A0F3-DCD7-4BA2-A46A-51EFC1DA48E4:m (null)] [com.apple.CalendarWidget.IntentsExtension(1.0)] Prepare using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:39:51.123 Df chronod[7410:6873] [com.apple.PlugInKit:lifecycle] [u 3AF5A0F3-DCD7-4BA2-A46A-51EFC1DA48E4:m (null)] [com.apple.CalendarWidget.IntentsExtension(1.0)] Begin using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:39:51.701 Df chronod[7410:689f] [com.apple.chrono:placeholder.store] Task [4] com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 579A1B39>]
+2026-12-29 07:39:51.812 Df chronod[7410:6a99] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-8879561040826173395-scene::A5CBD378-2602-4376-B821-AE31DC56837B::0x101022400-[com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall:2474718758988609311:158.00/158.00/21.60:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=CHSColorSchemes(rawValue: 3), supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPoli
+2026-12-29 07:39:51.832 Df chronod[7410:689f] [com.apple.chrono:timeline.store] Task [2] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 8AB8CA22>]
+2026-12-29 07:39:53.581 Df chronod[7410:689f] [com.apple.chrono:placeholder.store] Task [6] com.apple.news::com.apple.news.widget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: A6AA9658>]
+2026-12-29 07:39:53.583 Df chronod[7410:6a99] [com.apple.chrono:taskservice] [A6AA9658]: no available queue
+2026-12-29 07:39:56.327 Df chronod[7410:6037] [com.apple.PlugInKit:lifecycle] [u E8E8DF3F-D8DC-4EBA-837C-10B7663A67F6:m (null)] [com.apple.Batteries.BatteriesWidgetIntentsExtension(1.0)] Ready plugins sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:39:58.019 Df chronod[7410:6037] [com.apple.PlugInKit:lifecycle] [u E8E8DF3F-D8DC-4EBA-837C-10B7663A67F6:m (null)] [com.apple.Batteries.BatteriesWidgetIntentsExtension(1.0)] Prepare using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:39:58.199 Df chronod[7410:6037] [com.apple.PlugInKit:lifecycle] [u E8E8DF3F-D8DC-4EBA-837C-10B7663A67F6:m (null)] [com.apple.Batteries.BatteriesWidgetIntentsExtension(1.0)] Begin using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:39:58.669 Df chronod[7410:684a] [com.apple.chrono:placeholder.store] Task [7] com.apple.PassbookStub::com.apple.PassbookStub.PassbookWidgets Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 64548B70>]
+2026-12-29 07:39:58.670 Df chronod[7410:6037] [com.apple.chrono:taskservice] [64548B70]: no available queue
+2026-12-29 07:40:00.826 Df chronod[7410:684a] [com.apple.chrono:placeholder.store] Task [8] com.apple.Batteries::com.apple.Batteries.BatteriesWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 61E64BD3>]
+2026-12-29 07:40:00.827 Df chronod[7410:6a99] [com.apple.chrono:taskservice] [61E64BD3]: no available queue
+2026-12-29 07:40:00.829 Df chronod[7410:684a] [com.apple.chrono:placeholder.store] Task [9] com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 155368A4>]
+2026-12-29 07:40:00.829 Df chronod[7410:6d96] [com.apple.chrono:taskservice] [155368A4]: no available queue
+2026-12-29 07:40:00.831 Df chronod[7410:684a] [com.apple.chrono:placeholder.store] Task [10] com.apple.Maps::com.apple.Maps.GeneralMapsWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 9AA60F53>]
+2026-12-29 07:40:00.834 Df chronod[7410:6d96] [com.apple.chrono:placeholder.store] Task [12] com.apple.news::com.apple.news.widget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 53E0AD7E>]
+2026-12-29 07:40:00.834 Df chronod[7410:6a99] [com.apple.chrono:taskservice] [53E0AD7E]: no available queue
+2026-12-29 07:40:00.837 Df chronod[7410:6d96] [com.apple.chrono:placeholder.store] Task [13] com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 5F5CF35D>]
+2026-12-29 07:40:01.199 Df chronod[7410:6fd1] [com.apple.PlugInKit:lifecycle] [u E20B6196-78B4-4835-824B-41E73C048812:m (null)] [com.apple.PeopleViewService.SelectPerson-iOS(1.0)] Ready plugins sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:01.596 Df chronod[7410:684a] [com.apple.chrono:timeline.store] Task [3] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 7704A512>]
+2026-12-29 07:40:02.879 Df chronod[7410:6fd1] [com.apple.PlugInKit:lifecycle] [u E20B6196-78B4-4835-824B-41E73C048812:m (null)] [com.apple.PeopleViewService.SelectPerson-iOS(1.0)] Prepare using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:03.262 Df chronod[7410:6fd1] [com.apple.PlugInKit:lifecycle] [u E20B6196-78B4-4835-824B-41E73C048812:m (null)] [com.apple.PeopleViewService.SelectPerson-iOS(1.0)] Begin using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:03.453 Df chronod[7410:6d96] [com.apple.chrono:timeline.store] Task [4] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 2BA40287>]
+2026-12-29 07:40:03.456 Df chronod[7410:6a9e] [com.apple.chrono:timeline.store] Task [5] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: BAA6740C>]
+2026-12-29 07:40:03.460 Df chronod[7410:6d96] [com.apple.chrono:timeline.store] Task [6] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 7B511A2A>]
+2026-12-29 07:40:03.464 Df chronod[7410:6d96] [com.apple.chrono:timeline.store] Task [7] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 77A03DEF>]
+2026-12-29 07:40:03.472 Df chronod[7410:6d96] [com.apple.chrono:timeline.store] Task [8] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 42F660DE>]
+2026-12-29 07:40:03.474 Df chronod[7410:6d96] [com.apple.chrono:timeline.store] Task [9] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 1228C3B6>]
+2026-12-29 07:40:03.477 Df chronod[7410:6037] [com.apple.chrono:taskservice] [BAA6740C]: no available queue
+2026-12-29 07:40:03.478 Df chronod[7410:6037] [com.apple.chrono:taskservice] [7B511A2A]: no available queue
+2026-12-29 07:40:03.478 Df chronod[7410:6037] [com.apple.chrono:taskservice] [77A03DEF]: no available queue
+2026-12-29 07:40:03.479 Df chronod[7410:6037] [com.apple.chrono:taskservice] [1228C3B6]: no available queue
+2026-12-29 07:40:03.950 Df chronod[7410:6fd1] [com.apple.chrono:placeholder.store] Task [15] com.apple.PassbookStub::com.apple.PassbookStub.PassbookWidgets Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 1BA0DDEE>]
+2026-12-29 07:40:03.950 Df chronod[7410:6fd1] [com.apple.chrono:taskservice] [1BA0DDEE]: no available queue
+2026-12-29 07:40:03.961 Df chronod[7410:6d96] [com.apple.chrono:placeholder.store] Task [16] com.apple.Health::com.apple.Health.HealthCycleTrackingWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 2EF61598>]
+2026-12-29 07:40:03.961 Df chronod[7410:6037] [com.apple.chrono:taskservice] [2EF61598]: no available queue
+2026-12-29 07:40:03.964 Df chronod[7410:6d96] [com.apple.chrono:placeholder.store] Task [17] com.apple.Maps::com.apple.Maps.GeneralMapsWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 185E3109>]
+2026-12-29 07:40:03.970 Df chronod[7410:6037] [com.apple.chrono:placeholder.store] Task [18] com.apple.news::com.apple.news.widget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 1E16FD54>]
+2026-12-29 07:40:03.970 Df chronod[7410:6d96] [com.apple.chrono:taskservice] [1E16FD54]: no available queue
+2026-12-29 07:40:03.971 Df chronod[7410:6037] [com.apple.chrono:placeholder.store] Task [20] com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: C3BA952C>]
+2026-12-29 07:40:04.105 Df chronod[7410:689f] [com.apple.chrono:timeline.store] Task [10] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: E756D6EF>]
+2026-12-29 07:40:05.985 Df chronod[7410:6fd1] [com.apple.chrono:placeholder.store] Task [22] com.apple.Health::com.apple.Health.HealthBalanceWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: B71B12A9>]
+2026-12-29 07:40:05.987 Df chronod[7410:6fd1] [com.apple.chrono:placeholder.store] Task [23] com.apple.PeopleViewService::com.apple.PeopleViewService.PeopleWidget-iOS Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 38B023E3>]
+2026-12-29 07:40:05.987 Df chronod[7410:6037] [com.apple.chrono:taskservice] [B71B12A9]: no available queue
+2026-12-29 07:40:05.988 Df chronod[7410:6037] [com.apple.chrono:taskservice] [38B023E3]: no available queue
+2026-12-29 07:40:06.800 Df chronod[7410:6d96] [com.apple.PlugInKit:lifecycle] [u 2174EE46-6AD9-4912-A163-64B596BFFF9E:m (null)] [com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetIntentsExtension(3.0)] Ready plugins sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:07.998 Df chronod[7410:6d96] [com.apple.PlugInKit:lifecycle] [u 2174EE46-6AD9-4912-A163-64B596BFFF9E:m (null)] [com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetIntentsExtension(3.0)] Prepare using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:08.117 Df chronod[7410:684a] [com.apple.chrono:placeholder.store] Task [24] com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 98EE3369>]
+2026-12-29 07:40:08.119 Df chronod[7410:6a9e] [com.apple.chrono:taskservice] [98EE3369]: no available queue
+2026-12-29 07:40:08.187 Df chronod[7410:6d96] [com.apple.PlugInKit:lifecycle] [u 2174EE46-6AD9-4912-A163-64B596BFFF9E:m (null)] [com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetIntentsExtension(3.0)] Begin using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:08.579 Df chronod[7410:6a99] [com.apple.chrono:placeholder.store] Task [25] com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 9C57AD78>]
+2026-12-29 07:40:08.580 Df chronod[7410:6d96] [com.apple.chrono:taskservice] [9C57AD78]: no available queue
+2026-12-29 07:40:08.678 Df chronod[7410:684a] [com.apple.chrono:timeline.store] Task [11] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: C1AC5AAF>]
+2026-12-29 07:40:09.191 Df chronod[7410:6037] [com.apple.chrono:placeholder.store] Task [26] com.apple.Batteries::com.apple.Batteries.BatteriesWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: FF08F2A7>]
+2026-12-29 07:40:09.192 Df chronod[7410:68a0] [com.apple.chrono:taskservice] [FF08F2A7]: no available queue
+2026-12-29 07:40:09.935 Df chronod[7410:68a0] [com.apple.chrono:timeline.store] Task [12] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 781C8633>]
+2026-12-29 07:40:09.977 Df chronod[7410:6a9e] [com.apple.chrono:timeline.store] Task [13] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: C0DDBD23>]
+2026-12-29 07:40:10.015 Df chronod[7410:68a0] [com.apple.chrono:placeholder.store] Task [27] com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: C2627074>]
+2026-12-29 07:40:10.017 Df chronod[7410:6a9e] [com.apple.chrono:taskservice] [C2627074]: no available queue
+2026-12-29 07:40:11.856 Df chronod[7410:6a9e] [com.apple.PlugInKit:lifecycle] [u ACB67A5D-9C17-4593-92BC-9DD8B04AE6F8:m (null)] [com.apple.news.widgetintents(1.0)] Ready plugins sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:12.147 Df chronod[7410:684a] [com.apple.chrono:timeline.store] Task [14] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: E6AD4504>]
+2026-12-29 07:40:12.148 Df chronod[7410:6d96] [com.apple.chrono:taskservice] [E6AD4504]: no available queue
+2026-12-29 07:40:13.154 Df chronod[7410:6a9e] [com.apple.PlugInKit:lifecycle] [u ACB67A5D-9C17-4593-92BC-9DD8B04AE6F8:m (null)] [com.apple.news.widgetintents(1.0)] Prepare using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:13.396 Df chronod[7410:6a99] [com.apple.chrono:placeholder.store] Task [28] com.apple.Health.Sleep::com.apple.Health.Sleep.SleepWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: EC3A0682>]
+2026-12-29 07:40:13.397 Df chronod[7410:689f] [com.apple.chrono:taskservice] [EC3A0682]: no available queue
+2026-12-29 07:40:13.821 Df chronod[7410:6a9e] [com.apple.PlugInKit:lifecycle] [u ACB67A5D-9C17-4593-92BC-9DD8B04AE6F8:m (null)] [com.apple.news.widgetintents(1.0)] Begin using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:14.277 Df chronod[7410:684a] [com.apple.chrono:timeline.store] Task [15] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: EFC16C4C>]
+2026-12-29 07:40:14.278 Df chronod[7410:71e8] [com.apple.chrono:taskservice] [EFC16C4C]: no available queue
+2026-12-29 07:40:15.448 Df chronod[7410:6a99] [com.apple.chrono:placeholder.store] Task [29] com.apple.Passbook::com.apple.Passbook.PassbookLockedWidgets Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: D42519D1>]
+2026-12-29 07:40:15.451 Df chronod[7410:6037] [com.apple.chrono:taskservice] [D42519D1]: no available queue
+2026-12-29 07:40:16.556 Df chronod[7410:6a99] [com.apple.chrono:timeline.store] Task [16] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 63562AE5>]
+2026-12-29 07:40:17.129 Df chronod[7410:6a99] [com.apple.chrono:placeholder.store] Task [30] com.apple.Health::com.apple.Health.HealthMentalHealthWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: E91C2B4E>]
+2026-12-29 07:40:17.131 Df chronod[7410:684a] [com.apple.chrono:placeholder.store] Task [31] com.apple.Fitness::com.apple.Fitness.FitnessWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 22F4AEFD>]
+2026-12-29 07:40:17.131 Df chronod[7410:684c] [com.apple.chrono:taskservice] [E91C2B4E]: no available queue
+2026-12-29 07:40:17.131 Df chronod[7410:684c] [com.apple.chrono:taskservice] [22F4AEFD]: no available queue
+2026-12-29 07:40:18.652 Df chronod[7410:71e8] [com.apple.chrono:placeholder.store] Task [32] com.apple.Passbook::com.apple.Passbook.PassbookWidgets Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 56B596FE>]
+2026-12-29 07:40:18.653 Df chronod[7410:6873] [com.apple.chrono:taskservice] [56B596FE]: no available queue
+2026-12-29 07:40:19.439 Df chronod[7410:6847] [com.apple.chrono:placeholder.store] Task [33] com.apple.Health::com.apple.Health.HealthMedicationsWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: D50E521D>]
+2026-12-29 07:40:19.442 Df chronod[7410:71e8] [com.apple.chrono:taskservice] [D50E521D]: no available queue
+2026-12-29 07:40:20.143 Df chronod[7410:6873] [com.apple.PlugInKit:lifecycle] [u 474E11BD-F3E1-4443-B184-ABE5FDBAE012:m (null)] [com.apple.reminders.IntentsExtension(7.0)] Ready plugins sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:20.464 Df chronod[7410:68a0] [com.apple.chrono:placeholder.store] Task [34] com.apple.mobilesafari::com.apple.mobilesafari.SafariWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: B8C8441F>]
+2026-12-29 07:40:20.465 Df chronod[7410:71e8] [com.apple.chrono:taskservice] [B8C8441F]: no available queue
+2026-12-29 07:40:21.065 Df chronod[7410:6873] [com.apple.PlugInKit:lifecycle] [u 474E11BD-F3E1-4443-B184-ABE5FDBAE012:m (null)] [com.apple.reminders.IntentsExtension(7.0)] Prepare using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:21.745 Df chronod[7410:6873] [com.apple.PlugInKit:lifecycle] [u 474E11BD-F3E1-4443-B184-ABE5FDBAE012:m (null)] [com.apple.reminders.IntentsExtension(7.0)] Begin using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:40:22.210 Df chronod[7410:6d96] [com.apple.chrono:placeholder.store] Task [35] com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 83A883FF>]
+2026-12-29 07:40:22.211 Df chronod[7410:684c] [com.apple.chrono:taskservice] [83A883FF]: no available queue
+2026-12-29 07:40:22.375 Df chronod[7410:684a] [com.apple.chrono:placeholder.store] Task [36] com.apple.reminders::com.apple.reminders.WidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 15FBAF45>]
+2026-12-29 07:40:22.378 Df chronod[7410:6d96] [com.apple.chrono:taskservice] [15FBAF45]: no available queue
+2026-12-29 07:40:23.260 Df chronod[7410:6847] [com.apple.chrono:placeholder.store] Task [37] com.apple.news::com.apple.news.tag Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 25EDD869>]
+2026-12-29 07:40:23.261 Df chronod[7410:6a99] [com.apple.chrono:taskservice] [25EDD869]: no available queue
+2026-12-29 07:40:23.545 Df chronod[7410:6d96] [com.apple.chrono:taskservice] [4FAFFB77]: no available queue
+2026-12-29 07:40:31.240 Df chronod[7410:6d96] [com.apple.chrono:timeline.store] Task [17] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: A1AAF19F>]
+2026-12-29 07:40:52.650 Df chronod[9138:7cd6] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-29 07:40:53.019 Df chronod[9138:7cd6] [com.apple.chrono:localActivityScheduler] Data protection level changed to ClassA available
+2026-12-29 07:40:53.022 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Data protection level changed to ClassA available
+2026-12-29 07:40:53.031 Df chronod[9138:7cd6] [com.apple.chrono:timeline.store] Data protection level changed to ClassA available
+2026-12-29 07:40:53.034 Df chronod[9138:7cd6] [com.apple.chrono:snapshot.store] Data protection level changed to ClassA available
+2026-12-29 07:40:53.153 Df chronod[9138:7d09] [com.apple.chrono:controls.store] Data protection level changed to ClassA available
+2026-12-29 07:40:53.155 Df chronod[9138:7cea] [com.apple.chrono:controlPreviews.store] Data protection level changed to ClassA available
+2026-12-29 07:40:54.516 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [0] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with no cancellable token.
+2026-12-29 07:40:54.523 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [1] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with no cancellable token.
+2026-12-29 07:40:54.526 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [3] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Scheduled with no cancellable token.
+2026-12-29 07:40:54.530 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [4] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget] Scheduled with no cancellable token.
+2026-12-29 07:40:54.534 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [5] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with no cancellable token.
+2026-12-29 07:40:54.536 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [6] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with no cancellable token.
+2026-12-29 07:40:54.540 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [7] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: E701D951>]
+2026-12-29 07:40:54.549 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [8] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: A24EA91C>]
+2026-12-29 07:40:54.567 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [9] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 7C7363FE>]
+2026-12-29 07:40:54.573 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [10] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 16CFDED6>]
+2026-12-29 07:40:54.575 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [11] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: F9894DF0>]
+2026-12-29 07:40:54.577 Df chronod[9138:7ce6] [com.apple.chrono:timeline.store] Task [12] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: D9358D0A>]
+2026-12-29 07:40:54.699 Df chronod[9138:7cd6] [com.apple.chrono:activity.store] Data protection level changed to ClassA available
+2026-12-29 07:40:54.792 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-78162DDA
+<CHSConfiguredWidgetContainerDescriptor: 0x60000210eb70> {
+    uniqueIdentifier = 919E89FE-B8F9-4493-A23D-C7C50439BA73;
+    location = homeScreen;
+    canAppearInSecureEnvironment = NO;
+    page = 0;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002605c20> {
+            uniqueIdentifier = 82F619AF-5CB4-43B9-85FD-7744AC75F812;
+            widget = <CHSWidget: 0x600001704c80> {
+                extensionIdentity = com.apple.Maps::com.apple.Maps.GeneralMapsWidget;
+                kind = com.apple.Maps;
+                family = systemSmall;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210eb20> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004900> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = YES;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x6000002197a0; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x6000002197c0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c12250; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 82F619AF-5CB4-43B9-85FD-7744AC75F812;
+}
+2026-12-29 07:40:54.792 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-5EC7405C
+<CHSConfiguredWidgetContainerDescriptor: 0x60000210ea80> {
+    uniqueIdentifier = 656DD5BE-80C6-4F7E-80C1-F807782B6A9A;
+    location = homeScreen;
+    canAppearInSecureEnvironment = NO;
+    page = 0;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x6000026063a0> {
+            uniqueIdentifier = A5CBD378-2602-4376-B821-AE31DC56837B;
+            widget = <CHSWidget: 0x600001701000> {
+                extensionIdentity = com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension;
+                kind = com.apple.CalendarWidget.CalendarUpNextWidget;
+                family = systemSmall;
+                intent = <CHSIntentReference: 0x600000c109f0; hash: 2474718758988609311>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210e9e0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004990> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = YES;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219980; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x6000002199a0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c11cb0; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002605bc0> {
+            uniqueIdentifier = 1723930A-8E8F-4325-A4A5-1254C3C735F6;
+            widget = <CHSWidget: 0x600001703e00> {
+                extensionIdentity = com.apple.news::com.apple.news.widget;
+                kind = today;
+                family = systemSmall;
+                intent = <CHSIntentReference: 0x600000c109c0; hash: 3270473718301326798>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210e670> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004a20> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = YES;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219a40; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000219a60; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c10e40; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002605200> {
+            uniqueIdentifier = 7ECCC144-A396-443F-8BD5-EB1C7FCCDADE;
+            widget = <CHSWidget: 0x600001703e80> {
+                extensionIdentity = com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget;
+                kind = com.apple.mobileslideshow.PhotosReliveWidget;
+                family = systemSmall;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210fcf0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004ab0> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = YES;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219ae0; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000219b00; renderingMode: fullColor; backgroundViewPolicy: Include>"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c10f00; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = A5CBD378-2602-4376-B821-AE31DC56837B;
+}
+2026-12-29 07:40:54.792 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-DCEC03D2
+<CHSConfiguredWidgetContainerDescriptor: 0x60000210e940> {
+    uniqueIdentifier = BD3AEC45-02EE-46E1-8468-32FBDC926366;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002604ae0> {
+            uniqueIdentifier = 4B3F5999-6A65-422D-B73F-33B651576499;
+            widget = <CHSWidget: 0x600001703b80> {
+                extensionIdentity = com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension;
+                kind = com.apple.CalendarWidget.CalendarUpNextWidget;
+                family = systemSmall;
+                intent = <CHSIntentReference: 0x600000c10fc0; hash: 2474718758988609311>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210f4d0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004b40> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219920; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000219b20; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c110e0; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 4B3F5999-6A65-422D-B73F-33B651576499;
+}
+2026-12-29 07:40:54.792 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-FD5AC943
+<CHSConfiguredWidgetContainerDescriptor: 0x60000210fc50> {
+    uniqueIdentifier = 3D601444-40FA-4342-B692-4799BA6CC83A;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002604540> {
+            uniqueIdentifier = 382E63C8-0B73-414E-ACAE-050A19EBE2F4;
+            widget = <CHSWidget: 0x6000017011c0> {
+                extensionIdentity = com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension;
+                kind = BatteriesAvocadoWidget;
+                family = systemSmall;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210eee0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004bd0> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219c00; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000219ba0; renderingMode: fullColor; backgroundViewPolicy: Include>"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c11230; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 382E63C8-0B73-414E-ACAE-050A19EBE2F4;
+}
+2026-12-29 07:40:54.792 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-3B7F7CEC
+<CHSConfiguredWidgetContainerDescriptor: 0x60000210ee40> {
+    uniqueIdentifier = 9FF56D8D-3F36-4F07-AE64-7AB2AC26C7E9;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = newsLargeTall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002605560> {
+            uniqueIdentifier = 5A39152E-BCB9-40A4-886B-FA3DFF979CEE;
+            widget = <CHSWidget: 0x600001703000> {
+                extensionIdentity = com.apple.news::com.apple.news.widget;
+                kind = today;
+                family = newsLargeTall;
+                intent = <CHSIntentReference: 0x600000c112f0; hash: 3270473718301326798>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210eda0> {
+                size = {338, 550};
+                rawEffectiveSize = {338, 550};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004c60> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219c40; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000219ce0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c11380; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 5A39152E-BCB9-40A4-886B-FA3DFF979CEE;
+}
+2026-12-29 07:40:54.792 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-B3F06C0E
+<CHSConfiguredWidgetContainerDescriptor: 0x60000210ed00> {
+    uniqueIdentifier = 5128EB1D-AB04-4ED8-8F67-4565D1EB44ED;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemMedium;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002606640> {
+            uniqueIdentifier = D453E1D4-E0A0-4707-A128-E30BDF15F341;
+            widget = <CHSWidget: 0x6000017138c0> {
+                extensionIdentity = com.apple.Maps::com.apple.Maps.GeneralMapsWidget;
+                kind = com.apple.Maps;
+                family = systemMedium;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210ec60> {
+                size = {338, 158};
+                rawEffectiveSize = {338, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004cf0> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219da0; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000219dc0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c11500; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = D453E1D4-E0A0-4707-A128-E30BDF15F341;
+}
+2026-12-29 07:40:54.792 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-2B71E26B
+<CHSConfiguredWidgetContainerDescriptor: 0x60000210ebc0> {
+    uniqueIdentifier = E4B1FFD3-CF83-4FD8-81B0-E57B92095986;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemLarge;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002604660> {
+            uniqueIdentifier = B119A871-3633-46A1-A6CA-16058A7C177D;
+            widget = <CHSWidget: 0x600001713d00> {
+                extensionIdentity = com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension;
+                kind = com.apple.ScreenTimeWidgetApplication;
+                family = systemLarge;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000210fe80> {
+                size = {338, 354};
+                rawEffectiveSize = {338, 354};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x600003004d80> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000219e40; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000219de0; renderingMode: fullColor; backgroundViewPolicy: Include>"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c116e0; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = B119A871-3633-46A1-A6CA-16058A7C177D;
+}
+2026-12-29 07:40:55.162 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [D75C786B]: no available queue
+2026-12-29 07:40:55.162 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [B17BD216]: no available queue
+2026-12-29 07:40:55.401 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [2322B01B]: no available queue
+2026-12-29 07:40:55.403 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [4942C430]: no available queue
+2026-12-29 07:40:55.424 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [5E8C089C]: no available queue
+2026-12-29 07:40:55.533 Df chronod[9138:7ce8] [com.apple.chrono:timeline.store] Task [13] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: C10A9059>]
+2026-12-29 07:40:55.537 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [3E96F605]: no available queue
+2026-12-29 07:40:55.540 Df chronod[9138:7ce8] [com.apple.chrono:timeline.store] Task [14] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 211C9ADF>]
+2026-12-29 07:40:55.540 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [17D7ADFF]: no available queue
+2026-12-29 07:40:55.541 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [517F02A1]: no available queue
+2026-12-29 07:40:55.543 Df chronod[9138:7ce8] [com.apple.chrono:timeline.store] Task [15] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: B2236046>]
+2026-12-29 07:40:55.544 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [3303C637]: no available queue
+2026-12-29 07:40:55.546 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [DEFA647B]: no available queue
+2026-12-29 07:40:55.549 Df chronod[9138:7ce8] [com.apple.chrono:timeline.store] Task [16] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: E321010A>]
+2026-12-29 07:40:55.549 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [9C2CD5A0]: no available queue
+2026-12-29 07:40:55.550 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [7942DD5E]: no available queue
+2026-12-29 07:40:55.554 Df chronod[9138:7ce8] [com.apple.chrono:timeline.store] Task [17] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 56FE2062>]
+2026-12-29 07:40:55.554 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [B382D687]: no available queue
+2026-12-29 07:40:55.555 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [EBCE8155]: no available queue
+2026-12-29 07:40:55.555 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [6594A025]: no available queue
+2026-12-29 07:40:55.556 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [5BDB96E4]: no available queue
+2026-12-29 07:40:55.556 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [10258910]: no available queue
+2026-12-29 07:40:55.557 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [CC74D2D6]: no available queue
+2026-12-29 07:40:55.557 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [364BE863]: no available queue
+2026-12-29 07:40:55.558 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [13335534]: no available queue
+2026-12-29 07:40:55.558 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [971D58E8]: no available queue
+2026-12-29 07:40:55.558 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [808C8CD1]: no available queue
+2026-12-29 07:40:55.559 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [ED484344]: no available queue
+2026-12-29 07:40:55.559 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [2AFA1B8A]: no available queue
+2026-12-29 07:40:55.559 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [64DA3E8A]: no available queue
+2026-12-29 07:40:55.559 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [ADEC3066]: no available queue
+2026-12-29 07:40:55.560 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [C10A9059]: no available queue
+2026-12-29 07:40:55.560 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [211C9ADF]: no available queue
+2026-12-29 07:40:55.560 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [B2236046]: no available queue
+2026-12-29 07:40:55.561 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [E321010A]: no available queue
+2026-12-29 07:40:55.561 Df chronod[9138:7ce6] [com.apple.chrono:taskservice] [56FE2062]: no available queue
+2026-12-29 07:40:56.380 Df chronod[9138:7d57] [com.apple.chrono:timeline.store] Task [18] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication:7227504733474769685] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 4FD5E154>]
+2026-12-29 07:40:59.463 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [0] com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.473 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [1] com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget Scheduled with no cancellable token.
+2026-12-29 07:40:59.485 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [2] com.apple.reminders::com.apple.reminders.WidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.488 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [3] com.apple.Health::com.apple.Health.HealthMentalHealthWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.498 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [4] com.apple.PeopleViewService::com.apple.PeopleViewService.PeopleWidget-iOS Scheduled with no cancellable token.
+2026-12-29 07:40:59.501 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [5] com.apple.Passbook::com.apple.Passbook.PassbookLockedWidgets Scheduled with no cancellable token.
+2026-12-29 07:40:59.509 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [6] com.apple.Health::com.apple.Health.HealthMedicationsWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.512 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [7] com.apple.Health::com.apple.Health.HealthCycleTrackingWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.516 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [8] com.apple.PassbookStub::com.apple.PassbookStub.PassbookWidgets Scheduled with no cancellable token.
+2026-12-29 07:40:59.554 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [9] com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.561 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [10] com.apple.Passbook::com.apple.Passbook.PassbookWidgets Scheduled with no cancellable token.
+2026-12-29 07:40:59.591 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [11] com.apple.Health::com.apple.Health.HealthBalanceWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.598 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [12] com.apple.mobilesafari::com.apple.mobilesafari.SafariWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.603 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [13] com.apple.Batteries::com.apple.Batteries.BatteriesWidget Scheduled with no cancellable token.
+2026-12-29 07:40:59.618 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [14] com.apple.news::com.apple.news.widget Scheduled with no cancellable token.
+2026-12-29 07:40:59.626 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [15] com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.638 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [16] com.apple.Maps::com.apple.Maps.GeneralMapsWidget Scheduled with no cancellable token.
+2026-12-29 07:40:59.652 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [17] com.apple.Health.Sleep::com.apple.Health.Sleep.SleepWidgetExtension Scheduled with no cancellable token.
+2026-12-29 07:40:59.664 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [18] com.apple.Fitness::com.apple.Fitness.FitnessWidget Scheduled with no cancellable token.
+2026-12-29 07:40:59.680 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [19] com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget Scheduled with no cancellable token.
+2026-12-29 07:40:59.685 Df chronod[9138:7ce6] [com.apple.chrono:placeholder.store] Task [20] com.apple.news::com.apple.news.tag Scheduled with no cancellable token.
+2026-12-29 07:41:01.473 Df chronod[9138:7d5c] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession--8974559016039723575-scene::82F619AF-5CB4-43B9-85FD-7744AC75F812::0x1051e4800-[com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps:systemSmall::158.00/158.00/21.60:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=CHSColorSchemes(rawValue: 3), supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPolicy=Include>], wantsLowLuminanceContent=false, showsWidgetLabel=fa
+2026-12-29 07:41:01.576 Df chronod[9138:7d55] [com.apple.chrono:widgetRendererSession] [<WidgetRenderSession-7824050184664355949-scene::A5CBD378-2602-4376-B821-AE31DC56837B::0x106190e00-[com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:systemSmall:2474718758988609311:158.00/158.00/21.60:(null)~(null)]>] Environment modifiers did change: <EnvironmentModifiers: canAppearInSecureEnvironment=false, supportedColorSchemes=CHSColorSchemes(rawValue: 3), supportedRenderSchemes=[<WidgetRenderScheme: renderingMode=fullColor, backgroundViewPoli
+2026-12-29 07:41:04.189 E  chronod[9138:7d55] [com.apple.amp.mediaremote:MediaRemote] [ConcreteOutputContext] WARNING: AVF context unavailable for +[MRAVConcreteOutputContext sharedAudioPresentationContext]_block_invoke
+2026-12-29 07:41:04.189 E  chronod[9138:7d55] [com.apple.amp.mediaremote:MediaRemote] [ConcreteOutputContext] WARNING: AVF context unavailable for SYSTEM
+2026-12-29 07:41:09.745 E  chronod[9138:7d56] [com.apple.chrono:descriptor] [com.apple.Health::com.apple.Health.HealthBalanceWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:41:10.157 E  chronod[9138:7cec] [com.apple.chrono:descriptor] [com.apple.PassbookStub::com.apple.PassbookStub.PassbookWidgets] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:10.157 E  chronod[9138:7ce6] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.tag] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:10.165 E  chronod[9138:7cec] [com.apple.chrono:descriptor] [com.apple.reminders::com.apple.reminders.WidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:12.947 Df chronod[9138:7d5d] [com.apple.chrono:taskservice] [4C5A02D6]: no available queue
+2026-12-29 07:41:13.359 Df chronod[9138:7d5d] [com.apple.chrono:taskservice] [CEA2AF78]: no available queue
+2026-12-29 07:41:13.360 Df chronod[9138:7d5d] [com.apple.chrono:taskservice] [CA42D7E0]: no available queue
+2026-12-29 07:41:13.361 Df chronod[9138:7d5d] [com.apple.chrono:taskservice] [5077318B]: no available queue
+2026-12-29 07:41:16.058 E  chronod[9138:7d5d] [com.apple.chrono:descriptor] [com.apple.Batteries::com.apple.Batteries.BatteriesWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:41:19.248 Df chronod[9138:7d5d] [com.apple.chrono:taskservice] [BD5F79A6]: no available queue
+2026-12-29 07:41:24.739 E  chronod[9138:7d59] [com.apple.chrono:descriptor] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:25.163 E  chronod[9138:7cec] [com.apple.chrono:descriptor] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:25.165 E  chronod[9138:7cec] [com.apple.chrono:descriptor] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:41:25.169 E  chronod[9138:7cec] [com.apple.chrono:descriptor] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:41:28.362 Df chronod[9138:7d59] [com.apple.chrono:taskservice] [35BE9BB7]: no available queue
+2026-12-29 07:41:28.364 Df chronod[9138:7d59] [com.apple.chrono:taskservice] [70C10940]: no available queue
+2026-12-29 07:41:31.066 E  chronod[9138:7d09] [com.apple.chrono:descriptor] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:34.261 Df chronod[9138:7d59] [com.apple.chrono:taskservice] [ED6664D4]: no available queue
+2026-12-29 07:41:39.764 Df chronod[9138:7d09] [com.apple.chrono:timeline.store] Task [19] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 6F949AA6>]
+2026-12-29 07:41:40.175 E  chronod[9138:8339] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.widget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:40.178 E  chronod[9138:833a] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.tag] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:40.178 Df chronod[9138:8338] [com.apple.chrono:timeline.store] Task [20] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: BDBFCDF0>]
+2026-12-29 07:41:43.331 Df chronod[9138:833b] [com.apple.chrono:taskservice] [6C589FAD]: no available queue
+2026-12-29 07:41:46.077 E  chronod[9138:833b] [com.apple.chrono:descriptor] [com.apple.Batteries::com.apple.Batteries.BatteriesWidget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:41:54.769 E  chronod[9138:833b] [com.apple.chrono:descriptor] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:41:55.186 E  chronod[9138:86a6] [com.apple.chrono:descriptor] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:41:55.186 E  chronod[9138:86a7] [com.apple.chrono:descriptor] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:41:55.188 E  chronod[9138:86a6] [com.apple.chrono:descriptor] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:42:01.085 E  chronod[9138:7d59] [com.apple.chrono:descriptor] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:42:09.791 Df chronod[9138:86a7] [com.apple.chrono:timeline.store] Task [21] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: D4195F7D>]
+2026-12-29 07:42:10.199 Df chronod[9138:86a7] [com.apple.chrono:timeline.store] Task [22] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: D75F6D0D>]
+2026-12-29 07:42:10.202 Df chronod[9138:86a7] [com.apple.chrono:timeline.store] Task [23] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 94C7CB71>]
+2026-12-29 07:42:10.202 Df chronod[9138:86a7] [com.apple.chrono:taskservice] [94C7CB71]: no available queue
+2026-12-29 07:42:10.203 E  chronod[9138:7d59] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.widget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:42:16.097 Df chronod[9138:8a32] [com.apple.chrono:timeline.store] Task [24] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: EC258BFF>]
+2026-12-29 07:42:16.097 Df chronod[9138:8a1c] [com.apple.chrono:taskservice] [EC258BFF]: no available queue
+2026-12-29 07:42:24.391 F  chronod[9138:8a1c] [com.apple.GenerativeModels:availability] GenerativeModelsAvailability.Parameters: Initialized with invalid language code: en-US. Expected to receive two-letter ISO 639 code. e.g. 'zh' or 'en'. Falling back to: en
+2026-12-29 07:42:24.395 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-870F5558
+<CHSConfiguredWidgetContainerDescriptor: 0x600002133700> {
+    uniqueIdentifier = 919E89FE-B8F9-4493-A23D-C7C50439BA73;
+    location = homeScreen;
+    canAppearInSecureEnvironment = NO;
+    page = 0;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002625ce0> {
+            uniqueIdentifier = 82F619AF-5CB4-43B9-85FD-7744AC75F812;
+            widget = <CHSWidget: 0x600001755580> {
+                extensionIdentity = com.apple.Maps::com.apple.Maps.GeneralMapsWidget;
+                kind = com.apple.Maps;
+                family = systemSmall;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x60000212cb90> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300bcc0> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000243a80; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x6000002433e0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5c3c0; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 82F619AF-5CB4-43B9-85FD-7744AC75F812;
+}
+2026-12-29 07:42:24.395 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-F32FC89B
+<CHSConfiguredWidgetContainerDescriptor: 0x600002133750> {
+    uniqueIdentifier = 656DD5BE-80C6-4F7E-80C1-F807782B6A9A;
+    location = homeScreen;
+    canAppearInSecureEnvironment = NO;
+    page = 0;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x6000026171e0> {
+            uniqueIdentifier = A5CBD378-2602-4376-B821-AE31DC56837B;
+            widget = <CHSWidget: 0x600001744180> {
+                extensionIdentity = com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension;
+                kind = com.apple.CalendarWidget.CalendarUpNextWidget;
+                family = systemSmall;
+                intent = <CHSIntentReference: 0x600000c5c270; hash: 2474718758988609311>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x6000021337a0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d200> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000242e40; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000242f00; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5c090; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+        <CHSMutableConfiguredWidgetDescriptor: 0x6000026164c0> {
+            uniqueIdentifier = 1723930A-8E8F-4325-A4A5-1254C3C735F6;
+            widget = <CHSWidget: 0x6000017445c0> {
+                extensionIdentity = com.apple.news::com.apple.news.widget;
+                kind = today;
+                family = systemSmall;
+                intent = <CHSIntentReference: 0x600000c5c0f0; hash: 3270473718301326798>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x6000021337f0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d290> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x6000002420c0; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x6000002413e0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5c690; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002616be0> {
+            uniqueIdentifier = 7ECCC144-A396-443F-8BD5-EB1C7FCCDADE;
+            widget = <CHSWidget: 0x6000017442c0> {
+                extensionIdentity = com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget;
+                kind = com.apple.mobileslideshow.PhotosReliveWidget;
+                family = systemSmall;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x600002133840> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d320> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000242e00; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x6000002430c0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5c7b0; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = A5CBD378-2602-4376-B821-AE31DC56837B;
+}
+2026-12-29 07:42:24.395 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-EC2EB21D
+<CHSConfiguredWidgetContainerDescriptor: 0x600002133890> {
+    uniqueIdentifier = BD3AEC45-02EE-46E1-8468-32FBDC926366;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x6000026173c0> {
+            uniqueIdentifier = 4B3F5999-6A65-422D-B73F-33B651576499;
+            widget = <CHSWidget: 0x6000017458c0> {
+                extensionIdentity = com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension;
+                kind = com.apple.CalendarWidget.CalendarUpNextWidget;
+                family = systemSmall;
+                intent = <CHSIntentReference: 0x600000c5ce70; hash: 2474718758988609311>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x6000021338e0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d3b0> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000236ca0; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000237e20; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5ee80; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 4B3F5999-6A65-422D-B73F-33B651576499;
+}
+2026-12-29 07:42:24.395 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-68B52037
+<CHSConfiguredWidgetContainerDescriptor: 0x600002133930> {
+    uniqueIdentifier = 3D601444-40FA-4342-B692-4799BA6CC83A;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemSmall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002616ac0> {
+            uniqueIdentifier = 382E63C8-0B73-414E-ACAE-050A19EBE2F4;
+            widget = <CHSWidget: 0x600001745600> {
+                extensionIdentity = com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension;
+                kind = BatteriesAvocadoWidget;
+                family = systemSmall;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x6000021339d0> {
+                size = {158, 158};
+                rawEffectiveSize = {158, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d440> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x60000022d6e0; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x60000022d6c0; renderingMode: accented; backgroundViewPolicy: Include>"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5f870; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 382E63C8-0B73-414E-ACAE-050A19EBE2F4;
+}
+2026-12-29 07:42:24.395 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-B97F3DF6
+<CHSConfiguredWidgetContainerDescriptor: 0x600002133a20> {
+    uniqueIdentifier = 9FF56D8D-3F36-4F07-AE64-7AB2AC26C7E9;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = newsLargeTall;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x6000026166a0> {
+            uniqueIdentifier = 5A39152E-BCB9-40A4-886B-FA3DFF979CEE;
+            widget = <CHSWidget: 0x6000017456c0> {
+                extensionIdentity = com.apple.news::com.apple.news.widget;
+                kind = today;
+                family = newsLargeTall;
+                intent = <CHSIntentReference: 0x600000c5ce40; hash: 3270473718301326798>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x600002133a70> {
+                size = {338, 550};
+                rawEffectiveSize = {338, 550};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d4d0> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x60000022bb60; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x60000021b120; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5f810; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = 5A39152E-BCB9-40A4-886B-FA3DFF979CEE;
+}
+2026-12-29 07:42:24.395 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-DA125F46
+<CHSConfiguredWidgetContainerDescriptor: 0x600002133ac0> {
+    uniqueIdentifier = 5128EB1D-AB04-4ED8-8F67-4565D1EB44ED;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemMedium;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002616160> {
+            uniqueIdentifier = D453E1D4-E0A0-4707-A128-E30BDF15F341;
+            widget = <CHSWidget: 0x600001740600> {
+                extensionIdentity = com.apple.Maps::com.apple.Maps.GeneralMapsWidget;
+                kind = com.apple.Maps;
+                family = systemMedium;
+                intent = 0x0;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x600002133b10> {
+                size = {338, 158};
+                rawEffectiveSize = {338, 158};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d560> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x60000022a8c0; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x60000022eac0; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5fde0; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = D453E1D4-E0A0-4707-A128-E30BDF15F341;
+}
+2026-12-29 07:42:24.396 Sd chronod[9138:0] (EBC84A82-90D4-32DC-8182-4C2485AA8DE3) SpringBoard-Homescreen-119A6828
+<CHSConfiguredWidgetContainerDescriptor: 0x600002133b60> {
+    uniqueIdentifier = E4B1FFD3-CF83-4FD8-81B0-E57B92095986;
+    location = todayList;
+    canAppearInSecureEnvironment = YES;
+    page = 20000;
+    widgetFamily = systemLarge;
+    widgets = {
+        <CHSMutableConfiguredWidgetDescriptor: 0x600002615260> {
+            uniqueIdentifier = B119A871-3633-46A1-A6CA-16058A7C177D;
+            widget = <CHSWidget: 0x600001740700> {
+                extensionIdentity = com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension;
+                kind = com.apple.ScreenTimeWidgetApplication;
+                family = systemLarge;
+                intent = <CHSIntentReference: 0x600000c5af10; hash: 7227504733474769685>;
+                activityIdentifier = 0x0;
+            };
+            metrics = <CHSWidgetMetrics: 0x600002133bb0> {
+                size = {338, 354};
+                rawEffectiveSize = {338, 354};
+                cornerRadius = 21.600000;
+                scaleFactor = 1.000000;
+                supportsDynamicText = Yes;
+                fontStyle = default;
+                margins = <CHSWidgetMargins: 0x60000300d5f0> {
+                    safeAreaInsets = "{0, 0, 0, 0}";
+                    layoutInsets = "{0, 0, 0, 0}";
+                    contentMargins = "{16, 16, 16, 16}";
+                    backgroundRemovedContentMargins = "{0, 0, 0, 0}";
+                };
+            };
+            isSuggestion = NO;
+            isSystemConfigured = NO;
+            supportedColorSchemes = "[light, dark]";
+            supportedRenderSchemes = (
+    "<CHSWidgetRenderScheme: 0x600000235080; renderingMode: fullColor; backgroundViewPolicy: Include>",
+    "<CHSWidgetRenderScheme: 0x600000236c40; renderingMode: accented; backgroundViewPolicy: \134"Remove - hiding from developer\134">"
+);
+            supportsLowLuminance = NO;
+            showsWidgetLabel = NO;
+            displayProperties = <CHSWidgetDisplayProperties: 0x600000c5bb70; scale: 3.00; gamut: P3>;
+            refreshStrategy = <default>;
+        };
+    }
+    activeWidget = B119A871-3633-46A1-A6CA-16058A7C177D;
+}
+2026-12-29 07:42:24.407 Df chronod[9138:8a1c] [com.apple.GenerativeModels:general] Availability API is currently not available in simulator, visonOS, watchOS or tvOS. Returning unavailable
+2026-12-29 07:42:24.408 Df chronod[9138:8a1c] [com.apple.GenerativeModels:general] Availability API is currently not available in simulator, visonOS, watchOS or tvOS. Returning unavailable
+2026-12-29 07:42:24.541 Df chronod[9138:8a1c] [com.apple.GenerativeModels:general] Availability API is currently not available in simulator, visonOS, watchOS or tvOS. Returning unavailable
+2026-12-29 07:42:24.804 Df chronod[9138:8fa1] [com.apple.chrono:timeline.store] Task [25] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication:7227504733474769685] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: DBCF8626>]
+2026-12-29 07:42:24.804 Df chronod[9138:902f] [com.apple.chrono:taskservice] [DBCF8626]: no available queue
+2026-12-29 07:42:25.211 E  chronod[9138:9030] [com.apple.chrono:descriptor] [com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:42:25.213 E  chronod[9138:902f] [com.apple.chrono:descriptor] [com.apple.Health::com.apple.Health.HealthCycleTrackingWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:42:25.215 Df chronod[9138:8fa1] [com.apple.chrono:timeline.store] Task [26] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: B459EEE6>]
+2026-12-29 07:42:25.215 Df chronod[9138:902f] [com.apple.chrono:taskservice] [B459EEE6]: no available queue
+2026-12-29 07:42:28.285 Df chronod[9138:9046] [com.apple.chrono:taskservice] [45AC4281]: no available queue
+2026-12-29 07:42:28.286 Df chronod[9138:9046] [com.apple.chrono:taskservice] [EA82C6E4]: no available queue
+2026-12-29 07:42:28.803 Df chronod[9138:9046] [com.apple.chrono:taskservice] [E042F481]: no available queue
+2026-12-29 07:42:28.806 Df chronod[9138:8fe8] [com.apple.chrono:taskservice] [2FECB96E]: no available queue
+2026-12-29 07:42:31.110 Df chronod[9138:902f] [com.apple.chrono:timeline.store] Task [27] [com.apple.Batteries::com.apple.Batteries.BatteriesAvocadoWidgetExtension:BatteriesAvocadoWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: B0461653>]
+2026-12-29 07:42:39.820 Df chronod[9138:8fe8] [com.apple.chrono:timeline.store] Task [28] [com.apple.mobileslideshow::com.apple.mobileslideshow.PhotosReliveWidget:com.apple.mobileslideshow.PhotosReliveWidget] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 261C9342>]
+2026-12-29 07:42:40.226 Df chronod[9138:902e] [com.apple.chrono:timeline.store] Task [29] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication:7227504733474769685] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 7B935D07>]
+2026-12-29 07:42:40.227 Df chronod[9138:8fa1] [com.apple.chrono:taskservice] [7B935D07]: no available queue
+2026-12-29 07:42:40.229 E  chronod[9138:9522] [com.apple.chrono:descriptor] [com.apple.musicrecognition::com.apple.musicrecognition.MusicRecognitionControls] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:42:40.233 E  chronod[9138:8fa1] [com.apple.chrono:descriptor] [com.apple.TVRemoteUIService::com.apple.TVRemoteUIService.TVRemoteWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:42:43.362 Df chronod[9138:9522] [com.apple.chrono:taskservice] [45DA1B67]: no available queue
+2026-12-29 07:42:43.363 Df chronod[9138:9522] [com.apple.chrono:taskservice] [577477F3]: no available queue
+2026-12-29 07:42:46.118 E  chronod[9138:8fa1] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.tag] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:42:49.160 Df chronod[9138:9522] [com.apple.chrono:taskservice] [E804B448]: no available queue
+2026-12-29 07:42:54.823 E  chronod[9138:86a7] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.widget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:42:55.239 E  chronod[9138:9030] [com.apple.chrono:descriptor] [com.apple.Preferences::com.apple.BluetoothSettingsApp.BluetoothSettingsAppIntentsWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:42:55.246 E  chronod[9138:9a9f] [com.apple.chrono:descriptor] [com.apple.AdaptiveMusicApp::com.apple.AdaptiveMusicApp.AdaptiveMusicControl] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:42:55.251 Df chronod[9138:7d5d] [com.apple.chrono:timeline.store] Task [30] [com.apple.ScreenTimeWidgetApplication::com.apple.ScreenTimeWidgetApplication.ScreenTimeWidgetExtension:com.apple.ScreenTimeWidgetApplication:7227504733474769685] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 335D9B4D>]
+2026-12-29 07:42:58.400 Df chronod[9138:86a7] [com.apple.chrono:taskservice] [55D0FDF6]: no available queue
+2026-12-29 07:42:58.401 Df chronod[9138:9aa0] [com.apple.chrono:taskservice] [D0620CF3]: no available queue
+2026-12-29 07:43:01.135 E  chronod[9138:7d5d] [com.apple.chrono:descriptor] [com.apple.springboard::com.apple.ControlCenter.ControlCenterControlsExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:04.337 Df chronod[9138:9aa0] [com.apple.chrono:taskservice] [CCD9C6AB]: no available queue
+2026-12-29 07:43:09.828 E  chronod[9138:7d5d] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.tag] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:10.270 Df chronod[9138:7d55] [com.apple.chrono:timeline.store] Task [31] [com.apple.news::com.apple.news.widget:today:3270473718301326798] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 95DA74DA>]
+2026-12-29 07:43:10.346 E  chronod[9138:7d55] [com.apple.chrono:descriptor] [com.apple.Health::com.apple.Health.HealthMentalHealthWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:10.352 E  chronod[9138:9fb5] [com.apple.chrono:descriptor] [com.apple.PeopleViewService::com.apple.PeopleViewService.PeopleWidget-iOS] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:13.546 Df chronod[9138:9fb5] [com.apple.chrono:taskservice] [BF1BC0F1]: no available queue
+2026-12-29 07:43:13.547 Df chronod[9138:7d5d] [com.apple.chrono:taskservice] [94162A0D]: no available queue
+2026-12-29 07:43:16.161 E  chronod[9138:9fb5] [com.apple.chrono:descriptor] [com.apple.Bridge::com.apple.Bridge.BridgeWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:19.363 Df chronod[9138:a12c] [com.apple.chrono:taskservice] [441151CB]: no available queue
+2026-12-29 07:43:24.844 E  chronod[9138:9fb5] [com.apple.chrono:descriptor] [com.apple.Health::com.apple.Health.HealthMedicationsWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:25.279 E  chronod[9138:9fb5] [com.apple.chrono:descriptor] [com.apple.news::com.apple.news.widget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:25.355 E  chronod[9138:9fb6] [com.apple.chrono:descriptor] [com.apple.Passbook::com.apple.Passbook.PassbookWidgets] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:25.357 E  chronod[9138:9fb6] [com.apple.chrono:descriptor] [com.apple.Fitness::com.apple.Fitness.FitnessWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:28.028 Df chronod[9138:a562] [com.apple.chrono:taskservice] [1B1230B7]: no available queue
+2026-12-29 07:43:28.545 Df chronod[9138:7d55] [com.apple.chrono:taskservice] [ADA1BBA8]: no available queue
+2026-12-29 07:43:28.545 Df chronod[9138:7d55] [com.apple.chrono:taskservice] [C2C9434B]: no available queue
+2026-12-29 07:43:31.180 E  chronod[9138:a54b] [com.apple.chrono:descriptor] [com.apple.Fitness::com.apple.Fitness.MirroredWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:33.144 Df chronod[9138:a562] [com.apple.chrono:timeline.store] Task [32] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 7A9E6329>]
+2026-12-29 07:43:33.144 Df chronod[9138:9fb5] [com.apple.chrono:taskservice] [7A9E6329]: no available queue
+2026-12-29 07:43:34.194 Df chronod[9138:9fb5] [com.apple.chrono:taskservice] [735BEBB3]: no available queue
+2026-12-29 07:43:39.853 E  chronod[9138:a54b] [com.apple.chrono:descriptor] [com.apple.Passbook::com.apple.Passbook.PassbookLockedWidgets] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:40.291 E  chronod[9138:9fb6] [com.apple.chrono:descriptor] [com.apple.BarcodeScanner::com.apple.BarcodeScanner.BarcodeScannerWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:40.364 E  chronod[9138:acef] [com.apple.chrono:descriptor] [com.apple.mobilesafari::com.apple.mobilesafari.SafariWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:40.550 E  chronod[9138:acef] [com.apple.chrono:descriptor] [com.apple.AccessibilityUIServer::com.apple.AccessibilityUIServer.AccessibilityControlsExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:42.996 Df chronod[9138:7d55] [com.apple.chrono:taskservice] [8563461C]: no available queue
+2026-12-29 07:43:43.427 Df chronod[9138:acef] [com.apple.chrono:taskservice] [B6CD6C33]: no available queue
+2026-12-29 07:43:43.427 Df chronod[9138:acef] [com.apple.chrono:taskservice] [C90DD5EA]: no available queue
+2026-12-29 07:43:43.749 Df chronod[9138:9fb6] [com.apple.chrono:taskservice] [AEFBBD33]: no available queue
+2026-12-29 07:43:46.190 E  chronod[9138:a54b] [com.apple.chrono:descriptor] [com.apple.Health.Sleep::com.apple.Health.Sleep.SleepWidgetExtension] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:49.365 Df chronod[9138:a54b] [com.apple.chrono:taskservice] [2BF93E75]: no available queue
+2026-12-29 07:43:52.984 Df chronod[9138:a54b] [com.apple.chrono:timeline.store] Task [36] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 41CB616B>]
+2026-12-29 07:43:55.296 E  chronod[9138:acef] [com.apple.chrono:descriptor] [com.apple.siri::com.apple.siri.TypeToSiriWidget] query failed - retrying in 3 seconds (1 attempts remaining): Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:55.376 E  chronod[9138:9fb6] [com.apple.chrono:descriptor] [com.apple.Health::com.apple.Health.HealthBalanceWidgetExtension] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:43:55.565 E  chronod[9138:b3bd] [com.apple.chrono:descriptor] [com.apple.PassbookStub::com.apple.PassbookStub.PassbookWidgets] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:43:58.398 Df chronod[9138:7d55] [com.apple.chrono:taskservice] [75422222]: no available queue
+2026-12-29 07:44:01.273 E  chronod[9138:b5cd] [com.apple.chrono:descriptor] [com.apple.reminders::com.apple.reminders.WidgetExtension] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:44:09.925 Df chronod[9138:b3bd] [com.apple.chrono:taskservice] [751A72A8]: no available queue
+2026-12-29 07:44:09.927 Df chronod[9138:a54b] [com.apple.chrono:timeline.store] Task [37] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 751A72A8>]
+2026-12-29 07:44:10.339 E  chronod[9138:b5cd] [com.apple.chrono:descriptor] [com.apple.shortcuts::com.apple.shortcuts.ShortcutsWidget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:44:10.501 E  chronod[9138:b6d4] [com.apple.chrono:descriptor] [com.apple.Health::com.apple.Health.HealthCycleTrackingWidgetExtension] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:44:10.567 E  chronod[9138:b5cd] [com.apple.chrono:descriptor] [com.apple.musicrecognition::com.apple.musicrecognition.MusicRecognitionControls] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:44:16.288 E  chronod[9138:b5cd] [com.apple.chrono:descriptor] [com.apple.TVRemoteUIService::com.apple.TVRemoteUIService.TVRemoteWidget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSDebugDescription=unable to obtain widget extension session, NSLocalizedDescription=Remote context unavailable}
+2026-12-29 07:44:24.890 E  chronod[9138:b9a2] [com.apple.chrono:descriptor] [com.apple.Preferences::com.apple.BluetoothSettingsApp.BluetoothSettingsAppIntentsWidget] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:44:25.382 Df chronod[9138:b5cd] [com.apple.chrono:timeline.store] Task [38] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 8F8818A1>]
+2026-12-29 07:44:25.501 E  chronod[9138:b93c] [com.apple.chrono:descriptor] [com.apple.AdaptiveMusicApp::com.apple.AdaptiveMusicApp.AdaptiveMusicControl] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:44:25.611 E  chronod[9138:b9a1] [com.apple.chrono:descriptor] [com.apple.springboard::com.apple.ControlCenter.ControlCenterControlsExtension] query failed - will try lazy reload later: Error Domain=ChronoCoreErrorDomain Code=7 "unable to obtain widget extension session" UserInfo={NSLocalizedDescription=Remote context unavailable, NSDebugDescription=unable to obtain widget extension session}
+2026-12-29 07:44:26.524 Df chronod[9138:b5cd] [com.apple.chrono:taskservice] [1E153A34]: no available queue
+2026-12-29 07:44:33.591 Df chronod[9138:bb6e] [com.apple.PlugInKit:lifecycle] [u E20B6196-78B4-4835-824B-41E73C048812:m (null)] [com.apple.PeopleViewService.SelectPerson-iOS(1.0)] Ready plugins sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:44:36.052 Df chronod[9138:b3bd] [com.apple.chrono:placeholder.store] Task [21] com.apple.Fitness::com.apple.Fitness.FitnessWidget Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: DE070BBA>]
+2026-12-29 07:44:36.055 Df chronod[9138:b3bd] [com.apple.chrono:placeholder.store] Task [22] com.apple.Health::com.apple.Health.HealthMedicationsWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: CA3FB05E>]
+2026-12-29 07:44:36.056 Df chronod[9138:b3bd] [com.apple.chrono:placeholder.store] Task [23] com.apple.Health::com.apple.Health.HealthMentalHealthWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 68BB7DE1>]
+2026-12-29 07:44:36.057 Df chronod[9138:b6d4] [com.apple.chrono:taskservice] [DE070BBA]: no available queue
+2026-12-29 07:44:36.057 Df chronod[9138:b6d4] [com.apple.chrono:taskservice] [CA3FB05E]: no available queue
+2026-12-29 07:44:36.058 Df chronod[9138:b6d4] [com.apple.chrono:taskservice] [68BB7DE1]: no available queue
+2026-12-29 07:44:36.250 Df chronod[9138:bb6e] [com.apple.PlugInKit:lifecycle] [u E20B6196-78B4-4835-824B-41E73C048812:m (null)] [com.apple.PeopleViewService.SelectPerson-iOS(1.0)] Prepare using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:44:36.594 Df chronod[9138:b9a1] [com.apple.chrono:placeholder.store] Task [24] com.apple.Passbook::com.apple.Passbook.PassbookWidgets Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 576C6103>]
+2026-12-29 07:44:36.604 Df chronod[9138:bb6e] [com.apple.PlugInKit:lifecycle] [u E20B6196-78B4-4835-824B-41E73C048812:m (null)] [com.apple.PeopleViewService.SelectPerson-iOS(1.0)] Begin using sent as euid = 501, uid = 501, (persona not available)
+2026-12-29 07:44:36.606 Df chronod[9138:b6d4] [com.apple.chrono:taskservice] [576C6103]: no available queue
+2026-12-29 07:44:38.186 Df chronod[9138:acef] [com.apple.chrono:placeholder.store] Task [25] com.apple.PeopleViewService::com.apple.PeopleViewService.PeopleWidget-iOS Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 2928FAD6>]
+2026-12-29 07:44:38.191 Df chronod[9138:b9a2] [com.apple.chrono:taskservice] [2928FAD6]: no available queue
+2026-12-29 07:44:40.408 Df chronod[9138:acef] [com.apple.chrono:placeholder.store] Task [26] com.apple.mobilesafari::com.apple.mobilesafari.SafariWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 23BD7FFF>]
+2026-12-29 07:44:40.410 Df chronod[9138:bbf4] [com.apple.chrono:taskservice] [23BD7FFF]: no available queue
+2026-12-29 07:44:42.430 Df chronod[9138:bc04] [com.apple.chrono:placeholder.store] Task [27] com.apple.Health.Sleep::com.apple.Health.Sleep.SleepWidgetExtension Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 36C90E61>]
+2026-12-29 07:44:42.435 Df chronod[9138:bb6e] [com.apple.chrono:taskservice] [36C90E61]: no available queue
+2026-12-29 07:44:43.128 Df chronod[9138:b6d4] [com.apple.chrono:placeholder.store] Task [28] com.yourname.handal::com.yourname.handal.widgets Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 819C2AD2>]
+2026-12-29 07:44:43.130 Df chronod[9138:bc04] [com.apple.chrono:taskservice] [819C2AD2]: no available queue
+2026-12-29 07:45:30.136 Df chronod[9138:b9a2] [com.apple.chrono:timeline.store] Task [39] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: 264675FD>]
+2026-12-29 07:45:31.016 Df chronod[9138:b9a2] [com.apple.chrono:timeline.store] Task [40] [com.apple.mobilecal::com.apple.mobilecal.CalendarWidgetExtension:com.apple.CalendarWidget.CalendarUpNextWidget:2474718758988609311] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: A5A51E10>]
+2026-12-29 07:46:53.308 Df chronod[9138:e477] [com.apple.chrono:timeline.store] Task [41] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: D98579D2>]
+2026-12-29 07:47:01.363 Df chronod[9138:eb91] [com.apple.chrono:timeline.store] Task [42] [com.apple.Maps::com.apple.Maps.GeneralMapsWidget:com.apple.Maps] Scheduled with cancellable token: [<TaskService.TaskCancellable: TaskID: C777AB0E>]

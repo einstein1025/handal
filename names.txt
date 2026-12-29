@@ -1,0 +1,17 @@
+   1 (TypeToSiriWidget)
+  81 AppPredictionIntentsHelperService
+  11 BackgroundShortcutRunner
+  63 BluetoothSettingsAppIntentsWidgetExtension
+ 163 CalendarIntentsExtension
+ 227 com.apple.SiriTTSService.TrialProxy
+  11 intents_helper
+  54 Shortcuts
+  68 ShortcutsTopHitsExtension
+ 160 ShortcutsWidgetExtension
+ 192 siriactionsd
+  96 SiriAUSP
+ 192 siriinferenced
+ 192 siriknowledged
+  96 SiriSuggestionsBookkeepingService
+  96 sirittsd
+   1 TypeToSiriWidgetExtension

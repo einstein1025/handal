@@ -1,0 +1,758 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Handal.xcodeproj -scheme Handal -configuration Release "-only-testing:HandalUITests/ButtonUITests/test18Mine" -destination id=E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2 -derivedDataPath /Users/runner/work/_temp/dd
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2, OS:18.6, name:iPhone 16 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:E09DEFCD-1C96-4BF9-98BB-63A7C5BC5EE2, OS:18.6, name:iPhone 16 Pro }
+2026-12-29 07:43:55.983975+0000 HandalUITests-Runner[13944:45367] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 07:44:15.345.
+Test Suite 'HandalUITests.xctest' started at 2026-12-29 07:44:15.348.
+Test Suite 'ButtonUITests' started at 2026-12-29 07:44:15.349.
+Test Case '-[HandalUITests.ButtonUITests test18Mine]' started.
+    t =     0.00s Start Test at 2026-12-29 07:44:15.350
+    t =     0.85s Set Up
+    t =     0.86s Open com.yourname.handal
+    t =     0.86s     Launch com.yourname.handal
+    t =    11.56s         Setting up automation session
+    t =    13.50s         Wait for com.yourname.handal to idle
+    t =    27.29s Waiting 8.0s for "예시 데이터로 둘러볼게요" Button to exist
+    t =    28.35s     Checking `Expect predicate `existsNoRetry == 1` for object "예시 데이터로 둘러볼게요" Button`
+    t =    28.35s         Checking existence of `"예시 데이터로 둘러볼게요" Button`
+    t =    31.84s Tap "예시 데이터로 둘러볼게요" Button
+    t =    31.84s     Wait for com.yourname.handal to idle
+    t =    31.95s     Find the "예시 데이터로 둘러볼게요" Button
+    t =    32.47s     Check for interrupting elements affecting "예시 데이터로 둘러볼게요" Button
+    t =    33.02s     Synthesize event
+    t =    33.63s     Wait for com.yourname.handal to idle
+    t =    36.82s Get all elements bound by index for: Elements matching predicate 'label == "허용"'
+    t =    37.18s Find the Any (Element at index 0)
+    t =    37.25s Find the "허용" Button
+    t =    37.31s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (268.7, 507.3)
+    t =    37.31s     Wait for com.apple.springboard to idle
+    t =    37.31s     Find the Application 'com.apple.springboard'
+    t =    37.38s     Check for interrupting elements affecting " " Application
+    t =    37.45s     Synthesize event
+    t =    37.45s         Find the Application 'com.apple.springboard'
+    t =    37.48s         Find the Application 'com.apple.springboard'
+    t =    37.52s         Find the Application 'com.apple.springboard'
+    t =    37.86s     Wait for com.apple.springboard to idle
+    t =    40.34s Requesting snapshot of accessibility hierarchy for app with pid 14692
+    t =    41.10s Requesting snapshot of accessibility hierarchy for app with pid 14692
+    t =    41.28s Pressing Home button
+    t =    44.84s Open com.apple.shortcuts
+    t =    44.85s     Launch com.apple.shortcuts
+    t =    46.12s         Setting up automation session
+    t =    46.69s         Wait for com.apple.shortcuts to idle
+    t =    57.46s Get all elements bound by index for: Elements matching predicate 'label == "계속"'
+    t =    57.66s Get all elements bound by index for: Elements matching predicate 'label == "Continue"'
+    t =    57.76s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "바로 적기"'
+    t =    57.81s Find the Any (Element at index 1)
+    t =    57.86s Find the Application 'com.apple.springboard'
+    t =    57.92s Find the Any (Element at index 0)
+    t =    57.96s Find the Application 'com.apple.springboard'
+    t =    57.99s Find the Application 'com.apple.springboard'
+    t =    58.02s Find the "바로 적기" Other
+    t =    58.06s Find the Application 'com.apple.springboard'
+    t =    58.09s Press Application 'com.apple.springboard'[0.50, 0.75] for 0.1 seconds, then drag to Application 'com.apple.springboard'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    58.09s     Wait for com.apple.springboard to idle
+    t =    58.10s     Find the Application 'com.apple.springboard'
+    t =    58.13s     Check for interrupting elements affecting " " Application
+    t =    58.15s         Wait for com.apple.shortcuts to idle
+    t =    58.18s     Synthesize event
+    t =    58.19s         Find the Application 'com.apple.springboard'
+    t =    58.22s         Find the Application 'com.apple.springboard'
+    t =    58.25s         Find the Application 'com.apple.springboard'
+    t =    58.28s         Find the Application 'com.apple.springboard'
+    t =    58.33s         Find the Application 'com.apple.springboard'
+    t =    59.37s     Wait for com.apple.springboard to idle
+    t =    60.28s Get all elements bound by index for: Elements matching predicate 'label CONTAINS "바로 적기"'
+    t =    60.34s Find the Any (Element at index 1)
+    t =    60.39s Find the Application 'com.apple.springboard'
+    t =    60.42s Find the Application 'com.apple.springboard'
+    t =    60.45s Find the "바로 적기" StaticText
+    t =    60.48s Find the Application 'com.apple.springboard'
+    t =    60.52s Find the "바로 적기" StaticText
+    t =    60.58s Find the "바로 적기" StaticText
+    t =    60.79s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    61.14s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    61.20s Get all elements bound by index for: Elements matching predicate '"square.and.pencil" IN identifiers'
+    t =    61.27s Find the "square.and.pencil" Any
+    t =    61.33s Find the Application 'com.apple.springboard'
+    t =    61.37s Find the Application 'com.apple.springboard'
+    t =    61.43s Find the "square.and.pencil" Button
+    t =    61.48s Press Application 'com.apple.springboard'[0.00, 0.00] -> (60.0, 697.0) for 1.6 seconds
+    t =    61.48s     Wait for com.apple.springboard to idle
+    t =    61.48s     Find the Application 'com.apple.springboard'
+    t =    61.51s     Check for interrupting elements affecting " " Application
+    t =    61.53s         Wait for com.apple.shortcuts to idle
+    t =    61.57s     Synthesize event
+    t =    61.57s         Find the Application 'com.apple.springboard'
+    t =    61.60s         Find the Application 'com.apple.springboard'
+    t =    61.63s         Find the Application 'com.apple.springboard'
+    t =    63.53s     Wait for com.apple.springboard to idle
+    t =    66.75s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    67.12s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    67.21s Find the Application 'com.apple.shortcuts'
+    t =    67.27s Get all elements bound by index for: Elements matching predicate 'label == "새로운 단축어"'
+    t =    67.30s Find the Any (Element at index 0)
+    t =    67.36s Find the "app.2.stack.3d" Button
+    t =    67.40s Find the "app.2.stack.3d" Button
+    t =    67.44s Find the "app.2.stack.3d" Button
+    t =    67.48s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (152.7, 626.8)
+    t =    67.48s     Wait for com.apple.springboard to idle
+    t =    67.49s     Find the Application 'com.apple.springboard'
+    t =    67.55s Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    67.55s Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    67.56s     Check for interrupting elements affecting " " Application
+    t =    67.56s         Wait for com.apple.shortcuts to idle
+    t =    67.59s     Synthesize event
+    t =    67.60s         Find the Application 'com.apple.springboard'
+    t =    67.62s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    67.62s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    67.62s         Find the Application 'com.apple.springboard'
+    t =    67.65s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    67.65s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    67.66s         Find the Application 'com.apple.springboard'
+    t =    67.69s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    67.69s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    68.00s     Wait for com.apple.springboard to idle
+    t =    72.27s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    72.55s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    76.72s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    76.87s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    76.91s Find the Application 'com.apple.shortcuts'
+    t =    76.96s Get all elements bound by index for: Elements matching predicate 'label == "동작 메뉴"'
+    t =    76.98s Get all elements bound by index for: Elements matching predicate 'label CONTAINS[c] "동작 메뉴"'
+    t =    77.00s Find the Any (Element at index 0)
+    t =    77.04s Find the "‌        ‌한달에 바로 적기, 동작 메뉴" Button
+    t =    77.06s Find the "‌        ‌한달에 바로 적기, 동작 메뉴" Button
+    t =    77.08s Find the "‌        ‌한달에 바로 적기, 동작 메뉴" Button
+    t =    77.10s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (188.2, 78.2)
+    t =    77.10s     Wait for com.apple.springboard to idle
+    t =    77.11s     Find the Application 'com.apple.springboard'
+    t =    77.14s Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.15s Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.16s     Check for interrupting elements affecting " " Application
+    t =    77.17s         Wait for com.apple.shortcuts to idle
+    t =    77.19s     Synthesize event
+    t =    77.19s         Find the Application 'com.apple.springboard'
+    t =    77.21s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.22s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.22s         Find the Application 'com.apple.springboard'
+    t =    77.25s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.26s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.27s         Find the Application 'com.apple.springboard'
+    t =    77.29s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.30s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    77.62s     Wait for com.apple.springboard to idle
+    t =    81.85s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    82.34s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    82.43s Find the Application 'com.apple.shortcuts'
+    t =    82.52s Get all elements bound by index for: Elements matching predicate 'label == "이름 변경"'
+    t =    82.56s Find the Any (Element at index 0)
+    t =    82.62s Find the "이름 변경" Button
+    t =    82.68s Find the "이름 변경" Button
+    t =    82.72s Find the "이름 변경" Button
+    t =    82.77s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 202.5)
+    t =    82.77s     Wait for com.apple.springboard to idle
+    t =    82.78s     Find the Application 'com.apple.springboard'
+    t =    82.80s Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    82.80s Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    82.81s     Check for interrupting elements affecting " " Application
+    t =    82.82s         Wait for com.apple.shortcuts to idle
+    t =    82.85s     Synthesize event
+    t =    82.85s         Find the Application 'com.apple.springboard'
+    t =    82.88s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    82.88s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    82.90s         Find the Application 'com.apple.springboard'
+    t =    82.92s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    82.92s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    82.93s         Find the Application 'com.apple.springboard'
+    t =    82.96s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    82.96s             Ignoring failure to get hierarchy for remote element in process 15545 (Error getting main window kAXErrorServerNotFound)
+    t =    83.34s     Wait for com.apple.springboard to idle
+    t =    88.36s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    88.88s Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    88.93s Type '기록
+' into Application 'com.apple.shortcuts'
+    t =    88.93s     Wait for com.apple.shortcuts to idle
+    t =    88.94s     Find the Application 'com.apple.shortcuts'
+    t =    88.96s     Check for interrupting elements affecting "단축어" Application
+    t =    89.01s     Synthesize event
+    t =    89.01s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    89.05s         Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    89.42s         Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    89.47s         Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    89.78s         Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    89.84s         Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 15127, label: '단축어'
+Element debug description:
+Attributes: Application, 0x101d92d80, pid: 15127, label: '단축어'
+Element subtree:
+ →Application, 0x101d92d80, pid: 15127, label: '단축어'
+    Window (Main), 0x101d89c10, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d887f0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d85840, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d997a0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d941b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d87030, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x101d876e0, {{0.0, 0.0}, {402.0, 874.0}}
+            NavigationBar, 0x101dbf1c0, {{0.0, 56.3}, {402.0, 44.0}}, identifier: 'workflow.editor.navigationbar'
+              Button, 0x101dbff80, {{21.0, 66.0}, {24.0, 24.0}}
+            Other, 0x101dbe750, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x101dbfc10, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101dbf880, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor'
+                  Other, 0x101dbf530, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x101dbee30, {{0.0, 0.0}, {402.0, 874.0}}
+                      ScrollView, 0x101dbeae0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor.content', label: '단축어 편집기'
+                        Other, 0x101dbe400, {{0.0, 100.3}, {402.0, 88.0}}
+                          Other, 0x101dbdd00, {{16.0, 96.3}, {370.0, 71.3}}, identifier: 'actions.list', label: '동작'
+                            Other, 0x101dbcbf0, {{16.0, 116.3}, {370.0, 51.3}}, identifier: 'editor.action.com.yourname.handal.QuickAddIntent', label: '바로 적기'
+                              Other, 0x101dbe090, {{16.0, 126.3}, {370.0, 32.0}}, label: '한달에 , 적을 내용,  적기'
+                              Button, 0x101dbd2f0, {{28.3, 129.3}, {25.0, 25.0}}, label: '옵션 메뉴 보기'
+                                Button, 0x101dbcf80, {{28.3, 129.3}, {25.0, 25.0}}
+                                  Other, 0x101dbc880, {{28.3, 129.3}, {25.0, 25.0}}
+                                    Image, 0x101d4fcd0, {{28.3, 129.3}, {25.0, 25.0}}
+                              Button, 0x101dbbad0, {{334.7, 114.7}, {55.3, 54.7}}, identifier: 'xmark.circle.fill', label: '단축어에서 동작 제거'
+                        Other, 0x101d8c360, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101dbbe50, {{396.0, 453.0}, {3.0, 82.0}}
+                        Other, 0x101dbb3c0, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101d9c690, {{396.0, 453.0}, {3.0, 82.0}}
+          Other, 0x101d9cd80, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x101da1c70, {{0.0, 710.0}, {402.0, 1108.0}}
+              Other, 0x101d9f2c0, {{-0.3, 709.7}, {402.7, 1108.7}}
+              Other, 0x101da4510, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101d83270, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101d9f620, {{0.0, 710.0}, {402.0, 1108.0}}
+                  Other, 0x101d92690, {{20.0, 730.0}, {362.0, 48.0}}
+                    TextField, 0x101d8e230, {{20.0, 730.0}, {362.0, 48.0}}, placeholderValue: '동작 검색'
+                      Image, 0x101d91580, {{147.0, 743.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: '검색'
+                Other, 0x101d918e0, {{183.0, 718.0}, {36.0, 5.0}}
+          Other, 0x101d91210, {{0.0, 796.0}, {402.0, 78.0}}
+            Toolbar, 0x101d8db60, {{0.0, 796.0}, {402.0, 44.0}}, identifier: 'Toolbar', label: '도구 막대'
+              Other, 0x101d90130, {{0.0, 796.0}, {402.0, 44.0}}
+                Other, 0x101d92330, {{0.0, 796.0}, {386.0, 44.0}}
+                  Button, 0x101d91fd0, {{0.0, 796.0}, {46.7, 44.0}}, label: '실행 취소', Disabled
+                  Button, 0x101d8f380, {{91.3, 796.0}, {44.0, 44.0}}, label: '실행 복귀', Disabled
+                  Button, 0x101d9e4e0, {{180.0, 796.0}, {44.0, 44.0}}, label: '정보'
+                  Button, 0x101d91c50, {{268.3, 796.0}, {44.0, 44.0}}, label: '공유'
+                  Other, 0x101d8f6f0, {{357.0, 802.0}, {29.0, 32.0}}
+                    Button, 0x101d85bd0, {{357.0, 802.0}, {29.0, 32.0}}, label: '단축어 실행'
+    Window, 0x101da0110, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d84030, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d843a0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d8fde0, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101d90ec0, {{0.0, 538.0}, {402.0, 278.0}}
+    Window, 0x101d89f60, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d88490, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d89560, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101d87380, {{0.0, 538.0}, {402.0, 45.0}}
+            Other, 0x101d967e0, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101d86980, {{0.0, 538.0}, {402.0, 45.0}}
+          Other, 0x101d930d0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x101d94b90, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101d891f0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'CenterPageView'
+                Other, 0x101da9650, {{0.0, -62.0}, {402.0, 1245.0}}
+                  ScrollView, 0x101d96eb0, {{0.0, 538.0}, {402.0, 45.0}}
+                Other, 0x101d824a0, {{0.0, 538.0}, {402.0, 45.0}}
+                  Other, 0x101d90810, {{0.0, 538.0}, {402.0, 45.0}}, label: '예상 단어 입력하기'
+                    Other, 0x101d9ef20, {{0.0, 538.0}, {402.0, 45.0}}
+                      Other, 0x101db7580, {{0.0, 538.0}, {402.0, 45.0}}
+                        Other, 0x101db8d80, {{0.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101db90f0, {{134.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101db86a0, {{268.0, 538.0}, {134.0, 45.0}}
+          Other, 0x101db7fa0, {{0.0, 583.0}, {402.0, 233.0}}
+            Other, 0x101d93450, {{0.0, 583.0}, {402.0, 291.0}}
+              Other, 0x101db7c40, {{0.0, 583.0}, {402.0, 291.0}}
+                Other, 0x101db7230, {{0.0, 583.0}, {402.0, 291.0}}
+          Other, 0x101db8330, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x101db8a10, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x101d8a610, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x101db6eb0, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x101db5d50, {{0.0, 590.0}, {40.3, 46.0}}, label: 'ㅂ'
+                  Key, 0x101db97c0, {{40.3, 590.0}, {40.0, 46.0}}, label: 'ㅈ'
+                  Key, 0x101db6b50, {{80.3, 590.0}, {40.3, 46.0}}, label: 'ㄷ'
+                  Key, 0x101db78e0, {{120.7, 590.0}, {40.0, 46.0}}, label: 'ㄱ'
+                  Key, 0x101db67d0, {{160.7, 590.0}, {40.3, 46.0}}, label: 'ㅅ'
+                  Key, 0x101db9460, {{201.0, 590.0}, {40.3, 46.0}}, label: 'ㅛ'
+                  Key, 0x101dba580, {{241.3, 590.0}, {40.0, 46.0}}, label: 'ㅕ'
+                  Key, 0x101db6430, {{281.3, 590.0}, {40.3, 46.0}}, label: 'ㅑ'
+                  Key, 0x101da0490, {{321.7, 590.0}, {40.0, 46.0}}, label: 'ㅐ'
+                  Key, 0x101d8c010, {{361.7, 590.0}, {40.3, 46.0}}, label: 'ㅔ'
+                  Key, 0x101d8e5a0, {{19.7, 644.0}, {40.3, 46.0}}, label: 'ㅁ'
+                  Key, 0x101da0e90, {{60.0, 644.0}, {40.3, 46.0}}, label: 'ㄴ'
+                  Key, 0x101d8e900, {{100.3, 644.0}, {40.0, 46.0}}, label: 'ㅇ'
+                  Key, 0x101d95600, {{140.3, 644.0}, {40.3, 46.0}}, label: 'ㄹ'
+                  Key, 0x101d8ca60, {{181.2, 644.0}, {40.0, 46.0}}, label: 'ㅎ'
+                  Key, 0x101daedd0, {{221.2, 644.0}, {40.3, 46.0}}, label: 'ㅗ'
+                  Key, 0x101db60d0, {{261.5, 644.0}, {40.0, 46.0}}, label: 'ㅓ'
+                  Key, 0x101d8a2c0, {{301.5, 644.0}, {40.3, 46.0}}, label: 'ㅏ'
+                  Key, 0x101d898b0, {{341.9, 644.0}, {40.3, 46.0}}, label: 'ㅣ'
+                  Button, 0x101d8d800, {{0.0, 698.0}, {51.3, 46.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x101d8b910, {{60.0, 698.0}, {40.3, 46.0}}, label: 'ㅋ'
+                  Key, 0x101d8d150, {{100.3, 698.0}, {40.0, 46.0}}, label: 'ㅌ'
+                  Key, 0x101d88b40, {{140.3, 698.0}, {40.3, 46.0}}, label: 'ㅊ'
+                  Key, 0x101d8ec70, {{181.2, 698.0}, {40.0, 46.0}}, label: 'ㅍ'
+                  Key, 0x101d8ab50, {{221.2, 698.0}, {40.3, 46.0}}, label: 'ㅠ'
+                  Key, 0x101d8d4b0, {{261.5, 698.0}, {40.0, 46.0}}, label: 'ㅜ'
+                  Key, 0x101d44cc0, {{301.5, 698.0}, {40.3, 46.0}}, label: 'ㅡ'
+                  Key, 0x101da2690, {{350.4, 698.0}, {51.3, 46.0}}, identifier: 'delete', label: '삭제'
+                  Key, 0x101d46030, {{0.0, 752.0}, {50.0, 46.0}}, identifier: 'more', label: '숫자'
+                  Button, 0x101d9e170, {{50.0, 752.0}, {50.3, 46.0}}, identifier: 'emoji', label: '이모티콘'
+                  Key, 0x101d8c700, {{100.3, 752.0}, {201.3, 46.0}}, identifier: 'space', label: '스페이스'
+                  Button, 0x101d8dec0, {{301.7, 752.0}, {100.3, 46.0}}, identifier: 'Done', label: '완료'
+          Other, 0x101d68db0, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x101d367c0, {{8.5, 805.7}, {68.1, 68.7}}, label: '다음 키보드', value: English (US)
+              StaticText, 0x101d3a610, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x101dd6d30, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x106421250, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x1064797d0, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x10641f560, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x101d92d80, pid: 15127, label: '단축어'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x101dceae0, pid: 15127, label: '단축어'
+  }
+
+    t =    89.86s         Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    89.92s     Wait for com.apple.shortcuts to idle
+    t =    90.93s     Retrying `Type '기록
+' into Application 'com.apple.shortcuts'` (attempt #2)
+    t =    90.93s         Wait for com.apple.shortcuts to idle
+    t =    90.94s         Find the Application 'com.apple.shortcuts'
+    t =    90.97s         Check for interrupting elements affecting "단축어" Application
+    t =    91.01s         Synthesize event
+    t =    91.01s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    91.04s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    91.51s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    91.58s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    92.00s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    92.06s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 15127, label: '단축어'
+Element debug description:
+Attributes: Application, 0x101db8330, pid: 15127, label: '단축어'
+Element subtree:
+ →Application, 0x101db8330, pid: 15127, label: '단축어'
+    Window (Main), 0x101ae9c40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101a947b0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101ab8400, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101aa7550, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101a57640, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101aa7130, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x101ab7380, {{0.0, 0.0}, {402.0, 874.0}}
+            NavigationBar, 0x101a928a0, {{0.0, 56.3}, {402.0, 44.0}}, identifier: 'workflow.editor.navigationbar'
+              Button, 0x101ab4620, {{21.0, 66.0}, {24.0, 24.0}}
+            Other, 0x101ae1710, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x101a95830, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101ab6300, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor'
+                  Other, 0x101a6f9e0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x101aea040, {{0.0, 0.0}, {402.0, 874.0}}
+                      ScrollView, 0x101ac59f0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor.content', label: '단축어 편집기'
+                        Other, 0x101ab4a40, {{0.0, 100.3}, {402.0, 88.0}}
+                          Other, 0x101ab8a60, {{16.0, 96.3}, {370.0, 71.3}}, identifier: 'actions.list', label: '동작'
+                            Other, 0x101a5ee20, {{16.0, 116.3}, {370.0, 51.3}}, identifier: 'editor.action.com.yourname.handal.QuickAddIntent', label: '바로 적기'
+                              Other, 0x101ab56a0, {{16.0, 126.3}, {370.0, 32.0}}, label: '한달에 , 적을 내용,  적기'
+                              Button, 0x101a9f8d0, {{28.3, 129.3}, {25.0, 25.0}}, label: '옵션 메뉴 보기'
+                                Button, 0x101ac3ef0, {{28.3, 129.3}, {25.0, 25.0}}
+                                  Other, 0x101aaeda0, {{28.3, 129.3}, {25.0, 25.0}}
+                                    Image, 0x101ab6b40, {{28.3, 129.3}, {25.0, 25.0}}
+                              Button, 0x101aa4f10, {{334.7, 114.7}, {55.3, 54.7}}, identifier: 'xmark.circle.fill', label: '단축어에서 동작 제거'
+                        Other, 0x101a94ff0, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101ab4200, {{396.0, 453.0}, {3.0, 82.0}}
+                        Other, 0x101ae2790, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101a60380, {{396.0, 453.0}, {3.0, 82.0}}
+          Other, 0x101ab07a0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x101ab7bc0, {{0.0, 710.0}, {402.0, 1108.0}}
+              Other, 0x101a8d120, {{-0.3, 709.7}, {402.7, 1108.7}}
+              Other, 0x101ab6720, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101a97930, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101ab4e60, {{0.0, 710.0}, {402.0, 1108.0}}
+                  Other, 0x101a94390, {{20.0, 730.0}, {362.0, 48.0}}
+                    TextField, 0x101aab030, {{20.0, 730.0}, {362.0, 48.0}}, placeholderValue: '동작 검색'
+                      Image, 0x101a8cd00, {{147.0, 743.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: '검색'
+                Other, 0x101a88230, {{183.0, 718.0}, {36.0, 5.0}}
+          Other, 0x101a89fa0, {{0.0, 796.0}, {402.0, 78.0}}
+            Toolbar, 0x101ab77a0, {{0.0, 796.0}, {402.0, 44.0}}, identifier: 'Toolbar', label: '도구 막대'
+              Other, 0x101a96cd0, {{0.0, 796.0}, {402.0, 44.0}}
+                Other, 0x101a87e10, {{0.0, 796.0}, {386.0, 44.0}}
+                  Button, 0x101aa3a70, {{0.0, 796.0}, {46.7, 44.0}}, label: '실행 취소', Disabled
+                  Button, 0x101aab580, {{91.3, 796.0}, {44.0, 44.0}}, label: '실행 복귀', Disabled
+                  Button, 0x101aa9d90, {{180.0, 796.0}, {44.0, 44.0}}, label: '정보'
+                  Button, 0x101ac3ad0, {{268.3, 796.0}, {44.0, 44.0}}, label: '공유'
+                  Other, 0x101ab8e80, {{357.0, 802.0}, {29.0, 32.0}}
+                    Button, 0x101ab7fe0, {{357.0, 802.0}, {29.0, 32.0}}, label: '단축어 실행'
+    Window, 0x101ab5280, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101ab92a0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ab5ac0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101a84850, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101ab6f60, {{0.0, 538.0}, {402.0, 278.0}}
+    Window, 0x101a5e5d0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101a9b560, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ae7510, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101ae7630, {{0.0, 538.0}, {402.0, 45.0}}
+            Other, 0x101ae7750, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101ae7870, {{0.0, 538.0}, {402.0, 45.0}}
+          Other, 0x101ae7990, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x101ae7ab0, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101ae7bd0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'CenterPageView'
+                Other, 0x101ae7cf0, {{0.0, -62.0}, {402.0, 1245.0}}
+                  ScrollView, 0x101ae7e10, {{0.0, 538.0}, {402.0, 45.0}}
+                Other, 0x101ae7f30, {{0.0, 538.0}, {402.0, 45.0}}
+                  Other, 0x101ae8050, {{0.0, 538.0}, {402.0, 45.0}}, label: '예상 단어 입력하기'
+                    Other, 0x101ae8170, {{0.0, 538.0}, {402.0, 45.0}}
+                      Other, 0x101ae8290, {{0.0, 538.0}, {402.0, 45.0}}
+                        Other, 0x101ae83b0, {{0.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101ae84d0, {{134.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101ae85f0, {{268.0, 538.0}, {134.0, 45.0}}
+          Other, 0x101ae8710, {{0.0, 583.0}, {402.0, 233.0}}
+            Other, 0x101ae8830, {{0.0, 583.0}, {402.0, 291.0}}
+              Other, 0x101ae8950, {{0.0, 583.0}, {402.0, 291.0}}
+                Other, 0x101ae8a70, {{0.0, 583.0}, {402.0, 291.0}}
+          Other, 0x101ac4310, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x101ac4430, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x101ac4550, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x101ac4670, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x101ac4790, {{0.0, 590.0}, {40.3, 46.0}}, label: 'ㅂ'
+                  Key, 0x101ae8e30, {{40.3, 590.0}, {40.0, 46.0}}, label: 'ㅈ'
+                  Key, 0x101ae8f50, {{80.3, 590.0}, {40.3, 46.0}}, label: 'ㄷ'
+                  Key, 0x101ae9070, {{120.7, 590.0}, {40.0, 46.0}}, label: 'ㄱ'
+                  Key, 0x101ae9190, {{160.7, 590.0}, {40.3, 46.0}}, label: 'ㅅ'
+                  Key, 0x101ae92b0, {{201.0, 590.0}, {40.3, 46.0}}, label: 'ㅛ'
+                  Key, 0x101ae93d0, {{241.3, 590.0}, {40.0, 46.0}}, label: 'ㅕ'
+                  Key, 0x101ae94f0, {{281.3, 590.0}, {40.3, 46.0}}, label: 'ㅑ'
+                  Key, 0x101ae9610, {{321.7, 590.0}, {40.0, 46.0}}, label: 'ㅐ'
+                  Key, 0x101ae9730, {{361.7, 590.0}, {40.3, 46.0}}, label: 'ㅔ'
+                  Key, 0x101ae9850, {{19.7, 644.0}, {40.3, 46.0}}, label: 'ㅁ'
+                  Key, 0x101ac8690, {{60.0, 644.0}, {40.3, 46.0}}, label: 'ㄴ'
+                  Key, 0x101ac87b0, {{100.3, 644.0}, {40.0, 46.0}}, label: 'ㅇ'
+                  Key, 0x101ac88d0, {{140.3, 644.0}, {40.3, 46.0}}, label: 'ㄹ'
+                  Key, 0x101ac89f0, {{181.2, 644.0}, {40.0, 46.0}}, label: 'ㅎ'
+                  Key, 0x101ac8b10, {{221.2, 644.0}, {40.3, 46.0}}, label: 'ㅗ'
+                  Key, 0x101ac6b60, {{261.5, 644.0}, {40.0, 46.0}}, label: 'ㅓ'
+                  Key, 0x101ac6c80, {{301.5, 644.0}, {40.3, 46.0}}, label: 'ㅏ'
+                  Key, 0x101ac6da0, {{341.9, 644.0}, {40.3, 46.0}}, label: 'ㅣ'
+                  Button, 0x101ac6ec0, {{0.0, 698.0}, {51.3, 46.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x101ac6fe0, {{60.0, 698.0}, {40.3, 46.0}}, label: 'ㅋ'
+                  Key, 0x101ac7100, {{100.3, 698.0}, {40.0, 46.0}}, label: 'ㅌ'
+                  Key, 0x101ac7220, {{140.3, 698.0}, {40.3, 46.0}}, label: 'ㅊ'
+                  Key, 0x101ac7340, {{181.2, 698.0}, {40.0, 46.0}}, label: 'ㅍ'
+                  Key, 0x101ac7460, {{221.2, 698.0}, {40.3, 46.0}}, label: 'ㅠ'
+                  Key, 0x101ac7580, {{261.5, 698.0}, {40.0, 46.0}}, label: 'ㅜ'
+                  Key, 0x101ac76a0, {{301.5, 698.0}, {40.3, 46.0}}, label: 'ㅡ'
+                  Key, 0x101ac7910, {{350.4, 698.0}, {51.3, 46.0}}, identifier: 'delete', label: '삭제'
+                  Key, 0x101ac7a30, {{0.0, 752.0}, {50.0, 46.0}}, identifier: 'more', label: '숫자'
+                  Button, 0x101ac7b50, {{50.0, 752.0}, {50.3, 46.0}}, identifier: 'emoji', label: '이모티콘'
+                  Key, 0x101ac7c70, {{100.3, 752.0}, {201.3, 46.0}}, identifier: 'space', label: '스페이스'
+                  Button, 0x101ac7d90, {{301.7, 752.0}, {100.3, 46.0}}, identifier: 'Done', label: '완료'
+          Other, 0x101ac80b0, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x101ac81d0, {{8.5, 805.7}, {68.1, 68.7}}, label: '다음 키보드', value: English (US)
+              StaticText, 0x101ac82f0, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x101aea460, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x101aea580, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x101aea6a0, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x101aea7c0, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x101db8330, pid: 15127, label: '단축어'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x111034200, pid: 15127, label: '단축어'
+  }
+
+    t =    92.20s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    92.27s         Wait for com.apple.shortcuts to idle
+    t =    93.29s     Retrying `Type '기록
+' into Application 'com.apple.shortcuts'` (attempt #3)
+    t =    93.29s         Wait for com.apple.shortcuts to idle
+    t =    93.32s         Find the Application 'com.apple.shortcuts'
+    t =    93.36s         Check for interrupting elements affecting "단축어" Application
+    t =    93.43s         Synthesize event
+    t =    93.44s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    93.49s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    94.15s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    94.31s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    94.99s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    95.08s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 15127, label: '단축어'
+Element debug description:
+Attributes: Application, 0x101cde870, pid: 15127, label: '단축어'
+Element subtree:
+ →Application, 0x101cde870, pid: 15127, label: '단축어'
+    Window (Main), 0x101cddcf0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101cf92e0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101ca78b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ca3fd0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101cc75c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ccc420, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x101c9d330, {{0.0, 0.0}, {402.0, 874.0}}
+            NavigationBar, 0x101c9e7d0, {{0.0, 56.3}, {402.0, 44.0}}, identifier: 'workflow.editor.navigationbar'
+              Button, 0x101cb0b30, {{21.0, 66.0}, {24.0, 24.0}}
+            Other, 0x101c9f430, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x101cf9700, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101cbf1d0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor'
+                  Other, 0x101cd15c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x101ccd8c0, {{0.0, 0.0}, {402.0, 874.0}}
+                      ScrollView, 0x101cd0d80, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor.content', label: '단축어 편집기'
+                        Other, 0x101ccbbe0, {{0.0, 100.3}, {402.0, 88.0}}
+                          Other, 0x101c90590, {{16.0, 96.3}, {370.0, 71.3}}, identifier: 'actions.list', label: '동작'
+                            Other, 0x101cf7a00, {{16.0, 116.3}, {370.0, 51.3}}, identifier: 'editor.action.com.yourname.handal.QuickAddIntent', label: '바로 적기'
+                              Other, 0x101ca9050, {{16.0, 126.3}, {370.0, 32.0}}, label: '한달에 , 적을 내용,  적기'
+                              Button, 0x101cc8e80, {{28.3, 129.3}, {25.0, 25.0}}, label: '옵션 메뉴 보기'
+                                Button, 0x101c9be90, {{28.3, 129.3}, {25.0, 25.0}}
+                                  Other, 0x101ccdce0, {{28.3, 129.3}, {25.0, 25.0}}
+                                    Image, 0x101cb0f50, {{28.3, 129.3}, {25.0, 25.0}}
+                              Button, 0x101c9b230, {{334.7, 114.7}, {55.3, 54.7}}, identifier: 'xmark.circle.fill', label: '단축어에서 동작 제거'
+                        Other, 0x101c9ba70, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101ca43f0, {{396.0, 453.0}, {3.0, 82.0}}
+                        Other, 0x101cce100, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101cf8ec0, {{396.0, 453.0}, {3.0, 82.0}}
+          Other, 0x110f4ce30, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x110f55b30, {{0.0, 710.0}, {402.0, 1108.0}}
+              Other, 0x110f56fd0, {{-0.3, 709.7}, {402.7, 1108.7}}
+              Other, 0x110f4c1d0, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101d96ef0, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101d87380, {{0.0, 710.0}, {402.0, 1108.0}}
+                  Other, 0x101d967e0, {{20.0, 730.0}, {362.0, 48.0}}
+                    TextField, 0x101dbfc10, {{20.0, 730.0}, {362.0, 48.0}}, placeholderValue: '동작 검색'
+                      Image, 0x101dbb3c0, {{147.0, 743.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: '검색'
+                Other, 0x101d9c690, {{183.0, 718.0}, {36.0, 5.0}}
+          Other, 0x101dbee30, {{0.0, 796.0}, {402.0, 78.0}}
+            Toolbar, 0x101dbeae0, {{0.0, 796.0}, {402.0, 44.0}}, identifier: 'Toolbar', label: '도구 막대'
+              Other, 0x101dbf880, {{0.0, 796.0}, {402.0, 44.0}}
+                Other, 0x101dbf530, {{0.0, 796.0}, {386.0, 44.0}}
+                  Button, 0x101d8e230, {{0.0, 796.0}, {46.7, 44.0}}, label: '실행 취소', Disabled
+                  Button, 0x101dbe750, {{91.3, 796.0}, {44.0, 44.0}}, label: '실행 복귀', Disabled
+                  Button, 0x101d876e0, {{180.0, 796.0}, {44.0, 44.0}}, label: '정보'
+                  Button, 0x101d9f2c0, {{268.3, 796.0}, {44.0, 44.0}}, label: '공유'
+                  Other, 0x101d83270, {{357.0, 802.0}, {29.0, 32.0}}
+                    Button, 0x101d91580, {{357.0, 802.0}, {29.0, 32.0}}, label: '단축어 실행'
+    Window, 0x101d92690, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d9f620, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d918e0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101da4510, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101da1c70, {{0.0, 538.0}, {402.0, 278.0}}
+    Window, 0x101d9cd80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d91fd0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d8f380, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101d9e4e0, {{0.0, 538.0}, {402.0, 45.0}}
+            Other, 0x101d91c50, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101d85bd0, {{0.0, 538.0}, {402.0, 45.0}}
+          Other, 0x101d8f6f0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x101d92330, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101d8fde0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'CenterPageView'
+                Other, 0x101d90ec0, {{0.0, -62.0}, {402.0, 1245.0}}
+                  ScrollView, 0x101d843a0, {{0.0, 538.0}, {402.0, 45.0}}
+                Other, 0x101d87030, {{0.0, 538.0}, {402.0, 45.0}}
+                  Other, 0x101d91210, {{0.0, 538.0}, {402.0, 45.0}}, label: '예상 단어 입력하기'
+                    Other, 0x101d8db60, {{0.0, 538.0}, {402.0, 45.0}}
+                      Other, 0x101d90130, {{0.0, 538.0}, {402.0, 45.0}}
+                        Other, 0x101d89c10, {{0.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101d941b0, {{134.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101d86980, {{268.0, 538.0}, {134.0, 45.0}}
+          Other, 0x101da0110, {{0.0, 583.0}, {402.0, 233.0}}
+            Other, 0x101d84030, {{0.0, 583.0}, {402.0, 291.0}}
+              Other, 0x101db7580, {{0.0, 583.0}, {402.0, 291.0}}
+                Other, 0x101db86a0, {{0.0, 583.0}, {402.0, 291.0}}
+          Other, 0x101db8d80, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x101da9650, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x101db90f0, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x101d93450, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x101db78e0, {{0.0, 590.0}, {40.3, 46.0}}, label: 'ㅂ'
+                  Key, 0x101db7c40, {{40.3, 590.0}, {40.0, 46.0}}, label: 'ㅈ'
+                  Key, 0x101db7230, {{80.3, 590.0}, {40.3, 46.0}}, label: 'ㄷ'
+                  Key, 0x101d90810, {{120.7, 590.0}, {40.0, 46.0}}, label: 'ㄱ'
+                  Key, 0x101d9ef20, {{160.7, 590.0}, {40.3, 46.0}}, label: 'ㅅ'
+                  Key, 0x101d824a0, {{201.0, 590.0}, {40.3, 46.0}}, label: 'ㅛ'
+                  Key, 0x101d891f0, {{241.3, 590.0}, {40.0, 46.0}}, label: 'ㅕ'
+                  Key, 0x101d94b90, {{281.3, 590.0}, {40.3, 46.0}}, label: 'ㅑ'
+                  Key, 0x101d930d0, {{321.7, 590.0}, {40.0, 46.0}}, label: 'ㅐ'
+                  Key, 0x101d8e5a0, {{361.7, 590.0}, {40.3, 46.0}}, label: 'ㅔ'
+                  Key, 0x101dba580, {{19.7, 644.0}, {40.3, 46.0}}, label: 'ㅁ'
+                  Key, 0x101db67d0, {{60.0, 644.0}, {40.3, 46.0}}, label: 'ㄴ'
+                  Key, 0x101db7fa0, {{100.3, 644.0}, {40.0, 46.0}}, label: 'ㅇ'
+                  Key, 0x101db6430, {{140.3, 644.0}, {40.3, 46.0}}, label: 'ㄹ'
+                  Key, 0x101db6b50, {{181.2, 644.0}, {40.0, 46.0}}, label: 'ㅎ'
+                  Key, 0x101db97c0, {{221.2, 644.0}, {40.3, 46.0}}, label: 'ㅗ'
+                  Key, 0x101db5d50, {{261.5, 644.0}, {40.0, 46.0}}, label: 'ㅓ'
+                  Key, 0x101db9460, {{301.5, 644.0}, {40.3, 46.0}}, label: 'ㅏ'
+                  Key, 0x101d95600, {{341.9, 644.0}, {40.3, 46.0}}, label: 'ㅣ'
+                  Button, 0x101d8c700, {{0.0, 698.0}, {51.3, 46.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x101d8dec0, {{60.0, 698.0}, {40.3, 46.0}}, label: 'ㅋ'
+                  Key, 0x101d44cc0, {{100.3, 698.0}, {40.0, 46.0}}, label: 'ㅌ'
+                  Key, 0x101d9e170, {{140.3, 698.0}, {40.3, 46.0}}, label: 'ㅊ'
+                  Key, 0x101d8ec70, {{181.2, 698.0}, {40.0, 46.0}}, label: 'ㅍ'
+                  Key, 0x101d88b40, {{221.2, 698.0}, {40.3, 46.0}}, label: 'ㅠ'
+                  Key, 0x101da0490, {{261.5, 698.0}, {40.0, 46.0}}, label: 'ㅜ'
+                  Key, 0x101d8c010, {{301.5, 698.0}, {40.3, 46.0}}, label: 'ㅡ'
+                  Key, 0x101da0e90, {{350.4, 698.0}, {51.3, 46.0}}, identifier: 'delete', label: '삭제'
+                  Key, 0x101d8ab50, {{0.0, 752.0}, {50.0, 46.0}}, identifier: 'more', label: '숫자'
+                  Button, 0x101d8d800, {{50.0, 752.0}, {50.3, 46.0}}, identifier: 'emoji', label: '이모티콘'
+                  Key, 0x101d8a2c0, {{100.3, 752.0}, {201.3, 46.0}}, identifier: 'space', label: '스페이스'
+                  Button, 0x101db60d0, {{301.7, 752.0}, {100.3, 46.0}}, identifier: 'Done', label: '완료'
+          Other, 0x101d8d150, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x110f56bb0, {{8.5, 805.7}, {68.1, 68.7}}, label: '다음 키보드', value: English (US)
+              StaticText, 0x110f55710, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x101d8b910, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x101daedd0, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x101d8e900, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x101d898b0, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x101cde870, pid: 15127, label: '단축어'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x101c978d0, pid: 15127, label: '단축어'
+  }
+
+    t =    95.58s             Requesting snapshot of accessibility hierarchy for app with pid 15127
+    t =    95.66s         Wait for com.apple.shortcuts to idle
+    t =    95.79s     Requesting snapshot of accessibility hierarchy for app with pid 15127
+/Users/runner/work/handal/handal/UITests/ButtonUITests.swift:1304: error: -[HandalUITests.ButtonUITests test18Mine] : Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: Application, pid: 15127, label: '단축어'
+Element debug description:
+Attributes: Application, 0x101cde870, pid: 15127, label: '단축어'
+Element subtree:
+ →Application, 0x101cde870, pid: 15127, label: '단축어'
+    Window (Main), 0x101cddcf0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101cf92e0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101ca78b0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ca3fd0, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101cc75c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101ccc420, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x101c9d330, {{0.0, 0.0}, {402.0, 874.0}}
+            NavigationBar, 0x101c9e7d0, {{0.0, 56.3}, {402.0, 44.0}}, identifier: 'workflow.editor.navigationbar'
+              Button, 0x101cb0b30, {{21.0, 66.0}, {24.0, 24.0}}
+            Other, 0x101c9f430, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x101cf9700, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x101cbf1d0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor'
+                  Other, 0x101cd15c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x101ccd8c0, {{0.0, 0.0}, {402.0, 874.0}}
+                      ScrollView, 0x101cd0d80, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'editor.content', label: '단축어 편집기'
+                        Other, 0x101ccbbe0, {{0.0, 100.3}, {402.0, 88.0}}
+                          Other, 0x101c90590, {{16.0, 96.3}, {370.0, 71.3}}, identifier: 'actions.list', label: '동작'
+                            Other, 0x101cf7a00, {{16.0, 116.3}, {370.0, 51.3}}, identifier: 'editor.action.com.yourname.handal.QuickAddIntent', label: '바로 적기'
+                              Other, 0x101ca9050, {{16.0, 126.3}, {370.0, 32.0}}, label: '한달에 , 적을 내용,  적기'
+                              Button, 0x101cc8e80, {{28.3, 129.3}, {25.0, 25.0}}, label: '옵션 메뉴 보기'
+                                Button, 0x101c9be90, {{28.3, 129.3}, {25.0, 25.0}}
+                                  Other, 0x101ccdce0, {{28.3, 129.3}, {25.0, 25.0}}
+                                    Image, 0x101cb0f50, {{28.3, 129.3}, {25.0, 25.0}}
+                              Button, 0x101c9b230, {{334.7, 114.7}, {55.3, 54.7}}, identifier: 'xmark.circle.fill', label: '단축어에서 동작 제거'
+                        Other, 0x101c9ba70, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101ca43f0, {{396.0, 453.0}, {3.0, 82.0}}
+                        Other, 0x101cce100, {{369.0, 100.3}, {30.0, 437.7}}, label: '수직 스크롤 막대, 1페이지', value: 0%
+                          Other, 0x101cf8ec0, {{396.0, 453.0}, {3.0, 82.0}}
+          Other, 0x110f4ce30, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x110f55b30, {{0.0, 710.0}, {402.0, 1108.0}}
+              Other, 0x110f56fd0, {{-0.3, 709.7}, {402.7, 1108.7}}
+              Other, 0x110f4c1d0, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101d96ef0, {{0.0, 710.0}, {402.0, 1108.0}}
+                Other, 0x101d87380, {{0.0, 710.0}, {402.0, 1108.0}}
+                  Other, 0x101d967e0, {{20.0, 730.0}, {362.0, 48.0}}
+                    TextField, 0x101dbfc10, {{20.0, 730.0}, {362.0, 48.0}}, placeholderValue: '동작 검색'
+                      Image, 0x101dbb3c0, {{147.0, 743.0}, {22.0, 22.0}}, identifier: 'magnifyingglass', label: '검색'
+                Other, 0x101d9c690, {{183.0, 718.0}, {36.0, 5.0}}
+          Other, 0x101dbee30, {{0.0, 796.0}, {402.0, 78.0}}
+            Toolbar, 0x101dbeae0, {{0.0, 796.0}, {402.0, 44.0}}, identifier: 'Toolbar', label: '도구 막대'
+              Other, 0x101dbf880, {{0.0, 796.0}, {402.0, 44.0}}
+                Other, 0x101dbf530, {{0.0, 796.0}, {386.0, 44.0}}
+                  Button, 0x101d8e230, {{0.0, 796.0}, {46.7, 44.0}}, label: '실행 취소', Disabled
+                  Button, 0x101dbe750, {{91.3, 796.0}, {44.0, 44.0}}, label: '실행 복귀', Disabled
+                  Button, 0x101d876e0, {{180.0, 796.0}, {44.0, 44.0}}, label: '정보'
+                  Button, 0x101d9f2c0, {{268.3, 796.0}, {44.0, 44.0}}, label: '공유'
+                  Other, 0x101d83270, {{357.0, 802.0}, {29.0, 32.0}}
+                    Button, 0x101d91580, {{357.0, 802.0}, {29.0, 32.0}}, label: '단축어 실행'
+    Window, 0x101d92690, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d9f620, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d918e0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101da4510, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101da1c70, {{0.0, 538.0}, {402.0, 278.0}}
+    Window, 0x101d9cd80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x101d91fd0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x101d8f380, {{0.0, 538.0}, {402.0, 336.0}}
+          Other, 0x101d9e4e0, {{0.0, 538.0}, {402.0, 45.0}}
+            Other, 0x101d91c50, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101d85bd0, {{0.0, 538.0}, {402.0, 45.0}}
+          Other, 0x101d8f6f0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x101d92330, {{0.0, 538.0}, {402.0, 45.0}}
+              Other, 0x101d8fde0, {{0.0, 538.0}, {402.0, 45.0}}, identifier: 'CenterPageView'
+                Other, 0x101d90ec0, {{0.0, -62.0}, {402.0, 1245.0}}
+                  ScrollView, 0x101d843a0, {{0.0, 538.0}, {402.0, 45.0}}
+                Other, 0x101d87030, {{0.0, 538.0}, {402.0, 45.0}}
+                  Other, 0x101d91210, {{0.0, 538.0}, {402.0, 45.0}}, label: '예상 단어 입력하기'
+                    Other, 0x101d8db60, {{0.0, 538.0}, {402.0, 45.0}}
+                      Other, 0x101d90130, {{0.0, 538.0}, {402.0, 45.0}}
+                        Other, 0x101d89c10, {{0.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101d941b0, {{134.0, 538.0}, {134.0, 45.0}}
+                        Other, 0x101d86980, {{268.0, 538.0}, {134.0, 45.0}}
+          Other, 0x101da0110, {{0.0, 583.0}, {402.0, 233.0}}
+            Other, 0x101d84030, {{0.0, 583.0}, {402.0, 291.0}}
+              Other, 0x101db7580, {{0.0, 583.0}, {402.0, 291.0}}
+                Other, 0x101db86a0, {{0.0, 583.0}, {402.0, 291.0}}
+          Other, 0x101db8d80, {{0.0, 583.0}, {402.0, 233.0}}
+            Keyboard, 0x101da9650, {{0.0, 583.0}, {402.0, 233.0}}
+              Other, 0x101db90f0, {{0.0, 583.0}, {402.0, 233.0}}
+                Other, 0x101d93450, {{0.0, 583.0}, {402.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x101db78e0, {{0.0, 590.0}, {40.3, 46.0}}, label: 'ㅂ'
+                  Key, 0x101db7c40, {{40.3, 590.0}, {40.0, 46.0}}, label: 'ㅈ'
+                  Key, 0x101db7230, {{80.3, 590.0}, {40.3, 46.0}}, label: 'ㄷ'
+                  Key, 0x101d90810, {{120.7, 590.0}, {40.0, 46.0}}, label: 'ㄱ'
+                  Key, 0x101d9ef20, {{160.7, 590.0}, {40.3, 46.0}}, label: 'ㅅ'
+                  Key, 0x101d824a0, {{201.0, 590.0}, {40.3, 46.0}}, label: 'ㅛ'
+                  Key, 0x101d891f0, {{241.3, 590.0}, {40.0, 46.0}}, label: 'ㅕ'
+                  Key, 0x101d94b90, {{281.3, 590.0}, {40.3, 46.0}}, label: 'ㅑ'
+                  Key, 0x101d930d0, {{321.7, 590.0}, {40.0, 46.0}}, label: 'ㅐ'
+                  Key, 0x101d8e5a0, {{361.7, 590.0}, {40.3, 46.0}}, label: 'ㅔ'
+                  Key, 0x101dba580, {{19.7, 644.0}, {40.3, 46.0}}, label: 'ㅁ'
+                  Key, 0x101db67d0, {{60.0, 644.0}, {40.3, 46.0}}, label: 'ㄴ'
+                  Key, 0x101db7fa0, {{100.3, 644.0}, {40.0, 46.0}}, label: 'ㅇ'
+                  Key, 0x101db6430, {{140.3, 644.0}, {40.3, 46.0}}, label: 'ㄹ'
+                  Key, 0x101db6b50, {{181.2, 644.0}, {40.0, 46.0}}, label: 'ㅎ'
+                  Key, 0x101db97c0, {{221.2, 644.0}, {40.3, 46.0}}, label: 'ㅗ'
+                  Key, 0x101db5d50, {{261.5, 644.0}, {40.0, 46.0}}, label: 'ㅓ'
+                  Key, 0x101db9460, {{301.5, 644.0}, {40.3, 46.0}}, label: 'ㅏ'
+                  Key, 0x101d95600, {{341.9, 644.0}, {40.3, 46.0}}, label: 'ㅣ'
+                  Button, 0x101d8c700, {{0.0, 698.0}, {51.3, 46.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x101d8dec0, {{60.0, 698.0}, {40.3, 46.0}}, label: 'ㅋ'
+                  Key, 0x101d44cc0, {{100.3, 698.0}, {40.0, 46.0}}, label: 'ㅌ'
+                  Key, 0x101d9e170, {{140.3, 698.0}, {40.3, 46.0}}, label: 'ㅊ'
+                  Key, 0x101d8ec70, {{181.2, 698.0}, {40.0, 46.0}}, label: 'ㅍ'
+                  Key, 0x101d88b40, {{221.2, 698.0}, {40.3, 46.0}}, label: 'ㅠ'
+                  Key, 0x101da0490, {{261.5, 698.0}, {40.0, 46.0}}, label: 'ㅜ'
+                  Key, 0x101d8c010, {{301.5, 698.0}, {40.3, 46.0}}, label: 'ㅡ'
+                  Key, 0x101da0e90, {{350.4, 698.0}, {51.3, 46.0}}, identifier: 'delete', label: '삭제'
+                  Key, 0x101d8ab50, {{0.0, 752.0}, {50.0, 46.0}}, identifier: 'more', label: '숫자'
+                  Button, 0x101d8d800, {{50.0, 752.0}, {50.3, 46.0}}, identifier: 'emoji', label: '이모티콘'
+                  Key, 0x101d8a2c0, {{100.3, 752.0}, {201.3, 46.0}}, identifier: 'space', label: '스페이스'
+                  Button, 0x101db60d0, {{301.7, 752.0}, {100.3, 46.0}}, identifier: 'Done', label: '완료'
+          Other, 0x101d8d150, {{0.0, 583.0}, {402.0, 291.0}}
+            Button, 0x110f56bb0, {{8.5, 805.7}, {68.1, 68.7}}, label: '다음 키보드', value: English (US)
+              StaticText, 0x110f55710, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x101d8b910, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x101daedd0, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x101d8e900, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: '받아쓰기'
+              StaticText, 0x101d898b0, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x101cde870, pid: 15127, label: '단축어'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x101c978d0, pid: 15127, label: '단축어'
+  }
+
+    t =    97.46s Tear Down
+Test Case '-[HandalUITests.ButtonUITests test18Mine]' failed (98.004 seconds).
+Test Suite 'ButtonUITests' failed at 2026-12-29 07:45:53.354.
+	 Executed 1 test, with 1 failure (0 unexpected) in 98.004 (98.005) seconds
+Test Suite 'HandalUITests.xctest' failed at 2026-12-29 07:45:53.355.
+	 Executed 1 test, with 1 failure (0 unexpected) in 98.004 (98.007) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 07:45:53.356.
+	 Executed 1 test, with 1 failure (0 unexpected) in 98.004 (98.010) seconds
+2026-12-29 07:47:15.492 xcodebuild[10834:37920] [MT] IDETestOperationsObserverDebug: 250.095 elapsed -- Testing started completed.
+2026-12-29 07:47:15.496 xcodebuild[10834:37920] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 07:47:15.496 xcodebuild[10834:37920] [MT] IDETestOperationsObserverDebug: 250.095 sec, +250.095 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/dd/Logs/Test/Test-Handal-2026.12.29_07-42-55-+0000.xcresult
+
+** TEST EXECUTE FAILED **
+
+Testing started
