@@ -1,0 +1,138 @@
+단축어
+단축어
+뒤로
+‌        ‌기록
+한달에 
+동작 옵션
+동작 제거
+수직 스크롤 막대
+0%
+수평 스크롤 막대
+0%
+수직 스크롤 막대
+0%
+수평 스크롤 막대
+0%
+동작 검색
+동작 검색
+받아쓰기
+검색
+받아쓰기
+실행 취소
+실행 복귀
+정보
+공유
+재생
+현재 선택한 아이콘: 한달 앱 아이콘
+색상
+빨간색
+주황색
+귤색
+노란색
+라임색
+청록색
+사이안색
+파란색
+네이비색
+포도색
+보라색
+분홍색
+회청색
+회녹색
+회갈색
+기호
+기호 검색
+기호 검색
+받아쓰기
+검색
+받아쓰기
+앱
+한달
+지도
+차
+자동차
+버스
+버스
+2층 버스
+bus.doubledecker.fill
+트램
+기차
+자전거
+bicycle
+주유소
+fuelpump.fill
+쌍안경
+binoculars.fill
+지도
+지도 보기
+걷는 사람
+걷기
+캐리어를 들고 걷는 사람
+figure.walk.suitcase.rolling
+위치 화살표
+위치 서비스
+위치 핀
+지도 핀 제거
+이동 화살표
+arrow.up.and.down.and.arrow.left.and.right
+다이아몬드 방향 화살표
+방향
+방향 화살표
+arrow.turn.up.right
+파형
+waveform
+손 흔드는 사람
+택시
+아래에 있는 앱과 연결된 앱
+app.connected.to.app.below.fill
+왼쪽 상단 포인트에서 오른쪽 하단 포인트로 내려가는 곡선 경로
+point.topleft.down.to.point.bottomright.curvepath
+왼쪽 하단 포인트에서 오른쪽 상단 포인트로 향하는 S 곡선 경로
+point.bottomleft.forward.to.point.topright.scurvepath
+기기
+차
+자동차
+여러 대의 자동차
+자동차
+볼트 EV 자동차
+bolt.car.fill
+시계
+Apple Watch
+노트북
+laptopcomputer
+키보드
+keyboard.fill
+프린터
+프린트
+서버
+server.rack
+텔레비전
+TV
+게임 컨트롤러
+게임 컨트롤러
+헤드폰
+오디오북
+보청기
+hearingdevice.ear.fill
+Hi-Fi 스피커
+HiFi 스피커
+TV 및 Hi-Fi 스피커
+tv.and.hifispeaker.fill
+EarPods
+earpods
+AirPods
+AirPods
+AirPods Pro
+AirPods Pro
+Apple TV
+Apple TV
+수직 스크롤 막대
+0%
+수평 스크롤 막대
+0%
+수직 스크롤 막대
+0%
+수평 스크롤 막대
+0%
+단축어
+단축어
