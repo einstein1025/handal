@@ -628,7 +628,7 @@ Rules that make the pieces fit:
   (sample data, preview store: no disk writes, widgets or notifications, lock off), and
   `handalScreenshotStage` sets the tab, presents the scene's `AppSheet`, or scrolls the largest
   vertical scroll view down n screens. `ManageScreen` starts its `NavigationPath` at the scene's
-  `ManageRoute`. Ledger scenes choose the page (`Scene.ledgerPage`), `calendarSingle` a day with one entry, and `calendarDay` the day of the sample trip
+  `ManageRoute`. Ledger scenes choose the page (`Scene.ledgerPage`), `calendarSingle` a day with one entry, `calendarOneLinked` / `dayOneLinked` / `eventDetailSingle` keep one linked expense, and `calendarDay` the day of the sample trip
   (`calendarStack` / `calendarList` are not captured any more: the calendar has one look).
   `.github/workflows/screenshots.yml` drives it on an iPhone simulator (light + dark, TZ Asia/Seoul, ko locale), drops pages identical to the previous one, and force-pushes a
   `README.md` gallery to the `screenshots` branch. Scene names there must match the enum.
@@ -659,7 +659,8 @@ Rules that make the pieces fit:
   only days of the month are drawn (leading/trailing blanks empty). Under the grid `CalDayPanel` shows the picked day:
   "23일 수요일 ›", its events and entries. "합계 125,300원" stands on the right **only when two or more were recorded** — a single one
   already shows its amount in the row below (user request 2026-12-30). Same rule and look as 내역 (`LedgerDayTotal`, `DayTotalLabel`),
-  but 예정 rows count too, because they are listed right there.
+  but 예정 rows count too, because they are listed right there. The same amount is never written twice (user request 2026-12-30): an event whose
+  only linked expense is listed on that page says just "지출 1건", without bar or amount (`EventSpending.repeatsOnlyAmount`; also in the day window).
 - Sizes follow the iPhone Calendar app, measured from pictures (user request 2026-12-27): there the event chip is
   16 high, 3 apart, 11 pt semibold, the day number 18, the today circle 39. Ours has amount lines at the bottom of the
   cell, and the user found the numbers too large (2026-12-29), so number and circle are smaller: 15 pt in the month
@@ -685,7 +686,7 @@ Rules that make the pieces fit:
 - Add menu in the header (`HeaderAddButton` — not a floating button, so it never covers
   date cells) → `router.quickAdd`.
 - An event tap opens `EventDetailView` (`App/Features/Events`): title, time, place, repeat, alert, memo, then "이 일정에 쓴 돈" —
-  count, total, a bar split by category and one row per linked expense (tap → its editor; unlink by swipe or long press, the
+  count, total, a bar split by category and one row per linked expense (with a single one only that row, no total and no bar; tap → its editor; unlink by swipe or long press, the
   expense stays). "수정" → `EventEditorView`. Expenses are linked there with `EventExpensePickerView` (count and total change while
   picking, nothing is saved before the button) or from the expense side with `ExpenseEventPickerView`. A linked total uses only
   linked expenses, a day total only that day's records; the two are never added up.

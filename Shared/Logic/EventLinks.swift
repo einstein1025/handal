@@ -22,6 +22,14 @@ struct EventSpending: Hashable, Sendable {
     var isEmpty: Bool { records.isEmpty }
     var count: Int { records.count }
 
+    /// 연결한 지출이 하나뿐이고 그 줄이 같은 금액으로 바로 아래 목록에 보이는지.
+    /// 그러면 같은 금액이 두 번 나오므로 일정 쪽에는 금액을 적지 않는다 (사용자 요청 2026-12-30).
+    /// 다른 날에 쓴 것이나 할부(목록에는 한 달 몫)는 금액이 겹치지 않으니 그대로 적는다.
+    func repeatsOnlyAmount(in entries: [LedgerEntry]) -> Bool {
+        guard records.count == 1, let record = records.first else { return false }
+        return entries.contains { $0.transactionID == record.id && $0.amount == record.amount }
+    }
+
     static let empty = EventSpending(records: [], total: 0, slices: [])
 
     /// 할부로 산 것은 한 달 몫이 아니라 산 값 전체를 센다 (그 일정에 쓴 돈이므로)

@@ -68,11 +68,26 @@ final class ScreenshotModeTests: XCTestCase {
         let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
                      "recurring", "categories", "lockGuide", "search", "expense", "event", "expenseEdit", "leave", "recurringAdd",
                      "expenseNext", "card", "saved", "cardStyle", "emptyDay", "quick", "quickTyping", "subscriptions", "overBudget",
-                     "ledgerHistory", "ledgerAnalysis", "ledgerPast", "calendarStack", "calendarList", "calendarDay", "calendarSingle", "eventDetail",
+                     "ledgerHistory", "ledgerAnalysis", "ledgerPast", "calendarStack", "calendarList", "calendarDay", "calendarSingle",
+                     "calendarOneLinked", "dayOneLinked", "eventDetail", "eventDetailSingle",
                      "linkExpenses", "linkEvent"]
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
         // 캡처 작업이 찍기 전에 기다리는 신호 파일 이름
         XCTAssertEqual(ScreenshotMode.readyFileName, "handal-screenshot-ready")
+    }
+
+    func testOneLinkedScenesKeepOneExpenseThatIsListedThatDay() throws {
+        let store = AppStore.screenshot(now: now, showsOnboarding: false)
+        ScreenshotMode.keepOneLinkedExpense(in: store)
+        let trip = try XCTUnwrap(ScreenshotMode.linkedEvent(in: store))
+        let occurrence = try XCTUnwrap(store.occurrence(eventID: trip.id, start: trip.start))
+        let spending = store.spending(for: occurrence)
+        XCTAssertEqual(spending.count, 1)
+        XCTAssertTrue(spending.repeatsOnlyAmount(in: store.entries(on: trip.firstDay)))
+        XCTAssertNil(store.toast)
+        XCTAssertEqual(ScreenshotMode.Scene.dayOneLinked.sheet(store: store), .day(trip.firstDay))
+        XCTAssertEqual(ScreenshotMode.Scene.eventDetailSingle.sheet(store: store), .eventDetail(id: trip.id, start: trip.start))
+        XCTAssertNil(ScreenshotMode.Scene.calendarOneLinked.sheet(store: store))
     }
 
     func testLongTitlesVariantAddsLongTextsWithoutFutureRecords() {

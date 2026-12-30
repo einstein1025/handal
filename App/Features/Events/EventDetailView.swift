@@ -6,7 +6,8 @@ import SwiftUI
 ///
 /// - 위: 날짜, "수정", 더 보기(삭제), 닫기. 그 아래 제목·시간·장소·반복·알림·메모.
 /// - "이 일정에 쓴 돈": 연결한 지출의 합계와 카테고리 비율 막대, 그리고 한 건씩. 줄을 누르면 그 내역을 고치고,
-///   밀거나 길게 누르면 연결만 푼다 (지출은 그대로 남는다).
+///   밀거나 길게 누르면 연결만 푼다 (지출은 그대로 남는다). 한 건뿐이면 합계와 막대 없이 그 줄만 보인다
+///   (같은 금액이 두 번 나오지 않게, 사용자 요청 2026-12-30).
 /// - 합계는 연결한 지출만 센다. 할부로 산 것은 한 달 몫이 아니라 산 값 전체다.
 /// - 일정을 고쳐서 이 회차가 다른 날이나 새 일정으로 옮겨 가면 따라가고, 지워지면 창을 닫는다.
 struct EventDetailView: View {
@@ -260,14 +261,17 @@ struct EventDetailView: View {
                     .padding(.top, 28)
                     .modifier(EventPlainListRow())
             } else {
-                EventSpendingSummary(
-                    total: shown.spending.total,
-                    parts: EventSpendingPart.parts(of: shown.spending) { store.category($0) }
-                )
-                .padding(.top, 26)
-                .modifier(EventPlainListRow())
+                let hasTotal = shown.spending.count > 1
+                if hasTotal {
+                    EventSpendingSummary(
+                        total: shown.spending.total,
+                        parts: EventSpendingPart.parts(of: shown.spending) { store.category($0) }
+                    )
+                    .padding(.top, 26)
+                    .modifier(EventPlainListRow())
+                }
                 linkedHeader(count: shown.spending.count)
-                    .padding(.top, 18)
+                    .padding(.top, hasTotal ? 18 : 26)
                     .padding(.bottom, 4)
                     .modifier(EventPlainListRow())
                 ForEach(shown.spending.records) { record in

@@ -6,6 +6,7 @@ import SwiftUI
 /// - 머리글 "22일 화요일 ›". 누르면 하루 창이 열린다. 지출이 두 건 이상일 때만 오른쪽에 "합계 13,900원"을 적는다.
 ///   한 건이면 바로 아래 줄에 같은 금액이 있어서 적지 않는다 (사용자 요청 2026-12-30, 내역 목록과 같은 규칙).
 /// - 일정 카드: 시간과 장소, 이어 둔 지출이 있으면 카테고리별 막대. 누르면 일정 창.
+///   한 건뿐이고 그 지출이 아래 줄에 있으면 막대와 금액은 뺀다 (`EventSpending.repeatsOnlyAmount`).
 /// - 그 날의 내역 몇 줄. 많으면 "모두 보기"로 하루 창에 보낸다.
 /// - "일정 +" "지출 +" "수입 +": 이 날짜로 바로 적는다.
 ///
@@ -28,6 +29,7 @@ struct CalDayPanel: View, Equatable {
     var body: some View {
         let occurrences = store.occurrences(on: day)
         let entries = store.entries(on: day)
+        let shownEntries = Self.shown(entries)
         let rowIDs: [String] = occurrences.map { $0.id } + entries.map { $0.id }
         VStack(alignment: .leading, spacing: 0) {
             CalPanelHeader(
@@ -40,12 +42,12 @@ struct CalDayPanel: View, Equatable {
                 router.showDay(day)
             }
             if !occurrences.isEmpty {
-                eventCards(occurrences)
+                eventCards(occurrences, entries: shownEntries)
                     .padding(.top, 4)
                     .padding(.bottom, 8)
             }
             if !entries.isEmpty {
-                entryRows(entries)
+                entryRows(shownEntries, count: entries.count)
             }
             if occurrences.isEmpty && entries.isEmpty {
                 Text("이 날은 아직 비어 있어요")
@@ -68,16 +70,16 @@ struct CalDayPanel: View, Equatable {
 
     // MARK: Events
 
-    private func eventCards(_ occurrences: [EventOccurrence]) -> some View {
+    private func eventCards(_ occurrences: [EventOccurrence], entries: [LedgerEntry]) -> some View {
         VStack(spacing: 8) {
             ForEach(occurrences) { occurrence in
-                eventCard(occurrence)
+                eventCard(occurrence, entries: entries)
                     .transition(rowTransition)
             }
         }
     }
 
-    private func eventCard(_ occurrence: EventOccurrence) -> some View {
+    private func eventCard(_ occurrence: EventOccurrence, entries: [LedgerEntry]) -> some View {
         let spending = store.spending(for: occurrence)
         return Button {
             router.present(occurrence: occurrence)
@@ -86,7 +88,7 @@ struct CalDayPanel: View, Equatable {
                 occurrence: occurrence,
                 day: day,
                 spending: spending,
-                parts: parts(of: spending)
+                parts: spending.repeatsOnlyAmount(in: entries) ? [] : parts(of: spending)
             )
         }
         .buttonStyle(SoftPressButtonStyle(scale: 0.98))
@@ -110,17 +112,20 @@ struct CalDayPanel: View, Equatable {
     /// 이보다 많으면 줄이고 하루 창으로 보낸다
     private static let maxEntries = 5
 
-    private func entryRows(_ entries: [LedgerEntry]) -> some View {
-        // 한 줄만 남으면 "모두 보기" 대신 그 줄을 그대로 보여 준다
-        let limit = entries.count <= Self.maxEntries + 1 ? entries.count : Self.maxEntries
-        let shown = Array(entries.prefix(limit))
-        return VStack(spacing: 0) {
+    /// 여기에 줄로 보일 내역. 한 줄만 남으면 "모두 보기" 대신 그 줄을 그대로 보여 준다
+    private static func shown(_ entries: [LedgerEntry]) -> [LedgerEntry] {
+        entries.count <= maxEntries + 1 ? entries : Array(entries.prefix(maxEntries))
+    }
+
+    /// - Parameter count: 그 날의 내역 수. 보이는 줄보다 많으면 "모두 보기"를 붙인다
+    private func entryRows(_ shown: [LedgerEntry], count: Int) -> some View {
+        VStack(spacing: 0) {
             ForEach(shown) { entry in
                 entryRow(entry)
                     .transition(rowTransition)
             }
-            if entries.count > shown.count {
-                moreButton(count: entries.count)
+            if count > shown.count {
+                moreButton(count: count)
                     .transition(.opacity)
             }
         }
@@ -297,6 +302,7 @@ private struct CalPanelEventCard: View {
     let occurrence: EventOccurrence
     let day: DayKey
     let spending: EventSpending
+    /// 비어 있으면 막대와 금액 없이 "지출 1건"만 보인다
     let parts: [CalPanelSpendingPart]
 
     var body: some View {
@@ -316,7 +322,7 @@ private struct CalPanelEventCard: View {
                     .fill(occurrence.color.color)
                     .frame(width: 4)
             }
-            if !spending.isEmpty {
+            if !parts.isEmpty {
                 CalPanelSpendingBar(parts: parts)
                 legend
             }
@@ -406,7 +412,10 @@ private struct CalPanelEventCard: View {
             CalEventText.detail(of: occurrence, on: day),
         ]
         if !spending.isEmpty {
-            pieces.append("이어 둔 지출 " + String(spending.count) + "건, " + WonFormat.full(spending.total))
+            pieces.append("이어 둔 지출 " + String(spending.count) + "건")
+            if !parts.isEmpty {
+                pieces.append(WonFormat.full(spending.total))
+            }
         }
         return pieces.joined(separator: ", ")
     }

@@ -113,7 +113,7 @@ struct DayDetailSheet: View {
             groupHeader(.event)
                 .modifier(CalPlainListRow())
             ForEach(occurrences) { occurrence in
-                eventRow(occurrence)
+                eventRow(occurrence, entries: entries)
             }
             groupHeader(.expense, entries: expenses)
                 .padding(.top, 16)
@@ -179,11 +179,16 @@ struct DayDetailSheet: View {
 
     // MARK: Rows
 
-    private func eventRow(_ occurrence: EventOccurrence) -> some View {
+    private func eventRow(_ occurrence: EventOccurrence, entries: [LedgerEntry]) -> some View {
         Button {
             nestedSheet = AppRouter.detailSheet(for: occurrence)
         } label: {
-            EventRow(occurrence: occurrence, day: shownDay, spending: store.spending(for: occurrence))
+            EventRow(
+                occurrence: occurrence,
+                day: shownDay,
+                spending: store.spending(for: occurrence),
+                listedEntries: entries
+            )
         }
         .modifier(CalPlainListRow())
         .swipeActions(edge: .trailing, allowsFullSwipe: !occurrence.isRepeating) {

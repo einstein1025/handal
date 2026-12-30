@@ -212,6 +212,24 @@ final class EventLinksTests: XCTestCase {
         XCTAssertEqual(EventSpending.empty.total, 0)
     }
 
+    /// 한 건뿐이고 그 금액이 같은 날 목록에 보일 때만 일정 쪽 금액을 뺀다
+    func testSingleExpenseListedThatDayIsNotWrittenTwice() {
+        let store = makeStore()
+        let event = trip()
+        store.save(event)
+        let target = EventExpander.baseOccurrence(of: event)
+        let day = TestDates.day(2026, 12, 26)
+        XCTAssertFalse(store.spending(for: target).repeatsOnlyAmount(in: store.entries(on: day)))
+
+        addExpense(7_900, on: 26, linkedTo: target, in: store)
+        XCTAssertTrue(store.spending(for: target).repeatsOnlyAmount(in: store.entries(on: day)))
+        // 다른 날의 목록에는 없는 금액이라 적어 둔다
+        XCTAssertFalse(store.spending(for: target).repeatsOnlyAmount(in: store.entries(on: TestDates.day(2026, 12, 27))))
+
+        addExpense(6_000, on: 26, linkedTo: target, in: store)
+        XCTAssertFalse(store.spending(for: target).repeatsOnlyAmount(in: store.entries(on: day)))
+    }
+
     // MARK: - 반복 일정
 
     func testRepeatingOccurrencesAreCountedSeparately() throws {

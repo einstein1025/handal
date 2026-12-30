@@ -62,8 +62,13 @@ enum ScreenshotMode {
         case calendarDay
         /// 달력에서 한 건만 적은 날을 고른 모습 (날짜 옆에 합계가 없어야 한다)
         case calendarSingle
+        /// 이어 둔 지출이 한 건뿐인 일정이 있는 날: 달력 아래 카드와 하루 창 (같은 금액이 두 번 나오지 않아야 한다)
+        case calendarOneLinked
+        case dayOneLinked
         /// 일정 창 (그 일정에 쓴 돈)
         case eventDetail
+        /// 이어 둔 지출이 한 건뿐인 일정 창 (합계와 막대가 없어야 한다)
+        case eventDetailSingle
         /// 일정에 지출 여러 건을 잇는 창
         case linkExpenses
         /// 지출 한 건을 어느 일정에 이을지 고르는 창
@@ -73,7 +78,8 @@ enum ScreenshotMode {
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave, .emptyDay, .subscriptions,
-                 .calendarStack, .calendarList, .calendarDay, .calendarSingle, .eventDetail, .linkExpenses:
+                 .calendarStack, .calendarList, .calendarDay, .calendarSingle, .calendarOneLinked, .dayOneLinked,
+                 .eventDetail, .eventDetailSingle, .linkExpenses:
                 return .calendar
             case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping,
                  .overBudget, .ledgerHistory, .ledgerAnalysis, .ledgerPast, .linkEvent:
@@ -113,7 +119,9 @@ enum ScreenshotMode {
                 return latest.map { .transaction(.edit(id: $0.id)) }
             case .card, .cardStyle:
                 return store.activeCards.first.map { .paymentMethod(id: $0.id, month: store.currentMonth) }
-            case .eventDetail:
+            case .dayOneLinked:
+                return ScreenshotMode.linkedEvent(in: store).map { .day($0.firstDay) }
+            case .eventDetail, .eventDetailSingle:
                 return ScreenshotMode.linkedEvent(in: store).map { .eventDetail(id: $0.id, start: $0.start) }
             case .linkExpenses:
                 return ScreenshotMode.linkedEvent(in: store).map { .linkExpenses(eventID: $0.id, start: $0.start) }
@@ -121,7 +129,7 @@ enum ScreenshotMode {
                 let linked = store.data.transactions.first { $0.eventLink != nil }
                 return linked.map { .linkEvent(transactionID: $0.id) }
             case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .lockGuide, .saved, .overBudget,
-                 .ledgerHistory, .ledgerAnalysis, .ledgerPast, .calendarStack, .calendarList, .calendarDay, .calendarSingle:
+                 .ledgerHistory, .ledgerAnalysis, .ledgerPast, .calendarStack, .calendarList, .calendarDay, .calendarSingle, .calendarOneLinked:
                 return nil
             }
         }
@@ -162,6 +170,17 @@ enum ScreenshotMode {
         return store.data.events.first { ids.contains($0.id) }
     }
 
+    /// 여행에 이어 둔 지출을 첫날의 한 건만 남긴다
+    @MainActor
+    static func keepOneLinkedExpense(in store: AppStore) {
+        guard let event = linkedEvent(in: store),
+              let occurrence = store.occurrence(eventID: event.id, start: event.start) else { return }
+        // 최신순이라 마지막이 첫날 아침에 쓴 것이다
+        let first = store.spending(for: occurrence).records.suffix(1).map(\.id)
+        store.setLinkedTransactions(Set(first), for: occurrence)
+        store.toast = nil
+    }
+
     /// 한 건만 적은 가장 가까운 지난 날
     @MainActor
     static func singleEntryDay(in store: AppStore) -> DayKey? {
@@ -180,7 +199,10 @@ enum ScreenshotMode {
         if store.settings.calendarStyle != scene.calendarStyle {
             store.updateSettings { $0.calendarStyle = scene.calendarStyle }
         }
-        if scene == .calendarDay, let event = linkedEvent(in: store) {
+        if scene == .calendarOneLinked || scene == .dayOneLinked || scene == .eventDetailSingle {
+            keepOneLinkedExpense(in: store)
+        }
+        if scene == .calendarDay || scene == .calendarOneLinked, let event = linkedEvent(in: store) {
             router.selectedDay = event.firstDay
         }
         if scene == .calendarSingle, let day = singleEntryDay(in: store) {
@@ -221,7 +243,8 @@ enum ScreenshotMode {
         } else if scene == .ledger || scene == .ledgerPast || scene == .saved || scene == .overBudget {
             // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지 (예산을 넘으면 넘어질 때까지)
             try? await Task.sleep(nanoseconds: scene == .overBudget ? 6_400_000_000 : 4_600_000_000)
-        } else if scene == .ledgerHistory || scene == .ledgerAnalysis || scene == .calendarDay || scene == .calendarSingle {
+        } else if scene == .ledgerHistory || scene == .ledgerAnalysis || scene == .calendarDay || scene == .calendarSingle
+                    || scene == .calendarOneLinked {
             // 방금 더한 줄의 노란빛이 가시고 그래프가 다 차오를 때까지
             try? await Task.sleep(nanoseconds: 2_600_000_000)
         }
