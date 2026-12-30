@@ -326,7 +326,7 @@ struct ExpenseEventPickerView: View {
 
 // MARK: - Row
 
-/// 일정 한 줄: 일정 색 막대, 제목, 날짜·시간·장소, 이어 두었으면 오른쪽에 체크
+/// 일정 한 줄: 일정 색 막대, 제목, 날짜·시간, 이어 두었으면 오른쪽에 체크
 private struct ExpenseEventRow: View {
     let occurrence: EventOccurrence
     /// "그날 일정" 묶음에서는 날짜가 뻔하므로 시간만 적는다
@@ -383,7 +383,7 @@ private struct ExpenseEventRow: View {
         return trimmed.isEmpty ? "제목 없는 일정" : trimmed
     }
 
-    /// "12월 22일 화요일 · 오후 2:00 – 3:00 · 강릉역", 여러 날이면 "12월 22일 (화) – 24일 (목) · 강릉"
+    /// "12월 22일 화요일 · 오후 2:00 – 3:00", 여러 날이면 "12월 22일 (화) – 24일 (목)"
     private var detail: String {
         let first = EventExpander.firstDay(of: occurrence, calendar: calendar)
         let last = EventExpander.lastDay(of: occurrence, calendar: calendar)
@@ -399,10 +399,6 @@ private struct ExpenseEventRow: View {
             } else if hidesDate {
                 pieces.append("하루 종일")
             }
-        }
-        let place = occurrence.location.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !place.isEmpty {
-            pieces.append(place)
         }
         return pieces.joined(separator: " · ")
     }

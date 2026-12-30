@@ -134,11 +134,12 @@ final class CalendarViewsTests: XCTestCase {
         )
     }
 
+    /// 장소를 적어 둔 일정도 줄에는 시간만 적는다
     func testEventDetailTextFollowsTheDay() {
         let trip = occurrence(TestDates.date(2026, 12, 22, 14), TestDates.date(2026, 12, 24, 10), location: " 강릉 ")
-        XCTAssertEqual(CalEventText.detail(of: trip, on: TestDates.day(2026, 12, 22)), DateText.time(trip.start) + "부터 · 강릉")
-        XCTAssertEqual(CalEventText.detail(of: trip, on: TestDates.day(2026, 12, 23)), "하루 종일 · 강릉")
-        XCTAssertEqual(CalEventText.detail(of: trip, on: TestDates.day(2026, 12, 24)), DateText.time(trip.end) + "까지 · 강릉")
+        XCTAssertEqual(CalEventText.detail(of: trip, on: TestDates.day(2026, 12, 22)), DateText.time(trip.start) + "부터")
+        XCTAssertEqual(CalEventText.detail(of: trip, on: TestDates.day(2026, 12, 23)), "하루 종일")
+        XCTAssertEqual(CalEventText.detail(of: trip, on: TestDates.day(2026, 12, 24)), DateText.time(trip.end) + "까지")
         XCTAssertEqual(CalEventText.short(of: trip, calendar: TestDates.calendar), "12.22 – 12.24")
     }
 

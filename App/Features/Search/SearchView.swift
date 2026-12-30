@@ -131,7 +131,7 @@ struct SearchView: View {
         }
     }
 
-    private static let searchHint = "금액, 메모, 장소로도 찾을 수 있어요. 스타벅스는 ㅅㅌㅂㅅ처럼 초성만 적어도 돼요."
+    private static let searchHint = "금액이나 메모로도 찾을 수 있어요. 스타벅스는 ㅅㅌㅂㅅ처럼 초성만 적어도 돼요."
 
     private func suggestionChips(_ items: [ShellSearchSuggestion]) -> some View {
         let layout = ShellFlowLayout(spacing: 8, lineSpacing: 4)

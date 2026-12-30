@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// 일정 한 줄: 왼쪽 색 막대, 제목(반복이면 작은 반복 아이콘), 시간·장소, 여러 날 일정이면 "2/3일째".
-/// 제목은 세 줄, 시간·장소는 두 줄까지 보인다 (긴 제목이 한 줄에서 잘리지 않게).
+/// 일정 한 줄: 왼쪽 색 막대, 제목(반복이면 작은 반복 아이콘), 시간, 여러 날 일정이면 "2/3일째".
+/// 제목은 세 줄, 시간은 두 줄까지 보인다 (긴 제목이 한 줄에서 잘리지 않게).
+/// 장소는 적지 않는다. 적어 둔 장소는 일정을 눌러 여는 창에 있다 (사용자 의견 2026-12-30).
 ///
 /// 시간 표시:
 /// - 하루 종일: "하루 종일" / 여러 날: "12.10 – 12.12"
@@ -54,7 +55,7 @@ struct EventRow: View {
                             .accessibilityHidden(true)
                     }
                 }
-                Text(detailText)
+                Text(timeText)
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
@@ -115,15 +116,6 @@ struct EventRow: View {
         return trimmed.isEmpty ? "제목 없는 일정" : trimmed
     }
 
-    private var location: String {
-        occurrence.location.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    /// 시간 + 장소 ("오후 2:00 – 3:00 · 강남역"). 두 줄까지 보이고, 더 길면 끝이 "…"로 줄어든다.
-    private var detailText: String {
-        location.isEmpty ? timeText : timeText + " · " + location
-    }
-
     private var timeText: String {
         let first = occurrence.firstDay
         let last = occurrence.lastDay
@@ -159,9 +151,6 @@ struct EventRow: View {
 
     private var accessibilityText: String {
         var parts: [String] = [displayTitle, timeText]
-        if !location.isEmpty {
-            parts.append(location)
-        }
         if let progress = dayProgressText {
             parts.append(progress)
         }

@@ -5,7 +5,7 @@ import SwiftUI
 /// 달력 아래에 이어지는, 고른 날의 내용 (사용자가 준 시안 v4.3, 2026-12-29).
 /// - 머리글 "22일 화요일 ›". 누르면 하루 창이 열린다. 지출이 두 건 이상일 때만 오른쪽에 "합계 13,900원"을 적는다.
 ///   한 건이면 바로 아래 줄에 같은 금액이 있어서 적지 않는다 (사용자 요청 2026-12-30, 내역 목록과 같은 규칙).
-/// - 일정 카드: 시간과 장소, 이어 둔 지출이 있으면 카테고리별 막대. 누르면 일정 창.
+/// - 일정 카드: 시간, 이어 둔 지출이 있으면 카테고리별 막대. 누르면 일정 창.
 ///   한 건뿐이고 그 지출이 아래 줄에 있으면 막대와 금액은 뺀다 (`EventSpending.repeatsOnlyAmount`).
 /// - 그 날의 내역 몇 줄. 많으면 "모두 보기"로 하루 창에 보낸다.
 /// - "일정 +" "지출 +" "수입 +": 이 날짜로 바로 적는다.
@@ -297,7 +297,7 @@ private struct CalPanelSpendingPart: Identifiable, Equatable {
     var share: Double
 }
 
-/// 일정 한 건: 왼쪽 색 막대, 제목, 시간과 장소. 이어 둔 지출이 있으면 건수와 카테고리별 막대까지
+/// 일정 한 건: 왼쪽 색 막대, 제목, 시간. 이어 둔 지출이 있으면 건수와 카테고리별 막대까지
 private struct CalPanelEventCard: View {
     let occurrence: EventOccurrence
     let day: DayKey
@@ -504,14 +504,9 @@ enum CalEventText {
         return occurrence.isAllDay ? "하루 종일" : DateText.time(occurrence.start)
     }
 
-    /// 시간과 장소: "오후 2:00 – 3:00 · 강남역". 여러 날에 걸친 일정은 보고 있는 날에 맞춰 "오전 10:00까지"처럼 적는다
+    /// "오후 2:00 – 3:00". 여러 날에 걸친 일정은 보고 있는 날에 맞춰 "오전 10:00까지"처럼 적는다.
+    /// 장소는 적지 않는다 (일정을 눌러 여는 창에만, 사용자 의견 2026-12-30)
     static func detail(of occurrence: EventOccurrence, on day: DayKey) -> String {
-        let place = occurrence.location.trimmingCharacters(in: .whitespacesAndNewlines)
-        let when = timeText(of: occurrence, on: day)
-        return place.isEmpty ? when : when + " · " + place
-    }
-
-    private static func timeText(of occurrence: EventOccurrence, on day: DayKey) -> String {
         let first = occurrence.firstDay
         let last = occurrence.lastDay
         if occurrence.isAllDay {

@@ -80,7 +80,8 @@ for the files you own. Then read the actual code of everything you depend on bef
   never covers date cells or amounts; also the day sheet and the widget deep link. Transaction editor with Toss-like amount keypad, category grid,
   payment chips, installment (credit card only, 무이자 default, fee optional), recent-entry
   suggestions. Fixed expenses/income are registered only from 고정 지출·수입 (the editor's
-  "고정 지출로 등록" toggle was removed — user request 2026-12-07). Event editor with all-day, color, repeat, alert, location, memo.
+  "고정 지출로 등록" toggle was removed — user request 2026-12-07). Event editor with all-day, color, repeat, alert, memo (no place field — it had to be typed by
+  hand, user request 2026-12-30; it still shows when editing an event that already has a place).
 - **Recurring items** — monthly rule (day 1–31, clamped to month end). Due items are
   automatically recorded as transactions; not-yet-due ones show as "예정". Missed months
   backfilled; deleting one generated instance skips that month only.
@@ -446,7 +447,7 @@ Files:
     secondary colors; income amount in red (`Theme.income`). `showsPendingBadge: false` inside an
     "예정" group.
   - `EventRow(occurrence: EventOccurrence, day: DayKey?)` — color bar, title, time range
-    ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"), location.
+    ("하루 종일" / "오후 2:00 – 3:00" / multi-day "12.10 – 12.12"). Never the place; a stored place shows only in the event window.
   - `ProgressBar(progress:tint:)`, `RingGauge`.
   - `ChipButton` / selectable chip, `SegmentedPicker` (pill style, 2–3 items).
   - `HeaderAddButton(onSelect: (QuickAddKind) -> Void)` — 40 pt accent circle with a plus in the
@@ -795,7 +796,7 @@ Empty month → friendly empty state with add button (`LedgerEmptyMonthCard`) on
   for materialized recurring a note "고정 지출로 자동 기록됐어요" + "고정 지출 보기" (고정 수입으로 / 고정 수입 보기 for income).
   Saving: haptic success, dismiss, toast "지출을 저장했어요" ("12월 20일 지출을 저장했어요" when it is not
   today, "저장했어요" after an edit).
-- `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), 장소, one-row color
+- `EventEditorView(mode: EventEditorMode)` — title (large text field, autofocus), 장소 (only when the event already has one), one-row color
   strip (a new event starts with the least recently used color, `EventColorRotation`;
   blue events from older versions are recolored once at launch, by title, with an undo toast),
   하루 종일 toggle, start/end `DatePicker`s (end auto-adjusts to keep duration; end ≥ start),

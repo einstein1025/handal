@@ -78,7 +78,7 @@ enum SampleData {
         let trip = CalendarEvent(
             title: "전주 여행",
             start: tripStart.date(calendar: calendar), end: tripEnd.date(calendar: calendar),
-            isAllDay: true, color: .teal, location: "전주 한옥마을", createdAt: createdAt
+            isAllDay: true, color: .teal, createdAt: createdAt
         )
 
         // 직접 기록한 내역 (지지난달, 지난달, 이번 달 오늘까지)
@@ -195,22 +195,22 @@ enum SampleData {
             CalendarEvent(
                 title: "팀 회의",
                 start: at(offsetDay(-21), 10), end: at(offsetDay(-21), 11),
-                color: .blue, location: "3층 회의실", repeatRule: .weekly, alert: .minutes10, createdAt: createdAt
+                color: .blue, repeatRule: .weekly, alert: .minutes10, createdAt: createdAt
             ),
             CalendarEvent(
                 title: "스터디",
                 start: at(offsetDay(-14), 20), end: at(offsetDay(-14), 22),
-                color: .green, location: "스터디카페", note: "알고리즘 2문제 풀어 오기", repeatRule: .weekly, createdAt: createdAt
+                color: .green, note: "알고리즘 2문제 풀어 오기", repeatRule: .weekly, createdAt: createdAt
             ),
             CalendarEvent(
                 title: "치과",
                 start: at(offsetDay(1), 16, 30), end: at(offsetDay(1), 17),
-                color: .red, location: "연세바른치과", note: "스케일링", alert: .hour1, createdAt: createdAt
+                color: .red, note: "스케일링", alert: .hour1, createdAt: createdAt
             ),
             CalendarEvent(
                 title: "동기 모임",
                 start: at(offsetDay(3), 19), end: at(offsetDay(3), 22),
-                color: .purple, location: "강남역", alert: .hour1, createdAt: createdAt
+                color: .purple, alert: .hour1, createdAt: createdAt
             ),
             CalendarEvent(
                 title: "엄마 생신",
@@ -220,22 +220,22 @@ enum SampleData {
             CalendarEvent(
                 title: "제주 여행",
                 start: offsetDay(12).date(calendar: calendar), end: offsetDay(14).date(calendar: calendar),
-                isAllDay: true, color: .cyan, location: "제주도", createdAt: createdAt
+                isAllDay: true, color: .cyan, createdAt: createdAt
             ),
             CalendarEvent(
                 title: partyTitle,
                 start: at(offsetDay(18), 19), end: at(offsetDay(18), 22),
-                color: .orange, location: "을지로", createdAt: createdAt
+                color: .orange, createdAt: createdAt
             ),
             CalendarEvent(
                 title: "영화 보기",
                 start: at(offsetDay(-10), 19, 30), end: at(offsetDay(-10), 21, 30),
-                color: .mint, location: "CGV 용산", createdAt: createdAt
+                color: .mint, createdAt: createdAt
             ),
             CalendarEvent(
                 title: "친구 결혼식",
                 start: at(offsetDay(-25), 12), end: at(offsetDay(-25), 14),
-                color: .yellow, location: "더채플앳청담", createdAt: createdAt
+                color: .yellow, createdAt: createdAt
             ),
         ]
         // 날마다 따로 적은 같은 일정: 달력에서는 한 띠로 이어진다
@@ -243,7 +243,7 @@ enum SampleData {
             data.events.append(CalendarEvent(
                 title: "기말고사",
                 start: at(offsetDay(offset), 10), end: at(offsetDay(offset), 12),
-                color: .indigo, location: "공학관", createdAt: createdAt
+                color: .indigo, createdAt: createdAt
             ))
         }
 

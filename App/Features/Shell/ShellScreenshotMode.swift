@@ -382,7 +382,6 @@ enum ScreenshotMode {
             start: CalendarMath.date(on: today, hour: 14, minute: 0, calendar: calendar),
             end: CalendarMath.date(on: today, hour: 16, minute: 0, calendar: calendar),
             color: .orange,
-            location: "신세계백화점 강남점 본관 3층 여성복 매장 앞",
             createdAt: now
         ))
 

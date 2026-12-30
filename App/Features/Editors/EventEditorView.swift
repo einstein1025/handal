@@ -2,8 +2,9 @@ import SwiftUI
 
 /// 일정 추가·수정 화면.
 ///
-/// - 제목(바로 입력), 장소, 색(새 일정은 돌아가며 다른 색으로 시작), 하루 종일, 시작/종료(끝은 길이를 지키며 따라
+/// - 제목(바로 입력), 색(새 일정은 돌아가며 다른 색으로 시작), 하루 종일, 시작/종료(끝은 길이를 지키며 따라
 ///   움직인다), 반복 + 반복 종료일, 알림, 메모.
+/// - 장소 칸은 전에 장소를 적어 둔 일정을 고칠 때만 보인다. 손으로 적어야 해서 뺐다 (사용자 의견 2026-12-30).
 /// - 반복 일정의 한 회차를 고치거나 지우면 "이 일정만 / 이후 모든 일정 / 모든 일정"을 묻는다.
 struct EventEditorView: View {
     @Environment(AppStore.self) private var store
@@ -179,6 +180,11 @@ struct EventEditorView: View {
 
     // MARK: - Title
 
+    /// 장소 칸을 보일지. 처음 값으로 정해서 적힌 장소를 지우는 동안 칸이 사라지지 않는다
+    private var showsPlace: Bool {
+        !EditorDefaults.trimmed(baseline.location).isEmpty
+    }
+
     /// 제목 앞 색 점과 장소 아이콘이 같은 폭의 칸에 놓여 글자 시작이 맞는다
     private let leadingGlyphWidth: CGFloat = 20
 
@@ -212,39 +218,21 @@ struct EventEditorView: View {
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1...4)
                         .focused($focusedField, equals: .title)
-                        .submitLabel(.next)
+                        .submitLabel(showsPlace ? .next : .done)
                         .onSubmit {
-                            focusedField = .location
+                            focusedField = showsPlace ? .location : nil
                         }
                         .editorSingleLineText($draft.title) {
-                            focusedField = .location
+                            focusedField = showsPlace ? .location : nil
                         }
                 }
                 .padding(.vertical, 8)
                 .frame(minHeight: 52)
                 InsetHairline(leadingInset: leadingGlyphWidth + 12)
-                HStack(alignment: .top, spacing: 12) {
-                    firstLineSlot(font: .callout) {
-                        Image(systemName: "mappin.and.ellipse")
-                            .font(.callout)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                    TextField("장소", text: $draft.location, axis: .vertical)
-                        .font(.callout)
-                        .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1...3)
-                        .focused($focusedField, equals: .location)
-                        .submitLabel(.done)
-                        .onSubmit {
-                            focusedField = nil
-                        }
-                        .editorSingleLineText($draft.location) {
-                            focusedField = nil
-                        }
+                if showsPlace {
+                    placeRow
+                    InsetHairline(leadingInset: leadingGlyphWidth + 12)
                 }
-                .padding(.vertical, 8)
-                .frame(minHeight: 48)
-                InsetHairline(leadingInset: leadingGlyphWidth + 12)
                 // 색은 제목 바로 아래에 둔다. 예전에는 맨 아래 카드라 키보드에 가려 있는 줄 몰랐다 (사용자 의견 2026-12-23)
                 ColorSwatchPicker(selection: $draft.color, layout: .strip(inset: Theme.cardPadding))
                     .padding(.horizontal, -Theme.cardPadding)
@@ -253,6 +241,30 @@ struct EventEditorView: View {
             .padding(.horizontal, Theme.cardPadding)
             .padding(.vertical, 4)
         }
+    }
+
+    private var placeRow: some View {
+        HStack(alignment: .top, spacing: 12) {
+            firstLineSlot(font: .callout) {
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.callout)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            TextField("장소", text: $draft.location, axis: .vertical)
+                .font(.callout)
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1...3)
+                .focused($focusedField, equals: .location)
+                .submitLabel(.done)
+                .onSubmit {
+                    focusedField = nil
+                }
+                .editorSingleLineText($draft.location) {
+                    focusedField = nil
+                }
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 48)
     }
 
     // MARK: - Time
