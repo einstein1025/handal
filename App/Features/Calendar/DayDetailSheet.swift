@@ -3,10 +3,10 @@ import SwiftUI
 // MARK: - DayDetailSheet
 
 /// 하루 상세 시트.
-/// - 머리글: "12월 4일 금요일" + 오늘/내일/D-n·공휴일 태그, ‹ › 로 날짜 이동(머리글을 좌우로 밀어도 된다).
-/// - "일정 +" "지출 +" "수입 +" 알약 아래에 그 날의 줄을 모은다. 알약을 누르면 이 날짜 + 지금 시각으로 추가한다
-///   (투두메이트처럼, 사용자 요청 2026-12-26). 한 묶음에 내역이 둘 이상이면 알약 오른쪽에 합계를 적는다.
-/// - 아무것도 없는 날에도 알약 세 개는 같은 자리에 있다. 오늘이고 예산이 있으면 맨 아래에 "남은 예산으로 하루 12,400원씩 쓸 수 있어요".
+/// - 머리글: "12월 4일 금요일" 바로 옆의 ‹ › 로 날짜 이동(머리글을 좌우로 밀어도 된다), 오른쪽에 "+ 추가"와 닫기.
+///   날짜 아래에는 두 건 이상일 때의 합계와 공휴일 이름. "오늘"이나 "D-3"은 적지 않는다 (사용자 요청 2026-12-31).
+/// - "+ 추가"는 이 날짜 + 지금 시각으로 적는다 (`DayAddButton`). 묶음마다 있던 "지출 +" 알약을 대신한다 (사용자 요청 2026-12-31).
+/// - 그 날의 일정, 지출, 수입 순서로 줄만 놓는다. 오늘이고 예산이 있으면 맨 아래에 "남은 예산으로 하루 12,400원씩 쓸 수 있어요".
 /// - 일정(EventRow) → 일정 창(언제·어디서, 거기에 쓴 돈), 내역(TransactionRow) → 내역 편집 / 아직 기록 전인 반복 항목은 반복 설정.
 /// - 밀어서 삭제(되돌리기 토스트), 반복 일정은 범위를 묻고, 할부는 전체 삭제를 한 번 더 확인한다.
 struct DayDetailSheet: View {
@@ -66,9 +66,11 @@ struct DayDetailSheet: View {
             day: shownDay,
             today: store.today,
             holidays: store.holidays(on: shownDay),
+            total: LedgerDayTotal(of: store.entries(on: shownDay), includesPending: true),
             countsDown: stepsBackward,
             calendar: store.calendar,
             onStep: { delta in step(by: delta) },
+            onAdd: { kind in add(kind) },
             onClose: { dismiss() }
         )
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -106,26 +108,28 @@ struct DayDetailSheet: View {
     }
 
     private func dayList(occurrences: [EventOccurrence], entries: [LedgerEntry]) -> some View {
-        let expenses = entries.filter { $0.kind == .expense }
-        let incomes = entries.filter { $0.kind == .income }
+        // 지출을 먼저, 수입을 뒤에
+        let ordered: [LedgerEntry] = entries.filter { $0.kind == .expense } + entries.filter { $0.kind == .income }
         let rowIDs: [String] = occurrences.map { $0.id } + entries.map { $0.id }
         return List {
-            groupHeader(.event)
-                .modifier(CalPlainListRow())
             ForEach(occurrences) { occurrence in
                 eventRow(occurrence, entries: entries)
             }
-            groupHeader(.expense, entries: expenses)
-                .padding(.top, 16)
-                .modifier(CalPlainListRow())
-            ForEach(expenses) { entry in
+            if !occurrences.isEmpty && !entries.isEmpty {
+                Color.clear
+                    .frame(height: 8)
+                    .accessibilityHidden(true)
+                    .modifier(CalPlainListRow())
+            }
+            ForEach(ordered) { entry in
                 entryRow(entry)
             }
-            groupHeader(.income, entries: incomes)
-                .padding(.top, 16)
-                .modifier(CalPlainListRow())
-            ForEach(incomes) { entry in
-                entryRow(entry)
+            if occurrences.isEmpty && entries.isEmpty {
+                Text("이 날은 아직 비어 있어요")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.textSecondary)
+                    .padding(.vertical, 6)
+                    .modifier(CalPlainListRow())
             }
             if let hint = budgetHint {
                 budgetFooter(hint)
@@ -140,26 +144,6 @@ struct DayDetailSheet: View {
         .background(Theme.background)
         // 적거나 지운 줄이 툭 생기거나 사라지지 않게
         .animation(reduceMotion ? nil : Motion.settle, value: rowIDs)
-    }
-
-    /// "지출 +" 알약. 내역이 둘 이상이면 오른쪽에 합계
-    private func groupHeader(_ kind: QuickAddKind, entries: [LedgerEntry] = []) -> some View {
-        let total: Won = entries.reduce(0) { $0 + $1.amount }
-        return HStack(spacing: 8) {
-            CalAddPill(kind: kind) { add(kind) }
-            Spacer(minLength: 0)
-            if entries.count > 1 {
-                Text("합계 " + WonFormat.full(total))
-                    .font(.subheadline.weight(.medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textSecondary)
-                    .contentTransition(.numericText(value: Double(total)))
-                    .shrinksOnlyIfNeeded(0.7)
-                    .transition(.opacity)
-            }
-        }
-        .animation(Motion.settle, value: total)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     /// 목록 맨 아래의 예산 안내: "남은 예산으로 하루 12,400원씩 쓸 수 있어요" (여러 줄 가능, 잘리지 않는다)
@@ -389,17 +373,20 @@ private struct CalDaySheetHeader: View {
     let day: DayKey
     let today: DayKey
     let holidays: [Holiday]
+    /// 한 건뿐이면 nil
+    let total: LedgerDayTotal?
     /// 전날로 움직였으면 숫자가 아래로 굴러간다
     let countsDown: Bool
     let calendar: Calendar
     let onStep: (Int) -> Void
+    let onAdd: (QuickAddKind) -> Void
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             titleRow
-            if !holidays.isEmpty || showsYear {
-                tagRow
+            if total != nil || showsYear || !holidays.isEmpty {
+                infoRow
             }
         }
         .padding(.leading, 20)
@@ -413,7 +400,7 @@ private struct CalDaySheetHeader: View {
     }
 
     private var titleRow: some View {
-        HStack(alignment: .center, spacing: 4) {
+        HStack(alignment: .center, spacing: 0) {
             Text(DateText.dayTitle(day, calendar: calendar))
                 .font(.title3.weight(.bold))
                 .monospacedDigit()
@@ -423,27 +410,29 @@ private struct CalDaySheetHeader: View {
                 .contentTransition(.numericText(countsDown: countsDown))
                 .accessibilityAddTraits(.isHeader)
                 .layoutPriority(1)
-            if let tag = relativeTag {
-                TagLabel(tag.text, palette: tag.palette)
-                    .padding(.leading, 4)
-            }
-            Spacer(minLength: 4)
-            HStack(spacing: -4) {
-                GlyphCircleButton("chevron.left", label: "전날", diameter: 32) {
+            HStack(spacing: -8) {
+                GlyphCircleButton("chevron.left", label: "전날", style: .plain, diameter: 32) {
                     onStep(-1)
                 }
-                GlyphCircleButton("chevron.right", label: "다음 날", diameter: 32) {
+                GlyphCircleButton("chevron.right", label: "다음 날", style: .plain, diameter: 32) {
                     onStep(1)
                 }
             }
+            Spacer(minLength: 0)
+            DayAddButton(onSelect: onAdd)
+                .padding(.trailing, 6)
             GlyphCircleButton("xmark", label: "닫기", diameter: 32) {
                 onClose()
             }
         }
     }
 
-    private var tagRow: some View {
-        HStack(spacing: 6) {
+    private var infoRow: some View {
+        HStack(spacing: 8) {
+            if let total {
+                DayTotalLabel(total, size: 14, isPending: day > today, minimumScale: 0.6, keepsSize: true)
+                    .transition(.opacity)
+            }
             if showsYear {
                 // ‹ › 로 해를 넘겼을 때 어느 해인지 헷갈리지 않게
                 TagLabel(DateText.yearTitle(day.year))
@@ -459,23 +448,6 @@ private struct CalDaySheetHeader: View {
         day.year != today.year
     }
 
-    /// 오늘 / 내일 / 어제 / D-n
-    private var relativeTag: CalRelativeTag? {
-        let offset = today.days(to: day, calendar: calendar)
-        switch offset {
-        case 0:
-            return CalRelativeTag(text: "오늘", palette: .yellow)
-        case 1:
-            return CalRelativeTag(text: "내일", palette: .gray)
-        case -1:
-            return CalRelativeTag(text: "어제", palette: .gray)
-        case 2...999:
-            return CalRelativeTag(text: "D-" + String(offset), palette: .gray)
-        default:
-            return nil
-        }
-    }
-
     /// 머리글을 좌우로 밀면 전날 / 다음 날 (세로로 밀면 시트 크기 조절에 맡긴다)
     private var daySwipe: some Gesture {
         DragGesture(minimumDistance: 20)
@@ -488,52 +460,9 @@ private struct CalDaySheetHeader: View {
     }
 }
 
-private struct CalRelativeTag {
-    var text: String
-    var palette: PaletteColor
-}
-
 /// 오늘의 예산 안내 한 줄
 private struct CalBudgetHint {
     var text: String
     var systemImage: String
     var tint: Color
-}
-
-// MARK: - Add pill
-
-/// "일정 +": 묶음의 이름이면서 누르면 그 날에 바로 추가하는 알약
-private struct CalAddPill: View {
-    let kind: QuickAddKind
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 7) {
-                Text(kind.title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(kind == .income ? Theme.income : Theme.textPrimary)
-                    .lineLimit(1)
-                    .fixedSize()
-                Image(systemName: "plus")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .frame(width: 20, height: 20)
-                    .background(Theme.background, in: Circle())
-            }
-            .padding(.leading, 12)
-            .padding(.trailing, 5)
-            .frame(minHeight: 30)
-            .background(Theme.elevated, in: Capsule())
-            // 보이는 것보다 넉넉하게 눌리게
-            .padding(.vertical, 7)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SoftPressButtonStyle(scale: 0.95))
-        .accessibilityLabel(spokenName)
-    }
-
-    private var spokenName: String {
-        kind == .event ? "일정 추가" : kind.title + " 입력"
-    }
 }

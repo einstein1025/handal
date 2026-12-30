@@ -6,7 +6,7 @@ import SwiftUI
 /// 숫자는 아이폰 캘린더처럼 보통 굵기로 얇게 적고, 오늘과 고른 날만 조금 굵다 (사용자 요청 2026-12-29).
 ///
 ///     CalDayBadge(day: 22, isToday: false, isSelected: true, numberColor: Theme.textPrimary,
-///                 fontSize: 15, height: 22, diameter: 26)
+///                 fontSize: 12, height: 20, diameter: 24)
 struct CalDayBadge: View {
     private let day: Int
     private let isToday: Bool

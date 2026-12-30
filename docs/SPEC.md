@@ -658,16 +658,18 @@ Rules that make the pieces fit:
 - Each month page scrolls vertically. The grid takes the height that is left minus `CalPageLayout.panelPeek` (96 pt, so the top of the day panel shows above the
   tab bar), never less than two event lines plus one amount per week (`CalPageLayout.detailRowHeight`); rows = 4–6 for that month;
   only days of the month are drawn (leading/trailing blanks empty). Under the grid `CalDayPanel` shows the picked day:
-  "23일 수요일 ›", its events and entries. "합계 125,300원" stands on the right **only when two or more were recorded** — a single one
+  "23일 수요일 ›", its events and entries. "합계 125,300원" stands under the date **only when two or more were recorded** — a single one
   already shows its amount in the row below (user request 2026-12-30). Same rule and look as 내역 (`LedgerDayTotal`, `DayTotalLabel`),
   but 예정 rows count too, because they are listed right there. The same amount is never written twice (user request 2026-12-30): an event whose
   only linked expense is listed on that page says just "지출 1건", without bar or amount (`EventSpending.repeatsOnlyAmount`; also in the day window).
+  At the right end of the date line stands "+ 추가" (`DayAddButton`: the same menu as the header +, for that day). No add pills under the
+  list, and no 오늘/내일/D-n beside the date (user requests 2026-12-31; 머니차곡 places its button there too).
 - Sizes follow the iPhone Calendar app, measured from pictures (user request 2026-12-27): there the event chip is
   16 high, 3 apart, 11 pt semibold, the day number 18, the today circle 39. Ours has amount lines at the bottom of the
-  cell, and the user found the numbers too large (2026-12-29), so number and circle are smaller: 15 pt in the month
-  grid and in the subscription calendar.
-- Day cell: day number (15 pt, regular weight like the iPhone calendar; semibold only for today
-  and the selected day — `CalDayBadge`, 2026-12-29) on a 22 pt line, over a 26 pt circle — today = coral + white number;
+  cell, and the user found the numbers too large (2026-12-29, again 2026-12-31: "larger than the weekday letters looks odd").
+  Now 12 pt, about as tall as the 11 pt weekday letters, in the month grid and in the subscription calendar.
+- Day cell: day number (12 pt, regular weight like the iPhone calendar; semibold only for today
+  and the selected day — `CalDayBadge`, 2026-12-29) on a 20 pt line, over a 24 pt circle — today = coral + white number;
   selected = pale yellow + dark number (user's design v4.3, 2026-12-29; today and selected at once = coral with a thin yellow
   ring); weekend gray, holiday red. Holiday name (11 pt, red,
   1 line) under the number when space allows. Event chips (height 16, gap 3, 11 pt semibold,
@@ -691,12 +693,12 @@ Rules that make the pieces fit:
   expense stays). "수정" → `EventEditorView`. Expenses are linked there with `EventExpensePickerView` (count and total change while
   picking, nothing is saved before the button) or from the expense side with `ExpenseEventPickerView`. A linked total uses only
   linked expenses, a day total only that day's records; the two are never added up.
-- `DayDetailSheet(day: DayKey)`: detents `.medium, .large`. Header "12월 4일 금요일" with the
-  오늘/내일/D-n tag beside the date, holiday names under it. Three groups, each under a pill that is both its name
-  and its add button (`CalAddPill`, like TodoMate): "일정 +" (`EventRow`s; tap → event window), "지출 +" and "수입 +"
-  (`TransactionRow`s; tap → transaction editor / recurring editor for virtual rows; swipe delete with confirmation
-  where needed). With two or more entries the group total is written beside the pill ("합계 21,000원"). The pills stay
-  on an empty day; no boxes, no duck, no bottom bar. Editors open via nested `.sheet`.
+- `DayDetailSheet(day: DayKey)`: detents `.medium, .large`. Header "12월 4일 금요일" with ‹ › right beside it, then "+ 추가"
+  (`DayAddButton`) and close at the right end. Under the date: "합계" when two or more were recorded (same rule as the panel), the
+  year when it is not this year, holiday names. No 오늘/내일/D-n (user request 2026-12-31). The list is just rows, without group pills:
+  events (tap → event window), then expenses, then incomes (tap → transaction editor / recurring editor for virtual rows; swipe
+  delete with confirmation where needed). An empty day says "이 날은 아직 비어 있어요". No boxes, no duck, no bottom bar. Editors open
+  via nested `.sheet`.
 
 ### 8.3 Ledger — `App/Features/Ledger/*` (owner W2)
 `LedgerScreen`: `NavigationStack`; custom top bar with `MonthTitleButton` (tap → picker), ‹ ›, search and `HeaderAddButton` (the same

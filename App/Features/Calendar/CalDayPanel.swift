@@ -3,12 +3,13 @@ import SwiftUI
 // MARK: - CalDayPanel
 
 /// 달력 아래에 이어지는, 고른 날의 내용 (사용자가 준 시안 v4.3, 2026-12-29).
-/// - 머리글 "22일 화요일 ›". 누르면 하루 창이 열린다. 지출이 두 건 이상일 때만 오른쪽에 "합계 13,900원"을 적는다.
+/// - 머리글 "22일 화요일 ›". 누르면 하루 창이 열린다. 지출이 두 건 이상일 때만 날짜 아래에 "합계 13,900원"을 적는다.
 ///   한 건이면 바로 아래 줄에 같은 금액이 있어서 적지 않는다 (사용자 요청 2026-12-30, 내역 목록과 같은 규칙).
 /// - 일정 카드: 시간, 이어 둔 지출이 있으면 카테고리별 막대. 누르면 일정 창.
 ///   한 건뿐이고 그 지출이 아래 줄에 있으면 막대와 금액은 뺀다 (`EventSpending.repeatsOnlyAmount`).
 /// - 그 날의 내역 몇 줄. 많으면 "모두 보기"로 하루 창에 보낸다.
-/// - "일정 +" "지출 +" "수입 +": 이 날짜로 바로 적는다.
+/// - 날짜 줄 오른쪽 끝의 "+ 추가"(`DayAddButton`): 이 날짜로 적는다. 목록 끝에 알약 단추를 두지 않는다 (사용자 요청 2026-12-31).
+/// - 날짜 옆에 "오늘"이나 "D-3"을 적지 않는다 (사용자 요청 2026-12-31).
 ///
 /// 같은 날이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다. 저장소 내용이 바뀌면 알아서 다시 그린다.
 struct CalDayPanel: View, Equatable {
@@ -37,10 +38,10 @@ struct CalDayPanel: View, Equatable {
                 today: store.today,
                 holidayName: store.holidays(on: day).first?.name,
                 total: LedgerDayTotal(of: entries, includesPending: true),
-                calendar: store.calendar
-            ) {
-                router.showDay(day)
-            }
+                calendar: store.calendar,
+                onOpen: { router.showDay(day) },
+                onAdd: { kind in CalQuickDate.present(kind, on: day, store: store, router: router) }
+            )
             if !occurrences.isEmpty {
                 eventCards(occurrences, entries: shownEntries)
                     .padding(.top, 4)
@@ -56,7 +57,6 @@ struct CalDayPanel: View, Equatable {
                     .padding(.vertical, 6)
                     .transition(.opacity)
             }
-            addPills
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -165,29 +165,11 @@ struct CalDayPanel: View, Equatable {
         }
         .buttonStyle(SoftPressButtonStyle())
     }
-
-    // MARK: Add
-
-    private var addPills: some View {
-        HStack(spacing: 8) {
-            addPill(.event)
-            addPill(.expense)
-            addPill(.income)
-        }
-        .padding(.top, 4)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    }
-
-    private func addPill(_ kind: QuickAddKind) -> some View {
-        CalPanelAddPill(kind: kind) {
-            CalQuickDate.present(kind, on: day, store: store, router: router)
-        }
-    }
 }
 
 // MARK: - Header
 
-/// "22일 화요일 ›  D-3" 과, 여러 건 적은 날에는 오른쪽에 합계
+/// "22일 화요일 ›" 과 오른쪽 끝의 "+ 추가". 여러 건 적은 날에는 날짜 아래에 합계
 private struct CalPanelHeader: View {
     let day: DayKey
     let today: DayKey
@@ -195,30 +177,46 @@ private struct CalPanelHeader: View {
     /// 한 건뿐이면 nil
     let total: LedgerDayTotal?
     let calendar: Calendar
-    let action: () -> Void
+    let onOpen: () -> Void
+    let onAdd: (QuickAddKind) -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(alignment: .center, spacing: 6) {
-                title
-                    .layoutPriority(1)
-                tags
-                    // 빈칸보다 먼저 남은 폭을 다 받아야 들어갈 수 있는 이름표를 빼지 않는다
-                    .layoutPriority(0.5)
-                Spacer(minLength: 8)
-                if let total {
-                    DayTotalLabel(total, size: 15, isPending: day > today, minimumScale: 0.6, keepsSize: true)
-                        .layoutPriority(1)
-                        .transition(.opacity)
+        HStack(alignment: .center, spacing: 8) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 3) {
+                    titleRow
+                    if let total {
+                        DayTotalLabel(total, size: 14, isPending: day > today, minimumScale: 0.6, keepsSize: true)
+                            .transition(.opacity)
+                    }
+                }
+                // 합계까지 두 줄이면 아래 일정 카드에 붙지 않게 조금 띄운다
+                .padding(.vertical, total == nil ? 0 : 4)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(SoftPressButtonStyle(scale: 0.98))
+            .accessibilityLabel(spokenText)
+            .accessibilityHint("두 번 탭하면 이 날을 크게 열어요")
+            .accessibilityAddTraits(.isHeader)
+            DayAddButton(onSelect: onAdd)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        }
+    }
+
+    private var titleRow: some View {
+        HStack(alignment: .center, spacing: 6) {
+            title
+                .layoutPriority(1)
+            if let holidayName {
+                // 글자가 커서 자리가 모자라면 이름표를 뺀다 (하루 창에는 나온다)
+                ViewThatFits(in: .horizontal) {
+                    TagLabel(holidayName, palette: .red)
+                    Color.clear
+                        .frame(width: 0, height: 0)
                 }
             }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(SoftPressButtonStyle(scale: 0.98))
-        .accessibilityLabel(spokenText)
-        .accessibilityHint("두 번 탭하면 이 날을 크게 열어요")
-        .accessibilityAddTraits(.isHeader)
     }
 
     private var title: some View {
@@ -234,47 +232,8 @@ private struct CalPanelHeader: View {
         }
     }
 
-    /// 글자가 크거나 금액이 길어 자리가 모자라면 공휴일 이름만, 그래도 모자라면 모두 뺀다 (하루 창에는 다 나온다)
-    @ViewBuilder
-    private var tags: some View {
-        if relativeText != nil || holidayName != nil {
-            ViewThatFits(in: .horizontal) {
-                tagRow(relative: relativeText, holiday: holidayName)
-                tagRow(relative: holidayName == nil ? relativeText : nil, holiday: holidayName)
-                Color.clear
-                    .frame(width: 0, height: 0)
-            }
-        }
-    }
-
-    private func tagRow(relative: String?, holiday: String?) -> some View {
-        HStack(spacing: 6) {
-            if let relative {
-                TagLabel(relative, palette: day == today ? .yellow : .gray)
-            }
-            if let holiday {
-                TagLabel(holiday, palette: .red)
-            }
-        }
-    }
-
-    /// 하루 창과 같은 규칙: 오늘, 내일, 어제, 앞으로 남은 날은 "D-3"
-    private var relativeText: String? {
-        let distance = today.days(to: day, calendar: calendar)
-        switch distance {
-        case 0: return "오늘"
-        case 1: return "내일"
-        case -1: return "어제"
-        case 2...999: return "D-" + String(distance)
-        default: return nil
-        }
-    }
-
     private var spokenText: String {
         var pieces: [String] = [DateText.dayTitle(day, calendar: calendar)]
-        if let relativeText {
-            pieces.append(relativeText)
-        }
         if let holidayName {
             pieces.append(holidayName)
         }
@@ -453,40 +412,6 @@ private struct CalPanelSpendingBar: View {
             }
         }
         .frame(width: width, alignment: .leading)
-    }
-}
-
-// MARK: - Add pill
-
-/// "지출 +" 알약. 하루 창의 알약과 같은 모양이다
-private struct CalPanelAddPill: View {
-    let kind: QuickAddKind
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Text(kind.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(kind == .income ? Theme.income : Theme.textPrimary)
-                    .lineLimit(1)
-                    .fixedSize()
-                Image(systemName: "plus")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .frame(width: 19, height: 19)
-                    .background(Theme.background, in: Circle())
-            }
-            .padding(.leading, 12)
-            .padding(.trailing, 5)
-            .frame(minHeight: 30)
-            .background(Theme.elevated, in: Capsule())
-            // 보이는 것보다 넉넉하게 눌리게
-            .padding(.vertical, 7)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SoftPressButtonStyle(scale: 0.95))
-        .accessibilityLabel(kind == .event ? "일정 추가" : kind.title + " 입력")
     }
 }
 

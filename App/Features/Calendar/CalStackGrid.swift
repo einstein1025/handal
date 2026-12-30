@@ -148,7 +148,6 @@ private struct CalStackWeekRow: View, Equatable {
             ForEach(week.days, id: \.column) { info in
                 CalDayButton(
                     info: info,
-                    today: today,
                     isSelected: info.day != nil && info.day == selectedDay,
                     width: cellWidth,
                     height: metrics.rowHeight,

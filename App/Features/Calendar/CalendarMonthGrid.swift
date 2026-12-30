@@ -19,10 +19,11 @@ struct CalMonthPage: View, Equatable {
     // 아이폰에는 없는 금액 줄이 칸 아래에 있어서, 숫자와 동그라미만 하루에 보이는 일정 수가 줄지 않을 만큼 작게 잡았다.
     // 그래도 숫자가 크다고 해서 세 달력(상세형·스택형·구독)을 모두 15로 맞췄다 (사용자 요청 2026-12-29).
     // 격자는 상위에서 Dynamic Type 을 xLarge 까지로 묶는다.
-    @ScaledMetric(relativeTo: .footnote) private var numberFontSize: CGFloat = 15
-    @ScaledMetric(relativeTo: .footnote) private var badgeHeight: CGFloat = 22
-    @ScaledMetric(relativeTo: .footnote) private var stackNumberFontSize: CGFloat = 15
-    @ScaledMetric(relativeTo: .footnote) private var stackBadgeHeight: CGFloat = 22
+    /// 요일 글자(한글, 11pt)와 키가 비슷해 보이는 크기. 숫자가 요일보다 크면 어색하다 (사용자 요청 2026-12-31. 머니차곡은 둘 다 11pt 쯤)
+    @ScaledMetric(relativeTo: .caption) private var numberFontSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .caption) private var badgeHeight: CGFloat = 20
+    @ScaledMetric(relativeTo: .caption) private var stackNumberFontSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .caption) private var stackBadgeHeight: CGFloat = 20
     @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 16
     @ScaledMetric(relativeTo: .caption2) private var chipFontSize: CGFloat = 11
     @ScaledMetric(relativeTo: .caption2) private var holidayFontSize: CGFloat = 11
@@ -478,7 +479,6 @@ private struct CalWeekRowView: View, Equatable {
             ForEach(week.days, id: \.column) { info in
                 CalDayButton(
                     info: info,
-                    today: today,
                     isSelected: info.day != nil && info.day == selectedDay,
                     width: cellWidth,
                     height: rowHeight,
@@ -696,7 +696,6 @@ private struct CalOverflowView: View {
 /// 누를 수 있는 날짜 칸 (길게 누르면 추가 메뉴 + 그 날 미리보기). 칸의 모습은 보기 방식마다 다르다
 struct CalDayButton<Cell: View>: View {
     private let info: CalDayInfo
-    private let today: DayKey
     private let isSelected: Bool
     private let width: CGFloat
     private let height: CGFloat
@@ -707,7 +706,6 @@ struct CalDayButton<Cell: View>: View {
     /// - Parameter cell: 칸의 모습 (이 달의 날짜일 때만 부른다)
     init(
         info: CalDayInfo,
-        today: DayKey,
         isSelected: Bool,
         width: CGFloat,
         height: CGFloat,
@@ -716,7 +714,6 @@ struct CalDayButton<Cell: View>: View {
         @ViewBuilder cell: @escaping (DayKey) -> Cell
     ) {
         self.info = info
-        self.today = today
         self.isSelected = isSelected
         self.width = width
         self.height = height
@@ -747,7 +744,7 @@ struct CalDayButton<Cell: View>: View {
         .contextMenu {
             menuItems(for: day)
         } preview: {
-            CalDayPeekCard(info: info, day: day, today: today, calendar: calendar)
+            CalDayPeekCard(info: info, day: day, calendar: calendar)
         }
         .accessibilityLabel(info.accessibilityText)
         .accessibilityHint(hint)
@@ -886,7 +883,6 @@ private struct CalCellPressStyle: ButtonStyle {
 private struct CalDayPeekCard: View {
     let info: CalDayInfo
     let day: DayKey
-    let today: DayKey
     let calendar: Calendar
 
     private static let maxEvents = 4
@@ -914,9 +910,6 @@ private struct CalDayPeekCard: View {
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            if day == today {
-                TagLabel("오늘", palette: .yellow)
-            }
             Spacer(minLength: 0)
         }
     }

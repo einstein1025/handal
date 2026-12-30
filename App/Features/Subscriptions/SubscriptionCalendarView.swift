@@ -422,9 +422,9 @@ private struct SubscriptionMonthGrid: View {
                 isToday: day == today,
                 isSelected: day == selectedDay,
                 numberColor: numberColor(day),
-                fontSize: 15,
+                fontSize: 12,
                 height: 21,
-                diameter: 25
+                diameter: 24
             )
             if !items.isEmpty {
                 Text(amountText(items))

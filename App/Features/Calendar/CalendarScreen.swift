@@ -329,7 +329,7 @@ enum CalQuickDate {
         return CalendarMath.combine(day: day, timeOf: now, calendar: calendar)
     }
 
-    /// 그 날을 고르고, 그 날짜로 적는 창을 연다 (날짜 칸을 길게 눌렀을 때, 달력 아래의 "지출 +")
+    /// 그 날을 고르고, 그 날짜로 적는 창을 연다 (날짜 칸을 길게 눌렀을 때, 달력 아래의 "+ 추가")
     @MainActor
     static func present(_ kind: QuickAddKind, on day: DayKey, store: AppStore, router: AppRouter) {
         router.selectedDay = day
