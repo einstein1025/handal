@@ -556,7 +556,7 @@ private struct EventSpendingSummary: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
-                TotalAmountLabel(total, kind: .expense, size: Theme.heroAmountSize, minimumScale: 0.5)
+                TotalAmountLabel(total, kind: .expense, minimumScale: 0.5)
                     .layoutPriority(1)
             }
             .accessibilityElement(children: .combine)
@@ -689,8 +689,7 @@ struct EventExpenseLine: View {
                 }
             }
             Spacer(minLength: 8)
-            AmountText(record.amount, kind: .expense, showsSign: true, size: Theme.rowAmountSize, weight: .regular, keepsSize: true)
-                .layoutPriority(1)
+            RecordAmountLabel(record.amount, kind: .expense)
         }
         .padding(.vertical, 7)
         .frame(minHeight: 52)

@@ -477,17 +477,7 @@ private struct SubscriptionRow: View {
                         .shrinksOnlyIfNeeded(0.8)
                 }
                 Spacer(minLength: 8)
-                AmountText(
-                    item.amount,
-                    kind: item.kind,
-                    showsSign: true,
-                    size: Theme.rowAmountSize,
-                    weight: .regular,
-                    isPending: !item.isApplied,
-                    color: isSkipped ? Theme.textTertiary : nil,
-                    keepsSize: true
-                )
-                .layoutPriority(1)
+                RecordAmountLabel(item.amount, kind: item.kind, isPending: !item.isApplied, isDimmed: isSkipped)
             }
             .padding(.vertical, 7)
             .frame(minHeight: 51)

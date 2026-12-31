@@ -82,16 +82,7 @@ struct LedgerInstallmentCard: View {
                             .lineLimit(1)
                             .fixedSize()
                         Spacer(minLength: 8)
-                        AmountText(
-                            summary.monthAmount,
-                            kind: .expense,
-                            showsSign: true,
-                            size: Theme.rowAmountSize,
-                            weight: .regular,
-                            isPending: isPending,
-                            keepsSize: true
-                        )
-                            .layoutPriority(1)
+                        RecordAmountLabel(summary.monthAmount, kind: .expense, isPending: isPending)
                     }
                     steps(summary, isPending: isPending, order: order)
                     Text(verbatim: detailText(summary))

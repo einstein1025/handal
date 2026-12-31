@@ -98,6 +98,8 @@ enum Theme {
     // MARK: Text
 
     static let textPrimary: Color = .dynamic(light: "#2C3440", dark: "#F2F4F7")
+    /// 한 건씩의 지출 금액. 굵은 합계보다 한 걸음 물러나 보이게 조금 옅다 (`RecordAmountLabel`, 흰 바탕에서 8:1)
+    static let recordAmount: Color = .dynamic(light: "#484F5A", dark: "#CDD2D9")
     static let textSecondary: Color = .dynamic(light: "#656F7D", dark: "#A9B0BA")
     /// 아주 옅은 글자 (자리표시·비활성·보조 기호). 회색 면(`elevated`) 위 작은 글자에는 쓰지 말고
     /// `textSecondary`를 쓴다 (라이트 모드에서 2.9:1 밖에 안 된다. 흰 바탕과 카드 위에서는 3:1 이상).
@@ -202,13 +204,14 @@ enum Theme {
 
     // MARK: Typography (SF Pro, Dynamic Type 대응 텍스트 스타일)
 
-    // 금액은 세 크기만 쓴다. 어느 화면에서나 같은 뜻이면 같은 크기다
+    // 금액은 두 크기만 쓴다. 더한 금액은 18, 한 건은 15. 어느 화면에서나 같다
     // ("숫자의 크기를 좀 많이 줄이고 너무 커", 사용자가 만든 그림에서 쟀다, 2026-12-31).
 
     /// 화면의 큰 금액: 수입·지출, 예산, 카드·카테고리 창의 합계 (AmountText(size:)에 넘긴다)
     static let heroAmountSize: CGFloat = 18
-    /// 날짜와 구역의 합계 (제목 줄 오른쪽 끝)
-    static let sectionAmountSize: CGFloat = 16
+    /// 날짜와 구역의 합계 (제목 줄 오른쪽 끝). 옆의 날짜(16)보다 한 단계 크고, 한 건씩(15)과 한눈에 구별된다
+    /// (사용자가 만든 수정안, 2026-12-31. 화면 맨 위 금액보다 커지지는 않게 한다)
+    static let sectionAmountSize: CGFloat = 18
     /// 목록 한 줄의 금액
     static let rowAmountSize: CGFloat = 15
     /// 화면 큰 제목 (34 bold)

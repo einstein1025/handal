@@ -81,15 +81,7 @@ struct TransactionRow: View {
 
             Spacer(minLength: 8)
 
-            AmountText(
-                entry.amount,
-                kind: entry.kind,
-                showsSign: true,
-                size: Theme.rowAmountSize,
-                weight: .regular,
-                isPending: entry.isPending
-            )
-            .layoutPriority(1)
+            RecordAmountLabel(entry.amount, kind: entry.kind, isPending: entry.isPending, keepsSize: false)
         }
         .padding(.vertical, 7)
         .frame(minHeight: 51)

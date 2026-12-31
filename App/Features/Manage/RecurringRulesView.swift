@@ -472,16 +472,7 @@ private struct ManageRecurringRuleRow: View {
                 scheduleLine
             }
             Spacer(minLength: 8)
-            AmountText(
-                rule.amount,
-                kind: rule.kind,
-                showsSign: true,
-                size: Theme.rowAmountSize,
-                weight: .regular,
-                color: isDimmed ? Theme.textTertiary : nil,
-                keepsSize: true
-            )
-            .layoutPriority(1)
+            RecordAmountLabel(rule.amount, kind: rule.kind, isDimmed: isDimmed)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

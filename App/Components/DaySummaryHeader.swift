@@ -95,7 +95,7 @@ struct DayTotalLabel: View {
 }
 
 /// 여러 건을 더한 금액: 작은 "총" + 굵은 금액, 부호 없이. 하루 합계, 오늘 지출, 이번 달 구독이 함께 쓴다.
-/// 한 건씩의 금액은 얇은 글씨에 부호를 붙인다 (`TransactionRow`).
+/// 한 건씩의 금액은 얇은 글씨에 부호를 붙인다 (`RecordAmountLabel`).
 ///
 ///     TotalAmountLabel(38_390, kind: .expense)
 struct TotalAmountLabel: View {
@@ -105,6 +105,8 @@ struct TotalAmountLabel: View {
     private let size: CGFloat
     private let isPending: Bool
     private let minimumScale: CGFloat
+
+    @ScaledMetric(relativeTo: .body) private var labelSize: CGFloat = 14
 
     init(
         _ amount: Won,
@@ -125,7 +127,7 @@ struct TotalAmountLabel: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(label)
-                .font(.footnote.weight(.semibold))
+                .font(.system(size: labelSize, weight: .semibold))
                 .foregroundStyle(isPending ? Theme.textSecondary : Theme.textPrimary)
                 .lineLimit(1)
                 .fixedSize()

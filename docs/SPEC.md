@@ -401,12 +401,12 @@ Tokens (`Theme`):
   app, and keeps the pictures in Caches for 30 days. Company pictures are never committed to this public repository. Offline →
   category icon. Never used in the main month calendar (only the subscription calendar shows icons).
 - Radius: card 22, inner 14, chip capsule. Spacing scale 4/8/12/16/20/24/32. Card padding 20.
-- Typography: system SF Pro (rounded digits only inside calendar cells). **Three amount sizes, one meaning each** (user requests 2026-12-23
-  and 31: "숫자의 크기를 좀 많이 줄이고"): `heroAmountSize` 18 (수입·지출 of the month, budget, windows of a card or category), `sectionAmountSize` 16
-  (sum at the right end of a title), `rowAmountSize` 15 (one row). Card title 17, body 15–16, caption 12–13.
+- Typography: system SF Pro (rounded digits only inside calendar cells). **Two amount sizes, 18 for sums and 15 for one record** (user requests 2026-12-23
+  and 31: "숫자의 크기를 좀 많이 줄이고"): `heroAmountSize` 18 (수입·지출 of the month, budget, windows of a card or category), `sectionAmountSize` 18
+  (sum at the right end of a title, a step larger than the date beside it: user's picture 2026-12-31), `rowAmountSize` 15 (one row). Card title 17, body 15–16, caption 12–13.
 - **One layout for every list** (user request 2026-12-31: "정보 배치의 통일성"): title or date bold on the left, a small gray "2건" beside it, the sum at the
   right end as "총 126,000원", bold and **without a sign** (`TotalAmountLabel`, `SectionTotalHeader`, `DaySummaryHeader`). Single records are thin
-  (regular) **with** their sign, so a sum is never read as one more record. A sum of a single record is not written at all. Sums per card or category
+  (regular), a little paler (`Theme.recordAmount`) and **with** their sign (`RecordAmountLabel`), so a sum is never read as one more record. A sum of a single record is not written at all. Sums per card or category
   are semibold without a sign. 수입 always comes before 지출 (left or above), same size, called just "수입" and "지출".
 - Motion (user request 2026-12-29: like an iPhone app, not flat, not too much) — only the constants in `App/Components/Motion.swift`:
   `press` / `bounce` (buttons shrink under the finger and spring back once), `settle` (rows and pages coming in), `grow` (bars and
@@ -457,8 +457,8 @@ Files:
   - `ProgressBar(progress:tint:)`, `RingGauge`.
   - `ChipButton` / selectable chip, `SegmentedPicker` (pill style, 2–3 items).
   - `MonthBar(month:dayTitle:onTitleTap:onAdd:)` — the top line of calendar **and** ledger (user's picture 2026-12-31): the month pill
-    (`MonthSwitcher`), search, yellow +. Reads the store for its bounds. `MonthTotalsRow(MonthTotals(ledger))` — 수입 left, 지출 from the
-    middle; right under the bar in the calendar, first thing in 요약, and (size 16) in 고정 지출·수입.
+    (`MonthSwitcher`), search, yellow +. Reads the store for its bounds. `MonthTotalsRow(MonthMoney(ledger))` — 수입 left, 지출 from the
+    middle; right under the bar in the calendar, first thing in 요약, and in 고정 지출·수입.
   - `HeaderAddButton(dayTitle:diameter:onSelect:)` — yellow circle with a plus, `Menu` with 빠른 입력 / 지출 입력 / 수입 입력 / 일정 추가
     (`menuOrder(.fixed)`), haptic. **The only add button**: in the calendar it writes on the picked day, and the menu says so ("12월 29일에 추가");
     in the day window it stands beside ✕. No floating button (it covered amounts — 2026-12-22) and no "+ 추가" beside the date (2026-12-31).

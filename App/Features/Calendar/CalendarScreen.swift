@@ -100,7 +100,7 @@ struct CalendarScreen: View {
                 router.quickAdd(kind)
             }
             if store.settings.showAmountsInCalendar {
-                MonthTotalsRow(MonthTotals(store.ledger(for: router.month)))
+                MonthTotalsRow(MonthMoney(store.ledger(for: router.month)))
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
             }

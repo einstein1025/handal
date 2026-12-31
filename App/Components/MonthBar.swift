@@ -61,13 +61,13 @@ struct MonthBar: View {
 /// 그 달의 수입(왼쪽)과 지출(가운데부터). 이름도 금액도 둘의 크기가 똑같다.
 /// 캘린더와 가계부 요약이 같은 자리에 같은 모양으로 쓴다 (사용자 요청 2026-12-31: "그냥 지출하고 수입으로 쓰고, 둘의 크기를 맞춰").
 ///
-///     MonthTotalsRow(MonthTotals(store.ledger(for: month)))
+///     MonthTotalsRow(MonthMoney(store.ledger(for: month)))
 struct MonthTotalsRow: View {
-    private let totals: MonthTotals
+    private let totals: MonthMoney
     private let size: CGFloat
 
     /// - Parameter size: 금액 글자 크기. 화면 맨 위는 기본값, 화면 안의 구역은 `Theme.sectionAmountSize`
-    init(_ totals: MonthTotals, size: CGFloat = Theme.heroAmountSize) {
+    init(_ totals: MonthMoney, size: CGFloat = Theme.heroAmountSize) {
         self.totals = totals
         self.size = size
     }
@@ -103,7 +103,7 @@ struct MonthTotalsRow: View {
 }
 
 /// 한 달의 수입과 지출. 다음 달 이후는 미리 잡힌 금액이고, 옅은 색으로 보인다
-struct MonthTotals: Equatable {
+struct MonthMoney: Equatable {
     let income: Won
     let expense: Won
     let isPending: Bool

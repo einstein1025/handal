@@ -110,7 +110,7 @@ struct LedgerRecurringCard: View {
     private func flowSection(_ summary: LedgerRecurringSummary) -> some View {
         VStack(spacing: 10) {
             MonthTotalsRow(
-                MonthTotals(income: summary.incomeTotal, expense: summary.expenseTotal),
+                MonthMoney(income: summary.incomeTotal, expense: summary.expenseTotal),
                 size: Theme.sectionAmountSize
             )
             GrowingIn { grown in
@@ -170,17 +170,12 @@ struct LedgerRecurringCard: View {
                         .shrinksOnlyIfNeeded(0.8)
                 }
                 Spacer(minLength: 8)
-                AmountText(
+                RecordAmountLabel(
                     item.amount,
                     kind: item.kind,
-                    showsSign: true,
-                    size: Theme.rowAmountSize,
-                    weight: .regular,
                     isPending: item.status == .upcoming,
-                    color: isInactive ? Theme.textTertiary : nil,
-                    keepsSize: true
+                    isDimmed: isInactive
                 )
-                .layoutPriority(1)
             }
             .padding(.vertical, 7)
             .frame(minHeight: 51)

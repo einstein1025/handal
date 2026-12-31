@@ -31,7 +31,7 @@ struct LedgerSummaryPage: View {
         let ledger = store.ledger(for: month)
         VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
             VStack(alignment: .leading, spacing: 8) {
-                MonthTotalsRow(MonthTotals(ledger))
+                MonthTotalsRow(MonthMoney(ledger))
                 if let note = futureNote(ledger) {
                     Text(note)
                         .font(.footnote)

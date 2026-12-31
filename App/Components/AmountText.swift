@@ -147,3 +147,54 @@ struct AmountText: View {
         return text
     }
 }
+
+// MARK: - One record
+
+/// 내역 한 건의 금액: 얇은 글씨에 부호를 붙이고 조금 옅게 적는다. 굵은 "총 126,000원"(`TotalAmountLabel`)과 짝이라
+/// 합계가 한 건 더 있는 것처럼 보이지 않는다 (사용자가 만든 수정안, 2026-12-31). 한 건을 적는 줄은 모두 이것을 쓴다.
+///
+///     RecordAmountLabel(entry.amount, kind: entry.kind, isPending: entry.isPending)
+struct RecordAmountLabel: View {
+    private let amount: Won
+    private let kind: TransactionKind
+    private let isPending: Bool
+    private let isDimmed: Bool
+    private let keepsSize: Bool
+
+    /// - Parameters:
+    ///   - isPending: 아직 오가지 않은 돈
+    ///   - isDimmed: 건너뛰었거나 멈춘 것
+    ///   - keepsSize: 자리가 모자라도 금액은 줄이지 않고 이름이 줄어들게 할지
+    init(
+        _ amount: Won,
+        kind: TransactionKind,
+        isPending: Bool = false,
+        isDimmed: Bool = false,
+        keepsSize: Bool = true
+    ) {
+        self.amount = amount
+        self.kind = kind
+        self.isPending = isPending
+        self.isDimmed = isDimmed
+        self.keepsSize = keepsSize
+    }
+
+    var body: some View {
+        AmountText(
+            amount,
+            kind: kind,
+            showsSign: true,
+            size: Theme.rowAmountSize,
+            weight: .regular,
+            isPending: isPending,
+            color: color,
+            keepsSize: keepsSize
+        )
+        .layoutPriority(1)
+    }
+
+    private var color: Color? {
+        if isDimmed { return Theme.textTertiary }
+        return kind == .expense && !isPending ? Theme.recordAmount : nil
+    }
+}
