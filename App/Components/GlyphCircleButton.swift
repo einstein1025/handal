@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// 동그란 아이콘 버튼 (검색, 닫기, 더보기, 설정). 보이는 원은 34pt(머리글은 40pt), 눌리는 영역은 44pt 이상.
+/// 동그란 아이콘 버튼 (검색, 닫기, 더보기, 설정). 보이는 원은 34pt, 눌리는 영역은 44pt 이상.
 /// 아이콘만 있으므로 VoiceOver 이름(`label`)을 꼭 넘긴다.
 ///
 /// | 스타일 | 바탕 | 쓰는 곳 |
 /// |---|---|---|
 /// | `.filled` | 회색 원 (`Theme.elevated`) | 카드·시트 위 |
-/// | `.header` | 조금 큰 회색 원 + 가는 선 그림 | 달력·가계부 머리글 (옆의 `HeaderAddButton` 과 한 벌) |
+/// | `.header` | 회색 원 + 가는 선 그림 | 달력·가계부 머리글 (옆의 `HeaderAddButton` 과 한 벌) |
 /// | `.tinted` | 옅은 노란 원 + 갈색 아이콘 | 강조하고 싶은 동작 |
 /// | `.plain` | 원 없음 | 내비게이션 바처럼 아이콘만 |
 /// | `.floating` | 떠 있는 표면 (iOS 26 Liquid Glass) | 스크롤 내용 위에 떠 있는 버튼 |
@@ -22,11 +22,8 @@ struct GlyphCircleButton: View {
         case floating
     }
 
-    /// 머리글 단추의 원 지름. 사용자가 준 그림에서 쟀다 (2026-12-29).
-    /// 그림은 조금 줄어 있어 1pt 가 0.905px 이다 (탭 밑의 선이 그림에서 327px, 앱에서 362pt). 그림의 36px 이 40pt 다.
-    static let headerDiameter: CGFloat = 40
-    /// 머리글에서 나란한 두 단추의 간격. 눌리는 자리(44pt)끼리 이만큼 떼면 원 사이가 그림처럼 10pt 가 된다
-    static let headerSpacing: CGFloat = 6
+    /// 머리글과 창 위쪽 단추의 원 지름. 사용자가 만든 그림(32)보다 아주 조금 크게 두어 달 이름 알약(36)과 키가 비슷하다 (2026-12-31)
+    static let headerDiameter: CGFloat = 34
 
     private let systemImage: String
     private let label: String
@@ -38,7 +35,7 @@ struct GlyphCircleButton: View {
     ///   - systemImage: SF Symbol 이름
     ///   - label: VoiceOver 가 읽을 이름 ("검색", "닫기")
     ///   - style: 바탕 모양 (기본 회색 원)
-    ///   - diameter: 보이는 원 지름 (기본 34, 머리글 모양은 40). 눌리는 영역은 항상 44pt 이상.
+    ///   - diameter: 보이는 원 지름 (기본 34). 눌리는 영역은 항상 44pt 이상.
     ///   - action: 눌렀을 때
     init(
         _ systemImage: String,
@@ -50,7 +47,7 @@ struct GlyphCircleButton: View {
         self.systemImage = systemImage
         self.label = label
         self.style = style
-        self.diameter = diameter ?? (style == .header ? GlyphCircleButton.headerDiameter : 34)
+        self.diameter = diameter ?? GlyphCircleButton.headerDiameter
         self.action = action
     }
 
@@ -115,7 +112,7 @@ struct GlyphCircleButton: View {
 // MARK: - HeaderGlyph
 
 /// 머리글 단추 안의 돋보기와 +. 기본 심볼보다 가늘고 끝이 둥근 선이다.
-/// 크기와 굵기는 사용자가 준 그림에서 쟀다: 돋보기 17.6pt(선 2.1), + 14.4pt(선 2.3) (2026-12-29).
+/// 크기는 사용자가 만든 그림에서 쟀다: 돋보기 16pt, + 13.5pt (2026-12-31).
 struct HeaderGlyph: View {
     enum Kind {
         case search
@@ -132,9 +129,8 @@ struct HeaderGlyph: View {
 
     var body: some View {
         LineIconShape(drawing: kind == .search ? HeaderGlyph.searchPath : HeaderGlyph.plusPath)
-            .stroke(color, style: StrokeStyle(lineWidth: kind == .search ? 2.1 : 2.3, lineCap: .round, lineJoin: .round))
-            // 24×24 칸에 그린 그림을 그림 속 크기에 맞게 조금 키운다
-            .frame(width: 26.5, height: 26.5)
+            .stroke(color, style: StrokeStyle(lineWidth: kind == .search ? 2 : 2.2, lineCap: .round, lineJoin: .round))
+            .frame(width: 24, height: 24)
             .accessibilityHidden(true)
     }
 

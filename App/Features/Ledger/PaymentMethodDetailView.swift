@@ -202,7 +202,7 @@ struct PaymentMethodDetailView: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Theme.textSecondary)
                 .shrinksOnlyIfNeeded(0.8)
-            AmountText(amount, size: 24, weight: .bold, minimumScale: 0.5)
+            AmountText(amount, size: Theme.heroAmountSize, weight: .bold, minimumScale: 0.5)
             Text(kindLine(method))
                 .font(.footnote)
                 .monospacedDigit()

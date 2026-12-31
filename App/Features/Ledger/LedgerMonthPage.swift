@@ -306,7 +306,7 @@ struct LedgerComparisonLine: View {
         self.symbolColor = symbolColor
     }
 
-    /// difference = 이번 - 기준 (음수 = 덜 씀). 덜 쓰면 초록, 더 쓰면 빨강.
+    /// difference = 이번 - 기준 (음수 = 덜 씀). 덜 쓰면 초록, 더 쓰면 주황.
     static func spending(difference: Won, prefix: String, sameText: String) -> LedgerComparisonLine {
         if difference < 0 {
             return LedgerComparisonLine(
@@ -323,8 +323,8 @@ struct LedgerComparisonLine: View {
                 highlight: WonFormat.full(difference),
                 trailing: " 더 썼어요",
                 symbol: "arrow.up",
-                // 작은 글자(15pt 굵게)라 대비가 충분한 dangerText 를 쓴다 (successText 와 짝)
-                color: Theme.dangerText
+                // 수입의 빨강과 헷갈리지 않게 예산을 넘었을 때와 같은 주황 (사용자 요청 2026-12-31)
+                color: Theme.overText
             )
         }
         return LedgerComparisonLine(text: sameText, symbol: "equal", color: Theme.textSecondary)

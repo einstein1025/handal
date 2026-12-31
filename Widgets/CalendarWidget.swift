@@ -132,8 +132,8 @@ private struct CalendarWidgetView: View {
             figureLine(
                 label: "예산 초과",
                 value: snapshot.amount(status.overAmount),
-                labelColor: ink.tinted(Theme.dangerText),
-                valueColor: ink.tinted(Theme.dangerText)
+                labelColor: ink.tinted(Theme.overText),
+                valueColor: ink.tinted(Theme.overText)
             )
         } else {
             figureLine(

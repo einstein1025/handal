@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// 가계부 한 줄: 아이콘(`LedgerIcon`), 제목, 설명("카페 · 국민카드 · 할부 1/3 · 고정"), 오른쪽 금액.
-/// 색은 아이콘에만 쓰고 설명은 회색 글자로만 적는다. 줄 높이는 50 (사용자가 준 시안 v4.3 처럼 촘촘하게, 2026-12-29).
+/// 색은 아이콘에만 쓰고 설명은 회색 글자로만 적는다. 줄 높이 51, 금액 15 (사용자가 만든 그림에서 쟀다, 2026-12-31).
 ///
 /// - 제목: 입력한 내용 → 없으면 카테고리 이름 → 없으면 "지출"/"수입".
-/// - 금액: 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(빨간색). 예정이면 옅은 색 + "예정" 태그 + 점선 동그라미 아이콘.
+/// - 금액: 얇은 글씨로 지출 "-12,000원"(기본 글자색), 수입 "+500,000원"(빨간색). 굵은 글씨는 합계(`DayTotalLabel`)에만 써서
+///   한 건씩과 합계가 한눈에 갈린다 (사용자가 만든 그림, 2026-12-31). 예정이면 옅은 색 + "예정" 태그 + 점선 동그라미 아이콘.
 /// - 제목은 두 줄까지 보인다. 더 길면 끝이 "…"로 줄어들고, 금액("-12,345,678원")은 늘 끝까지 보인다.
 /// - 설명은 " · " 자리에서 줄을 바꿔 두 줄까지 보인다. 넘치면 가운데가 줄어들고 끝의 "할부 1/3 · 고정"은 남는다.
 /// - VoiceOver: "카페, 스타벅스, 4,500원 지출, 국민카드, 할부 1/3회차" 처럼 한 번에 읽는다.
@@ -84,14 +85,14 @@ struct TransactionRow: View {
                 entry.amount,
                 kind: entry.kind,
                 showsSign: true,
-                size: 16,
-                weight: .semibold,
+                size: Theme.rowAmountSize,
+                weight: .regular,
                 isPending: entry.isPending
             )
             .layoutPriority(1)
         }
-        .padding(.vertical, 6)
-        .frame(minHeight: 50)
+        .padding(.vertical, 7)
+        .frame(minHeight: 51)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

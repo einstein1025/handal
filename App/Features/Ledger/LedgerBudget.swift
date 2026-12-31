@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Section
 
-/// 예산: "이번 달 예산 ›"과 사용률, 남은(넘은) 돈, 막대, 예산 금액, 안내 한 줄. 흰 바탕에 상자 없이 둔다 (사용자가 준 시안 v4.3, 2026-12-29).
+/// 예산: "예산 ›"과 사용률, 남은(넘은) 돈, 막대, 예산 금액, 안내 한 줄. 흰 바탕에 상자 없이 둔다 (사용자가 준 시안 v4.3, 2026-12-29).
 /// 예산을 넘은 달에는 안내 한 줄이 없다 (사용자 요청 2026-12-29).
 /// 오리는 오른쪽에서 남은(넘은) 돈과 같은 높이에 발을 딛고 있고, 어디를 눌러도 예산 창이 열린다 (오리를 누르면 오리가 움직인다).
 /// 줄 사이 간격과 오리의 크기·자리는 사용자가 그린 그림에서 잰 값이다 (2026-12-29).
@@ -13,7 +13,7 @@ struct LedgerBudgetSection: View {
     private let onEdit: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var amountSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .body) private var amountSize: CGFloat = Theme.heroAmountSize
 
     /// 글자 오른쪽에서 오리가 걷는 길의 폭
     private let roadWidth: CGFloat = 150
@@ -137,7 +137,7 @@ struct LedgerBudgetSection: View {
                     TagLabel(
                         badge,
                         foreground: gauge.isOver ? Theme.overText : Theme.accentText,
-                        background: gauge.isOver ? Theme.dangerSoft : Theme.accentSoft
+                        background: gauge.isOver ? Theme.overSoft : Theme.accentSoft
                     )
                     .monospacedDigit()
                 }
@@ -166,9 +166,8 @@ struct LedgerBudgetSection: View {
 
     // MARK: Text
 
-    private var titleText: String {
-        status.phase == .current ? "이번 달 예산" : DateText.monthShort(status.month) + " 예산"
-    }
+    /// 어느 달인지는 화면 맨 위에 있다
+    private let titleText = "예산"
 
     /// "116.7% 사용". 다음 달 이후는 미리 잡힌 지출만큼이라 "18.8% 예정"
     private func badgeText(_ gauge: LedgerBudgetGauge) -> String? {

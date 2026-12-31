@@ -3,12 +3,12 @@ import SwiftUI
 // MARK: - CalDayPanel
 
 /// 달력 아래에 이어지는, 고른 날의 내용 (사용자가 준 시안 v4.3, 2026-12-29).
-/// - 머리글 "22일 화요일 ›". 누르면 하루 창이 열린다. 지출이 두 건 이상일 때만 날짜 아래에 "합계 13,900원"을 적는다.
-///   한 건이면 바로 아래 줄에 같은 금액이 있어서 적지 않는다 (사용자 요청 2026-12-30, 내역 목록과 같은 규칙).
+/// - 머리글 "12월 29일 ›". 누르면 하루 창이 열린다. 여러 건 적은 날에는 옆에 "지출 2건", 오른쪽 끝에 굵은 "총 126,000원"
+///   (사용자가 만든 그림, 2026-12-31). 한 건이면 바로 아래 줄에 같은 금액이 있어서 적지 않는다 (사용자 요청 2026-12-30).
 /// - 일정 카드: 시간, 이어 둔 지출이 있으면 카테고리별 막대. 누르면 일정 창.
 ///   한 건뿐이고 그 지출이 아래 줄에 있으면 막대와 금액은 뺀다 (`EventSpending.repeatsOnlyAmount`).
 /// - 그 날의 내역 몇 줄. 많으면 "모두 보기"로 하루 창에 보낸다.
-/// - 날짜 줄 오른쪽 끝의 "+ 추가"(`DayAddButton`): 이 날짜로 적는다. 목록 끝에 알약 단추를 두지 않는다 (사용자 요청 2026-12-31).
+/// - 추가 단추는 여기 두지 않는다. 화면 맨 위 노란 + 가 고른 날에 적는다 (사용자 요청 2026-12-31).
 /// - 날짜 옆에 "오늘"이나 "D-3"을 적지 않는다 (사용자 요청 2026-12-31).
 ///
 /// 같은 날이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다. 저장소 내용이 바뀌면 알아서 다시 그린다.
@@ -39,8 +39,7 @@ struct CalDayPanel: View, Equatable {
                 holidayName: store.holidays(on: day).first?.name,
                 total: LedgerDayTotal(of: entries, includesPending: true),
                 calendar: store.calendar,
-                onOpen: { router.showDay(day) },
-                onAdd: { kind in CalQuickDate.present(kind, on: day, store: store, router: router) }
+                onOpen: { router.showDay(day) }
             )
             if !occurrences.isEmpty {
                 eventCards(occurrences, entries: shownEntries)
@@ -169,7 +168,7 @@ struct CalDayPanel: View, Equatable {
 
 // MARK: - Header
 
-/// "22일 화요일 ›" 과 오른쪽 끝의 "+ 추가". 여러 건 적은 날에는 날짜 아래에 합계
+/// "12월 29일 ›  지출 2건"과 오른쪽 끝의 "총 126,000원"
 private struct CalPanelHeader: View {
     let day: DayKey
     let today: DayKey
@@ -178,58 +177,63 @@ private struct CalPanelHeader: View {
     let total: LedgerDayTotal?
     let calendar: Calendar
     let onOpen: () -> Void
-    let onAdd: (QuickAddKind) -> Void
 
     var body: some View {
-        // 합계가 있든 없든 "+ 추가"가 날짜와 같은 높이에 선다
-        HStack(alignment: .calPanelTitle, spacing: 8) {
-            Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 3) {
-                    titleRow
-                        .alignmentGuide(.calPanelTitle) { $0[VerticalAlignment.center] }
-                    if let total {
-                        DayTotalLabel(total, size: 14, isPending: day > today, minimumScale: 0.6, keepsSize: true)
-                            .transition(.opacity)
-                    }
+        Button(action: onOpen) {
+            HStack(alignment: .center, spacing: 8) {
+                titleRow
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let total {
+                    DayTotalLabel(total, isPending: day > today, minimumScale: 0.6)
+                        .layoutPriority(1)
+                        .transition(.opacity)
                 }
-                // 합계까지 두 줄이면 아래 일정 카드에 붙지 않게 조금 띄운다
-                .padding(.bottom, total == nil ? 0 : 4)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(SoftPressButtonStyle(scale: 0.98))
-            .accessibilityLabel(spokenText)
-            .accessibilityHint("두 번 탭하면 이 날을 크게 열어요")
-            .accessibilityAddTraits(.isHeader)
-            DayAddButton(onSelect: onAdd)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SoftPressButtonStyle(scale: 0.98))
+        .accessibilityLabel(spokenText)
+        .accessibilityHint("두 번 탭하면 이 날을 크게 열어요")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 자리가 모자라면 이름표부터, 그다음 건수를 뺀다 (하루 창에는 다 나온다)
+    private var titleRow: some View {
+        ViewThatFits(in: .horizontal) {
+            titleLine(showsCount: true, showsHoliday: true)
+            titleLine(showsCount: true, showsHoliday: false)
+            titleLine(showsCount: false, showsHoliday: false)
         }
     }
 
-    private var titleRow: some View {
-        HStack(alignment: .center, spacing: 6) {
+    private func titleLine(showsCount: Bool, showsHoliday: Bool) -> some View {
+        HStack(alignment: .center, spacing: 8) {
             title
-                .layoutPriority(1)
-            if let holidayName {
-                // 글자가 커서 자리가 모자라면 이름표를 뺀다 (하루 창에는 나온다)
-                ViewThatFits(in: .horizontal) {
-                    TagLabel(holidayName, palette: .red)
-                    Color.clear
-                        .frame(width: 0, height: 0)
-                }
+            if showsCount, let total {
+                Text(total.countText)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .transition(.opacity)
+            }
+            if showsHoliday, let holidayName {
+                TagLabel(holidayName, palette: .red)
             }
         }
     }
 
     private var title: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(DateText.dayWithWeekday(day, calendar: calendar))
-                .font(.headline.weight(.bold))
+            Text(DateText.monthDayLong(day))
+                .font(.callout.weight(.bold))
+                .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.bold))
+                .font(.caption2.weight(.bold))
                 .foregroundStyle(Theme.textTertiary)
         }
     }
@@ -244,19 +248,6 @@ private struct CalPanelHeader: View {
         }
         return pieces.joined(separator: ", ")
     }
-}
-
-// MARK: - Alignment
-
-private extension VerticalAlignment {
-    private enum CalPanelTitle: AlignmentID {
-        static func defaultValue(in context: ViewDimensions) -> CGFloat {
-            context[VerticalAlignment.center]
-        }
-    }
-
-    /// 날짜 글자의 가운데. 단추처럼 날짜가 없는 쪽은 자기 가운데를 맞춘다
-    static let calPanelTitle = VerticalAlignment(CalPanelTitle.self)
 }
 
 // MARK: - Event card

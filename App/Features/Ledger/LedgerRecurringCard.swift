@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 고정 지출·수입: 이번 달 나가는 돈(파랑)과 들어오는 돈(빨강)과 그 비율대로 나눈 가는 막대, 규칙별 날짜·금액·상태(예정 / 건너뜀).
+/// 고정 지출·수입: 화면 맨 위와 같은 배치의 수입(왼쪽)과 지출, 그 비율대로 나눈 가는 막대, 규칙별 날짜·상태와 금액.
 /// 아직 나가지 않은 것이 먼저 나오고, 처음에는 3개만 보인다 (더 보기로 전체).
 /// "관리"를 누르면 가계부 안에서 고정 지출·수입 관리 화면을 연다.
 struct LedgerRecurringCard: View {
@@ -105,61 +105,41 @@ struct LedgerRecurringCard: View {
 
     // MARK: Out / in
 
-    /// 나가는 돈은 파란색, 들어오는 돈은 빨간색 (사용자 요청 2026-12-07).
-    /// 합계, 막대, 줄 금액이 같은 색이라 무엇이 들어오는지 한눈에 보인다. 수입의 빨강은 앱 전체가 같다.
-    private static let outColor: Color = Theme.outgoing
-    private static let inColor: Color = Theme.income
-
-    /// 이번 달 고정 지출(파랑)과 고정 수입(빨강) 합계 + 금액 비율대로 나눈 가는 막대
+    /// 화면 맨 위와 똑같이 왼쪽에 수입, 가운데부터 지출. 막대는 비율대로 수입은 빨강, 지출은 앱의 노랑이다.
+    /// (지출을 파랑으로 구분하던 것은 파랑을 쓰지 말라는 의견으로 뺐다, 사용자 요청 2026-12-31. 수입의 빨강은 앱 전체가 같다.)
     private func flowSection(_ summary: LedgerRecurringSummary) -> some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                if summary.expenseTotal > 0 {
-                    total("나가는 돈", amount: summary.expenseTotal, color: Self.outColor, alignment: .leading)
-                }
-                Spacer(minLength: 8)
-                if summary.incomeTotal > 0 {
-                    total("들어오는 돈", amount: summary.incomeTotal, color: Self.inColor, alignment: .trailing)
-                }
-            }
+        VStack(spacing: 10) {
+            MonthTotalsRow(
+                MonthTotals(income: summary.incomeTotal, expense: summary.expenseTotal),
+                size: Theme.sectionAmountSize
+            )
             GrowingIn { grown in
-                splitBar(out: summary.expenseTotal, in: summary.incomeTotal)
+                splitBar(in: summary.incomeTotal, out: summary.expenseTotal)
                     .scaleEffect(x: max(CGFloat(grown), 0.01), anchor: .leading)
             }
         }
     }
 
-    private func splitBar(out: Won, in income: Won) -> some View {
+    private func splitBar(in income: Won, out: Won) -> some View {
         let whole = Double(max(out + income, 1))
-        let outShare = CGFloat(Double(out) / whole)
+        let inShare = CGFloat(Double(income) / whole)
         let gap: CGFloat = out > 0 && income > 0 ? 3 : 0
         return GeometryReader { proxy in
             let width = max(proxy.size.width - gap, 0)
             HStack(spacing: gap) {
-                if out > 0 {
-                    Capsule()
-                        .fill(Self.outColor.opacity(0.75))
-                        .frame(width: income > 0 ? max(width * outShare, 5) : width)
-                }
                 if income > 0 {
                     Capsule()
-                        .fill(Self.inColor.opacity(0.75))
+                        .fill(Theme.income.opacity(0.6))
+                        .frame(width: out > 0 ? max(width * inShare, 5) : width)
+                }
+                if out > 0 {
+                    Capsule()
+                        .fill(Theme.barFill)
                 }
             }
         }
-        .frame(height: 5)
+        .frame(height: 3.5)
         .accessibilityHidden(true)
-    }
-
-    private func total(_ title: String, amount: Won, color: Color, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
-            Text(title)
-                .font(.footnote)
-                .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-            AmountText(amount, size: 16, weight: .semibold, color: color, keepsSize: true)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private func row(_ item: RecurringMonthItem) -> some View {
@@ -177,7 +157,7 @@ struct LedgerRecurringCard: View {
                     isUpcoming: !item.isApplied
                 )
                     .opacity(isInactive ? 0.5 : 1)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(isInactive ? Theme.textSecondary : Theme.textPrimary)
@@ -190,25 +170,20 @@ struct LedgerRecurringCard: View {
                         .shrinksOnlyIfNeeded(0.8)
                 }
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 4) {
-                    // 나가는 돈 파랑, 들어오는 돈 빨강 (위 막대와 같은 색). 예정은 조금 옅게.
-                    AmountText(
-                        item.amount,
-                        kind: item.kind,
-                        showsSign: true,
-                        size: 16,
-                        weight: .semibold,
-                        isPending: item.status == .upcoming,
-                        color: isInactive ? Theme.textTertiary : (item.kind == .expense ? Self.outColor : Self.inColor),
-                        keepsSize: true
-                    )
-                    .opacity(item.status == .upcoming ? 0.7 : 1)
-                    statusTag(item.status)
-                }
+                AmountText(
+                    item.amount,
+                    kind: item.kind,
+                    showsSign: true,
+                    size: Theme.rowAmountSize,
+                    weight: .regular,
+                    isPending: item.status == .upcoming,
+                    color: isInactive ? Theme.textTertiary : nil,
+                    keepsSize: true
+                )
                 .layoutPriority(1)
             }
-            .padding(.vertical, 8)
-            .frame(minHeight: 52)
+            .padding(.vertical, 7)
+            .frame(minHeight: 51)
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(RowPressButtonStyle())
@@ -277,36 +252,21 @@ struct LedgerRecurringCard: View {
         }
     }
 
-    /// "매달 25일 · 3일 뒤" / "매달 말일 · 내일"
+    /// "매달 25일 · 3일 뒤" / "매달 말일 · 내일" / "매달 5일 · 건너뜀".
+    /// 이미 기록된 것이 보통이라 아무 말도 붙이지 않는다.
     private func dayText(_ item: RecurringMonthItem) -> String {
         let ruleDay = store.rule(item.ruleID)?.dayOfMonth ?? item.day.day
-        var text: String = "매달 " + String(ruleDay) + "일"
-        if ruleDay >= 31 {
-            text = "매달 말일"
-        }
-        if item.status == .upcoming {
-            let days = store.today.days(to: item.day)
-            if days == 1 {
-                text += " · 내일"
-            } else if days > 1 && days <= 31 {
-                text += " · " + String(days) + "일 뒤"
-            }
-        }
-        return text
-    }
-
-    /// 이미 기록된 것이 보통이라 태그를 붙이지 않는다. 예정·건너뜀처럼 다른 것만 알려 준다.
-    @ViewBuilder
-    private func statusTag(_ status: RecurringMonthItem.Status) -> some View {
-        switch status {
+        let text: String = ruleDay >= 31 ? "매달 말일" : "매달 " + String(ruleDay) + "일"
+        switch item.status {
         case .recorded, .due:
-            EmptyView()
+            return text
+        case .skipped, .paused:
+            return text + " · " + item.status.title
         case .upcoming:
-            PendingBadge()
-        case .skipped:
-            TagLabel(status.title, systemImage: "forward.end")
-        case .paused:
-            TagLabel(status.title, systemImage: "pause.fill")
+            let days = store.today.days(to: item.day)
+            if days == 1 { return text + " · 내일" }
+            if days > 1 && days <= 31 { return text + " · " + String(days) + "일 뒤" }
+            return text + " · 예정"
         }
     }
 
@@ -327,7 +287,7 @@ struct LedgerRecurringCard: View {
                     .frame(width: 1, height: 14)
             }
             footerButton("달력으로 보기", systemImage: "calendar") {
-                router.present(.subscriptions(month: month))
+                router.present(.subscriptions(month: month, showsAll: true))
             }
         }
         .padding(.top, 4)

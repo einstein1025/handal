@@ -11,6 +11,8 @@ final class AppRouter {
     var month: MonthKey
     /// 캘린더에서 선택한 날
     var selectedDay: DayKey
+    /// 캘린더를 한 달로 볼지 한 주로 볼지 (머리글의 월·주)
+    var calendarScope: CalendarScope = .month
     /// 가계부에서 보고 있는 화면 (요약·내역·분석). 바꿀 때는 `showLedgerPage`
     private(set) var ledgerPage: LedgerPage = .summary
     /// RootView 가 띄우는 시트
@@ -171,6 +173,14 @@ final class AppRouter {
         month = day.monthKey
         selectedDay = day
         sheet = .day(day)
+    }
+
+    /// 캘린더에서 그 날을 고른다. 한 주로 볼 때는 다른 달의 날도 누를 수 있어서 달도 함께 맞춘다.
+    func show(day: DayKey) {
+        if !month.contains(day) {
+            month = day.monthKey
+        }
+        selectedDay = day
     }
 
     /// 이번 달·오늘로

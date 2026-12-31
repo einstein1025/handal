@@ -3,7 +3,7 @@ import SwiftUI
 /// 카테고리 아이콘: 카테고리 색의 선 아이콘. 바탕 동그라미는 고른 칸에만 깐다 (사용자가 준 시안 v4.3, 2026-12-29).
 /// 가계부 내역의 `LedgerIcon` 과 그림 크기가 똑같다.
 ///
-///     CategoryIcon(category: category, kind: entry.kind)          // 36pt 자리에 24pt 그림
+///     CategoryIcon(category: category, kind: entry.kind)          // 30pt 자리에 20pt 그림
 ///     CategoryIcon(symbol: "cup.and.saucer.fill", color: .brown, size: 52)
 ///     CategoryIcon(category: category, style: .selected)          // 옅은 동그라미 위 (고른 칸)
 struct CategoryIcon: View {
@@ -37,7 +37,7 @@ struct CategoryIcon: View {
         )
     }
 
-    /// 그림 크기 (자리 크기에 대한 비율). 36pt 자리에 24pt
+    /// 그림 크기 (자리 크기에 대한 비율). 30pt 자리에 20pt
     static let glyphRatio: CGFloat = 2.0 / 3.0
 
     var body: some View {

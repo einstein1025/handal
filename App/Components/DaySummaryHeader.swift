@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 내역 목록의 날짜 머리글: 왼쪽에 굵은 날짜와 작은 회색 설명, 오른쪽에 그 날의 합계 (사용자가 만든 그림, 2026-12-29).
-/// 합계가 없는 날(한 건뿐인 날)은 날짜만 적는다. 한 줄에 안 들어가면(큰 글자, 긴 금액) 합계가 아래로 내려간다.
+/// 내역 목록의 날짜 머리글: 왼쪽에 굵은 날짜와 작은 회색 설명("목요일 · 지출 2건"), 오른쪽에 그 날의 합계
+/// (사용자가 만든 그림, 2026-12-31). 합계가 없는 날(한 건뿐인 날)은 날짜만 적는다. 한 줄에 안 들어가면(큰 글자, 긴 금액) 합계가 아래로 내려간다.
 /// VoiceOver 는 날짜와 합계를 한 번에 읽는다.
 ///
 ///     DaySummaryHeader(day: day, today: store.today, total: LedgerDayTotal(of: entries))
@@ -30,7 +30,7 @@ struct DaySummaryHeader: View {
                 titleLine
                     .shrinksOnlyIfNeeded(0.6)
                 if let total {
-                    DayTotalLabel(total, minimumScale: 0.5)
+                    DayTotalLabel(total, alignment: .leading, minimumScale: 0.5)
                         .transition(.opacity)
                 }
             }
@@ -42,7 +42,7 @@ struct DaySummaryHeader: View {
     }
 
     private var titleLine: some View {
-        ListGroupTitle(title.name, detail: title.detail)
+        ListGroupTitle(title.name, detail: [title.detail, total?.countText].compactMap { $0 }.joined(separator: " · "))
     }
 
     private var spokenText: String {
@@ -53,48 +53,89 @@ struct DaySummaryHeader: View {
 
 // MARK: - Day total
 
-/// "합계 13,900원". 수입만 있는 날은 "합계 +530,000원"이고 금액이 수입 색이다
+/// "총 126,000원". 아래의 한 건씩과 헷갈리지 않게 굵게 적고 빼기 표시를 붙이지 않는다 (사용자가 만든 그림, 2026-12-31).
+/// 수입만 있는 날은 금액이 수입 색이다. 지출과 수입이 다 있으면 "총" 대신 이름을 붙여 두 줄로 적는다.
 struct DayTotalLabel: View {
     private let total: LedgerDayTotal
-    private let size: CGFloat
     private let isPending: Bool
+    private let alignment: HorizontalAlignment
     private let minimumScale: CGFloat
-    private let keepsSize: Bool
 
     /// - Parameters:
     ///   - isPending: 앞으로 오갈 돈이면 옅은 색
+    ///   - alignment: 두 줄일 때 맞추는 쪽
     ///   - minimumScale: 자리가 모자랄 때 줄어드는 비율 (1이면 줄이지 않는다)
-    ///   - keepsSize: 보통 글자 크기에서는 제 크기를 지킨다 (`AmountText`)
     init(
         _ total: LedgerDayTotal,
-        size: CGFloat = 14,
         isPending: Bool = false,
-        minimumScale: CGFloat = 1,
-        keepsSize: Bool = false
+        alignment: HorizontalAlignment = .trailing,
+        minimumScale: CGFloat = 1
     ) {
         self.total = total
-        self.size = size
         self.isPending = isPending
+        self.alignment = alignment
         self.minimumScale = minimumScale
-        self.keepsSize = keepsSize
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Text("합계")
-                .font(.footnote)
-                .foregroundStyle(Theme.textSecondary)
+        let isMixed = total.parts.count > 1
+        VStack(alignment: alignment, spacing: 1) {
+            ForEach(total.parts) { part in
+                TotalAmountLabel(
+                    part.amount,
+                    kind: part.kind,
+                    label: isMixed ? part.kind.displayName : "총",
+                    size: isMixed ? Theme.rowAmountSize : Theme.sectionAmountSize,
+                    isPending: isPending,
+                    minimumScale: minimumScale
+                )
+            }
+        }
+    }
+}
+
+/// 여러 건을 더한 금액: 작은 "총" + 굵은 금액, 부호 없이. 하루 합계, 오늘 지출, 이번 달 구독이 함께 쓴다.
+/// 한 건씩의 금액은 얇은 글씨에 부호를 붙인다 (`TransactionRow`).
+///
+///     TotalAmountLabel(38_390, kind: .expense)
+struct TotalAmountLabel: View {
+    private let amount: Won
+    private let kind: TransactionKind
+    private let label: String
+    private let size: CGFloat
+    private let isPending: Bool
+    private let minimumScale: CGFloat
+
+    init(
+        _ amount: Won,
+        kind: TransactionKind,
+        label: String = "총",
+        size: CGFloat = Theme.sectionAmountSize,
+        isPending: Bool = false,
+        minimumScale: CGFloat = 1
+    ) {
+        self.amount = amount
+        self.kind = kind
+        self.label = label
+        self.size = size
+        self.isPending = isPending
+        self.minimumScale = minimumScale
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(label)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(isPending ? Theme.textSecondary : Theme.textPrimary)
                 .lineLimit(1)
                 .fixedSize()
             AmountText(
-                total.amount,
-                kind: total.kind,
-                showsSign: total.kind == .income,
+                amount,
+                kind: kind,
                 size: size,
                 weight: .bold,
                 isPending: isPending,
-                minimumScale: minimumScale,
-                keepsSize: keepsSize
+                minimumScale: minimumScale
             )
         }
     }

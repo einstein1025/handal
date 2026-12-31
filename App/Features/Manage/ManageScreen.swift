@@ -327,7 +327,7 @@ private struct ManageBudgetSummary: View {
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(Theme.textSecondary)
                     .shrinksOnlyIfNeeded(0.8)
-                AmountText(headlineAmount, size: 20, weight: .bold, color: headlineColor)
+                AmountText(headlineAmount, size: Theme.heroAmountSize, weight: .bold, color: headlineColor)
                 Text(detailText)
                     .font(.footnote)
                     .foregroundStyle(detailColor)

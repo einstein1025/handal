@@ -696,6 +696,19 @@ final class AppStoreTests: XCTestCase {
         XCTAssertEqual(store.calendarStyle, .list)
     }
 
+    /// "일정명 표시"도 보기 방식처럼 그 값만 저장하고 다른 계산은 다시 하지 않는다
+    func testEventNamesInCalendarAreSavedWithoutStartingOver() {
+        let directory = makeDirectory()
+        let now = TestDates.date(2026, 12, 10, 12)
+        let store = AppStore(fileStore: DataFileStore(directory: directory), now: now, sideEffectsEnabled: false)
+        XCTAssertFalse(store.showsEventNamesInCalendar)
+        let version = store.version
+        store.updateSettings { $0.showEventNamesInCalendar = true }
+        XCTAssertTrue(store.showsEventNamesInCalendar)
+        XCTAssertEqual(store.version, version)
+        XCTAssertTrue(DataFileStore(directory: directory).load().settings.showEventNamesInCalendar)
+    }
+
     func testLoadSampleDataKeepsDisplaySettings() {
         let store = makeStore()
         store.updateSettings { settings in

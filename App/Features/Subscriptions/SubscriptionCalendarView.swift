@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// 구독 달력: 매달 나가는 구독이 며칠에 나가는지 달력과 목록으로 본다 (사용자 요청 2026-12-27).
-/// 원래 달력과 섞이지 않게 따로 뜨는 창이다. 캘린더의 "구독" 버튼과 가계부의 고정 지출 카드에서 연다.
+/// 구독 달력: 매달 나가는 구독이 며칠에 나가는지 달력과 목록으로 본다 (사용자 요청 2026-12-27, 배치는 사용자가 만든 그림 2026-12-31).
+/// 원래 달력과 섞이지 않게 따로 뜨는 창이다. 캘린더의 "구독" 버튼에서 열면 구독만, 가계부의 고정 지출·수입에서 열면
+/// 고정 지출을 모두 보여 준다. 창 안에서 둘을 바꾸는 단추는 없다.
 ///
-/// 위에서부터: 달 넘기기 + 그 달에 나가는 돈 → 구독 / 고정 지출 전체 → 날짜 칸에 금액과 서비스 로고가 있는 달력 → 날짜순 목록.
-/// 이미 나간 것은 색이 찬 동그라미, 아직 안 나간 것은 점선 동그라미 (`LedgerIcon`).
+/// 위에서부터: "12월 구독 달력" ‹ › → 날짜 칸에 정확한 금액과 서비스 로고가 있는 달력 → "이번 달 구독 4건"과 "총 38,390원" → 날짜순 목록.
+/// 이미 나간 것이 보통이라 아무 말도 적지 않고, 아직 안 나간 것만 "결제 예정"이라고 적는다 (사용자 요청 2026-12-31).
 /// 날짜를 누르면 목록에 그날 것만 남는다. 줄을 누르면 고칠 수 있다.
 struct SubscriptionCalendarView: View {
     @Environment(AppStore.self) private var store
@@ -13,15 +14,20 @@ struct SubscriptionCalendarView: View {
 
     /// 보고 있는 달 (좌우로 넘기면 바뀐다)
     @State private var position: MonthKey?
-    @State private var scope: SubscriptionScope? = nil
     @State private var selectedDay: DayKey? = nil
     @State private var nestedSheet: AppSheet?
 
-    private let initialMonth: MonthKey
+    @ScaledMetric(relativeTo: .headline) private var titleSize: CGFloat = 18
 
-    /// - Parameter month: 처음 보여 줄 달
-    init(month: MonthKey) {
+    private let initialMonth: MonthKey
+    private let showsAll: Bool
+
+    /// - Parameters:
+    ///   - month: 처음 보여 줄 달
+    ///   - showsAll: 구독이 아닌 고정 지출까지 모두 보여 줄지
+    init(month: MonthKey, showsAll: Bool = false) {
         self.initialMonth = month
+        self.showsAll = showsAll
         self._position = State(initialValue: month)
     }
 
@@ -33,23 +39,14 @@ struct SubscriptionCalendarView: View {
             if hasAnyRule {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        monthRow
-                            .padding(.leading, 20)
-                            .padding(.trailing, 12)
-                        if hasBothScopes {
-                            SegmentedPicker(selection: scopeBinding, options: SubscriptionScope.allCases) { $0.title }
-                                .padding(.horizontal, 20)
-                                .padding(.top, 14)
-                        }
                         weekdayRow
-                            .padding(.horizontal, SubscriptionGridStyle.sidePadding)
-                            .padding(.top, 18)
+                            .padding(.horizontal, CalPageLayout.sidePadding)
                         pager
                         list
                             .padding(.horizontal, 20)
-                            .padding(.top, 18)
+                            .padding(.top, 14)
                     }
-                    .padding(.top, 8)
+                    .padding(.top, 14)
                     .padding(.bottom, 32)
                 }
                 .overlay(alignment: .top) {
@@ -95,33 +92,20 @@ struct SubscriptionCalendarView: View {
         }
     }
 
-    /// 구독도 있고 구독이 아닌 고정 지출도 있을 때만 둘을 나눠 고르게 한다
-    private var hasBothScopes: Bool {
-        let rules = store.data.recurringRules.filter { $0.kind == .expense }
-        let count = rules.filter { isSubscription(title: $0.title, categoryID: $0.categoryID) }.count
-        return count > 0 && count < rules.count
+    /// 구독만 보여 줄지. 구독이 하나도 없으면 고정 지출을 모두 보여 준다.
+    private var showsSubscriptionsOnly: Bool {
+        !showsAll && hasSubscription
     }
 
-    /// 고른 적이 없으면 구독부터. 구독이 하나도 없으면 고정 지출을 모두 보여 준다.
-    private var activeScope: SubscriptionScope {
-        hasBothScopes ? (scope ?? .subscriptions) : .all
-    }
-
-    private var scopeBinding: Binding<SubscriptionScope> {
-        Binding(
-            get: { activeScope },
-            set: { newValue in
-                scope = newValue
-                selectedDay = nil
-            }
-        )
+    private var scopeName: String {
+        showsSubscriptionsOnly || !hasAnyRule ? "구독" : "고정 지출"
     }
 
     /// 그 달에 나가는 것들 (날짜순). 멈춰 둔 것은 빼고, 이번 달만 건너뛴 것은 목록에만 흐리게 남긴다.
     private func items(in month: MonthKey) -> [RecurringMonthItem] {
         store.recurringEntries(in: month).filter { item in
             guard item.kind == .expense, item.status != .paused else { return false }
-            return activeScope == .all || isSubscription(title: item.title, categoryID: item.categoryID)
+            return !showsSubscriptionsOnly || isSubscription(title: item.title, categoryID: item.categoryID)
         }
     }
 
@@ -133,15 +117,26 @@ struct SubscriptionCalendarView: View {
 
     // MARK: - Header
 
+    /// "12월 구독 달력" ‹ ›  +  ✕. 하루 창의 머리글과 같은 배치
     private var header: some View {
-        HStack(spacing: 4) {
-            Text(hasSubscription || !hasAnyRule ? "구독 달력" : "고정 지출 달력")
-                .font(.title3.weight(.bold))
+        HStack(spacing: 0) {
+            Text(title)
+                .font(.system(size: titleSize, weight: .bold))
+                .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .contentTransition(.numericText(value: Double(month.index)))
+                .animation(Motion.settle, value: month)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+                .layoutPriority(1)
+            if hasAnyRule {
+                HStack(spacing: -8) {
+                    stepButton("chevron.left", label: "이전 달", delta: -1)
+                    stepButton("chevron.right", label: "다음 달", delta: 1)
+                }
+            }
+            Spacer(minLength: 0)
             GlyphCircleButton("plus", label: "고정 지출 추가", diameter: 32) {
                 nestedSheet = .recurring(.create(kind: .expense))
             }
@@ -154,38 +149,18 @@ struct SubscriptionCalendarView: View {
         .padding(.top, 18)
     }
 
-    /// "12월에 나가는 구독 / 57,990원" + ‹ ›
-    private var monthRow: some View {
-        let current = items(in: month).filter { $0.status != .skipped }
-        let total = current.reduce(0) { $0 + $1.amount }
-        return HStack(alignment: .center, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(DateText.monthTitle(month, hidingYear: store.currentMonth.year) + "에 나가는 " + scopeName)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Theme.textSecondary)
-                    .shrinksOnlyIfNeeded(0.8)
-                AmountText(total, size: 24, weight: .bold, minimumScale: 0.6)
-            }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 8)
-            if month != store.currentMonth {
-                JumpToTodayButton("이번 달") {
-                    move(to: store.currentMonth)
-                }
-                .transition(.opacity)
-            }
-            MonthStepButtons(month: monthBinding, bounds: bounds)
+    /// "12월 구독 달력", 다른 해면 "2027년 1월 구독 달력"
+    private var title: String {
+        guard hasAnyRule else { return scopeName + " 달력" }
+        return DateText.monthTitle(month, hidingYear: store.currentMonth.year) + " " + scopeName + " 달력"
+    }
+
+    private func stepButton(_ systemImage: String, label: String, delta: Int) -> some View {
+        let target = month.adding(months: delta)
+        return GlyphCircleButton(systemImage, label: label, style: .plain, diameter: 32) {
+            move(to: target)
         }
-        .animation(Theme.quick, value: month == store.currentMonth)
-    }
-
-    private var scopeName: String {
-        if hasBothScopes { return activeScope == .subscriptions ? "구독" : "고정 지출" }
-        return hasSubscription ? "구독" : "고정 지출"
-    }
-
-    private var monthBinding: Binding<MonthKey> {
-        Binding(get: { month }, set: { move(to: $0) })
+        .disabled(!bounds.contains(target))
     }
 
     private func move(to target: MonthKey) {
@@ -202,7 +177,7 @@ struct SubscriptionCalendarView: View {
             ForEach(store.weekdayOrder, id: \.self) { weekday in
                 Text(DateText.weekdaySymbol(weekday))
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(weekday == 1 || weekday == 7 ? Theme.weekend : Theme.textSecondary)
+                    .foregroundStyle(Theme.weekdayLabelColor(weekday))
                     .frame(maxWidth: .infinity)
             }
         }
@@ -234,7 +209,7 @@ struct SubscriptionCalendarView: View {
                                 Color.clear
                             }
                         }
-                        .padding(.horizontal, SubscriptionGridStyle.sidePadding)
+                        .padding(.horizontal, CalPageLayout.sidePadding)
                         .containerRelativeFrame(.horizontal)
                         .frame(height: height, alignment: .top)
                         .accessibilityHidden(page != shown)
@@ -267,29 +242,11 @@ struct SubscriptionCalendarView: View {
     private var list: some View {
         let all = items(in: month)
         let visible = selectedDay.map { day in all.filter { $0.day == day } } ?? all
+        // 이번만 건너뛴 것은 줄은 보이지만 나가지 않으니 세지 않는다
+        let counted = visible.filter { $0.status != .skipped }
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(listTitle(count: visible.count))
-                    .font(.headline)
-                    .foregroundStyle(Theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                if selectedDay != nil {
-                    Button {
-                        withAnimation(Theme.snappy) {
-                            selectedDay = nil
-                        }
-                    } label: {
-                        Text("전체 보기")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(Theme.textSecondary)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(SoftPressButtonStyle())
-                }
-            }
-            .frame(minHeight: 44)
+            SectionTotalHeader(listTitle, count: counted.count, total: counted.reduce(0) { $0 + $1.amount })
+                .padding(.bottom, 6)
             if visible.isEmpty {
                 Text("이 달에 나가는 " + scopeName + "이 없어요")
                     .font(.subheadline)
@@ -300,20 +257,35 @@ struct SubscriptionCalendarView: View {
                 SubscriptionRow(
                     item: item,
                     category: store.category(item.categoryID),
-                    methodName: store.paymentMethod(item.paymentMethodID).map { LedgerCopy.methodName($0) },
-                    today: store.today
+                    methodName: store.paymentMethod(item.paymentMethodID).map { LedgerCopy.methodName($0) }
                 ) {
                     open(item)
                 }
             }
+            if selectedDay != nil {
+                Button {
+                    withAnimation(Theme.snappy) {
+                        selectedDay = nil
+                    }
+                } label: {
+                    Text(monthListTitle + " 모두 보기")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(SoftPressButtonStyle())
+            }
         }
     }
 
-    private func listTitle(count: Int) -> String {
-        if let selectedDay {
-            return DateText.monthDayLong(selectedDay)
-        }
-        return count > 0 ? "나가는 날 순서" : DateText.monthShort(month)
+    private var listTitle: String {
+        selectedDay.map { DateText.monthDayLong($0) } ?? monthListTitle
+    }
+
+    /// "이번 달 구독", 다른 달이면 "1월 구독"
+    private var monthListTitle: String {
+        (month == store.currentMonth ? "이번 달" : DateText.monthShort(month)) + " " + scopeName
     }
 
     private func open(_ item: RecurringMonthItem) {
@@ -344,27 +316,13 @@ struct SubscriptionCalendarView: View {
     }
 }
 
-// MARK: - Scope
-
-enum SubscriptionScope: Hashable, CaseIterable {
-    case subscriptions
-    case all
-
-    var title: String {
-        switch self {
-        case .subscriptions: return "구독"
-        case .all: return "고정 지출 전체"
-        }
-    }
-}
-
 // MARK: - Month grid
 
+/// 캘린더 탭과 같은 칸 너비와 숫자 크기. 세로는 그 안에 든 것에 맞춰 줄였다 (사용자 요청 2026-12-31)
 private enum SubscriptionGridStyle {
-    static let rowHeight: CGFloat = 80
-    static let sidePadding: CGFloat = 10
-    static let iconSize: CGFloat = 32
-    static let pairedIconSize: CGFloat = 26
+    static let rowHeight: CGFloat = 70
+    /// 로고 자리의 한 변. 로고는 여기서 조금 작게 그려져 20이 된다 (`LedgerIcon.logoShare`)
+    static let iconSize: CGFloat = 23
 }
 
 /// 한 달 달력. 나가는 날에는 숫자 아래에 금액과 서비스 로고가 있다.
@@ -423,17 +381,16 @@ private struct SubscriptionMonthGrid: View {
                 isSelected: day == selectedDay,
                 numberColor: numberColor(day),
                 fontSize: 12,
-                height: 21,
-                diameter: 24
+                height: 20,
+                diameter: 22
             )
             if !items.isEmpty {
                 Text(amountText(items))
-                    .font(.system(size: 11.5, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.textSecondary)
-                    .shrinksOnlyIfNeeded(0.8)
-                    .frame(height: 15)
-                    .padding(.bottom, 3)
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(items.contains { $0.isApplied } ? Theme.textSecondary : Theme.textTertiary)
+                    .shrinksOnlyIfNeeded(0.7)
+                    .frame(height: 14)
+                    .padding(.bottom, 1)
                 icons(items)
                     .frame(height: SubscriptionGridStyle.iconSize)
             }
@@ -446,41 +403,22 @@ private struct SubscriptionMonthGrid: View {
         Theme.dayNumberColor(weekday: day.weekday(calendar: store.calendar), isHoliday: holidays.contains(day))
     }
 
-    /// 이미 나간 돈은 "-1.7만", 아직이면 "1.7만"
+    /// 줄이지 않은 금액: "-23,200" (사용자 요청 2026-12-31. 아직 나가지 않은 날은 색이 옅다)
     private func amountText(_ items: [RecurringMonthItem]) -> String {
-        let total = items.reduce(0) { $0 + $1.amount }
-        let isWaiting = items.allSatisfy { !$0.isApplied }
-        return isWaiting ? WonFormat.compact(total) : WonFormat.compactSigned(total, kind: .expense)
+        TransactionKind.expense.sign + WonFormat.number(items.reduce(0) { $0 + $1.amount })
     }
 
-    /// 하나면 크게, 둘 이상이면 앞의 둘을 겹치고 남은 수를 적는다
-    @ViewBuilder
+    /// 둘까지는 겹치지 않게 나란히, 셋부터는 하나와 남은 수 "+2" (사용자 요청 2026-12-31)
     private func icons(_ items: [RecurringMonthItem]) -> some View {
-        if items.count == 1 {
-            icon(items[0], size: SubscriptionGridStyle.iconSize)
-        } else if items.count > 1 {
-            ZStack {
-                icon(items[1], size: SubscriptionGridStyle.pairedIconSize)
-                    .offset(x: 9, y: 3)
-                icon(items[0], size: SubscriptionGridStyle.pairedIconSize)
-                    .background {
-                        // 겹친 동그라미 사이를 바탕색으로 띄운다
-                        Circle()
-                            .fill(Theme.background)
-                            .padding(-1.5)
-                    }
-                    .offset(x: -7, y: -2)
+        HStack(spacing: 1) {
+            ForEach(items.prefix(items.count > 2 ? 1 : 2)) { item in
+                icon(item, size: SubscriptionGridStyle.iconSize)
             }
-            .overlay(alignment: .bottomTrailing) {
-                if items.count > 2 {
-                    Text(verbatim: "+" + String(items.count - 2))
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 4)
-                        .frame(height: 15)
-                        .background(Theme.background, in: Capsule())
-                        .offset(x: 17, y: 8)
-                }
+            if items.count > 2 {
+                Text(verbatim: "+" + String(items.count - 1))
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize()
             }
         }
     }
@@ -506,13 +444,13 @@ private struct SubscriptionMonthGrid: View {
 
 // MARK: - Row
 
-/// [아이콘] 넷플릭스                 17,000원
-///          25일 금요일 · 3일 뒤        국민카드
+/// [아이콘] 넷플릭스                 -17,000원
+///          25일 · 국민카드
+/// 가계부의 한 줄(`TransactionRow`)과 같은 배치. 아직이면 뒤에 "결제 예정"을 붙인다
 private struct SubscriptionRow: View {
     let item: RecurringMonthItem
     let category: LedgerCategory?
     let methodName: String?
-    let today: DayKey
     let action: () -> Void
 
     private var isSkipped: Bool { item.status == .skipped }
@@ -527,60 +465,45 @@ private struct SubscriptionRow: View {
                     isUpcoming: !item.isApplied
                 )
                     .opacity(isSkipped ? 0.45 : 1)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(LedgerCopy.title(item.title, category: category, kind: item.kind))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(isSkipped ? Theme.textSecondary : Theme.textPrimary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    dayLine
+                    detail
                         .font(.footnote)
+                        .foregroundStyle(Theme.textSecondary)
                         .shrinksOnlyIfNeeded(0.8)
                 }
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 3) {
-                    AmountText(
-                        item.amount,
-                        size: 16,
-                        weight: .semibold,
-                        color: isSkipped ? Theme.textTertiary : Theme.textPrimary,
-                        keepsSize: true
-                    )
-                    if let methodName {
-                        Text(methodName)
-                            .font(.footnote)
-                            .foregroundStyle(Theme.textSecondary)
-                            .lineLimit(1)
-                    }
-                }
+                AmountText(
+                    item.amount,
+                    kind: item.kind,
+                    showsSign: true,
+                    size: Theme.rowAmountSize,
+                    weight: .regular,
+                    isPending: !item.isApplied,
+                    color: isSkipped ? Theme.textTertiary : nil,
+                    keepsSize: true
+                )
                 .layoutPriority(1)
             }
-            .padding(.vertical, 8)
-            .frame(minHeight: Theme.rowHeight)
+            .padding(.vertical, 7)
+            .frame(minHeight: 51)
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(RowPressButtonStyle())
     }
 
-    private var dayLine: Text {
-        let day = Text(DateText.dayWithWeekday(item.day)).foregroundStyle(Theme.textSecondary)
-        let dot = Text(verbatim: " · ").foregroundStyle(Theme.textTertiary)
+    /// "23일 · 현금", 아직이면 "23일 · 현금 · 결제 예정"
+    private var detail: Text {
+        let place = Text([String(item.day.day) + "일", methodName].compactMap { $0 }.joined(separator: " · "))
         if isSkipped {
-            return day + dot + Text("이번만 건너뜀").foregroundStyle(Theme.textSecondary)
+            return place + Text(verbatim: " · ") + Text("이번만 건너뜀")
         }
-        let left = today.days(to: item.day)
-        if item.isApplied {
-            return day + dot + Text(left == 0 ? "오늘 나갔어요" : "나갔어요").foregroundStyle(Theme.textSecondary)
-        }
-        let phrase: String
-        switch left {
-        case 0: phrase = "오늘"
-        case 1: phrase = "내일"
-        default: phrase = String(left) + "일 뒤"
-        }
-        // 일주일 안에 나갈 것은 눈에 띄게
-        return day + dot + Text(phrase)
-            .fontWeight(left <= 7 ? .semibold : .regular)
-            .foregroundStyle(left <= 7 ? Theme.accentText : Theme.textSecondary)
+        guard !item.isApplied else { return place }
+        return place + Text(verbatim: " · ")
+            + Text("결제 예정").fontWeight(.semibold).foregroundStyle(Theme.accentText)
     }
 }

@@ -425,7 +425,7 @@ private struct ManageCategoryRow: View {
                 .truncationMode(.tail)
             Spacer(minLength: 8)
             if amount > 0 {
-                AmountText(amount, size: 16, weight: .semibold, keepsSize: true)
+                AmountText(amount, size: Theme.rowAmountSize, weight: .semibold, keepsSize: true)
                     .layoutPriority(1)
             }
         }

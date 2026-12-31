@@ -53,11 +53,16 @@ enum ScreenshotMode {
         /// 가계부의 내역 · 분석 탭 (요약은 `ledger`)
         case ledgerHistory
         case ledgerAnalysis
-        /// 가계부에서 지난달을 볼 때 (머리글에 "이번 달" 단추가 나온다)
+        /// 가계부에서 지난달을 볼 때
         case ledgerPast
         /// 달력 보기 방식: 스택형 · 목록 (상세형은 `calendar`)
         case calendarStack
         case calendarList
+        /// 달력에서 "일정명 표시"를 켠 모습, "주"를 고른 모습
+        case calendarNames
+        case calendarWeek
+        /// 달력에서 수입과 지출이 여러 건인 날을 고른 모습
+        case calendarMixed
         /// 달력에서 지출을 이어 둔 일정이 있는 날을 고른 모습
         case calendarDay
         /// 달력에서 한 건만 적은 날을 고른 모습 (날짜 옆에 합계가 없어야 한다)
@@ -78,7 +83,8 @@ enum ScreenshotMode {
         var tab: AppTab {
             switch self {
             case .onboarding, .calendar, .day, .event, .leave, .emptyDay, .subscriptions,
-                 .calendarStack, .calendarList, .calendarDay, .calendarSingle, .calendarOneLinked, .dayOneLinked,
+                 .calendarStack, .calendarList, .calendarNames, .calendarWeek, .calendarMixed,
+                 .calendarDay, .calendarSingle, .calendarOneLinked, .dayOneLinked,
                  .eventDetail, .eventDetailSingle, .linkExpenses:
                 return .calendar
             case .ledger, .search, .expense, .expenseEdit, .expenseNext, .card, .saved, .cardStyle, .quick, .quickTyping,
@@ -129,7 +135,8 @@ enum ScreenshotMode {
                 let linked = store.data.transactions.first { $0.eventLink != nil }
                 return linked.map { .linkEvent(transactionID: $0.id) }
             case .onboarding, .calendar, .ledger, .manage, .budget, .payments, .recurring, .categories, .lockGuide, .saved, .overBudget,
-                 .ledgerHistory, .ledgerAnalysis, .ledgerPast, .calendarStack, .calendarList, .calendarDay, .calendarSingle, .calendarOneLinked:
+                 .ledgerHistory, .ledgerAnalysis, .ledgerPast, .calendarStack, .calendarList,
+                 .calendarNames, .calendarWeek, .calendarMixed, .calendarDay, .calendarSingle, .calendarOneLinked:
                 return nil
             }
         }
@@ -199,6 +206,16 @@ enum ScreenshotMode {
         if store.settings.calendarStyle != scene.calendarStyle {
             store.updateSettings { $0.calendarStyle = scene.calendarStyle }
         }
+        if scene == .calendarNames {
+            addBusyDay(to: store)
+            store.updateSettings { $0.showEventNamesInCalendar = true }
+        }
+        if scene == .calendarWeek {
+            router.calendarScope = .week
+        }
+        if scene == .calendarMixed {
+            addMixedDay(to: store)
+        }
         if scene == .calendarOneLinked || scene == .dayOneLinked || scene == .eventDetailSingle {
             keepOneLinkedExpense(in: store)
         }
@@ -244,7 +261,7 @@ enum ScreenshotMode {
             // 카드가 다 올라오고 오리가 예산 막대 위를 다 걸어올 때까지 (예산을 넘으면 넘어질 때까지)
             try? await Task.sleep(nanoseconds: scene == .overBudget ? 6_400_000_000 : 4_600_000_000)
         } else if scene == .ledgerHistory || scene == .ledgerAnalysis || scene == .calendarDay || scene == .calendarSingle
-                    || scene == .calendarOneLinked {
+                    || scene == .calendarOneLinked || scene == .calendarNames || scene == .calendarWeek || scene == .calendarMixed {
             // 방금 더한 줄의 노란빛이 가시고 그래프가 다 차오를 때까지
             try? await Task.sleep(nanoseconds: 2_600_000_000)
         }
@@ -273,6 +290,35 @@ enum ScreenshotMode {
             )
         }
         store.save(newTransactions: [], rules: rules)
+        store.toast = nil
+    }
+
+    /// 오늘에 일정을 넷 더한다 (이름은 두 개까지, 나머지는 "외 N건"인지 본다)
+    @MainActor
+    private static func addBusyDay(to store: AppStore) {
+        let titles = ["팀 회의", "자동제어 기말 발표", "헬스장", "저녁 약속"]
+        for (index, title) in titles.enumerated() {
+            let start = CalendarMath.date(on: store.today, hour: 9 + index * 3, minute: 0, calendar: store.calendar)
+            store.save(CalendarEvent(title: title, start: start, end: start.addingTimeInterval(3_600), createdAt: store.now))
+        }
+        store.toast = nil
+    }
+
+    /// 오늘에 수입 한 건과 지출 두 건을 더한다 (합계를 따로 적는지 본다)
+    @MainActor
+    private static func addMixedDay(to store: AppStore) {
+        let records: [(String, Won, TransactionKind)] = [("양꼬치", 30_000, .expense), ("양꼬치", 96_000, .expense), ("용돈", 100_000, .income)]
+        let transactions = records.map { title, amount, kind in
+            TransactionRecord(
+                kind: kind,
+                amount: amount,
+                title: title,
+                date: store.now,
+                categoryID: store.categories(for: kind).first?.id,
+                paymentMethodID: kind == .expense ? store.activeCards.first?.id : nil
+            )
+        }
+        store.save(newTransactions: transactions, rules: [])
         store.toast = nil
     }
 

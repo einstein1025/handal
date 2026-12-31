@@ -187,8 +187,7 @@ struct WidgetWeekdayRow: View {
 
     private func color(_ weekday: Int) -> Color {
         guard ink.isFullColor else { return ink.secondary }
-        if weekday == 1 || weekday == 7 { return Theme.weekend }
-        return Theme.textSecondary
+        return Theme.weekdayLabelColor(weekday)
     }
 }
 

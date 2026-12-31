@@ -163,13 +163,11 @@ enum WidgetEventText {
 
 /// 위젯의 예산 문구와 색
 enum WidgetBudgetCopy {
-    /// 링·막대 색: 기본 강조색 → 85% 이상 주황 → 넘으면 빨강
+    /// 링·막대 색: 넘기 전까지는 노랑, 넘으면 주황. 앱의 예산 막대와 같다.
+    /// 빨강은 수입 색이라 쓰지 않는다 (사용자 요청 2026-12-31)
     static func tint(for status: BudgetStatus) -> Color {
         if status.hasBudget && status.spent > status.budget {
-            return Theme.danger
-        }
-        if status.hasBudget && status.progress >= 0.85 {
-            return Theme.warning
+            return Theme.overStrong
         }
         return Theme.accentStrong
     }

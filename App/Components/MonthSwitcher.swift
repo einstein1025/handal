@@ -2,25 +2,39 @@ import SwiftUI
 
 // MARK: - MonthSwitcher
 
-/// ‹ 2026년 12월 › 달 이동 줄.
-/// - 화살표는 44pt 터치 영역, 달이 바뀌면 숫자가 굴러가듯 바뀌고 가벼운 햅틱이 온다.
-/// - `onTitleTap`을 주면 제목 옆에 ⌄ 표시가 생기고, 누르면 그 동작(보통 MonthPickerSheet 열기)을 한다.
+/// 달 이동 알약: ‹ 2026년 12월 ›. 캘린더, 가계부, 카드·카테고리 창이 모두 이 모양을 쓴다
+/// (사용자가 만든 그림, 2026-12-31. 전에는 화면마다 달 이름과 화살표의 자리와 크기가 달랐다).
+/// - 보이는 높이는 36, 눌리는 높이는 44. 가로로 자리를 꽉 채우고 달 이름은 늘 가운데에 있다.
+/// - 달이 바뀌면 숫자가 굴러가듯 바뀐다.
+/// - `onTitleTap`을 주면 달 이름을 눌러 그 동작(보통 MonthPickerSheet 열기)을 한다.
 /// - `bounds`를 주면 범위 끝에서 화살표가 흐려지고 눌리지 않는다 (달력 페이지 범위 ±120개월 등).
+/// - 햅틱은 `givesFeedback` 일 때만 여기서 준다. 캘린더와 가계부는 `MonthPager` 와 `LedgerPagePager` 가 준다.
 ///
 ///     MonthSwitcher(month: $router.month) { showMonthPicker = true }
 ///     MonthSwitcher(month: $router.month, bounds: first...last)
 struct MonthSwitcher: View {
     @Binding private var month: MonthKey
     private let bounds: ClosedRange<MonthKey>?
+    private let givesFeedback: Bool
     private let onTitleTap: (() -> Void)?
+
+    /// 보이는 알약의 높이 (기본 글자 크기)
+    private static let height: CGFloat = 36
 
     /// - Parameters:
     ///   - month: 보여 주는 달
     ///   - bounds: 갈 수 있는 달의 범위 (nil 이면 제한 없음)
+    ///   - givesFeedback: 달이 바뀔 때 여기서 햅틱을 줄지
     ///   - onTitleTap: 제목을 눌렀을 때 (nil 이면 제목은 눌리지 않는다)
-    init(month: Binding<MonthKey>, bounds: ClosedRange<MonthKey>? = nil, onTitleTap: (() -> Void)? = nil) {
+    init(
+        month: Binding<MonthKey>,
+        bounds: ClosedRange<MonthKey>? = nil,
+        givesFeedback: Bool = true,
+        onTitleTap: (() -> Void)? = nil
+    ) {
         self._month = month
         self.bounds = bounds
+        self.givesFeedback = givesFeedback
         self.onTitleTap = onTitleTap
     }
 
@@ -30,25 +44,28 @@ struct MonthSwitcher: View {
                 step(-1)
             }
             titleView
+                .frame(maxWidth: .infinity)
             arrowButton(systemImage: "chevron.right", label: "다음 달", isEnabled: canStep(1)) {
                 step(1)
             }
         }
-        .sensoryFeedback(.selection, trigger: month)
+        .background {
+            Capsule()
+                .fill(Theme.monthPill)
+                .shadow(color: Theme.monthPillShadow, radius: 7, x: 0, y: 2)
+                // 눌리는 자리(44)는 보이는 알약(36)보다 위아래로 4pt 씩 넓다
+                .padding(.vertical, (44 - MonthSwitcher.height) / 2)
+        }
+        .sensoryFeedback(.selection, trigger: month) { _, _ in givesFeedback }
     }
 
     @ViewBuilder
     private var titleView: some View {
         if let onTitleTap {
             Button(action: onTitleTap) {
-                HStack(spacing: 4) {
-                    titleText
-                    Image(systemName: "chevron.down")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Theme.textTertiary)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                titleText
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(SoftPressButtonStyle())
             .accessibilityLabel(DateText.monthTitle(month))
@@ -61,18 +78,19 @@ struct MonthSwitcher: View {
 
     private var titleText: some View {
         Text(DateText.monthTitle(month))
-            .font(.title3.weight(.bold))
+            .font(.callout.weight(.bold))
             .monospacedDigit()
             .foregroundStyle(Theme.textPrimary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .contentTransition(.numericText(value: Double(month.index)))
+            .animation(Motion.settle, value: month)
     }
 
     private func arrowButton(systemImage: String, label: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(isEnabled ? Theme.textSecondary : Theme.textTertiary.opacity(0.5))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())

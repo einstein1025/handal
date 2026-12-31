@@ -25,6 +25,21 @@ enum AppTab: String, Hashable, CaseIterable, Identifiable {
     }
 }
 
+/// 캘린더의 월·주
+enum CalendarScope: Int, Hashable, CaseIterable, Identifiable {
+    case month
+    case week
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .month: return "월"
+        case .week: return "주"
+        }
+    }
+}
+
 /// 가계부 안의 세 화면 (사용자가 준 시안 v4.3, 2026-12-29). 달을 넘겨도 보던 화면이 그대로 남는다.
 enum LedgerPage: Int, Hashable, CaseIterable, Identifiable {
     case summary
@@ -123,7 +138,8 @@ enum AppSheet: Identifiable, Hashable {
     /// 가계부에서 카드를 눌렀을 때의 카드 창
     case paymentMethod(id: UUID, month: MonthKey)
     /// 구독과 고정 지출이 언제 나가는지 보는 달력
-    case subscriptions(month: MonthKey)
+    /// - showsAll: 구독이 아닌 고정 지출까지 모두 (가계부의 고정 지출·수입에서 열 때)
+    case subscriptions(month: MonthKey, showsAll: Bool = false)
     /// 일정 하나와 거기에 쓴 돈. start 는 반복 일정에서 누른 회차의 시작 시각
     case eventDetail(id: UUID, start: Date)
     /// 일정에 지출 여러 건을 잇는 창
@@ -140,7 +156,7 @@ enum AppSheet: Identifiable, Hashable {
         case .recurring(let mode): return "recurring-\(mode)"
         case .day(let day): return "day-\(day.description)"
         case .paymentMethod(let id, let month): return "payment-\(id.uuidString)-\(month.description)"
-        case .subscriptions(let month): return "subscriptions-\(month.description)"
+        case .subscriptions(let month, let showsAll): return "subscriptions-\(month.description)-\(showsAll)"
         case .eventDetail(let id, let start): return "eventDetail-\(id.uuidString)-\(start.timeIntervalSince1970)"
         case .linkExpenses(let id, let start): return "linkExpenses-\(id.uuidString)-\(start.timeIntervalSince1970)"
         case .linkEvent(let id): return "linkEvent-\(id.uuidString)"

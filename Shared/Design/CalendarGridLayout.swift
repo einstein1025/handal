@@ -65,7 +65,8 @@ struct CalGridMetrics: Equatable {
         let available: CGFloat = rowHeight - topBlock - amountBlock(lines: amountLines)
         guard available > 0 else { return 0 }
         let raw: CGFloat = (available + laneSpacing) / laneStride
-        return max(0, Int(raw.rounded(.down)))
+        // 글자 크기를 바꾼 아이폰에서는 딱 맞는 높이도 소수점 끝에서 모자란 것으로 나올 수 있다
+        return max(0, Int((raw + 0.001).rounded(.down)))
     }
 
     /// 일정 띠 조각이 놓이는 자리 (한 주의 왼쪽 위가 0, 0)
@@ -486,7 +487,17 @@ enum CalLayoutBuilder {
     ///   일정 줄은 금액 자리를 뺀 높이만큼만 써서 서로 겹치지 않는다.
     /// - 금액이 없는 칸은 그 자리까지 일정을 더 보여 준다.
     /// - 작은 화면에서는 일정이 있는 칸만 금액 줄을 하나씩 줄여(수입 먼저) 일정이 최소 한 줄은 보이게 한다.
-    static func resolve(week: CalWeekLayout, metrics: CalGridMetrics, cellWidth: CGFloat, rowHeight: CGFloat) -> CalRowResolved {
+    /// - Parameters:
+    ///   - titleLimit: 한 칸에 이름을 보여 주는 일정 수 (공휴일은 세지 않는다). 넘으면 "외 N건". nil 이면 들어가는 만큼
+    ///   - wrapsLongTitles: 긴 제목을 빈 줄까지 두 줄로 늘릴지. 앱의 달력은 모두 한 줄이라 높이가 고르다 (사용자 요청 2026-12-31)
+    static func resolve(
+        week: CalWeekLayout,
+        metrics: CalGridMetrics,
+        cellWidth: CGFloat,
+        rowHeight: CGFloat,
+        titleLimit: Int? = nil,
+        wrapsLongTitles: Bool = true
+    ) -> CalRowResolved {
         let occupied = occupiedColumns(of: week.items)
         var cellLines = Array(repeating: 0, count: 7)
         var capacities = Array(repeating: 0, count: 7)
@@ -504,7 +515,12 @@ enum CalLayoutBuilder {
             cellLines[info.column] = wanted
             capacities[info.column] = metrics.laneCapacity(rowHeight: rowHeight, amountLines: wanted)
         }
-        let rowPlan = plan(items: week.items, capacities: capacities) { piece in
+        let rowPlan = plan(
+            items: week.items,
+            capacities: capacities,
+            titleLimit: titleLimit,
+            wrapsLongTitles: wrapsLongTitles
+        ) { piece in
             let column = piece.startColumn
             let width: CGFloat = cellWidth
                 - metrics.leadingInset(column: column) - metrics.trailingInset(column: column)
@@ -532,11 +548,16 @@ enum CalLayoutBuilder {
     }
 
     /// 칸마다 보이는 줄 수를 정하고, 넘치는 칸은 마지막 줄을 "+N"으로 바꾼다.
-    /// 숨을 일정이 하루짜리 하나뿐이면 "+1" 대신 그 일정을 마지막 줄에 그대로 보여 준다.
-    /// - Parameter isTooLong: 하루짜리 칩의 제목이 한 줄에 다 안 들어가는지
+    /// 숨을 일정이 하루짜리 하나뿐이면 "+1" 대신 그 일정을 마지막 줄에 그대로 보여 준다 (이름 수를 정해 둔 때는 빼고).
+    /// - Parameters:
+    ///   - titleLimit: 한 칸에 이름을 보여 주는 일정 수 (nil 이면 들어가는 만큼)
+    ///   - wrapsLongTitles: 긴 제목을 두 줄로 늘릴지
+    ///   - isTooLong: 하루짜리 칩의 제목이 한 줄에 다 안 들어가는지
     static func plan(
         items: [CalLaneItem],
         capacities: [Int],
+        titleLimit: Int? = nil,
+        wrapsLongTitles: Bool = true,
         isTooLong: (CalLanePiece) -> Bool
     ) -> CalRowPlan {
         var maxLane = Array(repeating: -1, count: 7)
@@ -563,12 +584,14 @@ enum CalLayoutBuilder {
                 dots.append(column)
                 continue
             }
-            guard maxLane[column] >= capacity else { continue }
-            let visibleLanes = capacity - 1
+            let allowedLanes = lanes(at: column, holding: titleLimit, in: items)
+            guard maxLane[column] >= capacity || allowedLanes != nil else { continue }
+            // "외 N건"이 들어갈 줄 하나를 남긴다
+            let visibleLanes = min(capacity - 1, allowedLanes ?? capacity - 1)
             let hidden = items.filter { item in
                 item.startColumn <= column && column <= item.endColumn && item.lane >= visibleLanes
             }
-            if hidden.count == 1, let only = hidden.first, only.startColumn == only.endColumn {
+            if allowedLanes == nil, hidden.count == 1, let only = hidden.first, only.startColumn == only.endColumn {
                 // 이 칸에서 visibleLanes 줄은 비어 있다 (그 줄 이상은 이 일정 하나뿐) → 그 줄로 올린다.
                 relocatedLane[only.id] = visibleLanes
             } else {
@@ -594,9 +617,21 @@ enum CalLayoutBuilder {
             }
             pieces.append(contentsOf: visiblePieces(of: item, limit: limit))
         }
-        makeRoomForLongTitles(&pieces, overflow: overflow, capacity: fullCapacity, isTooLong: isTooLong)
-        growSingleDayChips(&pieces, overflow: overflow, capacity: fullCapacity, isTooLong: isTooLong)
+        if wrapsLongTitles {
+            makeRoomForLongTitles(&pieces, overflow: overflow, capacity: fullCapacity, isTooLong: isTooLong)
+            growSingleDayChips(&pieces, overflow: overflow, capacity: fullCapacity, isTooLong: isTooLong)
+        }
         return CalRowPlan(pieces: pieces, overflow: overflow, dotColumns: dots)
+    }
+
+    /// 이 칸의 일정이 `limit` 보다 많으면, 이름을 딱 `limit` 개 보여 주는 줄 수. 많지 않으면 nil
+    private static func lanes(at column: Int, holding limit: Int?, in items: [CalLaneItem]) -> Int? {
+        guard let limit else { return nil }
+        let lanes = items
+            .filter { !$0.isHoliday && $0.startColumn <= column && column <= $0.endColumn }
+            .map(\.lane)
+            .sorted()
+        return lanes.count > limit ? lanes[limit] : nil
     }
 
     /// 하루짜리 일정 칩의 최대 줄 수 (아이폰 기본 캘린더와 같다)

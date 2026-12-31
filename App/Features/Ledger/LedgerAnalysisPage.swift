@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 가계부 "분석": 카테고리별 지출 → 누적 지출 → 이번 달 할부 → 월별 지출 (사용자가 준 시안 v4.3, 2026-12-29).
-/// 흰 바탕에 상자 없이 놓고 구역 사이에 얇은 선만 긋는다. 보여 줄 것이 없는 구역은 선까지 통째로 빠진다.
+/// 요약과 똑같이 흰 바탕에 상자도 선도 없이 놓고 구역 사이는 같은 여백으로만 나눈다. 보여 줄 것이 없는 구역은 통째로 빠진다.
 struct LedgerAnalysisPage: View {
     private let month: MonthKey
     private let onNavigate: (LedgerDestination) -> Void
@@ -21,15 +21,11 @@ struct LedgerAnalysisPage: View {
 
     var body: some View {
         let content = LedgerAnalysisContent(month: month, store: store)
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
             if content.sections.isEmpty {
                 LedgerEmptyMonthCard(month: month, phase: content.ledger.phase)
             } else {
                 ForEach(content.sections) { section in
-                    if section != content.sections.first {
-                        InsetHairline()
-                            .padding(.vertical, 20)
-                    }
                     sectionView(section, content: content)
                 }
             }
@@ -61,7 +57,12 @@ struct LedgerAnalysisPage: View {
                 onCompare: { showsCompare = true }
             )
         case .flow:
-            LedgerFlowChartCard(ledger: content.ledger, previous: content.previous, budget: content.budget)
+            LedgerFlowChartCard(
+                ledger: content.ledger,
+                previous: content.previous,
+                budget: content.budget,
+                insights: store.insights(for: month)
+            )
         case .installments:
             LedgerInstallmentCard(month: month, summaries: content.installments)
         case .trend:
@@ -87,7 +88,7 @@ private enum LedgerAnalysisSection: Int, Identifiable {
     var id: Int { rawValue }
 }
 
-/// 분석 화면이 보여 줄 값과 구역. 구역 사이의 선을 알맞게 그으려고 무엇이 보일지 먼저 정한다.
+/// 분석 화면이 보여 줄 값과 구역. 빈 구역의 여백이 남지 않게 무엇이 보일지 먼저 정한다.
 private struct LedgerAnalysisContent {
     let ledger: MonthLedger
     let previous: MonthLedger

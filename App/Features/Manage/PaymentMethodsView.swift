@@ -398,7 +398,7 @@ private struct ManagePaymentMethodRow: View {
             // 손쉬운 사용의 아주 큰 글자에서는 줄 밖으로 넘치지 않게 다시 줄어들 수 있게 둔다
             AmountText(
                 spent,
-                size: 16,
+                size: Theme.rowAmountSize,
                 weight: .semibold,
                 color: amountColor,
                 minimumScale: dynamicTypeSize.isAccessibilitySize ? 0.6 : 1

@@ -173,7 +173,7 @@ private struct LedgerCompareRow: View {
                     Spacer(minLength: 8)
                     AmountText(
                         item.amount,
-                        size: 16,
+                        size: Theme.rowAmountSize,
                         weight: .semibold,
                         color: item.amount > 0 ? nil : Theme.textSecondary,
                         keepsSize: true

@@ -16,27 +16,70 @@ final class CalendarViewsTests: XCTestCase {
         amountLineHeight: 14
     )
 
-    func testDetailRowsLeaveRoomForTheDayPanel() {
-        let height = CalPageLayout.detailRowHeight(available: 700, weekCount: 5, metrics: metrics)
-        XCTAssertEqual(height, 120)
-        XCTAssertGreaterThanOrEqual(700 - height * 5, CalPageLayout.panelPeek)
-        XCTAssertGreaterThan(CalPageLayout.panelPeek, CalPageLayout.panelHeaderHeight)
+    /// 이름을 켜면 어느 주든 이름 두 줄과 "외 2건", 금액이 겹치지 않고 들어간다
+    func testNameRowsFitTwoTitlesTheRestAndTheAmount() {
+        let height = CalPageLayout.rowHeight(showsNames: true, metrics: metrics)
+        XCTAssertEqual(metrics.laneCapacity(rowHeight: height, amountLines: 1), CalPageLayout.titleLimit + 1)
+        // 수입과 지출이 다 있는 날에도 이름 두 줄은 들어간다
+        XCTAssertEqual(metrics.laneCapacity(rowHeight: height, amountLines: 2), CalPageLayout.titleLimit)
     }
 
-    /// 다섯 주짜리 달: 수입과 지출이 다 있는 날에도 일정 두 줄(긴 제목 하나)이 들어간다
-    func testFiveWeekRowsFitTwoEventLinesAboveTwoAmounts() {
-        // 393×852 아이폰
-        let height = CalPageLayout.detailRowHeight(available: 600, weekCount: 5, metrics: metrics)
-        XCTAssertEqual(metrics.laneCapacity(rowHeight: height, amountLines: 2), 2)
-        // 402×874 아이폰
-        let tall = CalPageLayout.detailRowHeight(available: 619, weekCount: 5, metrics: metrics)
-        XCTAssertEqual(metrics.laneCapacity(rowHeight: tall, amountLines: 1), 3)
+    /// 이름을 끄면 줄이 낮아져 아래 하루 내용이 더 보인다
+    func testDotRowsAreShorterAndFitBothAmounts() {
+        let dots = CalPageLayout.rowHeight(showsNames: false, metrics: metrics)
+        XCTAssertLessThan(dots, CalPageLayout.rowHeight(showsNames: true, metrics: metrics))
+        let dotsEnd = metrics.topBlock + 2 + CalPageLayout.dotSize
+        XCTAssertGreaterThan(dots - metrics.amountBlock(lines: 2), dotsEnd)
     }
 
-    func testDetailRowsAlwaysFitTwoEventsAndOneAmount() {
-        let height = CalPageLayout.detailRowHeight(available: 420, weekCount: 6, metrics: metrics)
-        XCTAssertEqual(height, 81)
-        XCTAssertEqual(metrics.laneCapacity(rowHeight: height, amountLines: 1), 2)
+    /// 한 칸에 이름은 두 개까지, 나머지는 "외 N건" (사용자 요청 2026-12-31)
+    func testCellsShowTwoTitlesAndCountTheRest() {
+        let items = (0..<4).map { item("일정\($0)", 4, 4, lane: $0) } + [item("다른 날", 6, 6)]
+        let plan = CalLayoutBuilder.plan(
+            items: items,
+            capacities: Array(repeating: 3, count: 7),
+            titleLimit: 2,
+            wrapsLongTitles: false
+        ) { _ in true }
+        XCTAssertEqual(plan.pieces.filter { $0.startColumn == 4 }.count, 2)
+        XCTAssertEqual(plan.overflow.map(\.column), [4])
+        XCTAssertEqual(plan.overflow.first?.count, 2)
+        // 제목이 길어도 모두 한 줄이라 높이가 고르다
+        XCTAssertTrue(plan.pieces.allSatisfy { $0.extraLanes == 0 })
+    }
+
+    /// 자리가 남아도 셋째 일정은 이름 대신 "외 1건"
+    func testThirdTitleIsCountedEvenWithRoom() {
+        let items = (0..<3).map { item("일정\($0)", 2, 2, lane: $0) }
+        let plan = CalLayoutBuilder.plan(
+            items: items,
+            capacities: Array(repeating: 6, count: 7),
+            titleLimit: 2,
+            wrapsLongTitles: false
+        ) { _ in false }
+        XCTAssertEqual(plan.pieces.count, 2)
+        XCTAssertEqual(plan.overflow.first?.count, 1)
+        // 두 개뿐이면 그대로 다 보인다
+        let two = CalLayoutBuilder.plan(
+            items: Array(items.prefix(2)),
+            capacities: Array(repeating: 6, count: 7),
+            titleLimit: 2,
+            wrapsLongTitles: false
+        ) { _ in false }
+        XCTAssertEqual(two.pieces.count, 2)
+        XCTAssertTrue(two.overflow.isEmpty)
+    }
+
+    // MARK: - 주 보기
+
+    func testWeekStartsOnTheChosenWeekday() {
+        // 2026-12-31 은 목요일
+        let day = TestDates.day(2026, 12, 31)
+        XCTAssertEqual(CalWeekRange.start(of: day, firstWeekday: 1, calendar: TestDates.calendar), TestDates.day(2026, 12, 27))
+        XCTAssertEqual(CalWeekRange.start(of: day, firstWeekday: 2, calendar: TestDates.calendar), TestDates.day(2026, 12, 28))
+        let sunday = TestDates.day(2026, 12, 27)
+        XCTAssertEqual(CalWeekRange.start(of: sunday, firstWeekday: 1, calendar: TestDates.calendar), sunday)
+        XCTAssertEqual(CalWeekRange.start(of: sunday, firstWeekday: 2, calendar: TestDates.calendar), TestDates.day(2026, 12, 21))
     }
 
     // MARK: - 스택형 막대

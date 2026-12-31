@@ -2,14 +2,13 @@ import SwiftUI
 
 // MARK: - Section
 
-/// 결제수단별 지출: 카드 그림, 이름과 비율, 금액, 그 아래 가는 막대 (사용자가 준 시안 v4.3, 2026-12-29).
+/// 결제수단별 지출: 카드 그림, 이름과 비율, 금액, 그 아래 가는 막대 (사용자가 만든 그림, 2026-12-31).
 ///
 /// - 많이 쓴 순으로 넷까지. 다섯 곳이 넘으면 세 곳 + "그 외 N곳" (누르면 그 자리에서 펼친다).
 /// - 실적 목표가 있는 카드는 안 썼어도 나온다. 누르면 카드 창(`AppSheet.paymentMethod`).
 /// - 다음 달 이후는 미리 잡힌 지출로 나눠 본다. 이번 달이면 아래에 앞으로 나가고 들어올 돈을 작게 적는다.
 struct LedgerSpendingSection: View {
     private let ledger: MonthLedger
-    private let onShowHistory: (() -> Void)?
 
     @Environment(AppStore.self) private var store
     @Environment(AppRouter.self) private var router
@@ -19,12 +18,9 @@ struct LedgerSpendingSection: View {
     /// 접었을 때 보여 주는 줄 수
     private let rowLimit = 4
 
-    /// - Parameters:
-    ///   - ledger: 그 달 가계부
-    ///   - onShowHistory: 제목 오른쪽의 "전체 내역". nil 이면 두지 않는다
-    init(ledger: MonthLedger, onShowHistory: (() -> Void)? = nil) {
+    /// - Parameter ledger: 그 달 가계부
+    init(ledger: MonthLedger) {
         self.ledger = ledger
-        self.onShowHistory = onShowHistory
     }
 
     private var isFuture: Bool { ledger.phase == .future }
@@ -34,11 +30,7 @@ struct LedgerSpendingSection: View {
         let shares = self.shares
         let notes = self.notes
         VStack(alignment: .leading, spacing: 0) {
-            CardHeader(
-                title: isFuture ? "결제수단별 예정 지출" : "결제수단별 지출",
-                actionTitle: onShowHistory == nil ? nil : "전체 내역",
-                action: onShowHistory
-            )
+            CardHeader(title: isFuture ? "결제수단별 예정 지출" : "결제수단별 지출")
             if shares.isEmpty {
                 Text("아직 쓴 돈이 없어요")
                     .font(.subheadline)
@@ -289,7 +281,7 @@ private struct LedgerMethodRow: View {
                     .fixedSize()
             }
             Spacer(minLength: 8)
-            AmountText(share.amount, size: 16, weight: .semibold, keepsSize: true)
+            AmountText(share.amount, size: Theme.rowAmountSize, weight: .semibold, keepsSize: true)
                 .layoutPriority(1)
         }
     }
@@ -312,12 +304,12 @@ private struct LedgerMethodMark: View {
         case .method(let method):
             if method.isCash {
                 PaymentCardFace(method: method)
-                    .frame(width: 27)
+                    .frame(width: 22)
             } else {
-                PaymentMethodIcon(method: method, size: 32)
+                PaymentMethodIcon(method: method, size: 24)
             }
         case .noMethod:
-            PaymentMethodIcon(method: nil, size: 32)
+            PaymentMethodIcon(method: nil, size: 24)
         case .others(let count):
             Text(verbatim: "+" + String(count))
         case .collapse:
@@ -328,7 +320,7 @@ private struct LedgerMethodMark: View {
 
 // MARK: - Bar
 
-/// 그 달 지출 가운데 얼마인지를 보여 주는 가는 막대
+/// 그 달 지출 가운데 얼마인지를 보여 주는 가는 막대. 바탕 막대는 두지 않는다 (사용자가 만든 그림, 2026-12-31)
 private struct LedgerShareBar: View {
     let share: Double
     let delay: Double
@@ -337,14 +329,10 @@ private struct LedgerShareBar: View {
 
     var body: some View {
         GrowingIn(delay: delay) { grown in
-            Capsule()
-                .fill(Theme.barTrack)
-                .overlay {
-                    LedgerShareFill(share: share * grown)
-                        .fill(Theme.barFill)
-                }
+            LedgerShareFill(share: share * grown)
+                .fill(Theme.barFill)
         }
-        .frame(height: 4.5)
+        .frame(height: 3.5)
         .animation(reduceMotion ? nil : Motion.grow, value: share)
     }
 }

@@ -4,9 +4,10 @@ import SwiftUI
 /// 오늘은 산호색 동그라미에 흰 숫자, 고른 날은 옅은 노란 동그라미, 오늘을 고르면 산호색에 얇은 노란 테
 /// (사용자가 준 시안 v4.3, 2026-12-29). 고르는 순간 동그라미가 작게 시작해 톡 커진다.
 /// 숫자는 아이폰 캘린더처럼 보통 굵기로 얇게 적고, 오늘과 고른 날만 조금 굵다 (사용자 요청 2026-12-29).
+/// 끝이 둥근 아이폰의 숫자 모양을 쓴다 (사용자가 만든 그림, 2026-12-31).
 ///
 ///     CalDayBadge(day: 22, isToday: false, isSelected: true, numberColor: Theme.textPrimary,
-///                 fontSize: 12, height: 20, diameter: 24)
+///                 fontSize: 12, height: 20, diameter: 22)
 struct CalDayBadge: View {
     private let day: Int
     private let isToday: Bool
@@ -42,8 +43,7 @@ struct CalDayBadge: View {
 
     var body: some View {
         Text(verbatim: String(day))
-            .font(.system(size: fontSize, weight: isToday || isSelected ? .semibold : .regular))
-            .monospacedDigit()
+            .font(.system(size: fontSize, weight: isToday || isSelected ? .semibold : .regular, design: .rounded))
             .foregroundStyle(textColor)
             .lineLimit(1)
             .minimumScaleFactor(0.7)

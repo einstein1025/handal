@@ -27,11 +27,11 @@ final class LedgerDayTotalTests: XCTestCase {
     // MARK: Total
 
     func testTwoExpensesAreSummed() {
-        // 사용자가 만든 그림의 오늘: 점심 7,900원 + 아이스 라떼 6,000원
-        let total = LedgerDayTotal(of: [entry(7_900), entry(6_000)])
-        XCTAssertEqual(total?.kind, .expense)
-        XCTAssertEqual(total?.amount, 13_900)
-        XCTAssertEqual(total?.spokenText, "지출 합계 13,900원")
+        // 사용자가 만든 그림의 12월 29일: 양꼬치 30,000원 + 양꼬치 96,000원
+        let total = LedgerDayTotal(of: [entry(30_000), entry(96_000)])
+        XCTAssertEqual(total?.parts, [LedgerDayTotal.Part(kind: .expense, count: 2, amount: 126_000)])
+        XCTAssertEqual(total?.countText, "지출 2건")
+        XCTAssertEqual(total?.spokenText, "지출 2건 합계 126,000원")
     }
 
     func testOneRecordHasNoTotal() {
@@ -40,31 +40,33 @@ final class LedgerDayTotalTests: XCTestCase {
         XCTAssertNil(LedgerDayTotal(of: [entry(500_000, kind: .income)]))
     }
 
-    func testIncomeIsNotMixedIntoExpenses() {
-        let entries = [entry(7_900), entry(500_000, kind: .income), entry(6_000), entry(30_000, kind: .income)]
+    /// 수입과 지출이 다 있는 날에는 섞지 않고 따로 적는다 (사용자 요청 2026-12-31)
+    func testIncomeAndExpensesAreToldApart() {
+        let entries = [entry(7_900), entry(500_000, kind: .income), entry(6_000)]
         let total = LedgerDayTotal(of: entries)
-        XCTAssertEqual(total?.kind, .expense)
-        XCTAssertEqual(total?.amount, 13_900)
+        XCTAssertEqual(total?.parts, [
+            LedgerDayTotal.Part(kind: .income, count: 1, amount: 500_000),
+            LedgerDayTotal.Part(kind: .expense, count: 2, amount: 13_900),
+        ])
+        XCTAssertEqual(total?.countText, "수입 1건 · 지출 2건")
+        XCTAssertEqual(total?.spokenText, "수입 1건 합계 500,000원, 지출 2건 합계 13,900원")
     }
 
-    func testOneExpenseHidesTheTotalEvenWithIncome() {
-        // 지출이 하나라도 있으면 수입 합계를 적지 않는다 (그 날 쓴 돈으로 잘못 읽히지 않게)
+    func testOneOfEachHasNoTotal() {
+        // 저마다 한 건뿐이면 바로 아래 줄에 같은 금액이 있다
         XCTAssertNil(LedgerDayTotal(of: [entry(7_900), entry(500_000, kind: .income)]))
-        XCTAssertNil(LedgerDayTotal(of: [entry(7_900), entry(500_000, kind: .income), entry(30_000, kind: .income)]))
     }
 
     func testOnlyIncomesAreSummedAsIncome() {
         let total = LedgerDayTotal(of: [entry(500_000, kind: .income), entry(30_000, kind: .income)])
-        XCTAssertEqual(total?.kind, .income)
-        XCTAssertEqual(total?.amount, 530_000)
-        XCTAssertEqual(total?.spokenText, "수입 합계 530,000원")
+        XCTAssertEqual(total?.parts, [LedgerDayTotal.Part(kind: .income, count: 2, amount: 530_000)])
+        XCTAssertEqual(total?.spokenText, "수입 2건 합계 530,000원")
     }
 
     func testTotalFollowsWhatIsListed() {
         let entries = [entry(7_900), entry(6_000), entry(500_000, kind: .income), entry(30_000, kind: .income)]
         let incomes = entries.filter { $0.kind == .income }
-        XCTAssertEqual(LedgerDayTotal(of: incomes)?.kind, .income)
-        XCTAssertEqual(LedgerDayTotal(of: incomes)?.amount, 530_000)
+        XCTAssertEqual(LedgerDayTotal(of: incomes)?.countText, "수입 2건")
         // 결제수단으로 골라 한 줄만 남으면 합계도 사라진다
         XCTAssertNil(LedgerDayTotal(of: Array(entries.prefix(1))))
     }
@@ -72,10 +74,12 @@ final class LedgerDayTotalTests: XCTestCase {
     func testPendingRecordsAreNotCounted() {
         XCTAssertNil(LedgerDayTotal(of: [entry(7_900), entry(6_000, isPending: true)]))
         // 달력 아래 하루 내용에서는 예정도 줄로 보이므로 함께 센다. 한 건뿐이면 그래도 적지 않는다
-        XCTAssertEqual(LedgerDayTotal(of: [entry(7_900), entry(6_000, isPending: true)], includesPending: true)?.amount, 13_900)
+        let withPending = LedgerDayTotal(of: [entry(7_900), entry(6_000, isPending: true)], includesPending: true)
+        XCTAssertEqual(withPending?.parts.first?.amount, 13_900)
         XCTAssertNil(LedgerDayTotal(of: [entry(17_000, isPending: true)], includesPending: true))
         let total = LedgerDayTotal(of: [entry(7_900), entry(6_000), entry(50_000, isPending: true)])
-        XCTAssertEqual(total?.amount, 13_900)
+        XCTAssertEqual(total?.parts.first?.count, 2)
+        XCTAssertEqual(total?.parts.first?.amount, 13_900)
     }
 
     // MARK: Title

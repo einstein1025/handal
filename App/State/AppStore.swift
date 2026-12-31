@@ -19,7 +19,7 @@ final class AppStore {
     private(set) var now: Date
     /// 데이터가 바뀔 때마다 1씩 증가
     private(set) var version: Int = 0
-    /// 캘린더 보기 방식만 바뀐 횟수. 화면에서는 `calendarStyle` 로 읽는다
+    /// 캘린더를 보는 방식(모양, 일정명 표시)만 바뀐 횟수. 화면에서는 `calendarStyle`, `showsEventNamesInCalendar` 로 읽는다
     private var calendarStyleRevision: Int = 0
     /// 화면 아래 토스트 (RootView 가 보여준다)
     var toast: Toast? = nil
@@ -250,6 +250,12 @@ final class AppStore {
     var calendarStyle: CalendarStyle {
         _ = calendarStyleRevision
         return data.settings.calendarStyle
+    }
+
+    /// 캘린더의 "일정명 표시". 화면을 그릴 때는 `settings` 대신 이것을 읽는다 (`calendarStyle` 과 같은 까닭)
+    var showsEventNamesInCalendar: Bool {
+        _ = calendarStyleRevision
+        return data.settings.showEventNamesInCalendar
     }
 
     /// 보관하지 않은 결제수단 (현금 먼저, 그다음 정렬 순서)
@@ -1244,10 +1250,10 @@ final class AppStore {
         if !copy.settings.appLockEnabled {
             isLocked = false
         }
-        if AppStore.differOnlyInCalendarStyle(data.settings, copy.settings) {
+        if AppStore.differOnlyInCalendarLook(data.settings, copy.settings) {
             // 보는 방식만 바뀌면 돈과 일정은 그대로다. 계산해 둔 것을 지우거나 위젯과 알림까지
             // 새로 고치면 화면이 바뀌는 도중에 잠깐 멈춘다. `data` 를 읽는 모든 화면(미리 그려 둔 옆 달까지)이
-            // 다시 그려지지 않게, 알리지 않고 바꾼 뒤 `calendarStyle` 을 읽는 화면에만 알린다
+            // 다시 그려지지 않게, 알리지 않고 바꾼 뒤 `calendarStyle` 과 `showsEventNamesInCalendar` 를 읽는 화면에만 알린다
             _data = copy
             calendarStyleRevision &+= 1
             persist()
@@ -1256,10 +1262,11 @@ final class AppStore {
         commit(copy, materialize: false)
     }
 
-    private static func differOnlyInCalendarStyle(_ old: AppSettings, _ new: AppSettings) -> Bool {
-        guard old.calendarStyle != new.calendarStyle else { return false }
+    private static func differOnlyInCalendarLook(_ old: AppSettings, _ new: AppSettings) -> Bool {
+        guard old != new else { return false }
         var same = new
         same.calendarStyle = old.calendarStyle
+        same.showEventNamesInCalendar = old.showEventNamesInCalendar
         return same == old
     }
 
@@ -1379,6 +1386,7 @@ final class AppStore {
         sample.settings.weekStartsOnMonday = current.weekStartsOnMonday
         sample.settings.showAmountsInCalendar = current.showAmountsInCalendar
         sample.settings.showHolidays = current.showHolidays
+        sample.settings.showEventNamesInCalendar = current.showEventNamesInCalendar
         sample.settings.calendarStyle = current.calendarStyle
         sample.settings.appLockEnabled = current.appLockEnabled
         sample.settings.hideAmountsInWidgets = current.hideAmountsInWidgets

@@ -1,57 +1,6 @@
 import SwiftUI
 import Charts
 
-// MARK: - Section header
-
-/// 분석 화면의 제목 줄: 제목, 옆의 작은 설명(범례, 건수), 오른쪽 합계. 한 줄에 안 들어가면 설명이 아래로 내려간다.
-struct LedgerAnalysisHeader<Detail: View>: View {
-    private let title: String
-    private let total: Won
-    private let detail: Detail
-
-    /// 상자 없는 화면의 `CardHeader` 제목과 같은 크기
-    @ScaledMetric(relativeTo: .title3) private var titleSize: CGFloat = 18
-
-    init(title: String, total: Won, @ViewBuilder detail: () -> Detail) {
-        self.title = title
-        self.total = total
-        self.detail = detail()
-    }
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                titleText
-                detail
-                Spacer(minLength: 8)
-                totalText
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    titleText
-                        .minimumScaleFactor(0.7)
-                    Spacer(minLength: 0)
-                    totalText
-                }
-                detail
-            }
-        }
-    }
-
-    private var titleText: some View {
-        Text(verbatim: title)
-            .font(.system(size: titleSize, weight: .bold))
-            .foregroundStyle(Theme.textPrimary)
-            .lineLimit(1)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private var totalText: some View {
-        AmountText(total, size: 16, weight: .semibold, keepsSize: true)
-            .layoutPriority(1)
-    }
-}
-
 // MARK: - Flow chart
 
 /// 누적 지출: 이번 달 실선 + 옅은 면, 지난달 점선, 예산 점선, 끝점 (사용자가 준 시안 v4.3, 2026-12-29).
@@ -61,18 +10,30 @@ struct LedgerFlowChartCard: View {
     private let ledger: MonthLedger
     private let previous: MonthLedger
     private let budget: Won
+    private let insights: MonthInsights
 
-    init(ledger: MonthLedger, previous: MonthLedger, budget: Won) {
+    /// - Parameter insights: 지난달과 견주는 말에 쓴다
+    init(ledger: MonthLedger, previous: MonthLedger, budget: Won, insights: MonthInsights) {
         self.ledger = ledger
         self.previous = previous
         self.budget = budget
+        self.insights = insights
     }
 
     var body: some View {
         let model = LedgerFlowModel(ledger: ledger, previous: previous, budget: budget)
         VStack(alignment: .leading, spacing: 16) {
-            LedgerAnalysisHeader(title: "누적 지출", total: ledger.expenseTotal) {
-                legend(model)
+            VStack(alignment: .leading, spacing: 6) {
+                SectionTotalHeader("누적 지출", total: ledger.expenseTotal) {
+                    legend(model)
+                }
+                if let comparison {
+                    Text(comparison)
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             if model.hasData {
                 GrowingIn(delay: 0.1) { grown in
@@ -91,6 +52,18 @@ struct LedgerFlowChartCard: View {
                 )
             }
         }
+    }
+
+    /// "지난달 이맘때보다 48,000원 덜 썼어요" / "10월보다 32,000원 더 썼어요".
+    /// 견줄 전 달 기록이 없으면 아무 말도 하지 않는다 (사용자 요청 2026-12-08). 요약 화면에 있다가 옮겨 왔다 (2026-12-31).
+    private var comparison: String? {
+        guard ledger.phase != .future, insights.hasComparison, insights.lastMonthTotal > 0 else { return nil }
+        return LedgerComparisonLine.spending(
+            difference: insights.differenceVsLastMonth,
+            prefix: LedgerCopy.comparisonPrefix(of: ledger.month, phase: ledger.phase),
+            sameText: LedgerCopy.sameAmountText(of: ledger.month, phase: ledger.phase, verb: "썼어요")
+        )
+        .fullText
     }
 
     /// 예산 점선은 세로축에 "예산 100만"이라고 적혀 있어서 여기에 넣지 않는다

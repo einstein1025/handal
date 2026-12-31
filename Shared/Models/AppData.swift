@@ -11,6 +11,8 @@ struct AppSettings: Hashable, Sendable {
     var weekStartsOnMonday: Bool = false
     var showAmountsInCalendar: Bool = true
     var showHolidays: Bool = true
+    /// 캘린더 탭의 "일정명 표시". 끄면 일정이 날짜 아래 색 점으로만 보인다 (사용자가 만든 그림, 2026-12-31)
+    var showEventNamesInCalendar: Bool = false
     /// 캘린더 탭의 보기 방식
     var calendarStyle: CalendarStyle = .detail
     var appLockEnabled: Bool = false
@@ -67,6 +69,7 @@ extension AppSettings: Codable {
         case showHolidays, appLockEnabled, hideAmountsInWidgets, budgetAlertsEnabled
         case recurringRemindersEnabled, defaultEventAlert, hasCompletedOnboarding, budgetAlertMarks
         case notificationsEnabled, eventAlertsEnabled, appearance, calendarStyle, hasSpreadEventColors, hasPlainCards
+        case showEventNamesInCalendar
     }
 
     init(from decoder: Decoder) throws {
@@ -78,6 +81,7 @@ extension AppSettings: Codable {
         weekStartsOnMonday = c.value(.weekStartsOnMonday, default: defaults.weekStartsOnMonday)
         showAmountsInCalendar = c.value(.showAmountsInCalendar, default: defaults.showAmountsInCalendar)
         showHolidays = c.value(.showHolidays, default: defaults.showHolidays)
+        showEventNamesInCalendar = c.value(.showEventNamesInCalendar, default: defaults.showEventNamesInCalendar)
         calendarStyle = c.value(.calendarStyle, default: defaults.calendarStyle)
         appLockEnabled = c.value(.appLockEnabled, default: defaults.appLockEnabled)
         hideAmountsInWidgets = c.value(.hideAmountsInWidgets, default: defaults.hideAmountsInWidgets)

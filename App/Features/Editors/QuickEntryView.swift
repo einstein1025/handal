@@ -242,7 +242,7 @@ struct QuickEntryView: View {
                             .fixedSize()
                             .layoutPriority(1)
                     } else if let amount = item.amount, item.form != .event {
-                        AmountText(amount, kind: item.kind, showsSign: true, size: 16, weight: .semibold, keepsSize: true)
+                        AmountText(amount, kind: item.kind, showsSign: true, size: Theme.rowAmountSize, weight: .regular, keepsSize: true)
                             .layoutPriority(1)
                     }
                 }

@@ -3,48 +3,40 @@ import SwiftUI
 // MARK: - CalMonthPage
 
 /// 달력 한 페이지(한 달). 상세형·스택형이면 격자와 그 아래 하루 내용(`CalDayPanel`), 목록이면 날짜별 목록(`CalAgendaList`).
-/// 날짜 아래에 일정, 칸 맨 아래에 그 날 금액 (사용자 요청 2026-12-27). 주 사이에는 아이폰 캘린더처럼 옅은 선.
+/// 날짜 아래에 일정(색 점이나 한 줄 이름), 칸 맨 아래에 그 날 금액. 모든 주의 높이가 같고 사이에 선이 없다
+/// (사용자가 만든 그림, 2026-12-31).
 /// 같은 달이면 다시 그리지 않게 `.equatable()` 을 붙여 쓴다. 저장소 내용이 바뀌면 알아서 다시 그린다.
 /// 보기 방식은 밖에서 받는다. 여기서 저장소를 읽으면 곧 버릴 옆 달까지 새 방식으로 한 번 더 그린다.
 struct CalMonthPage: View, Equatable {
     private let month: MonthKey
     private let style: CalendarStyle
+    private let showsNames: Bool
     private let bottomInset: CGFloat
     private let textSize: DynamicTypeSize
 
     @Environment(AppStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    // 아이폰 캘린더를 재서 맞춘 크기 (사용자 요청 2026-12-27): 숫자 18 · 오늘 동그라미 39 · 띠 16 · 띠 사이 3 · 글자 11 조금 굵게.
-    // 아이폰에는 없는 금액 줄이 칸 아래에 있어서, 숫자와 동그라미만 하루에 보이는 일정 수가 줄지 않을 만큼 작게 잡았다.
-    // 그래도 숫자가 크다고 해서 세 달력(상세형·스택형·구독)을 모두 15로 맞췄다 (사용자 요청 2026-12-29).
-    // 격자는 상위에서 Dynamic Type 을 xLarge 까지로 묶는다.
-    /// 요일 글자(한글, 11pt)와 키가 비슷해 보이는 크기. 숫자가 요일보다 크면 어색하다 (사용자 요청 2026-12-31. 머니차곡은 둘 다 11pt 쯤)
-    @ScaledMetric(relativeTo: .caption) private var numberFontSize: CGFloat = 12
-    @ScaledMetric(relativeTo: .caption) private var badgeHeight: CGFloat = 20
     @ScaledMetric(relativeTo: .caption) private var stackNumberFontSize: CGFloat = 12
     @ScaledMetric(relativeTo: .caption) private var stackBadgeHeight: CGFloat = 20
-    @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 16
-    @ScaledMetric(relativeTo: .caption2) private var chipFontSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption2) private var holidayFontSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption2) private var amountFontSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption2) private var amountLineHeight: CGFloat = 14
     @ScaledMetric(relativeTo: .caption2) private var weekdayRowHeight: CGFloat = CalPageLayout.weekdayRowHeight
 
     /// - Parameters:
     ///   - month: 보여 줄 달
     ///   - style: 상세형·스택형·목록
+    ///   - showsNames: 상세형에서 일정 이름을 보여 줄지 (아니면 색 점)
     ///   - bottomInset: 탭 바에 가리는 높이. 마지막 줄 아래에 그만큼 더 비운다
     ///   - textSize: 아이폰에 맞춰 둔 글자 크기. 격자는 xLarge 까지만 커지지만 아래 하루 내용은 더 커진다
-    init(month: MonthKey, style: CalendarStyle, bottomInset: CGFloat, textSize: DynamicTypeSize) {
+    init(month: MonthKey, style: CalendarStyle, showsNames: Bool, bottomInset: CGFloat, textSize: DynamicTypeSize) {
         self.month = month
         self.style = style
+        self.showsNames = showsNames
         self.bottomInset = bottomInset
         self.textSize = min(textSize, .accessibility1)
     }
 
     nonisolated static func == (lhs: CalMonthPage, rhs: CalMonthPage) -> Bool {
-        lhs.month == rhs.month && lhs.style == rhs.style
+        lhs.month == rhs.month && lhs.style == rhs.style && lhs.showsNames == rhs.showsNames
             && lhs.bottomInset == rhs.bottomInset && lhs.textSize == rhs.textSize
     }
 
@@ -88,10 +80,10 @@ struct CalMonthPage: View, Equatable {
             month: month,
             weeks: weeks,
             style: style,
+            showsNames: showsNames,
             size: CGSize(width: size.width, height: max(size.height - weekdayRowHeight, 0)),
             bottomInset: bottomInset,
             textSize: textSize,
-            metrics: metrics,
             stackMetrics: CalStackMetrics(numberFontSize: stackNumberFontSize, badgeHeight: stackBadgeHeight),
             today: store.today,
             restDay: restDay,
@@ -104,19 +96,6 @@ struct CalMonthPage: View, Equatable {
     /// 옆 달을 미리 그릴 때 이 날로 그려 두면, 넘어온 순간 아래 내용이 갑자기 바뀌지 않는다.
     private var restDay: DayKey {
         month == store.currentMonth ? store.today : month.day(1, calendar: store.calendar)
-    }
-
-    private var metrics: CalGridMetrics {
-        CalGridMetrics(
-            numberFontSize: numberFontSize,
-            badgeHeight: badgeHeight,
-            laneHeight: laneHeight,
-            laneSpacing: 3,
-            chipFontSize: chipFontSize,
-            holidayFontSize: holidayFontSize,
-            amountFontSize: amountFontSize,
-            amountLineHeight: amountLineHeight
-        )
     }
 
     /// 이 달의 주별 배치를 한 번에 계산한다 (일정·공휴일·하루 합계는 저장소 캐시에서 읽는다).
@@ -153,26 +132,61 @@ struct CalMonthPage: View, Equatable {
 
 // MARK: - Page layout
 
-/// 한 달 화면의 세로 배치
+/// 한 달 화면의 배치 (사용자가 만든 그림에서 쟀다, 2026-12-31)
 enum CalPageLayout {
     /// 요일 줄 높이 (기본 글자 크기)
     static let weekdayRowHeight: CGFloat = 28
-    /// 달력을 내리지 않아도 보이는 하루 내용의 높이: 머리글과 첫 줄.
-    /// 더 남기면 다섯 주짜리 달에서 하루에 보이는 일정이 줄고 긴 제목이 두 줄로 나오지 못한다 (393pt 폭 아이폰에서 잰 값)
-    static let panelPeek: CGFloat = 96
+    /// 격자의 좌우 여백. 첫 칸 숫자의 가운데가 본문 글자와 가까이 선다
+    static let sidePadding: CGFloat = 9
     /// 머리글이 탭 바 밑에 있어 내려 줄 때 보이는 하루 내용의 높이
     static let panelReveal: CGFloat = 150
-    /// 하루 내용의 머리글("22일 화요일 ›")이 끝나는 자리 (기본 글자 크기)
+    /// 하루 내용의 머리글("12월 29일 화요일 ›")이 끝나는 자리 (기본 글자 크기)
     static let panelHeaderHeight: CGFloat = 58
+    /// 한 칸에 이름을 보여 주는 일정 수. 넘으면 그 아래에 "외 2건" (사용자 요청 2026-12-31)
+    static let titleLimit = 2
+    /// 색 점의 지름과 한 칸에 찍는 수
+    static let dotSize: CGFloat = 5
+    static let dotLimit = 4
 
-    /// 상세형 한 주의 높이: 하루 내용이 조금 보일 만큼만 남기고 나눠 쓴다.
-    /// 작은 화면이나 6주짜리 달에도 일정 두 줄과 금액 한 줄은 들어가게 한다 (모자라는 만큼 내려서 본다).
-    /// - Parameter available: 요일 줄 아래부터 탭 바 위까지의 높이
-    static func detailRowHeight(available: CGFloat, weekCount: Int, metrics: CalGridMetrics) -> CGFloat {
-        let twoLanes: CGFloat = metrics.laneHeight * 2 + metrics.laneSpacing
-        let smallest: CGFloat = metrics.topBlock + twoLanes + metrics.amountBlock(lines: 1)
-        let share: CGFloat = (available - panelPeek) / CGFloat(max(weekCount, 1))
-        return max(share, smallest).rounded(.down)
+    /// 한 주의 높이. 화면 크기나 일정 수에 따라 달라지지 않아서 모든 주가 고르다 (사용자 요청 2026-12-31).
+    /// - 이름을 켜면: 이름 두 줄, "외 2건" 한 줄, 금액 한 줄이 들어간다. 수입과 지출이 다 있는 날은 이름이 한 줄 준다.
+    /// - 끄면: 색 점과 금액 두 줄.
+    static func rowHeight(showsNames: Bool, metrics: CalGridMetrics) -> CGFloat {
+        if showsNames {
+            let lanes = CGFloat(titleLimit + 1)
+            return metrics.topBlock + metrics.laneHeight * lanes + metrics.laneSpacing * (lanes - 1)
+                + metrics.amountBlock(lines: 1)
+        }
+        return metrics.topBlock + 2 + dotSize + 5 + metrics.amountBlock(lines: 2)
+    }
+}
+
+/// 격자의 치수. 아이폰의 글자 크기를 따라 함께 커진다 (상위에서 xLarge 까지로 묶는다).
+/// 숫자는 요일 글자(한글, 11pt)와 키가 비슷해 보이는 12 (사용자 요청 2026-12-31. "이대로 좋아"라고 했으니 키우지 않는다).
+struct CalGridScale: DynamicProperty {
+    @ScaledMetric(relativeTo: .caption) private var numberFontSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .caption) private var badgeHeight: CGFloat = 20
+    @ScaledMetric(relativeTo: .caption2) private var laneHeight: CGFloat = 15
+    @ScaledMetric(relativeTo: .caption2) private var smallFontSize: CGFloat = 11
+    @ScaledMetric(relativeTo: .caption2) private var amountLineHeight: CGFloat = 13
+    @ScaledMetric(relativeTo: .caption2) var weekdayRowHeight: CGFloat = CalPageLayout.weekdayRowHeight
+
+    var metrics: CalGridMetrics {
+        CalGridMetrics(
+            numberFontSize: numberFontSize,
+            badgeHeight: badgeHeight,
+            laneHeight: laneHeight,
+            laneSpacing: 2,
+            chipFontSize: smallFontSize,
+            holidayFontSize: smallFontSize,
+            amountFontSize: smallFontSize,
+            amountLineHeight: amountLineHeight,
+            topPadding: 4,
+            // 선이 없으므로 금액이 다음 주 날짜에 붙어 보이지 않게 아래를 조금 더 비운다
+            bottomPadding: 8,
+            badgeSpacing: 2,
+            chipEdgeInset: CalGridStyle.chipInset
+        )
     }
 }
 
@@ -185,7 +199,7 @@ struct CalDayActions {
     let add: (QuickAddKind, DayKey) -> Void
 }
 
-/// 주 사이의 옅은 선. 금액이 칸 맨 아래에 있어서, 선이 없으면 다음 주 날짜의 금액처럼 보인다
+/// 주 사이의 옅은 선 (스택형과 구독 달력의 예전 모양에서만 쓴다)
 struct CalWeekLine: View {
     var body: some View {
         Rectangle()
@@ -204,11 +218,11 @@ private struct CalGridPage: View {
     let weeks: [CalWeekLayout]
     /// `.detail` 또는 `.stack`
     let style: CalendarStyle
+    let showsNames: Bool
     /// 요일 줄을 뺀 자리 (탭 바 밑까지)
     let size: CGSize
     let bottomInset: CGFloat
     let textSize: DynamicTypeSize
-    let metrics: CalGridMetrics
     let stackMetrics: CalStackMetrics
     let today: DayKey
     let restDay: DayKey
@@ -222,6 +236,33 @@ private struct CalGridPage: View {
     /// 이 달에서 마지막으로 고른 날. 다른 달로 넘기는 동안에도 아래 내용이 바뀌지 않게 들고 있는다
     @State private var keptDay: DayKey? = nil
     @State private var watch = CalPanelWatch()
+    private var scale = CalGridScale()
+
+    init(
+        month: MonthKey,
+        weeks: [CalWeekLayout],
+        style: CalendarStyle,
+        showsNames: Bool,
+        size: CGSize,
+        bottomInset: CGFloat,
+        textSize: DynamicTypeSize,
+        stackMetrics: CalStackMetrics,
+        today: DayKey,
+        restDay: DayKey,
+        calendar: Calendar
+    ) {
+        self.month = month
+        self.weeks = weeks
+        self.style = style
+        self.showsNames = showsNames
+        self.size = size
+        self.bottomInset = bottomInset
+        self.textSize = textSize
+        self.stackMetrics = stackMetrics
+        self.today = today
+        self.restDay = restDay
+        self.calendar = calendar
+    }
 
     var body: some View {
         let day = shownDay
@@ -287,7 +328,8 @@ private struct CalGridPage: View {
             } else {
                 CalDetailGrid(
                     weeks: weeks,
-                    metrics: metrics,
+                    metrics: scale.metrics,
+                    showsNames: showsNames,
                     width: size.width,
                     rowHeight: detailRowHeight,
                     today: today,
@@ -298,7 +340,7 @@ private struct CalGridPage: View {
                 .transition(gridTransition)
             }
         }
-        // 보기 방식을 바꾸면 이 높이만 움직여서 아래 하루 내용이 미끄러지듯 올라온다
+        // 월·주나 일정명 표시를 바꾸면 이 높이만 움직여서 아래 하루 내용이 미끄러지듯 올라온다
         .frame(width: size.width, height: gridHeight, alignment: .top)
         .clipped()
     }
@@ -309,7 +351,7 @@ private struct CalGridPage: View {
     }
 
     private var detailRowHeight: CGFloat {
-        CalPageLayout.detailRowHeight(available: size.height - bottomInset, weekCount: weeks.count, metrics: metrics)
+        CalPageLayout.rowHeight(showsNames: showsNames, metrics: scale.metrics)
     }
 
     private var gridHeight: CGFloat {
@@ -330,9 +372,6 @@ private struct CalGridPage: View {
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .environment(\.dynamicTypeSize, textSize)
-        .overlay(alignment: .top) {
-            CalWeekLine()
-        }
         // 날짜를 눌렀는데 하루 내용이 탭 바 밑에 있으면 여기까지 보이게 내린다
         .background(alignment: .top) {
             Color.clear
@@ -404,10 +443,12 @@ private final class CalPanelWatch {
 
 // MARK: - Detail grid
 
-/// 상세형 격자: 칸마다 일정 이름과 금액
-private struct CalDetailGrid: View {
+/// 상세형 격자: 칸마다 일정(이름이나 점)과 금액
+struct CalDetailGrid: View {
     let weeks: [CalWeekLayout]
     let metrics: CalGridMetrics
+    let showsNames: Bool
+    /// 화면 너비 (좌우 여백까지)
     let width: CGFloat
     let rowHeight: CGFloat
     let today: DayKey
@@ -421,7 +462,8 @@ private struct CalDetailGrid: View {
                 CalWeekRowView(
                     week: week,
                     metrics: metrics,
-                    cellWidth: width / 7,
+                    showsNames: showsNames,
+                    cellWidth: max(width - CalPageLayout.sidePadding * 2, 0) / 7,
                     rowHeight: rowHeight,
                     today: today,
                     selectedDay: week.contains(selectedDay) ? selectedDay : nil,
@@ -431,6 +473,7 @@ private struct CalDetailGrid: View {
                 .equatable()
             }
         }
+        .padding(.horizontal, CalPageLayout.sidePadding)
     }
 }
 
@@ -441,6 +484,7 @@ private struct CalDetailGrid: View {
 private struct CalWeekRowView: View, Equatable {
     let week: CalWeekLayout
     let metrics: CalGridMetrics
+    let showsNames: Bool
     let cellWidth: CGFloat
     let rowHeight: CGFloat
     let today: DayKey
@@ -456,25 +500,35 @@ private struct CalWeekRowView: View, Equatable {
             && lhs.today == rhs.today
             && lhs.cellWidth == rhs.cellWidth
             && lhs.rowHeight == rhs.rowHeight
+            && lhs.showsNames == rhs.showsNames
             && lhs.metrics == rhs.metrics
             && lhs.week == rhs.week
     }
 
     var body: some View {
-        let resolved = CalLayoutBuilder.resolve(week: week, metrics: metrics, cellWidth: cellWidth, rowHeight: rowHeight)
+        let resolved = showsNames
+            ? CalLayoutBuilder.resolve(
+                week: week,
+                metrics: metrics,
+                cellWidth: cellWidth,
+                rowHeight: rowHeight,
+                titleLimit: CalPageLayout.titleLimit,
+                wrapsLongTitles: false
+            )
+            : nil
         return ZStack(alignment: .topLeading) {
             cells(resolved)
-            lanes(plan: resolved.plan)
+            if let resolved {
+                lanes(plan: resolved.plan)
+                    .transition(.opacity)
+            }
         }
         .frame(width: rowWidth, height: rowHeight, alignment: .topLeading)
-        .overlay(alignment: .top) {
-            CalWeekLine()
-        }
     }
 
     private var rowWidth: CGFloat { cellWidth * 7 }
 
-    private func cells(_ resolved: CalRowResolved) -> some View {
+    private func cells(_ resolved: CalRowResolved?) -> some View {
         HStack(spacing: 0) {
             ForEach(week.days, id: \.column) { info in
                 CalDayButton(
@@ -490,7 +544,8 @@ private struct CalWeekRowView: View, Equatable {
                         day: day,
                         isToday: day == today,
                         isSelected: day == selectedDay,
-                        amountLines: value(at: info.column, in: resolved.cellAmountLines) ?? 0,
+                        amountLines: amountLines(info, resolved),
+                        dots: resolved == nil ? CalEventDots.colors(of: info) : [],
                         metrics: metrics,
                         width: cellWidth,
                         height: rowHeight
@@ -498,6 +553,12 @@ private struct CalWeekRowView: View, Equatable {
                 }
             }
         }
+    }
+
+    /// 이름을 보여 줄 때는 이름과 겹치지 않는 만큼, 점만 찍을 때는 늘 두 줄까지
+    private func amountLines(_ info: CalDayInfo, _ resolved: CalRowResolved?) -> Int {
+        guard let resolved else { return info.amountLineCount }
+        return resolved.cellAmountLines.indices.contains(info.column) ? resolved.cellAmountLines[info.column] : 0
     }
 
     private func lanes(plan: CalRowPlan) -> some View {
@@ -529,10 +590,6 @@ private struct CalWeekRowView: View, Equatable {
         let center = UnitPoint(x: rect.midX / max(rect.width, 1), y: rect.midY / max(rect.height, 1))
         return CalPieceView(piece: piece, rect: rect, metrics: metrics)
             .transition(.scale(scale: 0.8, anchor: center).combined(with: .opacity))
-    }
-
-    private func value<Value>(at column: Int, in list: [Value]) -> Value? {
-        list.indices.contains(column) ? list[column] : nil
     }
 
     private func dotX(column: Int) -> CGFloat {
@@ -570,9 +627,7 @@ private struct CalPieceView: View {
                 roundsLeading: piece.roundsLeading,
                 roundsTrailing: piece.roundsTrailing,
                 width: rect.width,
-                laneHeight: metrics.laneHeight,
                 height: rect.height,
-                maxLines: piece.extraLanes + 1,
                 fontSize: metrics.chipFontSize
             )
         }
@@ -580,56 +635,20 @@ private struct CalPieceView: View {
 }
 
 /// 옅은 색 일정 칩 (아이폰 캘린더처럼 아주 옅은 바탕에 같은 색의 밝은 글자. 사용자 요청 2026-12-27).
-/// - 보통: 한 줄. 넘치면 끝을 "…"로 줄인다 (글자 중간에서 끊기지 않게).
-/// - 하루짜리 일정이고 그 칸에 줄이 남으면(maxLines > 1): 제목이 한 줄에 들어가면 평소와 같고,
-///   안 들어가면 아이폰 기본 캘린더처럼 두 줄까지 보여 준다. 그래도 넘치면 끝을 "…"로 줄인다.
+/// 높이가 고르게 늘 한 줄이다 (사용자 요청 2026-12-31. 전에는 긴 제목이 두 줄이었다). 다 읽고 싶으면 날짜를 누른다.
 private struct CalChipView: View {
+    /// 이어지는 띠의 뒤쪽 조각이면 nil
     let title: String?
     let palette: PaletteColor
     let roundsLeading: Bool
     let roundsTrailing: Bool
     let width: CGFloat
-    /// 한 줄 칩 높이
-    let laneHeight: CGFloat
-    /// 쓸 수 있는 높이 (maxLines 가 1 이면 laneHeight 와 같다)
     let height: CGFloat
-    let maxLines: Int
     let fontSize: CGFloat
 
     var body: some View {
-        if let title, maxLines > 1 {
-            wrappingChip(title)
-                .frame(width: width, height: height, alignment: .topLeading)
-        } else {
-            label
-                .frame(width: width, height: height, alignment: .leading)
-                .background {
-                    shape.fill(palette.eventFill)
-                }
-                .clipShape(shape)
-        }
-    }
-
-    /// 한 줄에 다 들어가면 평소 칩과 같은 크기, 길면 두 줄 자리를 꽉 채운다
-    /// (글자 높이만큼만 칠하면 바로 아래 일정과의 간격이 다른 곳보다 벌어져 보인다).
-    private func wrappingChip(_ title: String) -> some View {
-        ViewThatFits(in: .horizontal) {
-            chipBody(title, lines: 1, height: laneHeight)
-            chipBody(title, lines: maxLines, height: height)
-        }
-    }
-
-    private func chipBody(_ title: String, lines: Int, height: CGFloat) -> some View {
-        Text(title)
-            .font(.system(size: fontSize, weight: CalGridStyle.chipFontWeight))
-            .foregroundStyle(palette.eventText)
-            .lineLimit(lines)
-            .truncationMode(.tail)
-            .multilineTextAlignment(.leading)
-            .padding(.leading, CalGridStyle.chipTextLeading)
-            .padding(.trailing, CalGridStyle.chipTextTrailing)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: height)
+        label
+            .frame(width: width, height: height, alignment: .leading)
             .background {
                 shape.fill(palette.eventFill)
             }
@@ -652,16 +671,66 @@ private struct CalChipView: View {
     @ViewBuilder
     private var label: some View {
         if let title {
-            Text(title)
-                .font(.system(size: fontSize, weight: CalGridStyle.chipFontWeight))
-                .foregroundStyle(palette.eventText)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            CalChipTitle(title: title, color: palette.eventText, fontSize: fontSize)
                 .padding(.leading, CalGridStyle.chipTextLeading)
-                .padding(.trailing, CalGridStyle.chipTextTrailing)
         } else {
             Color.clear
         }
+    }
+}
+
+/// 한 줄 제목. 다 안 들어가면 "…"을 붙이는 대신 끝 글자가 옅어진다. 좁은 칸에서는 "…" 자리만큼 두 글자쯤 더 읽힌다
+private struct CalChipTitle: View {
+    let title: String
+    let color: Color
+    let fontSize: CGFloat
+
+    private let fade: CGFloat = 9
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            text
+                .padding(.trailing, CalGridStyle.chipTextTrailing)
+            text
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                .mask {
+                    HStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: fade)
+                    }
+                }
+        }
+    }
+
+    private var text: some View {
+        Text(title)
+            .font(.system(size: fontSize, weight: CalGridStyle.chipFontWeight))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .fixedSize()
+    }
+}
+
+/// 날짜 아래의 색 점: 공휴일과 일정마다 하나, 넷까지. 이름은 날짜를 누르면 아래에 나온다
+private struct CalEventDots: View {
+    let colors: [Color]
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
+                Circle()
+                    .fill(color)
+                    .frame(width: CalPageLayout.dotSize, height: CalPageLayout.dotSize)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    static func colors(of info: CalDayInfo) -> [Color] {
+        let holiday: [Color] = info.holidayNames.isEmpty ? [] : [Theme.holiday.opacity(0.75)]
+        let events = info.occurrences.map { $0.color.color.opacity(0.75) }
+        return Array((holiday + events).prefix(CalPageLayout.dotLimit))
     }
 }
 
@@ -676,7 +745,9 @@ private struct CalOverflowView: View {
             label("외 " + String(count) + "건")
             label("+" + String(count))
         }
-        .frame(width: rect.width, height: rect.height)
+        // 위의 일정 이름과 글자가 시작하는 자리를 맞춘다
+        .padding(.leading, CalGridStyle.chipTextLeading)
+        .frame(width: rect.width, height: rect.height, alignment: .leading)
         .clipped()
         .offset(x: rect.minX, y: rect.minY)
     }
@@ -781,13 +852,15 @@ struct CalDayButton<Cell: View>: View {
     }
 }
 
-/// 날짜 칸의 모습: 맨 위에 날짜 숫자, 맨 아래에 하루 금액 (일정은 그 사이에 놓인다)
+/// 날짜 칸의 모습: 맨 위에 날짜 숫자, 그 아래 색 점, 맨 아래에 하루 금액 (일정 이름은 위층에 따로 놓인다)
 private struct CalDayCellView: View {
     let info: CalDayInfo
     let day: DayKey
     let isToday: Bool
     let isSelected: Bool
     let amountLines: Int
+    /// 일정의 색 점 (이름을 보여 줄 때는 비어 있다)
+    let dots: [Color]
     let metrics: CalGridMetrics
     let width: CGFloat
     let height: CGFloat
@@ -796,6 +869,11 @@ private struct CalDayCellView: View {
         ZStack(alignment: .top) {
             numberBadge
                 .padding(.top, metrics.topPadding)
+            if !dots.isEmpty {
+                CalEventDots(colors: dots)
+                    .padding(.top, metrics.topBlock + 2)
+                    .transition(.opacity)
+            }
             amountStack
                 .padding(.bottom, metrics.bottomPadding)
                 .frame(maxHeight: .infinity, alignment: .bottom)
@@ -803,7 +881,7 @@ private struct CalDayCellView: View {
         .frame(width: width, height: height, alignment: .top)
     }
 
-    /// 동그라미는 숫자 줄보다 위아래로 2pt 씩 크다. 줄 높이에는 넣지 않아 일정 자리가 줄지 않는다
+    /// 동그라미는 숫자 줄보다 위아래로 1pt 씩 크다. 줄 높이에는 넣지 않아 일정 자리가 줄지 않는다
     private var numberBadge: some View {
         CalDayBadge(
             day: day.day,
@@ -812,7 +890,7 @@ private struct CalDayCellView: View {
             numberColor: Theme.dayNumberColor(weekday: info.weekday, isHoliday: !info.holidayNames.isEmpty),
             fontSize: metrics.numberFontSize,
             height: metrics.badgeHeight,
-            diameter: metrics.badgeHeight + 4
+            diameter: metrics.badgeHeight + 2
         )
     }
 
@@ -820,8 +898,7 @@ private struct CalDayCellView: View {
         VStack(spacing: 0) {
             ForEach(displayedAmounts) { line in
                 Text(line.text)
-                    .font(.system(size: metrics.amountFontSize, weight: isSelected ? .bold : .medium))
-                    .monospacedDigit()
+                    .font(.system(size: metrics.amountFontSize, weight: isSelected ? .bold : line.weight, design: .rounded))
                     .foregroundStyle(line.color)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -842,14 +919,16 @@ private struct CalDayCellView: View {
             lines.append(CalAmountLine(
                 id: "income",
                 text: WonFormat.compactSigned(info.income, kind: .income),
-                color: Theme.income
+                color: Theme.income,
+                weight: .semibold
             ))
         }
         if hasExpense {
             lines.append(CalAmountLine(
                 id: "expense",
                 text: WonFormat.compactSigned(info.expense, kind: .expense),
-                color: isSelected ? Theme.textPrimary : Theme.textSecondary
+                color: isSelected ? Theme.textPrimary : Theme.textSecondary,
+                weight: .medium
             ))
         }
         return Array(lines.suffix(amountLines))
@@ -860,6 +939,7 @@ private struct CalAmountLine: Identifiable {
     var id: String
     var text: String
     var color: Color
+    var weight: Font.Weight
 }
 
 /// 칸을 누르는 동안 옅은 둥근 면을 깐다.

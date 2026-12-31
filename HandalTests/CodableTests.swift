@@ -126,6 +126,7 @@ final class CodableTests: XCTestCase {
         settings.appearance = .dark
         settings.calendarStyle = .stack
         settings.showAmountsInCalendar = false
+        settings.showEventNamesInCalendar = true
         settings.showHolidays = false
         settings.appLockEnabled = true
         settings.hideAmountsInWidgets = true
@@ -251,6 +252,7 @@ final class CodableTests: XCTestCase {
         // 예전 파일에는 없는 값: 밝은 화면으로 시작한다
         XCTAssertEqual(decoded.settings.appearance, .light)
         XCTAssertEqual(decoded.settings.calendarStyle, .detail)
+        XCTAssertFalse(decoded.settings.showEventNamesInCalendar)
         XCTAssertFalse(decoded.settings.hasSpreadEventColors)
         XCTAssertFalse(decoded.settings.hasPlainCards)
         XCTAssertTrue(decoded.settings.showHolidays)

@@ -52,7 +52,7 @@ struct KeyFigureTile: View {
         VStack(alignment: .leading, spacing: 3) {
             titleRow
             Text(value)
-                .font(.title3.weight(.bold))
+                .font(.headline.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(valueColor)
                 .shrinksOnlyIfNeeded(0.6)

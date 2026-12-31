@@ -20,14 +20,8 @@ struct LedgerInstallmentCard: View {
     var body: some View {
         if !summaries.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                LedgerAnalysisHeader(title: title, total: monthTotal) {
-                    Text(verbatim: String(summaries.count) + "건")
-                        .font(.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                }
-                .padding(.bottom, 6)
+                SectionTotalHeader(title, count: summaries.count, total: monthTotal)
+                    .padding(.bottom, 6)
                 ForEach(Array(summaries.enumerated()), id: \.element.id) { index, summary in
                     row(summary, order: index)
                 }
@@ -88,7 +82,15 @@ struct LedgerInstallmentCard: View {
                             .lineLimit(1)
                             .fixedSize()
                         Spacer(minLength: 8)
-                        AmountText(summary.monthAmount, size: 16, weight: .semibold, isPending: isPending, keepsSize: true)
+                        AmountText(
+                            summary.monthAmount,
+                            kind: .expense,
+                            showsSign: true,
+                            size: Theme.rowAmountSize,
+                            weight: .regular,
+                            isPending: isPending,
+                            keepsSize: true
+                        )
                             .layoutPriority(1)
                     }
                     steps(summary, isPending: isPending, order: order)

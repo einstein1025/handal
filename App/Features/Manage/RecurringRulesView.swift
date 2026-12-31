@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 고정 지출·수입 관리 (설정 → 고정 지출·수입).
-/// 맨 위에 이번 달 아직 남은 고정 지출·수입(나갈 돈 / 들어올 돈)과 다음 예정 한 줄,
+/// 맨 위에 이번 달 아직 남은 고정 지출·수입(수입 / 지출)과 다음 예정 한 줄,
 /// 그 아래 고정 지출 / 고정 수입 구역 (머리글에 이번 달 합계), 규칙마다 날짜·결제수단·금액·다음 예정일.
 /// 일시 정지한 규칙과 끝난 규칙은 흐리게 + 태그. 밀어서 일시정지/재개·삭제, 길게 눌러 이번 달 건너뛰기.
 struct RecurringRulesView: View {
@@ -358,7 +358,7 @@ struct RecurringRulesView: View {
 
 // MARK: - Overview
 
-/// 맨 위 요약: "12월에 남은 고정 지출·수입" + 나갈 돈 / 들어올 돈 타일 + 다음 예정 한 줄
+/// 맨 위 요약: "12월에 남은 고정 지출·수입" + 수입 / 지출 타일 (가계부와 같은 순서) + 다음 예정 한 줄
 private struct ManageRecurringOverview: View {
     struct Figure {
         /// 이번 달 아직 반영되지 않은(예정) 금액
@@ -384,16 +384,16 @@ private struct ManageRecurringOverview: View {
             Grid(horizontalSpacing: 16, verticalSpacing: 10) {
                 GridRow {
                     KeyFigureTile(
-                        title: "나갈 돈",
-                        value: WonFormat.full(expense.amount),
-                        caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요"),
-                        valueColor: expense.amount > 0 ? Theme.outgoing : Theme.textPrimary
+                        title: "수입",
+                        value: WonFormat.signed(income.amount, kind: .income),
+                        caption: caption(for: income, emptyText: "고정 수입이 없어요", doneText: "이번 달은 다 들어왔어요"),
+                        valueColor: income.amount > 0 ? Theme.income : Theme.textTertiary
                     )
                     KeyFigureTile(
-                        title: "들어올 돈",
-                        value: WonFormat.full(income.amount),
-                        caption: caption(for: income, emptyText: "고정 수입이 없어요", doneText: "이번 달은 다 들어왔어요"),
-                        valueColor: income.amount > 0 ? Theme.income : Theme.textPrimary
+                        title: "지출",
+                        value: WonFormat.signed(expense.amount, kind: .expense),
+                        caption: caption(for: expense, emptyText: "고정 지출이 없어요", doneText: "이번 달은 다 나갔어요"),
+                        valueColor: expense.amount > 0 ? Theme.textPrimary : Theme.textTertiary
                     )
                 }
             }
@@ -446,8 +446,8 @@ private struct ManageRecurringHeader: View {
 // MARK: - Row content
 
 /// 반복 규칙 한 줄:
-/// [아이콘] 넷플릭스 (일시정지)                17,000원
-///          매달 5일 · 국민카드                  다음 12.5
+/// [아이콘] 넷플릭스 (일시정지)               -17,000원
+///          매달 5일 · 국민카드 · 다음 12.5
 private struct ManageRecurringRuleRow: View {
     let rule: RecurringRule
     let category: LedgerCategory?
@@ -467,10 +467,21 @@ private struct ManageRecurringRuleRow: View {
         HStack(spacing: 12) {
             LedgerIcon(title: rule.title, category: category, kind: rule.kind)
                 .opacity(isDimmed ? 0.45 : 1)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 titleLine
                 scheduleLine
             }
+            Spacer(minLength: 8)
+            AmountText(
+                rule.amount,
+                kind: rule.kind,
+                showsSign: true,
+                size: Theme.rowAmountSize,
+                weight: .regular,
+                color: isDimmed ? Theme.textTertiary : nil,
+                keepsSize: true
+            )
+            .layoutPriority(1)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -498,48 +509,24 @@ private struct ManageRecurringRuleRow: View {
             } else if isEnded {
                 TagLabel("끝남", systemImage: "checkmark")
             }
-            Spacer(minLength: 8)
-            AmountText(
-                rule.amount,
-                kind: rule.kind,
-                showsSign: rule.kind == .income,
-                size: 16,
-                weight: .semibold,
-                color: amountColor,
-                keepsSize: true
-            )
-            .layoutPriority(1)
         }
     }
 
+    /// "매달 15일 · 국민카드 · 다음 12.15". 오늘·내일은 눈에 띄게
     private var scheduleLine: some View {
-        HStack(spacing: 6) {
-            Text(scheduleText)
-                .font(.footnote)
-                .foregroundStyle(Theme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer(minLength: 8)
-            if let next = nextLabel {
-                if isSoon {
-                    // 오늘·내일은 눈에 띄게 노란 태그로
-                    TagLabel(next, palette: .yellow)
-                } else {
-                    Text(next)
-                        .font(.footnote.weight(.medium))
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            }
+        var line = Text(scheduleText)
+        if let next = nextLabel {
+            line = line + Text(verbatim: " · ")
+                + Text(next)
+                    .fontWeight(isSoon ? .semibold : .regular)
+                    .foregroundStyle(isSoon ? Theme.accentText : Theme.textSecondary)
         }
-    }
-
-    /// 가계부의 고정 지출·수입과 같이 나가는 돈은 파랑, 들어오는 돈은 빨강 (수입 색은 `AmountText` 가 정한다)
-    private var amountColor: Color? {
-        if isDimmed { return Theme.textTertiary }
-        return rule.kind == .expense ? Theme.outgoing : nil
+        return line
+            .font(.footnote)
+            .monospacedDigit()
+            .foregroundStyle(Theme.textSecondary)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// "매달 15일 · 국민카드 · 3월까지"

@@ -3,9 +3,9 @@ import SwiftUI
 // MARK: - DayDetailSheet
 
 /// 하루 상세 시트.
-/// - 머리글: "12월 4일 금요일" 바로 옆의 ‹ › 로 날짜 이동(머리글을 좌우로 밀어도 된다), 오른쪽에 "+ 추가"와 닫기.
+/// - 머리글: "12월 4일 금요일" 바로 옆의 ‹ › 로 날짜 이동(머리글을 좌우로 밀어도 된다), 오른쪽에 노란 + 와 닫기.
 ///   날짜 아래에는 두 건 이상일 때의 합계와 공휴일 이름. "오늘"이나 "D-3"은 적지 않는다 (사용자 요청 2026-12-31).
-/// - "+ 추가"는 이 날짜 + 지금 시각으로 적는다 (`DayAddButton`). 묶음마다 있던 "지출 +" 알약을 대신한다 (사용자 요청 2026-12-31).
+/// - + 는 이 날짜 + 지금 시각으로 적는다 (`HeaderAddButton`, 화면 맨 위의 것과 같은 단추). 묶음마다 있던 "지출 +" 알약을 대신한다 (사용자 요청 2026-12-31).
 /// - 그 날의 일정, 지출, 수입 순서로 줄만 놓는다. 오늘이고 예산이 있으면 맨 아래에 "남은 예산으로 하루 12,400원씩 쓸 수 있어요".
 /// - 일정(EventRow) → 일정 창(언제·어디서, 거기에 쓴 돈), 내역(TransactionRow) → 내역 편집 / 아직 기록 전인 반복 항목은 반복 설정.
 /// - 밀어서 삭제(되돌리기 토스트), 반복 일정은 범위를 묻고, 할부는 전체 삭제를 한 번 더 확인한다.
@@ -267,7 +267,7 @@ struct DayDetailSheet: View {
             return CalBudgetHint(
                 text: "이번 달 예산을 " + WonFormat.full(status.overAmount) + " 넘었어요",
                 systemImage: "exclamationmark.circle.fill",
-                tint: Theme.danger
+                tint: Theme.overText
             )
         }
         if status.dailyAllowance > 0 {
@@ -419,18 +419,21 @@ private struct CalDaySheetHeader: View {
                 }
             }
             Spacer(minLength: 0)
-            DayAddButton(onSelect: onAdd)
-                .padding(.trailing, 6)
+            HeaderAddButton(dayTitle: DateText.monthDayLong(day), diameter: 32, onSelect: onAdd)
             GlyphCircleButton("xmark", label: "닫기", diameter: 32) {
                 onClose()
             }
         }
     }
 
+    /// 날짜 아래 한 줄: 왼쪽에 "지출 2건"과 이름표, 오른쪽 끝에 "총 126,000원" (달력 아래의 하루 내용과 같은 배치)
     private var infoRow: some View {
         HStack(spacing: 8) {
             if let total {
-                DayTotalLabel(total, size: 14, isPending: day > today, minimumScale: 0.6, keepsSize: true)
+                Text(total.countText)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
                     .transition(.opacity)
             }
             if showsYear {
@@ -440,7 +443,15 @@ private struct CalDaySheetHeader: View {
             ForEach(holidays) { holiday in
                 TagLabel(holiday.name, palette: .red)
             }
+            Spacer(minLength: 0)
+            if let total {
+                DayTotalLabel(total, isPending: day > today, minimumScale: 0.6)
+                    .layoutPriority(1)
+                    .transition(.opacity)
+            }
         }
+        // 위의 ✕ 원 끝과 같은 자리(20)에서 끝난다
+        .padding(.trailing, 6)
     }
 
     /// 올해가 아닌 날이면 연도 태그를 붙인다

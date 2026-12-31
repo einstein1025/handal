@@ -68,7 +68,8 @@ final class ScreenshotModeTests: XCTestCase {
         let names = ["onboarding", "calendar", "day", "ledger", "manage", "budget", "payments",
                      "recurring", "categories", "lockGuide", "search", "expense", "event", "expenseEdit", "leave", "recurringAdd",
                      "expenseNext", "card", "saved", "cardStyle", "emptyDay", "quick", "quickTyping", "subscriptions", "overBudget",
-                     "ledgerHistory", "ledgerAnalysis", "ledgerPast", "calendarStack", "calendarList", "calendarDay", "calendarSingle",
+                     "ledgerHistory", "ledgerAnalysis", "ledgerPast", "calendarStack", "calendarList",
+                     "calendarNames", "calendarWeek", "calendarMixed", "calendarDay", "calendarSingle",
                      "calendarOneLinked", "dayOneLinked", "eventDetail", "eventDetailSingle",
                      "linkExpenses", "linkEvent"]
         XCTAssertEqual(ScreenshotMode.Scene.allCases.map(\.rawValue), names)
