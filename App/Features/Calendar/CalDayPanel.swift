@@ -181,17 +181,19 @@ private struct CalPanelHeader: View {
     let onAdd: (QuickAddKind) -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 8) {
+        // 합계가 있든 없든 "+ 추가"가 날짜와 같은 높이에 선다
+        HStack(alignment: .calPanelTitle, spacing: 8) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 3) {
                     titleRow
+                        .alignmentGuide(.calPanelTitle) { $0[VerticalAlignment.center] }
                     if let total {
                         DayTotalLabel(total, size: 14, isPending: day > today, minimumScale: 0.6, keepsSize: true)
                             .transition(.opacity)
                     }
                 }
                 // 합계까지 두 줄이면 아래 일정 카드에 붙지 않게 조금 띄운다
-                .padding(.vertical, total == nil ? 0 : 4)
+                .padding(.bottom, total == nil ? 0 : 4)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -242,6 +244,19 @@ private struct CalPanelHeader: View {
         }
         return pieces.joined(separator: ", ")
     }
+}
+
+// MARK: - Alignment
+
+private extension VerticalAlignment {
+    private enum CalPanelTitle: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat {
+            context[VerticalAlignment.center]
+        }
+    }
+
+    /// 날짜 글자의 가운데. 단추처럼 날짜가 없는 쪽은 자기 가운데를 맞춘다
+    static let calPanelTitle = VerticalAlignment(CalPanelTitle.self)
 }
 
 // MARK: - Event card

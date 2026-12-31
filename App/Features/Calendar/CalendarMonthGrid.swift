@@ -163,7 +163,7 @@ enum CalPageLayout {
     /// 머리글이 탭 바 밑에 있어 내려 줄 때 보이는 하루 내용의 높이
     static let panelReveal: CGFloat = 150
     /// 하루 내용의 머리글("22일 화요일 ›")이 끝나는 자리 (기본 글자 크기)
-    static let panelHeaderHeight: CGFloat = 54
+    static let panelHeaderHeight: CGFloat = 58
 
     /// 상세형 한 주의 높이: 하루 내용이 조금 보일 만큼만 남기고 나눠 쓴다.
     /// 작은 화면이나 6주짜리 달에도 일정 두 줄과 금액 한 줄은 들어가게 한다 (모자라는 만큼 내려서 본다).
